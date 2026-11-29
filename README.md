@@ -5,7 +5,7 @@ cada click llena la barra, cada huevo es una tirada y cada gatito es un premio. 
 siete rarezas (de Común a Cósmico), mejora tu casino, renace para ganar fichas VIP y prueba suerte en
 los minijuegos… con dinero del juego, nunca dinero real.
 
-**▶ Jugar en el navegador:** https://USUARIO.github.io/gamble-cats/
+**▶ Jugar en el navegador:** https://juanshitow.github.io/gamble-cats/
 
 > Estado: **Hito 0** (entorno y esqueleto). Por ahora el link muestra una escena de prueba.
 > El plan completo está en [`docs/ROADMAP.md`](docs/ROADMAP.md) y el diseño en [`docs/GDD.md`](docs/GDD.md).

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Gamble Cats · Galería de arte</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px 24px 48px;
+        background: #1d1530;
+        color: #f7ead7;
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+      }
+      h1 {
+        margin: 0 0 4px;
+        color: #f2c14e;
+        font-size: 22px;
+      }
+      h2 {
+        margin: 28px 0 10px;
+        padding-bottom: 4px;
+        border-bottom: 2px solid #4a3a6b;
+        color: #f2c14e;
+        font-size: 17px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .hint {
+        color: #9a98b0;
+        margin: 0 0 8px;
+      }
+      .cards {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+      .card {
+        background: #2e2147;
+        border: 1px solid #4a3a6b;
+        border-radius: 6px;
+        padding: 10px 12px;
+      }
+      .card h3 {
+        margin: 0 0 8px;
+        font-size: 14px;
+        color: #f7ead7;
+      }
+      .card h3 small {
+        color: #9a98b0;
+        font-weight: normal;
+      }
+      .anim {
+        margin-top: 8px;
+      }
+      .anim-name {
+        color: #3ee6ff;
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+      .row {
+        display: flex;
+        align-items: flex-end;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      figure {
+        margin: 0;
+        text-align: center;
+      }
+      figcaption {
+        color: #9a98b0;
+        font-size: 11px;
+      }
+      canvas {
+        image-rendering: pixelated;
+        display: block;
+        background: #1d1530;
+      }
+      canvas.light {
+        background: #f7ead7;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Galería de arte</h1>
+    <p class="hint">
+      Generada desde <code>art/</code> con <code>npm run art</code>. Cada sprite se ve a 1×, 4× y
+      8×, animado, más su tira de frames (con la duración de cada uno).
+    </p>
+    <div id="gallery"></div>
+    <script type="module" src="./gallery.ts"></script>
+  </body>
+</html>

@@ -99,12 +99,27 @@ async function main(): Promise<void> {
     await waitForScene(page);
     await shot(page, 'game');
 
-    // Interacción: 3 clicks en el cuadro de prueba y captura en pleno "juice".
+    // Interacción: 3 clicks a Mamá y captura en pleno "juice" (squash + textos flotantes).
     for (let i = 0; i < 3; i++) {
-      await clickGamePoint(page, 'clickBox');
+      await clickGamePoint(page, 'mom');
       await page.waitForTimeout(90);
     }
     await shot(page, 'game-click');
+    await page.close();
+
+    // Galería de arte (tools/gallery.html): todos los sprites a 1×/4×/8×, página completa.
+    const gallery = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    watchErrors(gallery);
+    await gallery.goto(new URL('tools/gallery.html', url).href);
+    await gallery.waitForFunction(
+      () => (window as unknown as { __galleryReady?: boolean }).__galleryReady === true,
+      undefined,
+      { timeout: 15_000 },
+    );
+    await gallery.waitForTimeout(200);
+    const galleryFile = path.join(OUT_DIR, 'gallery.png');
+    await gallery.screenshot({ path: galleryFile, fullPage: true });
+    console.log(`  ✓ ${galleryFile}`);
   } finally {
     await browser.close();
     await server.close();

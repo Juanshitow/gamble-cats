@@ -1,6 +1,7 @@
 import { AUTO, Game, Scale } from 'phaser';
 import { PALETTE } from '../art/palette';
 import { BootScene } from './scenes/BootScene';
+import { PreloadScene } from './scenes/PreloadScene';
 import { TestScene } from './scenes/TestScene';
 import './style.css';
 
@@ -25,7 +26,7 @@ const config: Phaser.Types.Core.GameConfig = {
   banner: false,
   disableContextMenu: true,
   // Orden de escenas: solo la primera arranca sola; Boot decide a cuál pasar.
-  scene: [BootScene, TestScene],
+  scene: [BootScene, PreloadScene, TestScene],
 };
 
 new Game(config);

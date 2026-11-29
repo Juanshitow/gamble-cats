@@ -1,182 +1,225 @@
-import { Scene } from 'phaser';
-import { PALETTE, PALETTE_NAMES, paletteInt, type PaletteName } from '../../art/palette';
+import { Animations, Scene } from 'phaser';
+import {
+  ATLAS,
+  BACKGROUNDS,
+  FONT_SMALL,
+  animKey,
+  frameName,
+  silhouetteName,
+} from '../../art/assetKeys';
+import {
+  CUSHION,
+  EGG_FLOOR_Y,
+  MOM_BOTTOM_Y,
+  SLOT_LIGHTS_OFFSET,
+  SLOT_MACHINES,
+  STAGE_X,
+} from '../../art/backgrounds/casinoLayout';
+import { paletteInt, type PaletteName } from '../../art/palette';
 import { markSceneReady, registerSnapPoint } from '../debug/snapHooks';
 
-// Escena de prueba del Hito 0. Es andamiaje temporal: se reemplaza por CasinoScene en el Hito 2.
-// Por eso sus textos no pasan todavía por i18n (`t()` llega en el Hito 2).
+// Vitrina de estilo del Hito 1: todo el arte junto en el escenario, para aprobar el estilo.
+// Es andamiaje temporal (se reemplaza por CasinoScene en el Hito 2); por eso sus textos todavía
+// no pasan por i18n (`t()` llega en el Hito 2).
 
-/** Fuente temporal del sistema. La fuente pixel con español verificado llega en el Hito 1. */
-const TEMP_FONT = 'monospace';
-
-const GRID = { x: 12, y: 40, cols: 5, cellW: 124, cellH: 25, swatch: 17 } as const;
-const BOX = { x: 548, y: 300, w: 96, h: 56 } as const;
-
-/** Colores por los que va rotando el cuadro al clickearlo. */
-const BOX_COLORS: PaletteName[] = [
-  'velvet_2',
-  'felt_2',
-  'rare_epic',
-  'gold_2',
-  'rare_special',
-  'rare_mythic',
-];
+/** Esquinas del panel 9-slice (art/sprites/ui.ts). */
+const PANEL_CORNER = 6;
+const MOM_CLICK = animKey('mom', 'click');
+const MOM_IDLE = animKey('mom', 'idle');
 
 export class TestScene extends Scene {
-  private clicks = 0;
-  private counterText!: Phaser.GameObjects.Text;
+  private mom!: Phaser.GameObjects.Sprite;
 
   constructor() {
     super('Test');
   }
 
   create(): void {
-    this.clicks = 0;
-    this.drawTitle();
-    this.drawPalette();
-    this.drawTextSample();
-    this.createClickBox();
+    this.add.image(0, 0, BACKGROUNDS.casino.key).setOrigin(0, 0);
+    this.createSlotLights();
+    this.createStage();
+    this.createMoneyPanel();
+    this.createCatdexPanel();
+    this.createFontPanel();
+    this.createRevealCard();
+    this.createMiniCards();
+    this.text(STAGE_X, 344, 'Haz click en Mamá', 'cream').setOrigin(0.5, 0);
+    this.text(636, 348, 'Hito 1 · vitrina de estilo', 'grey_2').setOrigin(1, 0);
     markSceneReady(this.scene.key);
   }
 
-  private drawTitle(): void {
-    this.add.text(12, 10, 'GAMBLE CATS', {
-      fontFamily: TEMP_FONT,
-      fontSize: '18px',
-      fontStyle: 'bold',
-      color: PALETTE.gold_3,
-    });
-    this.add.text(150, 15, 'Hito 0 · escena de prueba · paleta oficial (30 colores)', {
-      fontFamily: TEMP_FONT,
-      fontSize: '10px',
-      color: PALETTE.grey_2,
-    });
-  }
+  // ---- Escenario ------------------------------------------------------------------------------
 
-  private drawPalette(): void {
-    PALETTE_NAMES.forEach((name, i) => {
-      const col = i % GRID.cols;
-      const row = Math.floor(i / GRID.cols);
-      const x = GRID.x + col * GRID.cellW;
-      const y = GRID.y + row * GRID.cellH;
-
-      // Borde night_3 alrededor de cada muestra para que ink/night_1 también se distingan del fondo.
+  private createSlotLights(): void {
+    SLOT_MACHINES.forEach((m, i) => {
       this.add
-        .rectangle(x, y, GRID.swatch, GRID.swatch, paletteInt(name))
+        .sprite(m.x + SLOT_LIGHTS_OFFSET.x, m.y + SLOT_LIGHTS_OFFSET.y, ATLAS.key)
         .setOrigin(0, 0)
-        .setStrokeStyle(1, paletteInt('night_3'));
-      this.add.text(x + GRID.swatch + 5, y + 3, name, {
-        fontFamily: TEMP_FONT,
-        fontSize: '10px',
-        color: PALETTE.cream,
-      });
+        // Máquinas vecinas empiezan en frames distintos: las luces "corren" a lo largo de la fila.
+        .play({ key: animKey('bg_slot_lights', 'blink'), startFrame: i % 2 });
     });
   }
 
-  private drawTextSample(): void {
-    this.add.text(12, 210, '¡Ñandú pidió más jugo! ¿Qué? — 1.234.567', {
-      fontFamily: TEMP_FONT,
-      fontSize: '14px',
-      color: PALETTE.cream,
-    });
-    this.add.text(12, 230, 'á é í ó ú ü ñ Ñ ¡ ¿  (fuente temporal: la pixel llega en el Hito 1)', {
-      fontFamily: TEMP_FONT,
-      fontSize: '10px',
-      color: PALETTE.grey_2,
-    });
+  private createStage(): void {
     this.add
-      .text(BOX.x - BOX.w / 2 - 12, BOX.y, 'Haz click en el cuadro  →', {
-        fontFamily: TEMP_FONT,
-        fontSize: '12px',
-        color: PALETTE.gold_3,
-      })
-      .setOrigin(1, 0.5);
-  }
+      .image(CUSHION.x, CUSHION.y, ATLAS.key, frameName('mom_cushion', 'default', 0))
+      .setOrigin(0.5, 0);
 
-  private createClickBox(): void {
-    // El contador va debajo del cuadro: arriba es el espacio de los "+1" que suben.
-    this.counterText = this.add
-      .text(BOX.x, BOX.y + BOX.h / 2 + 12, 'Clicks: 0', {
-        fontFamily: TEMP_FONT,
-        fontSize: '12px',
-        color: PALETTE.cream,
-      })
-      .setOrigin(0.5, 0.5);
-
-    const box = this.add
-      .rectangle(BOX.x, BOX.y, BOX.w, BOX.h, paletteInt('velvet_2'))
-      .setStrokeStyle(2, paletteInt('gold_3'))
-      .setInteractive({ useHandCursor: true });
-
-    const label = this.add
-      .text(BOX.x, BOX.y, '¡CLICK!', {
-        fontFamily: TEMP_FONT,
-        fontSize: '14px',
-        fontStyle: 'bold',
-        color: PALETTE.cream,
-        // Contorno ink: el texto se lee sobre cualquiera de los colores del cuadro.
-        stroke: PALETTE.ink,
-        strokeThickness: 3,
-      })
-      .setOrigin(0.5, 0.5);
-
-    // Hover: el cuadro "sube" 1 px, como los botones del juego final.
-    box.on('pointerover', () => {
-      box.y = BOX.y - 1;
-      label.y = BOX.y - 1;
-    });
-    box.on('pointerout', () => {
-      box.y = BOX.y;
-      label.y = BOX.y;
-    });
-
-    box.on('pointerdown', () => {
-      this.clicks += 1;
-      const colorName = BOX_COLORS[this.clicks % BOX_COLORS.length] ?? 'velvet_2';
-      box.setFillStyle(paletteInt(colorName));
-      this.squash([box, label]);
-      this.popCounter();
-      this.spawnFloatingText();
-    });
-
-    registerSnapPoint('clickBox', BOX.x, BOX.y);
-  }
-
-  /** Squash & stretch: aplastar de golpe y volver con un rebote (easing Back). */
-  private squash(targets: Phaser.GameObjects.Components.Transform[]): void {
-    this.tweens.killTweensOf(targets);
-    for (const t of targets) t.setScale(1.25, 0.75);
-    this.tweens.add({ targets, scaleX: 1, scaleY: 1, duration: 280, ease: 'Back.easeOut' });
-  }
-
-  private popCounter(): void {
-    this.counterText.setText(`Clicks: ${this.clicks}`);
-    this.tweens.killTweensOf(this.counterText);
-    this.counterText.setScale(1.4);
-    this.tweens.add({ targets: this.counterText, scale: 1, duration: 200, ease: 'Quad.easeOut' });
-  }
-
-  /** "+1" que sube y se desvanece. Desplazamiento alternado (sin azar: el azar vivirá en core/rng). */
-  private spawnFloatingText(): void {
-    const offsets = [-14, 0, 14];
-    const dx = offsets[this.clicks % offsets.length] ?? 0;
-    const text = this.add
-      .text(BOX.x + dx, BOX.y - BOX.h / 2, '+1', {
-        fontFamily: TEMP_FONT,
-        fontSize: '14px',
-        fontStyle: 'bold',
-        color: PALETTE.gold_3,
-        stroke: PALETTE.ink,
-        strokeThickness: 3,
-      })
+    // Origen abajo al centro: al aplastarse, Mamá se queda "sentada" en el cojín.
+    this.mom = this.add
+      .sprite(STAGE_X, MOM_BOTTOM_Y, ATLAS.key)
       .setOrigin(0.5, 1)
-      .setDepth(10); // siempre por encima del resto
+      .play(MOM_IDLE)
+      .setInteractive({ useHandCursor: true });
+    this.mom.on(Animations.Events.ANIMATION_COMPLETE_KEY + MOM_CLICK, () =>
+      this.mom.play(MOM_IDLE),
+    );
+    this.mom.on('pointerdown', (pointer: Phaser.Input.Pointer) => this.onMomClick(pointer));
+    registerSnapPoint('mom', STAGE_X, MOM_BOTTOM_Y - 30);
+
+    const eggs: [string, number][] = [
+      ['egg_common', 232],
+      ['egg_common', 252],
+      ['egg_common', 330],
+      ['egg_legendary', 352],
+    ];
+    eggs.forEach(([id, x], i) => {
+      this.add
+        .sprite(x, EGG_FLOOR_Y, ATLAS.key)
+        .setOrigin(0.5, 1)
+        .play({ key: animKey(id, 'idle'), startFrame: i % 2 });
+    });
+  }
+
+  private onMomClick(pointer: Phaser.Input.Pointer): void {
+    this.mom.play(MOM_CLICK);
+    // Squash & stretch: se aplasta de golpe y vuelve con un rebote.
+    this.tweens.killTweensOf(this.mom);
+    this.mom.setScale(1.12, 0.86);
     this.tweens.add({
-      targets: text,
-      y: text.y - 28,
+      targets: this.mom,
+      scaleX: 1,
+      scaleY: 1,
+      duration: 220,
+      ease: 'Back.easeOut',
+    });
+
+    const plus = this.text(Math.round(pointer.worldX), MOM_BOTTOM_Y - 66, '+1', 'gold_3', 2)
+      .setOrigin(0.5, 1)
+      .setDepth(10);
+    this.tweens.add({
+      targets: plus,
+      y: plus.y - 26,
       alpha: 0,
       duration: 650,
       ease: 'Quad.easeOut',
-      onComplete: () => text.destroy(),
+      onComplete: () => plus.destroy(),
     });
+  }
+
+  // ---- Paneles de muestra ---------------------------------------------------------------------
+
+  private createMoneyPanel(): void {
+    this.panel(4, 4, 112, 22);
+    this.add.sprite(12, 11, ATLAS.key).setOrigin(0, 0).play(animKey('coin', 'spin'));
+    this.text(24, 9, '$1.234.567', 'gold_3');
+  }
+
+  private createCatdexPanel(): void {
+    this.panel(4, 30, 112, 116);
+    this.text(60, 37, 'CATDEX', 'gold_3').setOrigin(0.5, 0);
+    const slots: [string, boolean][] = [
+      ['cat_michi_pan_icon', false],
+      ['cat_crupier_icon', false],
+      ['cat_rey_poker_icon', false],
+      ['cat_rey_poker_icon', true],
+    ];
+    slots.forEach(([id, hidden], i) => {
+      const x = 14 + (i % 2) * 50;
+      const y = 52 + Math.floor(i / 2) * 42;
+      this.add.rectangle(x, y, 42, 36, paletteInt('night_1')).setOrigin(0, 0);
+      const frame = hidden ? silhouetteName(id) : frameName(id, 'default', 0);
+      const icon = this.add.image(x + 9, y + 6, ATLAS.key, frame).setOrigin(0, 0);
+      if (hidden) {
+        icon.setTint(paletteInt('night_3'));
+        this.text(x + 21, y + 13, '?', 'cream').setOrigin(0.5, 0);
+      }
+    });
+    this.text(60, 129, '3 / 24 gatos', 'grey_2').setOrigin(0.5, 0);
+  }
+
+  private createFontPanel(): void {
+    this.panel(4, 150, 112, 96);
+    this.text(12, 157, '¡Ñandú pidió más jugo! ¿Qué? — 1.234.567', 'cream').setMaxWidth(96);
+    this.text(12, 199, 'ÁÉÍÓÚÜÑ áéíóúüñ', 'rare_special');
+    this.text(12, 213, '¡CRÍTICO! ×10', 'neon_orange');
+    this.text(12, 227, 'Más rápido 50%', 'rare_uncommon');
+  }
+
+  private createRevealCard(): void {
+    const x = 466;
+    const cx = x + 85;
+    this.panel(x, 30, 170, 196);
+    this.text(cx, 38, '¡LEGENDARIO!', 'rare_legendary', 2).setOrigin(0.5, 0);
+    this.add.sprite(cx, 106, ATLAS.key).setScale(2).play(animKey('cat_rey_poker', 'idle'));
+    this.text(cx, 158, 'Rey del Póker', 'cream').setOrigin(0.5, 0);
+    this.text(cx, 173, 'Nunca ha perdido. Nadie se atreve a ganarle.', 'grey_2')
+      .setMaxWidth(150)
+      .setCenterAlign()
+      .setOrigin(0.5, 0);
+    this.add
+      .sprite(cx - 26, 204, ATLAS.key)
+      .setOrigin(0, 0)
+      .play(animKey('coin', 'spin'));
+    this.text(cx - 14, 202, '+$2.500', 'gold_3');
+  }
+
+  private createMiniCards(): void {
+    const cards: [string, string, string, PaletteName][] = [
+      ['cat_michi_pan', 'Michi Pan', 'Común', 'rare_common'],
+      ['cat_crupier', 'Crupier', 'Especial', 'rare_special'],
+    ];
+    cards.forEach(([id, name, rarity, color], i) => {
+      const x = 466 + i * 86;
+      const cx = x + 42;
+      this.panel(x, 230, 84, 112);
+      this.add.sprite(cx, 266, ATLAS.key).play(animKey(id, 'idle'));
+      this.text(cx, 296, name, 'cream').setOrigin(0.5, 0);
+      this.text(cx, 310, rarity, color).setOrigin(0.5, 0);
+    });
+  }
+
+  // ---- Utilidades -----------------------------------------------------------------------------
+
+  /** Panel con marco dorado (9-slice): las esquinas no se deforman al estirarlo. */
+  private panel(x: number, y: number, w: number, h: number): Phaser.GameObjects.NineSlice {
+    return this.add
+      .nineslice(
+        x,
+        y,
+        ATLAS.key,
+        frameName('ui_panel', 'default', 0),
+        w,
+        h,
+        PANEL_CORNER,
+        PANEL_CORNER,
+        PANEL_CORNER,
+        PANEL_CORNER,
+      )
+      .setOrigin(0, 0);
+  }
+
+  /** Texto con la fuente pixel, teñido con un color de la paleta y sombra de 1 px en tinta. */
+  private text(
+    x: number,
+    y: number,
+    value: string,
+    color: PaletteName,
+    scale = 1,
+  ): Phaser.GameObjects.BitmapText {
+    return this.add
+      .bitmapText(x, y, FONT_SMALL.key, value, FONT_SMALL.size * scale)
+      .setTint(paletteInt(color))
+      .setDropShadow(scale, scale, paletteInt('ink'), 1);
   }
 }

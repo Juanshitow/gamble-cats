@@ -1,0 +1,25 @@
+# Dependencias y builds
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Capturas de Playwright (se regeneran con `npm run snap`)
+screenshots/
+test-results/
+playwright-report/
+
+# Entorno y secretos
+.env
+.env.*
+
+# Claude Code: ajustes locales
+.claude/settings.local.json
+
+# Editor / sistema
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log

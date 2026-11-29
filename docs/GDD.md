@@ -1,0 +1,329 @@
+# Gamble Cats — Documento de Diseño (GDD)
+
+> Fuente de verdad del diseño. Todos los números son **valores iniciales de balance**: viven en
+> `src/data/` y `src/core/economy.ts` y se ajustan con `npm run sim`. Si cambias algo, actualiza este documento.
+
+---
+
+## 1. Visión en una frase
+Un clicker incremental en pixel art donde una mamá gata en un casino pone huevos de la suerte: cada
+huevo es una tirada, cada gatito es un premio, y los números crecen cada vez más rápido y más locos.
+
+**Pilares**
+1. **Cada click se siente bien.** Respuesta visual + sonora inmediata en < 50 ms.
+2. **Cada huevo es una apuesta.** La revelación crea suspenso; las rarezas altas son un evento.
+3. **Los números explotan.** De $1 a cuatrillones; siempre hay una mejora a punto de alcanzarse.
+4. **Coleccionar gatos tiernos.** El Catdex es el motivo para volver; el contenido crece sin tocar la lógica.
+
+**Referencias** (para el tono, no para copiar): Cookie Clicker (eventos dorados, frenesí), Egg, Inc.
+(huevos + prestigio con moneda especial), Clicker Heroes (clicks + auto-clicks), Balatro y Luck Be a
+Landlord (casino + pixel art + juice exagerado), Neko Atsume (gatos coleccionables tiernos).
+
+---
+
+## 2. Bucle principal
+
+```
+CLICK a Mamá ──► barra de progreso +X ──► barra llena ──► caen N huevos (rareza ya decidida, se ve en el cascarón)
+     ▲                                                              │
+     │                                                       CLICK al huevo (1–3 toques según rareza)
+     │                                                              ▼
+ TIENDA ◄── $$$ dinero ◄── gatito revelado (tarjeta con nombre, rareza, descripción, $ ganado)
+     │                                                              │
+     │                                                  se suma al inventario y al Catdex
+     ▼                                                              ▼
+ mejoras más caras ──────────────────────────────►  lotes de gatos ──► FICHAS ──► RENACER ──► TIENDA VIP (permanente)
+```
+
+### 2.1 Clicks y barra
+- Cada click a Mamá suma `poderDeClick` (base **1**) a la barra.
+- `clicksRequeridos = ceil(10 × 1.08^nivelMamá × 0.93^nivelBarraExpres)`, mínimo **1**.
+- **Click crítico**: probabilidad `critChance` (base 0%) → suma ×10 y efecto especial "¡CRÍTICO!".
+- **Racha (combo)**: cada click en < 0.6 s del anterior sube el combo (+1). Multiplicador de combo
+  `1 + min(combo, comboMax) × 0.02` aplicado al progreso. Se pierde si pasan 1.5 s sin clickear.
+  `comboMax` base 0 (se desbloquea con la mejora "Racha Gatuna"). El medidor de combo se ve y "arde" cuando está alto.
+- **Auto-patita**: clicks automáticos por segundo (mejora). No disparan combo ni crítico (o con la mitad de probabilidad — decidir en balance).
+
+### 2.2 Huevos
+- Al llenarse la barra caen `huevosPorBarra` (base **1**) huevos desde arriba con rebote al piso.
+- La **rareza se tira al caer** y el cascarón la muestra (color/brillo/aura). Esto genera anticipación.
+- Capacidad del piso: `capacidadCanasta` (base **6**). Si está lleno, la barra se queda llena brillando
+  ("¡Abre tus huevos!") y los clicks a Mamá siguen sumando combo pero no progreso.
+- Toques para abrir: Común/Poco común/Especial **1**, Épico/Legendario **2**, Mítico/Cósmico **3**
+  (cada toque: grieta, temblor, sonido más agudo).
+
+### 2.3 Revelación
+Tarjeta emergente con: sprite animado del gato, nombre, rareza (color + etiqueta), descripción
+corta graciosa, variante (si aplica), y **"+$X"** volando al contador. Si es **nuevo** en el Catdex:
+banner "¡NUEVO!" y sonido especial. Rarezas altas tienen secuencia de revelación más larga (ver §9).
+La tarjeta se cierra con click o sola a los 2 s (Común) / 4 s (Legendario+). Opción "revelación rápida" en ajustes.
+
+### 2.4 Dinero por gato
+```
+dinero = valorBase[rareza] × multVariante × multMamá × multDinero × multÁlbum × multVIP × multEventos
+multMamá   = 1.35^nivelMamá
+multÁlbum  = 1 + 0.01 × especiesDescubiertasAlgunaVez
+```
+
+### 2.5 Nivel de Mamá (el motor de los números locos)
+- Cada huevo abierto da 1 XP. Subir de nivel cuesta `ceil(5 × 1.4^nivel)` XP.
+- Al subir: dinero ×1.35 (multiplicativo, acumulado) y la barra pide 8% más clicks.
+- Celebración: Mamá se pone una corona/accesorio nuevo cada 5 niveles, fanfarria, confeti.
+
+---
+
+## 3. Rarezas
+
+| # | id | ES | EN | Peso | Prob. | Valor base | Color (paleta) | Toques |
+|---|----|----|----|-----:|------:|-----------:|----------------|:-----:|
+| 0 | common | Común | Common | 6000 | 60% | $1 | `rare_common` gris perla | 1 |
+| 1 | uncommon | Poco común | Uncommon | 2500 | 25% | $6 | `rare_uncommon` verde neón | 1 |
+| 2 | special | Especial | Special | 1000 | 10% | $40 | `rare_special` cian | 1 |
+| 3 | epic | Épico | Epic | 400 | 4% | $300 | `rare_epic` morado | 2 |
+| 4 | legendary | Legendario | Legendary | 90 | 0.9% | $2,500 | `rare_legendary` oro | 2 |
+| 5 | mythic | Mítico | Mythic | 9 | 0.09% | $40,000 | `rare_mythic` rosa neón | 3 |
+| 6 | cosmic | Cósmico | Cosmic | 1 | 0.01% | $1,000,000 | arcoíris animado | 3 |
+
+- **Cósmico** está bloqueado hasta comprar "Telescopio" en la Tienda VIP (su peso es 0 antes).
+- **Suerte**: `peso'[i] = peso[i] × (1 + 0.05 × nivelSuerte)^i`. Las rarezas altas suben más rápido.
+  Mostrar en el Catdex la tabla de probabilidades **actual** (con la suerte aplicada).
+- **Variantes** (se tiran aparte, cualquier rareza):
+  - Normal.
+  - **Dorado** — prob. 1/64 — ×5 dinero — brillo dorado que recorre el sprite.
+  - **Holográfico** — prob. 1/1024 — ×50 dinero — paleta arcoíris ciclando.
+  - Las variantes se registran en el Catdex (sello de "visto en dorado/holo").
+
+---
+
+## 4. Gatos iniciales (24)
+Formato de datos por gato: `id`, `rarity`, `nameKey`, `descKey`, `sprite`, `animations`, `tags` (opcional).
+Estilo: chibi, cabeza grande, ojos enormes con brillo, tiernos. Temática de casino/suerte con humor.
+El dueño añadirá gatos cada vez más locos después (comando `/nuevo-gato`).
+
+| Rareza | id | Nombre ES | Nombre EN | Idea visual / descripción |
+|---|---|---|---|---|
+| Común | michi_pan | Michi Pan | Loaf Cat | Gato en forma de pan. "Horneado a la perfección. No apto para tostadora." |
+| Común | bolita | Bolita | Fluffball | Esfera de pelo con ojitos. "Rueda más de lo que camina." |
+| Común | siestas | Siestas | Napper | Siempre dormido, burbuja "zzz". "Ha dormido 20 horas hoy. Récord personal." |
+| Común | calcetines | Calcetines | Socks | Negro con patitas blancas. "Nunca pierde un calcetín. Los tiene puestos." |
+| Poco común | fichita | Fichita | Chipper | Abraza una ficha de póker. "No la suelta. Es su ficha favorita." |
+| Poco común | dadito | Dadito | Dicey | Manchas como puntos de dado. "Hoy le salió un 6. Mañana, quién sabe." |
+| Poco común | bigotes | Don Bigotes | Sir Whiskers | Bigote gigante enrollado. "Su bigote tiene su propio seguro." |
+| Poco común | ovillo | Ovillo | Yarnball | Enredado en lana roja. "Iba a tejer una bufanda. Ahora ES la bufanda." |
+| Especial | crupier | Crupier | Dealer | Chaleco, moño y visera verde. "Reparte cartas y ronroneos." |
+| Especial | trebol | Trébol | Clover | Trébol de 4 hojas en la cabeza. "La suerte le crece en la cabeza. Literalmente." |
+| Especial | maneki | Maneki | Maneki | Gato de la fortuna saludando con la pata. "Saluda tan rápido que genera viento." |
+| Especial | herradura | Herradura | Horseshoe | Sostiene una herradura dorada. "Nadie sabe de dónde la sacó. Ni el caballo." |
+| Épico | as_de_gatos | As de Gatos | Ace of Cats | Gato dentro de una carta de póker. "Siempre gana la mano. Tiene cuatro." |
+| Épico | tragamonedas | Tragamonedas | Slot Cat | Su cuerpo es una máquina; ojos son rodillos. "Tira de su cola para jugar." |
+| Épico | magnate | El Magnate | The Tycoon | Sombrero de copa y monóculo. "Compró el casino. Dos veces." |
+| Épico | dj_miau | DJ Miau | DJ Meow | Audífonos, luces de neón. "Pone la música del casino a las 3 a.m." |
+| Legendario | rey_poker | Rey del Póker | Poker King | Corona, capa de terciopelo, cetro-ficha. "Nunca ha perdido. Nadie se atreve a ganarle." |
+| Legendario | ruleta | Gata Ruleta | Roulette Cat | Gira como ruleta; ojos rojo/negro. "Si la acaricias, gira." |
+| Legendario | jackpot | Jackpot | Jackpot | Lluvia de monedas a su alrededor. "Donde pisa, suena una campanita." |
+| Mítico | schrodinger | Gato de Schrödinger | Schrödinger's Cat | En una caja, mitad translúcido. "Está y no está en tu colección." |
+| Mítico | fenix | Fénix Gatuno | Phoenix Cat | Gato de fuego con alas. "Renace cada vez que tú renaces." |
+| Mítico | luna | Michi Lunar | Moon Cat | Gato-luna creciente flotando. "Solo sale en noches de jackpot." |
+| Cósmico | infinito | El Gato Infinito | The Infinite Cat | Galaxia dentro de su silueta. "Contiene todos los gatos. Incluso a ti." |
+| Cósmico | big_bang | Big Miau | Big Meow | Explosión estelar con forma de gato. "Así empezó todo. Con un miau." |
+
+---
+
+## 5. Tienda (mejoras de la partida actual)
+Costo del nivel `n` (desde 0): `costo = base × crecimiento^n`. Botones **x1 / x10 / MAX**.
+Las mejoras que puedes pagar brillan y rebotan suavemente. Tooltip con valor actual → siguiente.
+
+| id | ES | EN | Efecto por nivel | Base | Crec. | Máx |
+|---|---|---|---|---:|---:|---:|
+| strong_paws | Patitas Fuertes | Strong Paws | +1 progreso por click | $10 | 1.15 | ∞ |
+| express_bar | Barra Exprés | Express Bar | clicks requeridos ×0.93 | $50 | 1.6 | 25 |
+| golden_milk | Leche de Oro | Golden Milk | dinero ×1.25 | $100 | 1.45 | ∞ |
+| big_basket | Canasta Grande | Big Basket | +3 capacidad de huevos | $150 | 1.5 | 10 |
+| extra_nest | Nido Extra | Extra Nest | +1 huevo por barra | $200 | 3.0 | 9 |
+| crit_swipe | Zarpazo Crítico | Critical Swipe | +2% prob. crítico (×10) | $300 | 1.7 | 25 |
+| four_leaf | Trébol de 4 Hojas | Four-Leaf Clover | +1 nivel de suerte | $500 | 1.8 | 50 |
+| cat_streak | Racha Gatuna | Cat Streak | +10 al combo máximo | $1,000 | 2.0 | 10 |
+| robo_paw | Patita Mecánica | Robo Paw | +1 click automático/seg | $2,500 | 1.5 | 20 |
+| chip_magnet | Imán de Fichas | Chip Magnet | Ficha Dorada aparece 10% más seguido | $5,000 | 2.2 | 10 |
+
+### 5.1 Habilidades activas (se compran una vez, luego se usan con cooldown)
+| id | ES | EN | Efecto | Precio | Cooldown |
+|---|---|---|---|---:|---:|
+| happy_hour | Hora Feliz | Happy Hour | Dinero ×7 por 30 s | $10K | 5 min |
+| egg_rain | Lluvia de Huevos | Egg Rain | Caen 10 huevos ya mismo (ignora capacidad) | $50K | 8 min |
+| all_on_red | Todo al Rojo | All on Red | El próximo huevo es mínimo Épico | $250K | 15 min |
+
+Tienen botón grande con cooldown circular; al estar listas laten y hacen "ding".
+
+---
+
+## 6. Eventos aleatorios (durante la partida)
+- **Ficha Dorada**: aparece flotando en un lugar aleatorio cada 60–180 s, dura 10 s. Click →
+  premio aleatorio (pesos): Frenesí (dinero ×7, 30 s) 35% · Botín (dinero = 15 min de ingresos estimados, mín $50) 30% ·
+  Clic Furioso (poder de click ×77, 10 s) 20% · Lluvia de huevos (5) 10% · **Giro gratis en la Rueda de la Fortuna** 5%.
+- **Rueda de la Fortuna** (desde la partida 1, gratis, sin apuesta): rueda con 8 premios (dinero, huevos,
+  buffs, un huevo Legendario garantizado en la casilla más pequeña). Es el primer contacto con el casino.
+- **Visita del Crupier** (cada 5–8 min): un gato crupier cruza el escenario y ofrece una jugada **gratis**
+  en un minijuego aleatorio ya desbloqueado (o en la Rueda si no hay ninguno).
+
+---
+
+## 7. Colección, Fichas y Renacer
+
+### 7.1 Catdex
+- Grilla de todos los gatos: siluetas "?" para no descubiertos (con pista de rareza), cantidad en el
+  inventario actual, sellos de variante vista, y tabla de probabilidades actual.
+- "Descubierto alguna vez" es **permanente** (sobrevive al renacer) y da el bono de Álbum (§2.4).
+
+### 7.2 Lotes → Fichas
+Las **Fichas** (Lucky Chips) son la moneda del renacimiento. Se calculan de tu inventario de gatos:
+cada `N` copias de **una misma especie** forman un **lote**.
+
+| Rareza | Copias por lote | Fichas por lote |
+|---|---:|---:|
+| Común | 10 | 1 |
+| Poco común | 8 | 2 |
+| Especial | 6 | 4 |
+| Épico | 4 | 8 |
+| Legendario | 2 | 20 |
+| Mítico | 1 | 50 |
+| Cósmico | 1 | 200 |
+
+- **Bono de set**: tener ≥1 de **cada** especie de una rareza en el inventario → +25% fichas de esa rareza.
+- **Mesa de Canje**: pantalla que muestra en vivo cuántas fichas darías si renaces ahora, por especie,
+  con barras de "faltan 3 para el próximo lote". Esto hace que coleccionar tenga objetivo constante.
+
+### 7.3 Renacer
+- Requisito: que el canje dé **≥ 5 fichas**. El botón "RENACER" brilla cuando se puede.
+- Confirmación con resumen: "Perderás: dinero, mejoras, nivel de Mamá, inventario de gatos. Conservas:
+  fichas, Tienda VIP, Catdex, logros, estadísticas."
+- Animación de renacimiento: la pantalla se funde en oro, Mamá brilla, fichas caen en cascada al contador.
+- Luego se abre la **Tienda VIP** y empieza la partida nueva.
+
+### 7.4 Tienda VIP (permanente, se paga con fichas)
+| id | ES | EN | Efecto | Costo base | Crec. | Máx |
+|---|---|---|---|---:|---:|---:|
+| feline_legacy | Herencia Felina | Feline Legacy | dinero ×1.5 permanente | 3 | 2.0 | ∞ |
+| born_lucky | Suerte de Nacimiento | Born Lucky | +2 niveles de suerte iniciales | 5 | 2.0 | 20 |
+| seed_money | Capital Inicial | Seed Money | empezar con $ = 100 × 10^nivel | 2 | 2.5 | 10 |
+| veteran_mom | Mamá Veterana | Veteran Mom | empezar con Mamá nivel +2 | 4 | 2.2 | 10 |
+| better_rate | Mejor Tasa | Better Rate | −1 copia por lote (mín. 1) | 10 | 3.0 | 5 |
+| auto_opener | Abrelatas | Can Opener | los huevos se abren solos tras 3 s | 15 | – | 1 |
+| scratch_table | Rasca y Gana | Scratch Card | desbloquea mesa | 3 | – | 1 |
+| slots_table | Tragamonedas | Slot Machine | desbloquea mesa | 5 | – | 1 |
+| dice_table | Mesa de Dados | Dice Table | desbloquea mesa | 8 | – | 1 |
+| roulette_table | Ruleta | Roulette | desbloquea mesa | 12 | – | 1 |
+| blackjack_table | Blackjack | Blackjack | desbloquea mesa | 20 | – | 1 |
+| deep_pockets | Bolsillos Profundos | Deep Pockets | +25% apuesta máxima | 6 | 2.0 | 10 |
+| friendly_dealer | Crupier Amigo | Friendly Dealer | +2% de retorno en minijuegos | 8 | 2.5 | 5 |
+| telescope | Telescopio | Telescope | desbloquea rareza Cósmica | 40 | – | 1 |
+
+---
+
+## 8. Minijuegos de casino
+Reglas comunes:
+- Se apuesta **dinero del juego**: botones 10% / 25% / 50% / TODO del dinero actual, con tope
+  `apuestaMáx = ingresos estimados de 10 min × multBolsillos`. Nunca se apuestan fichas ni gatos.
+- Retorno teórico (RTP) base **97%**; "Crupier Amigo" lo sube hasta 107%. Mostrar la tabla de pagos.
+- Se abren como modal sobre el escenario (la mesa aparece en el casino al desbloquearse; click en la mesa = jugar).
+- Lógica pura en `src/core/minigames/`, con tests que verifiquen el RTP por simulación (1M de jugadas con semilla).
+
+| Minijuego | Reglas resumidas | Juice clave |
+|---|---|---|
+| **Rasca y Gana** | Tarjeta 3×3; rascas arrastrando/clickeando; 3 símbolos iguales = premio según símbolo. | Partículas de "raspado", revelación casilla a casilla |
+| **Tragamonedas** | 3 rodillos, símbolos: pescado, ovillo, huella, campana, 7 dorado, Mamá (comodín). Pagos por tabla. | Rodillos con desaceleración, luces que corren, lluvia de monedas en jackpot |
+| **Dados (Doble o Nada)** | Tira 2d6 vs el crupier. Si ganas puedes cobrar o arriesgar todo por el doble (hasta 5 veces). | Dados con rebote, tensión creciente, música que sube |
+| **Ruleta** | Europea (0–36). Rojo/Negro 1:1, Par/Impar 1:1, Docena 2:1, Número 35:1. | Bola que gira y rebota, cámara que se acerca |
+| **Blackjack** | Pedir / Plantarse / Doblar. Crupier se planta en 17. Blackjack paga 3:2. | Cartas que se voltean, el crupier es un gato con cara de póker |
+
+---
+
+## 9. Juice y estímulos (la parte más importante)
+
+### 9.1 En cada click a Mamá
+- Squash & stretch de Mamá (80 ms), partícula de corazón/estrella en el punto del click.
+- Texto flotante "+1" (tamaño/color según cuánto suma), con dispersión aleatoria.
+- Sonido "pop" con **tono aleatorio ±8%** y que sube con el combo.
+- La barra se llena con easing y un brillo que la recorre.
+
+### 9.2 Escalado de la revelación por rareza
+| Rareza | Duración | Efectos |
+|---|---|---|
+| Común | 0.4 s | pop, puff de humo, tarjeta pequeña |
+| Poco común | 0.6 s | + destellos verdes |
+| Especial | 0.9 s | + rayos de luz detrás, temblor leve |
+| Épico | 1.5 s | + oscurece el fondo, huevo tiembla y brilla, fanfarria corta, confeti morado |
+| Legendario | 2.5 s | + cámara lenta, rayos dorados giratorios, lluvia de monedas, banner "¡LEGENDARIO!" |
+| Mítico | 3.5 s | + pantalla en negro con latido, flash, temblor fuerte, coro, partículas rosas por toda la pantalla |
+| Cósmico | 5 s | + el fondo se vuelve galaxia, todos los colores ciclan, el contador de dinero explota |
+
+### 9.3 Siempre presentes
+- **Contador de dinero que rueda** (tween de número, no salto). Si sube mucho de golpe: escala y brillo.
+- Monedas que vuelan desde el gato al contador (arco + rebote en el contador).
+- Luces del casino de fondo parpadeando en patrones; letrero de neón "GAMBLE CATS" con parpadeo ocasional.
+- Popups de hito: "¡Primer Épico!", "¡$1 Millón!", "¡Nivel de Mamá 10!".
+- Botones: hover sube 1 px, press baja y hace "click"; comprar = "ka-ching" + monedas.
+- Ajuste **"Reducir efectos"**: sin flashes, sin temblores, partículas al 30%.
+
+---
+
+## 10. Interfaz (640×360)
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│ $ 12.4M  (+3.2K/huevo)          GAMBLE CATS (neón)        ◆ 37 fichas   ⚙ │
+├──────────────┬───────────────────────────────────────┬───────────────────┤
+│ [CATDEX]     │        cortinas · luces · tragamonedas │  TIENDA           │
+│ [RENACER]    │                                       │ [Mejoras][Habil.] │
+│              │              ★ MAMÁ ★                 │  ▸ Patitas  $1.2K │
+│ Mesas:       │          (cojín sobre fieltro)        │  ▸ Leche    $3.4K │
+│ [Dados]      │   ▓▓▓▓▓▓▓▓▓▓░░░░░  34/50              │  ▸ ...            │
+│ [Ruleta]     │        combo x1.4 🔥                   │  (scroll)         │
+│              │   🥚  🥚   🥚    (piso / canasta)      │  [x1][x10][MAX]   │
+├──────────────┴───────────────────────────────────────┴───────────────────┤
+│ habilidades: [Hora Feliz ◔] [Lluvia ◑] [Todo al Rojo ●]    toasts →       │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+- Ajustes: idioma, volumen música/SFX, notación (corta / científica), reducir efectos, revelación rápida,
+  exportar/importar guardado, borrar partida (doble confirmación).
+- Primeros 60 s guiados con flechas/hints: "¡Haz click en Mamá!", "¡Abre el huevo!", "¡Compra tu primera mejora!".
+
+---
+
+## 11. Ritmo objetivo (validar con `npm run sim`)
+| Momento | Objetivo |
+|---|---|
+| Primer huevo | < 10 s |
+| Primera mejora | < 30 s |
+| Primer Épico | 3–6 min |
+| Primera habilidad (Hora Feliz) | 8–12 min |
+| Primer Renacer disponible | 20–30 min |
+| Segundo Renacer | 15–20 min después del primero |
+| Primer Mítico | ~1–2 h |
+
+---
+
+## 12. Logros (iniciales)
+Primer huevo · 100 huevos · 10K huevos · Primer Épico/Legendario/Mítico/Cósmico · Primer dorado · Primer
+holográfico · Catdex 50% / 100% · $1M · $1B · $1T · Combo 50 · Primer renacer · 10 renaceres · Jackpot en
+tragamonedas · Blackjack natural · Ganar 5 dobles seguidos en dados · Número exacto en la ruleta.
+Cada logro: +2% dinero permanente.
+
+---
+
+## 13. Fuera de alcance (por ahora)
+Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segundo escenario.
+
+---
+
+## 14. Decisiones abiertas (preguntar al dueño cuando se llegue ahí)
+- Nombre propio de la Mamá gata (propuesta: "Mamá Lucky").
+- ¿El auto-click puede generar críticos? (propuesta: sí, con la mitad de probabilidad).
+- ¿Música original procedural o licenciada? (ver ARTE_Y_SONIDO.md).
+- ¿Segundo nivel de prestigio (p. ej. "Dueño del Casino") más adelante?
+
+## 15. Registro de decisiones
+| Fecha | Decisión | Motivo |
+|---|---|---|
+| (inicio) | Phaser 4 + TS + Vite, web primero | Iteración rápida, Claude Code puede verificar visualmente con Playwright |
+| (inicio) | Solo clicks activos, sin offline | Pedido del dueño |
+| (inicio) | Español + inglés desde el día 1 | Pedido del dueño |

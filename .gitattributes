@@ -1,0 +1,9 @@
+# Saltos de línea LF en el repo (Windows y CI iguales)
+* text=auto eol=lf
+*.png binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.ttf binary
+*.woff binary
+*.woff2 binary

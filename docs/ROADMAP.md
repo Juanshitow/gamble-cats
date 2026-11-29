@@ -1,0 +1,98 @@
+# Gamble Cats — Roadmap
+
+Un hito a la vez. Cada hito = una o varias ramas `feat/mX-...` → PR → merge en `main` → tag `v0.X.0`.
+Al final de cada hito el juego debe **abrir y funcionar** en `npm run dev` y en GitHub Pages.
+Marca las casillas a medida que avances (Claude Code las actualiza).
+
+---
+
+## Hito 0 — Entorno y esqueleto  `v0.0.0`
+- [ ] Verificar herramientas en Windows: `git`, `node` (LTS), `npm`, `gh` (autenticado). Instalar con
+      `winget` lo que falte **pidiendo permiso antes**.
+- [ ] Crear proyecto con `npm create @phaserjs/game@latest` (Vite + TypeScript) en la carpeta actual,
+      conservando los archivos del kit (`CLAUDE.md`, `docs/`, `.claude/`).
+- [ ] Si el repositorio de Phaser trae la carpeta `skills/` para agentes de IA, copiar las relevantes a
+      `.claude/skills/phaser/` (y anotarlo en CLAUDE.md).
+- [ ] TypeScript strict, ESLint, Prettier, Vitest, Playwright (Chromium), estructura de carpetas de CLAUDE.md.
+- [ ] Config de Phaser: 640×360, pixelArt, roundPixels, escala FIT, fondo `night_1`.
+- [ ] Escena de prueba: paleta completa en cuadritos + texto de prueba + un rectángulo que reacciona al click.
+- [ ] `npm run snap` funcionando (captura el juego).
+- [ ] `git init`, `.gitignore`, `gh repo create gamble-cats --public --source=. --push` (preguntar público/privado).
+- [ ] GitHub Actions: CI (typecheck, lint, test, build) y deploy a GitHub Pages desde `main` (con `base` correcto en Vite).
+- [ ] README en español: qué es, cómo correrlo, enlace a la versión jugable.
+**Terminado cuando:** el dueño abre el link de GitHub Pages y ve la escena de prueba.
+
+## Hito 1 — Pipeline de arte y aprobación de estilo  `v0.1.0`
+- [ ] `art/palette.ts`, `art/sprites/dsl.ts`, `tools/build-sprites.ts` (validación + PNG + atlas + siluetas).
+- [ ] `tools/gallery.html` + captura en `npm run snap`.
+- [ ] Fuente pixel con español verificado.
+- [ ] Primeros borradores: Mamá (idle + click), huevo común, huevo legendario, 3 gatos (Michi Pan, Crupier, Rey del Póker), una moneda.
+- [ ] Fondo del casino v1 (puede ser simple).
+- [ ] **Parar y mostrar capturas al dueño.** Iterar hasta que apruebe el estilo. Anotar en ARTE_Y_SONIDO.md lo aprendido.
+**Terminado cuando:** el dueño dice "este es el estilo".
+
+## Hito 2 — Bucle principal  `v0.2.0`
+- [ ] `core/state`, `core/rng`, `core/economy`, `core/rarity`, `core/format`, `core/events` con tests.
+- [ ] Click a Mamá → barra → caída de huevo con rebote → click → revelación simple → dinero.
+- [ ] HUD: dinero con contador rodante, barra con clicks n/N.
+- [ ] `core/save`: autosave, respaldo, versión, migraciones, export/import (con tests).
+- [ ] i18n básico (es/en) con selector temporal.
+**Terminado cuando:** se puede jugar el bucle, recargar la página y seguir donde estaba.
+
+## Hito 3 — Juice, primera pasada  `v0.3.0`
+- [ ] Squash & stretch, textos flotantes, partículas, brillo de barra, monedas volando al contador.
+- [ ] Gestor de audio + `npm run sfx` con los primeros 12 sonidos.
+- [ ] Ajuste "Reducir efectos".
+**Terminado cuando:** clickear 30 segundos se siente adictivo (lo juzga el dueño).
+
+## Hito 4 — Rarezas, gatos y Catdex  `v0.4.0`
+- [ ] 7 rarezas con pesos y suerte; variantes dorado/holo.
+- [ ] Los 24 gatos del GDD (sprites + textos es/en), huevos de las 7 rarezas.
+- [ ] Secuencias de revelación escaladas (GDD §9.2), banner "¡NUEVO!".
+- [ ] Catdex con siluetas, conteos, sellos de variantes, tabla de probabilidades actual.
+- [ ] Comando `/nuevo-gato` probado añadiendo un gato de prueba y luego quitándolo.
+**Terminado cuando:** sacar un Legendario da piel de gallina.
+
+## Hito 5 — Tienda y economía  `v0.5.0`
+- [ ] Las 10 mejoras + 3 habilidades del GDD, x1/x10/MAX, tooltips, mejoras pagables brillan.
+- [ ] Críticos, combo con medidor que arde, auto-patita, nivel de Mamá con celebraciones.
+- [ ] `npm run sim` (jugador simulado que compra la mejor relación costo/beneficio) y ajuste al ritmo del GDD §11.
+**Terminado cuando:** el sim cumple el ritmo objetivo y el dueño quiere "una mejora más".
+
+## Hito 6 — Eventos  `v0.6.0`
+- [ ] Ficha Dorada con sus premios, Frenesí, Clic Furioso, Rueda de la Fortuna gratis, Visita del Crupier.
+- [ ] Popups de hitos y logros (GDD §12).
+**Terminado cuando:** aparece una Ficha Dorada y el dueño corre a clickearla.
+
+## Hito 7 — Renacer y Tienda VIP  `v0.7.0`
+- [ ] Mesa de Canje en vivo (lotes, bono de set), cálculo de fichas con tests.
+- [ ] Reset correcto (qué se pierde / qué se conserva) con tests.
+- [ ] Animación de renacimiento + Tienda VIP con todas sus mejoras.
+- [ ] Re-balance con el sim incluyendo 3 renaceres.
+**Terminado cuando:** el segundo renacer se siente notablemente más rápido.
+
+## Hito 8 — Casino  `v0.8.0`
+Uno por PR, en este orden: Rasca y Gana → Tragamonedas → Dados → Ruleta → Blackjack.
+- [ ] Lógica pura con test de RTP por simulación (semilla fija, 1M jugadas).
+- [ ] Mesa visible en el escenario al desbloquear; modal con juice propio.
+**Terminado cuando:** los 5 minijuegos funcionan y sus RTP coinciden con el GDD ±0.5%.
+
+## Hito 9 — Pulido  `v0.9.0`
+- [ ] Ajustes completos, tutorial de 60 s, estadísticas, logros completos.
+- [ ] Música (opción A del doc de arte).
+- [ ] Revisión de rendimiento (60 FPS, pools), revisión de textos es/en, pantalla de carga con estilo.
+- [ ] Favicon, título, metadatos para compartir.
+
+## Hito 10 — Lanzamiento web  `v1.0.0`
+- [ ] Página en itch.io (subida con `butler`), capturas, GIFs, descripción es/en.
+- [ ] Registro de cambios (`CHANGELOG.md`).
+
+## Hito 11 — Escritorio (después)
+- [ ] Empaquetar para Windows (Electron o Tauri — evaluar y proponer), guardado en archivo local.
+- [ ] Investigar Steamworks (logros de Steam) y requisitos de publicación.
+
+---
+
+## Backlog de ideas (no comprometidas)
+Gatos cada vez más locos (el dueño los irá pidiendo) · skins para Mamá · temporadas/eventos de fechas ·
+segundo prestigio "Dueño del Casino" · decoraciones del casino compradas con fichas · modo pantalla vertical para móvil.

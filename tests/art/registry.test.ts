@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import { FONT_SMALL } from '../../art/assetKeys';
+import { measureText, validateFont } from '../../art/fonts/dsl';
+import gcSmall from '../../art/fonts/gc_small';
+import { ALL_BACKGROUNDS, ALL_FONTS, ALL_SPRITES } from '../../art/index';
+import { PixelCanvas } from '../../art/sprites/canvas';
+import { validateSprite } from '../../art/sprites/dsl';
+
+// Valida TODO el arte registrado: si alguien rompe un sprite, CI lo detecta aunque nadie
+// haya corrido `npm run art`.
+describe('arte registrado', () => {
+  it.each(ALL_SPRITES.map((s) => [s.id, s] as const))('%s es válido', (_id, sprite) => {
+    expect(validateSprite(sprite)).toEqual([]);
+  });
+
+  it('no hay ids repetidos', () => {
+    const ids = ALL_SPRITES.map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('respeta los tamaños de docs/ARTE_Y_SONIDO.md §2', () => {
+    for (const s of ALL_SPRITES) {
+      if (s.group === 'gatos') expect(s.size, s.id).toEqual([48, 48]);
+      if (s.group === 'íconos del Catdex') {
+        expect(s.size, s.id).toEqual([24, 24]);
+        expect(s.silhouette, s.id).toBe(true);
+      }
+      if (s.group === 'huevos') expect(s.size, s.id).toEqual([16, 20]);
+    }
+    expect(ALL_SPRITES.find((s) => s.id === 'mom')?.size).toEqual([64, 64]);
+  });
+
+  it('cada gato tiene su ícono del Catdex', () => {
+    const ids = new Set(ALL_SPRITES.map((s) => s.id));
+    for (const s of ALL_SPRITES.filter((x) => x.group === 'gatos')) {
+      expect(ids.has(`${s.id}_icon`), s.id).toBe(true);
+    }
+  });
+
+  it.each(ALL_BACKGROUNDS.map((b) => [b.id, b] as const))(
+    'el fondo %s se dibuja sin huecos',
+    (_id, bg) => {
+      const canvas = new PixelCanvas(bg.size[0], bg.size[1]);
+      bg.draw(canvas);
+      let holes = 0;
+      canvas.forEach((_x, _y, color) => {
+        if (color === null) holes++;
+      });
+      expect(holes).toBe(0);
+    },
+  );
+});
+
+describe('fuente gc_small', () => {
+  it('es válida', () => {
+    for (const font of ALL_FONTS) expect(validateFont(font)).toEqual([]);
+  });
+
+  it('tiene todo el ASCII imprimible y el español completo', () => {
+    const required = [
+      ...Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i)),
+      ...'áéíóúüñÁÉÍÓÚÜÑ¡¿—·×…',
+    ];
+    const missing = required.filter((ch) => !(ch in gcSmall.glyphs));
+    expect(missing).toEqual([]);
+  });
+
+  it('los dígitos miden lo mismo (los contadores no "bailan")', () => {
+    const widths = new Set([...'0123456789'].map((d) => gcSmall.glyphs[d]?.[0]?.length));
+    expect(widths.size).toBe(1);
+  });
+
+  it('el tamaño que usa el juego coincide con la celda de la fuente', () => {
+    expect(FONT_SMALL.size).toBe(gcSmall.cellHeight);
+  });
+
+  it('mide textos (ancho + espaciado, sin espacio final)', () => {
+    expect(measureText(gcSmall, 'A')).toBe(5);
+    expect(measureText(gcSmall, 'AA')).toBe(11);
+    expect(measureText(gcSmall, 'A A')).toBe(5 + 1 + gcSmall.spaceWidth + 5);
+  });
+});

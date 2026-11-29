@@ -7,19 +7,20 @@ Marca las casillas a medida que avances (Claude Code las actualiza).
 ---
 
 ## Hito 0 — Entorno y esqueleto  `v0.0.0`
-- [ ] Verificar herramientas en Windows: `git`, `node` (LTS), `npm`, `gh` (autenticado). Instalar con
-      `winget` lo que falte **pidiendo permiso antes**.
-- [ ] Crear proyecto con `npm create @phaserjs/game@latest` (Vite + TypeScript) en la carpeta actual,
-      conservando los archivos del kit (`CLAUDE.md`, `docs/`, `.claude/`).
-- [ ] Si el repositorio de Phaser trae la carpeta `skills/` para agentes de IA, copiar las relevantes a
-      `.claude/skills/phaser/` (y anotarlo en CLAUDE.md).
-- [ ] TypeScript strict, ESLint, Prettier, Vitest, Playwright (Chromium), estructura de carpetas de CLAUDE.md.
-- [ ] Config de Phaser: 640×360, pixelArt, roundPixels, escala FIT, fondo `night_1`.
-- [ ] Escena de prueba: paleta completa en cuadritos + texto de prueba + un rectángulo que reacciona al click.
-- [ ] `npm run snap` funcionando (captura el juego).
-- [ ] `git init`, `.gitignore`, `gh repo create gamble-cats --public --source=. --push` (preguntar público/privado).
-- [ ] GitHub Actions: CI (typecheck, lint, test, build) y deploy a GitHub Pages desde `main` (con `base` correcto en Vite).
-- [ ] README en español: qué es, cómo correrlo, enlace a la versión jugable.
+- [x] Verificar herramientas en Windows: `git`, `node` (LTS), `npm`, `gh` (autenticado). Instalar con
+      `winget` lo que falte **pidiendo permiso antes**. *(Node 26 LTS y gh 2.106 instalados con winget.)*
+- [x] Crear proyecto con `npm create @phaserjs/game@latest` (Vite + TypeScript) en la carpeta actual,
+      conservando los archivos del kit (`CLAUDE.md`, `docs/`, `.claude/`). *(Misma plantilla clonada directo:
+      el CLI solo es interactivo. Ver registro de decisiones del GDD.)*
+- [x] Si el repositorio de Phaser trae la carpeta `skills/` para agentes de IA, copiar las relevantes a
+      `.claude/skills/phaser/` (y anotarlo en CLAUDE.md). *(21 skills en `.claude/skills/phaser-<tema>/`.)*
+- [x] TypeScript strict, ESLint, Prettier, Vitest, Playwright (Chromium), estructura de carpetas de CLAUDE.md.
+- [x] Config de Phaser: 640×360, pixelArt, roundPixels, escala FIT, fondo `night_1`.
+- [x] Escena de prueba: paleta completa en cuadritos + texto de prueba + un rectángulo que reacciona al click.
+- [x] `npm run snap` funcionando (captura el juego).
+- [x] `git init`, `.gitignore`, `gh repo create gamble-cats --public --source=. --push` (preguntar público/privado).
+- [x] GitHub Actions: CI (typecheck, lint, test, build) y deploy a GitHub Pages desde `main` (con `base` correcto en Vite).
+- [x] README en español: qué es, cómo correrlo, enlace a la versión jugable.
 **Terminado cuando:** el dueño abre el link de GitHub Pages y ve la escena de prueba.
 
 ## Hito 1 — Pipeline de arte y aprobación de estilo  `v0.1.0`

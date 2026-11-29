@@ -83,16 +83,19 @@ export class TestScene extends Scene {
       fontSize: '10px',
       color: PALETTE.grey_2,
     });
-    this.add.text(12, 300, 'Haz click en el cuadro  →', {
-      fontFamily: TEMP_FONT,
-      fontSize: '12px',
-      color: PALETTE.gold_3,
-    });
+    this.add
+      .text(BOX.x - BOX.w / 2 - 12, BOX.y, 'Haz click en el cuadro  →', {
+        fontFamily: TEMP_FONT,
+        fontSize: '12px',
+        color: PALETTE.gold_3,
+      })
+      .setOrigin(1, 0.5);
   }
 
   private createClickBox(): void {
+    // El contador va debajo del cuadro: arriba es el espacio de los "+1" que suben.
     this.counterText = this.add
-      .text(BOX.x, BOX.y - BOX.h / 2 - 14, 'Clicks: 0', {
+      .text(BOX.x, BOX.y + BOX.h / 2 + 12, 'Clicks: 0', {
         fontFamily: TEMP_FONT,
         fontSize: '12px',
         color: PALETTE.cream,
@@ -110,6 +113,9 @@ export class TestScene extends Scene {
         fontSize: '14px',
         fontStyle: 'bold',
         color: PALETTE.cream,
+        // Contorno ink: el texto se lee sobre cualquiera de los colores del cuadro.
+        stroke: PALETTE.ink,
+        strokeThickness: 3,
       })
       .setOrigin(0.5, 0.5);
 
@@ -159,8 +165,11 @@ export class TestScene extends Scene {
         fontSize: '14px',
         fontStyle: 'bold',
         color: PALETTE.gold_3,
+        stroke: PALETTE.ink,
+        strokeThickness: 3,
       })
-      .setOrigin(0.5, 1);
+      .setOrigin(0.5, 1)
+      .setDepth(10); // siempre por encima del resto
     this.tweens.add({
       targets: text,
       y: text.y - 28,

@@ -1,0 +1,9 @@
+dist/
+node_modules/
+screenshots/
+public/assets/generated/
+package-lock.json
+# Documentos de diseño: se editan a mano, sus tablas no deben reformatearse.
+docs/
+CLAUDE.md
+.claude/

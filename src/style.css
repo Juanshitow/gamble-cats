@@ -1,0 +1,29 @@
+/* Estilos de la página que contiene el canvas del juego. */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  /* ink: el color más oscuro de la paleta, para las franjas alrededor del juego */
+  background-color: #140f1f;
+  overflow: hidden;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#game-container {
+  width: 100%;
+  height: 100%;
+}
+
+/* Pixel art: al escalar el canvas, cada píxel se agranda como un bloque nítido (sin difuminar). */
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}

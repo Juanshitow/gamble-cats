@@ -17,5 +17,5 @@
     "noUnusedParameters": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["tools", "vite.config.ts", "eslint.config.js"]
+  "include": ["tools", "vite.config.ts"]
 }

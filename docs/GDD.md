@@ -87,6 +87,13 @@ multÁlbum  = 1 + 0.01 × especiesDescubiertasAlgunaVez
 - **Cósmico** está bloqueado hasta comprar "Telescopio" en la Tienda VIP (su peso es 0 antes).
 - **Suerte**: `peso'[i] = peso[i] × (1 + 0.05 × nivelSuerte)^i`. Las rarezas altas suben más rápido.
   Mostrar en el Catdex la tabla de probabilidades **actual** (con la suerte aplicada).
+> ⚠️ **Re-balance pendiente (decidido 2026-11-29, se aplica en Hitos 4–5 con `npm run sim`).** Con la tabla
+> actual el ingreso esperado lo domina el Mítico (~47% del valor esperado por huevo) y la fórmula de suerte
+> invierte las rarezas sin control. Dirección acordada con el dueño: **conservar la sensación de lotería**
+> (los raros son premios gordos y emocionantes) pero que al inicio cada rareza aporte menos ingreso esperado
+> que la anterior; la suerte sube de forma controlada y **en el late game, con mucha inversión, los Míticos
+> salen seguido y las mejoras se notan de verdad** ("que sea una locura"). Ver Registro de decisiones.
+
 - **Variantes** (se tiran aparte, cualquier rareza):
   - Normal.
   - **Dorado** — prob. 1/64 — ×5 dinero — brillo dorado que recorre el sprite.
@@ -225,6 +232,9 @@ Reglas comunes:
 - Se apuesta **dinero del juego**: botones 10% / 25% / 50% / TODO del dinero actual, con tope
   `apuestaMáx = ingresos estimados de 10 min × multBolsillos`. Nunca se apuestan fichas ni gatos.
 - Retorno teórico (RTP) base **97%**; "Crupier Amigo" lo sube hasta 107%. Mostrar la tabla de pagos.
+- **Cooldown por mesa** (decidido 2026-11-29): como el RTP puede pasar de 100%, cada mesa tiene una espera
+  entre jugadas para que el casino dé premios grandes y emocionantes sin volverse una granja infinita de
+  dinero que reemplace al clicker. Duración exacta y su visualización (reloj/ficha que se recarga) en el Hito 8.
 - Se abren como modal sobre el escenario (la mesa aparece en el casino al desbloquearse; click en la mesa = jugar).
 - Lógica pura en `src/core/minigames/`, con tests que verifiquen el RTP por simulación (1M de jugadas con semilla).
 
@@ -327,3 +337,12 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | (inicio) | Phaser 4 + TS + Vite, web primero | Iteración rápida, Claude Code puede verificar visualmente con Playwright |
 | (inicio) | Solo clicks activos, sin offline | Pedido del dueño |
 | (inicio) | Español + inglés desde el día 1 | Pedido del dueño |
+| 2026-11-29 | Repo **público** en GitHub | GitHub Pages gratis solo funciona con repos públicos. Aprobado por el dueño |
+| 2026-11-29 | Rarezas: estilo lotería **balanceado** (ver nota en §3). Late game "una locura": muchos Míticos con mucha inversión | Con la tabla original el Mítico domina el ingreso y la suerte invierte las rarezas. Decisión del dueño |
+| 2026-11-29 | Casino: RTP puede superar 100%, pero **cada mesa tiene cooldown** (ver §8) | Que ganar dé premios grandes sin que apostar sea la mejor granja. Decisión del dueño (opción B) |
+| 2026-11-29 | Plantilla `phaserjs/template-vite-ts` clonada directo, sin su `log.js` | El CLI `npm create @phaserjs/game` solo es interactivo; es la misma plantilla. `log.js` enviaba telemetría a un servidor externo |
+| 2026-11-29 | TypeScript 6.0 (no 7) · Node 26 LTS · `tools/*.ts` con `node` directo | typescript-eslint aún no soporta TS 7; Node 26 ejecuta TS sin dependencias extra |
+| 2026-11-29 | Vite `base: './'` (rutas relativas) | El mismo build sirve en GitHub Pages (`/gamble-cats/`) y en itch.io |
+| 2026-11-29 | Skills de Phaser en `.claude/skills/phaser-<tema>/` (21 de 28, sin física/tilemaps/curvas) | Claude Code solo descubre skills a un nivel de profundidad |
+| 2026-11-29 | `roundPixels: true` explícito | En Phaser 4 viene en `false` por defecto (en v3 era `true`) |
+| 2026-11-29 | Escena de prueba del Hito 0 con fuente del sistema y textos sin `t()` | Andamiaje temporal: la fuente pixel llega en el Hito 1 e i18n en el Hito 2; la escena se borra en el Hito 2 |

@@ -21,8 +21,14 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
 - Claude Code (tú) hace también los dibujos y animaciones siguiendo `docs/ARTE_Y_SONIDO.md`.
 
 ## Stack (decidido, no cambiar sin preguntar)
-- **TypeScript** (strict) + **Phaser 4** + **Vite**. Proyecto creado con `npm create @phaserjs/game@latest`
-  (plantilla web bundler → Vite → TypeScript). Si Phaser 4 diera un bloqueo serio, proponer Phaser 3.90 y preguntar.
+- **TypeScript** (strict) + **Phaser 4** + **Vite**. Proyecto basado en la plantilla oficial
+  `phaserjs/template-vite-ts` (la misma que instala `npm create @phaserjs/game@latest` → Vite → TypeScript).
+  Si Phaser 4 diera un bloqueo serio, proponer Phaser 3.90 y preguntar.
+- Versiones (Hito 0): Node 26 LTS, Phaser 4.2.1, Vite 8, TypeScript **6.0** (no 7: typescript-eslint aún no
+  lo soporta), Vitest 5, ESLint 10. Los scripts de `tools/*.ts` corren con `node` directo (type stripping), sin tsx.
+- **Skills de Phaser**: `.claude/skills/phaser-*/` es la documentación oficial de Phaser 4 para agentes
+  (MIT, copiada de `phaserjs/phaser@02d8931`, licencia en `.claude/skills/PHASER-LICENSE.md`). Consúltalas antes
+  de escribir código de Phaser: muchos ejemplos de internet son de Phaser 3 (ver `phaser-v3-to-v4-migration`).
 - **break_eternity.js** (`Decimal`) para dinero y cualquier valor que pueda crecer sin límite.
 - **Vitest** para tests de la lógica. **ESLint + Prettier**.
 - **Playwright** (solo Chromium) para capturas de pantalla automáticas: así puedes *ver* tu propio trabajo.
@@ -32,13 +38,16 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
 - Plataforma: navegador primero (GitHub Pages / itch.io). Escritorio (Steam) en un hito posterior.
 
 ## Comandos (mantener esta sección actualizada si cambian)
-- `npm run dev` — servidor local con recarga en caliente.
-- `npm run build` — build de producción en `dist/`.
+- Primera vez: `npm install` y `npx playwright install --only-shell chromium` (Chromium sin ventana para `snap`).
+- `npm run dev` — servidor local con recarga en caliente (http://localhost:8080).
+- `npm run build` — build de producción en `dist/` · `npm run preview` — sirve ese build.
 - `npm run typecheck` · `npm run lint` · `npm run test` — deben pasar antes de cada commit.
-- `npm run art` — regenera sprites/atlas desde `art/` hacia `public/assets/generated/`.
-- `npm run sfx` — regenera efectos de sonido desde `tools/sfx-presets.ts`.
-- `npm run snap` — capturas con Playwright en `screenshots/` (juego + galería de sprites).
-- `npm run sim` — simulador de balance; imprime tiempos a cada hito de progreso.
+  `lint` = ESLint + `prettier --check`; `npm run format` arregla el formato.
+- `npm run snap` — capturas con Playwright en `screenshots/` (1× y 2×, más clicks de prueba). Falla si hay
+  errores en consola. Las escenas publican puntos clickeables con `registerSnapPoint` (`src/debug/snapHooks.ts`).
+- `npm run art` — *(desde el Hito 1)* regenera sprites/atlas desde `art/` hacia `public/assets/generated/`.
+- `npm run sfx` — *(desde el Hito 3)* regenera efectos de sonido desde `tools/sfx-presets.ts`.
+- `npm run sim` — *(desde el Hito 5)* simulador de balance; imprime tiempos a cada hito de progreso.
 
 ## Arquitectura
 ```
@@ -59,6 +68,8 @@ src/
   data/                   # CONTENIDO como datos: rarezas, gatos, mejoras, VIP, eventos, logros
     cats/                 # un archivo por gato (datos), índice en cats/index.ts
   scenes/                 # Boot, Preload, CasinoScene (el escenario), UIScene (HUD superpuesto)
+                          #   (TestScene: escena de prueba del Hito 0, se borra en el Hito 2)
+  debug/snapHooks.ts      # window.__gc: escena lista + puntos clickeables para `npm run snap`
   ui/                     # componentes reutilizables: Button, Panel(9-slice), ScrollList, Tooltip, Modal, Toast, Tabs
   fx/                     # juice: floatingText, particles, screenShake, rollingCounter, revealSequence, flash
   minigames/              # presentación de cada minijuego (modal sobre el mismo escenario)
@@ -74,6 +85,7 @@ public/assets/generated/  # salida de `npm run art` y `npm run sfx` (SÍ se comm
 ```
 
 ### Reglas de arquitectura
+(ESLint hace cumplir la #1 y la #6: falla si `src/core` importa `phaser` o si alguien usa `Math.random`.)
 1. **`src/core` nunca importa Phaser.** La presentación escucha eventos del core (`egg:dropped`,
    `cat:revealed`, `money:changed`, `upgrade:bought`...) y anima. La lógica no espera animaciones.
 2. **El contenido es data-driven.** Añadir un gato, mejora o logro = añadir un objeto en `src/data/` +

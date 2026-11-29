@@ -346,3 +346,8 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-11-29 | Skills de Phaser en `.claude/skills/phaser-<tema>/` (21 de 28, sin física/tilemaps/curvas) | Claude Code solo descubre skills a un nivel de profundidad |
 | 2026-11-29 | `roundPixels: true` explícito | En Phaser 4 viene en `false` por defecto (en v3 era `true`) |
 | 2026-11-29 | Escena de prueba del Hito 0 con fuente del sistema y textos sin `t()` | Andamiaje temporal: la fuente pixel llega en el Hito 1 e i18n en el Hito 2; la escena se borra en el Hito 2 |
+| 2026-11-29 | Fuente bitmap **propia** `gc_small` (5×7, dígitos de ancho fijo) en vez de descargar una | Nitidez sin suavizado, español completo bajo control, sin licencias de terceros. Elegido por el dueño |
+| 2026-11-29 | `pngjs` como única dependencia nueva del pipeline de arte | Escribir el atlas y leer los PNG dibujados a mano (ya prevista en CLAUDE.md) |
+| 2026-11-29 | Layout del escenario: panel izq. 0–120, escenario 120–460 (centro x=290), tienda 460–640; mesa desde y=236 | Proporciones del boceto de §10; vive en `art/backgrounds/casinoLayout.ts` y se ajusta en el Hito 2 |
+| 2026-11-29 | Mamá (borrador): gata **calicó** con moño de terciopelo y medalla-ficha dorada, sentada en un cojín | Las calicó casi siempre son hembras: encaja con "mamá". Pendiente de aprobación de estilo |
+| 2026-11-29 | La escena de prueba pasa a ser la **vitrina de estilo** del Hito 1 (textos aún sin `t()`) | Ver todo el arte junto en el escenario; se reemplaza por CasinoScene en el Hito 2 |

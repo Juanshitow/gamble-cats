@@ -48,7 +48,9 @@ CLICK a Mamá ──► barra de progreso +X ──► barra llena ──► cae
 - Al llenarse la barra caen `huevosPorBarra` (base **1**) huevos desde arriba con rebote al piso.
 - La **rareza se tira al caer** y el cascarón la muestra (color/brillo/aura). Esto genera anticipación.
 - Capacidad del piso: `capacidadCanasta` (base **6**). Si está lleno, la barra se queda llena brillando
-  ("¡Abre tus huevos!") y los clicks a Mamá siguen sumando combo pero no progreso.
+  ("¡Abre tus huevos!") y los clicks a Mamá siguen sumando combo pero no progreso. Al abrir un huevo,
+  el que estaba esperando cae enseguida. Si caben menos huevos que `huevosPorBarra`, caen los que caben.
+- Al caer se decide **todo** lo que trae el huevo (rareza, gato y variante) y se guarda con la partida.
 - Toques para abrir: Común/Poco común/Especial **1**, Épico/Legendario **2**, Mítico/Cósmico **3**
   (cada toque: grieta, temblor, sonido más agudo).
 
@@ -56,7 +58,8 @@ CLICK a Mamá ──► barra de progreso +X ──► barra llena ──► cae
 Tarjeta emergente con: sprite animado del gato, nombre, rareza (color + etiqueta), descripción
 corta graciosa, variante (si aplica), y **"+$X"** volando al contador. Si es **nuevo** en el Catdex:
 banner "¡NUEVO!" y sonido especial. Rarezas altas tienen secuencia de revelación más larga (ver §9).
-La tarjeta se cierra con click o sola a los 2 s (Común) / 4 s (Legendario+). Opción "revelación rápida" en ajustes.
+La tarjeta se cierra con click o sola a los 2 s (Común y Poco común) / 2,5 s (Especial) / 3 s (Épico) /
+4 s (Legendario+). Opción "revelación rápida" en ajustes.
 
 ### 2.4 Dinero por gato
 ```
@@ -69,6 +72,7 @@ multÁlbum  = 1 + 0.01 × especiesDescubiertasAlgunaVez
 - Cada huevo abierto da 1 XP. Subir de nivel cuesta `ceil(5 × 1.4^nivel)` XP.
 - Al subir: dinero ×1.35 (multiplicativo, acumulado) y la barra pide 8% más clicks.
 - Celebración: Mamá se pone una corona/accesorio nuevo cada 5 niveles, fanfarria, confeti.
+- En las fórmulas el nivel empieza en **0**; al jugador se le muestra desde **1** ("Mamá Nv. 1").
 
 ---
 
@@ -364,3 +368,14 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-02 | Sin paneles fijos: botones en los bordes que despliegan menús (cajones) y tarjeta emergente | Pedido del dueño: los paneles le quitaban espacio y protagonismo a Mamá (ver §10) |
 | 2026-12-02 | Se prueban dos vistas del escenario (frontal y cenital); el dueño elige | Pedido del dueño: con la cenital los huevos rodean a Mamá y caben más |
 | 2026-12-02 | **Vista frontal** elegida; la cenital se conserva (arte + layout) para usarla más adelante | Decisión del dueño |
+| 2026-12-02 | Hito 2: los **24 gatos** entran en los datos con textos es/en; los 21 sin dibujo salen con una silueta "?" teñida de su rareza hasta el Hito 4. Huevos borrador para las 5 rarezas sin dibujo | Que todas las rarezas puedan salir desde ya. Aprobado por el dueño |
+| 2026-12-02 | Nivel de Mamá (XP y subida) ya funciona desde el Hito 2, con solo "Mamá Nv. N" en el HUD; la celebración llega en el Hito 5 | Sin tienda, es lo único que da sensación de progreso. Aprobado por el dueño |
+| 2026-12-02 | Números: 3 cifras + sufijo (K, M, B, T, Qa, Qi, Sx, Sp, Oc, No, Dc, luego aa…zz, luego científica), **redondeo hacia abajo**, separador decimal según idioma (`1,23K` / `1.23K`) | Nunca mostrar más dinero del que hay; aprobado por el dueño |
+| 2026-12-02 | Tienda y Catdex sin botón hasta los Hitos 5 y 4; exportar/importar listos en el core pero sin botón hasta Ajustes (Hito 9); selector ES/EN temporal arriba a la derecha | No mostrar interfaz vacía. Aprobado por el dueño |
+| 2026-12-02 | Rareza, gato y variante se tiran al **caer** el huevo y se guardan | Recargar la página no cambia lo que trae un huevo |
+| 2026-12-02 | Barra llena con canasta llena: el progreso de más se pierde; al abrir un huevo cae el que esperaba | Respuesta inmediata al liberar lugar; sin "deuda" de huevos |
+| 2026-12-02 | Bono de Álbum: cuenta las especies descubiertas **antes** del gato que sale | Regla simple y predecible |
+| 2026-12-02 | Idioma inicial = el del navegador (es/en); si es otro, inglés. Se guarda con la partida | Jugadores de otros países entienden mejor inglés |
+| 2026-12-02 | Nivel de Mamá mostrado desde 1 (internamente desde 0) | "Nivel 0" se ve raro; las fórmulas del GDD no cambian |
+| 2026-12-02 | Pistas mínimas "¡Haz click en Mamá!" y "¡Abre el huevo!" adelantadas del tutorial del Hito 9 | Que un jugador nuevo entienda el bucle sin explicación |
+| 2026-12-02 | Guardado: el respaldo es el guardado anterior **solo si se puede leer**; un guardado ilegible se conserva en `gamble-cats/save-corrupt` | Un bug nunca debe pisar el último guardado bueno |

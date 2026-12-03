@@ -7,7 +7,8 @@ los minijuegos… con dinero del juego, nunca dinero real.
 
 **▶ Jugar en el navegador:** https://juanshitow.github.io/gamble-cats/
 
-> Estado: **Hito 0** (entorno y esqueleto). Por ahora el link muestra una escena de prueba.
+> Estado: **Hito 2** (bucle principal). Ya se juega el ciclo completo: click a Mamá → barra → huevo →
+> gatito → dinero, en español o inglés, y la partida se guarda sola.
 > El plan completo está en [`docs/ROADMAP.md`](docs/ROADMAP.md) y el diseño en [`docs/GDD.md`](docs/GDD.md).
 
 ## Cómo correrlo en tu computador

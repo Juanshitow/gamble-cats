@@ -43,9 +43,11 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
 - `npm run build` — build de producción en `dist/` · `npm run preview` — sirve ese build.
 - `npm run typecheck` · `npm run lint` · `npm run test` — deben pasar antes de cada commit.
   `lint` = ESLint + `prettier --check`; `npm run format` arregla el formato.
-- `npm run snap` — capturas con Playwright en `screenshots/` (juego a 1× y 2×, clicks de prueba, menús
-  abiertos, ambas vistas del escenario y `gallery.png` con la galería completa). Falla si hay errores
-  en consola. Las escenas publican puntos clickeables con `registerSnapPoint` (`src/debug/snapHooks.ts`).
+- `npm run snap` — capturas con Playwright en `screenshots/`: el bucle completo a 1× y 2× (clicks,
+  huevo, tarjeta), recarga (y comprueba que se guardó), partida de muestra con huevos de cada rareza,
+  inglés, guardado corrupto y `gallery.png`. Falla si hay errores en consola. Las escenas publican puntos
+  clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`
+  (`src/debug/snapHooks.ts`, `src/debug/showcase.ts`).
 - `npm run art` — valida el arte de `art/` y regenera atlas, animaciones, siluetas, fondos y fuentes en
   `public/assets/generated/`. Si hay errores no escribe nada. Galería: http://localhost:8080/tools/gallery.html
   (con `npm run dev` corriendo).
@@ -68,11 +70,12 @@ src/
     events.ts             # bus de eventos tipado (core → presentación)
     format.ts             # formato de números (1.23K, 4.5M, 7.8aa..., científica)
     tick.ts               # avance del tiempo (auto-clicks, combos, buffs, cooldowns)
+    game.ts               # acciones del jugador (click a Mamá, tocar huevo): cambian el estado y emiten eventos
   data/                   # CONTENIDO como datos: rarezas, gatos, mejoras, VIP, eventos, logros
     cats/                 # un archivo por gato (datos), índice en cats/index.ts
-  scenes/                 # Boot, Preload, CasinoScene (el escenario), UIScene (HUD superpuesto)
-                          #   (TestScene: vitrina de estilo del Hito 1, se borra en el Hito 2)
-  debug/snapHooks.ts      # window.__gc: escena lista + puntos clickeables para `npm run snap`
+  session.ts              # une core y navegador: carga el guardado, crea el GameCore, autosave, idioma
+  scenes/                 # Boot, Preload, CasinoScene (el escenario), UIScene (HUD + tarjeta, superpuesta)
+  debug/                  # snapHooks (window.__gc para `npm run snap`), showcase (partida de muestra)
   ui/                     # componentes reutilizables: Button, Panel(9-slice), ScrollList, Tooltip, Modal, Toast, Tabs
   fx/                     # juice: floatingText, particles, screenShake, rollingCounter, revealSequence, flash
   minigames/              # presentación de cada minijuego (modal sobre el mismo escenario)

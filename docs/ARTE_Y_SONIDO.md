@@ -19,6 +19,9 @@
 | Gato en tarjeta de revelación | 48×48 | idle 4 (respiración/parpadeo), reacción 4 |
 | Gato en Catdex (ícono) | 24×24 | 1 (+ silueta generada automáticamente) |
 | Huevo | 24×30 *(era 16×20)* | idle 2 (brillo), temblor 3, grieta 3 etapas, estallido 4 |
+| Grietas del huevo (`egg_crack`) | 24×30, se superpone al huevo | 2 etapas (sirven para todas las rarezas) |
+| Gato por dibujar (`cat_unknown`) | 48×48, blanco con sombras grises (se tiñe de la rareza) | idle 2 |
+| Barra de progreso (`ui_bar` + `ui_bar_fill`) | marco 128×12, relleno 122×6 recortado al progreso | relleno: rayas que corren, 4 |
 | Ficha Dorada | 16×16 | giro 8 |
 | Íconos de mejoras | 16×16 | 1 |
 | Monedas/partículas | 4×4 a 8×8 | 2–4 |
@@ -191,3 +194,12 @@ Esto es lo que funcionó y hay que mantener en todo el arte que venga:
 - Paneles con marco dorado biselado y remaches (9-slice de 18×18), interior `night_2`.
 - Texto siempre con `gc_small`, teñido con un color de la paleta y sombra de 1 px en `ink`.
 - Nada de transparencias parciales: para oscurecer se usa tramado (1 de cada 2 píxeles).
+
+## 9. Borradores del Hito 2 (a reemplazar en el Hito 4)
+- **Huevos de las 7 rarezas**: misma forma; el cascarón toma el color de su rareza y el adorno crece con
+  ella (manchas → zigzag → diamante → rubí → corazón y franjas de oro → franja de arcoíris que corre
+  sobre un cielo estrellado). Los de Poco común, Especial, Épico, Mítico y Cósmico son borradores.
+- **Gato por dibujar**: los 21 gatos sin sprite salen en la tarjeta como una silueta con "?" teñida del
+  color de su rareza. Al dibujar un gato, su archivo de datos (`src/data/cats/<id>.ts`) pasa a tener `sprite`.
+- **Barra de progreso**: rosa neón con rayas diagonales que avanzan, dentro de un marco dorado; contrasta
+  con el fieltro verde y el oro del escenario.

@@ -24,6 +24,7 @@ export const FONT_SMALL = {
 
 export const BACKGROUNDS = {
   casino: { key: 'bg_casino', image: 'bg_casino.png' },
+  casinoTop: { key: 'bg_casino_top', image: 'bg_casino_top.png' },
 } as const;
 
 /** Nombre de un frame dentro del atlas. */

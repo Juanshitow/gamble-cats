@@ -21,6 +21,6 @@ export class PreloadScene extends Scene {
   }
 
   create(): void {
-    this.scene.start('Test');
+    this.scene.start('Casino');
   }
 }

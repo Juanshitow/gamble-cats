@@ -17,9 +17,6 @@ import {
 } from './dsl.ts';
 import { PROGRESS_BAR, PROGRESS_FILL } from '../backgrounds/casinoLayout.ts';
 
-/** Tamaño de las esquinas del 9-slice (ARTE_Y_SONIDO.md §2). */
-export const PANEL_CORNER = 6;
-
 // Marco dorado biselado (luz arriba-izquierda) con remaches en las esquinas y fondo night_2.
 const panel = art`
   ..kkkkkkkkkkkkkk..

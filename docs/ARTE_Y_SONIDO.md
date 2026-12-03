@@ -155,3 +155,39 @@ Opción A (por defecto para arrancar): loop chiptune lounge/jazz generado por c�
 (bajo caminante + acordes de 7ª + batería suave), intensidad que sube con Frenesí/Hora Feliz.
 Opción B (más adelante): música licenciada o encargada; documentar la licencia en `public/assets/music/LICENSE`.
 La música nunca debe tapar los SFX; arranca después del primer click (política de autoplay del navegador).
+
+## 8. Estilo aprobado: lo aprendido en el Hito 1
+El dueño aprobó el estilo el 2026-12-02 ("este es el estilo"). Capturas en `docs/capturas/hito-1-*.png`.
+Esto es lo que funcionó y hay que mantener en todo el arte que venga:
+
+**Composición**
+- **Mamá es la protagonista**: 96×96, al centro, bajo el foco de luz. Lo que compita con ella por
+  espacio (tienda, Catdex, renacer, mesas) va en **botones de borde que despliegan cajones**, nunca en
+  paneles fijos. Las ventanas emergentes (tarjeta de revelación) oscurecen el fondo con el tramado `ui_dim`.
+- **Vista frontal** elegida. La vista cenital (`art/backgrounds/casinoTop.ts`, layout `TOP`) queda guardada
+  por si la cantidad de huevos no cabe más adelante.
+- Todo se dibuja **a su tamaño real** (nada de agrandar sprites ×1,5). Excepción aceptada: el gato de la
+  tarjeta de revelación se muestra a 2× como "zoom" de premio.
+
+**Gatos**
+- Chibi: cabeza ≈ 55–60% del alto, forma de "mochi" (superelipse más plana abajo, mejillas anchas).
+- Ojos grandes oscuros: brillo blanco grande arriba-izquierda, brillo chico abajo-derecha y un reflejo
+  violeta (`night_3`) abajo. **Iris de color = aro alrededor de una pupila grande y centrada**; una pupila
+  pegada a un lado se lee como la letra "n".
+- Pelaje claro sombreado hacia el violeta (`rare_common` → `grey_2`): encaja con la luz nocturna del
+  casino. Borde superior con un píxel de luz en las manchas de color.
+- Cada gato tiene una idea que se lee desde la silueta (rebanada de pan, visera, corona) y un accesorio
+  de casino. Mamá es calicó con moño de terciopelo y medalla con huellita.
+- Respirar = bajar la cabeza 1 px; parpadeo de ~140 ms una vez cada ~3 s; click = ojos felices (^ ^).
+
+**Cómo dibujar (flujo que dio buen resultado)**
+1. Silueta con formas (`blobStarts`/`ellipse`/`polygon`/`stroke`), dibujando solo la mitad (`symmetric`).
+2. Manchas con `recolorMask` (nunca pintan fuera), sombras con `shade` (luz arriba-izquierda).
+3. Detalles a mano como texto (ojos, nariz, boca), `outline` al final.
+4. Antes de generar, imprimir el frame como texto en la terminal para revisar la forma; después,
+   ampliar el PNG del atlas a 5–8× y mirarlo.
+
+**Interfaz y texto**
+- Paneles con marco dorado biselado y remaches (9-slice de 18×18), interior `night_2`.
+- Texto siempre con `gc_small`, teñido con un color de la paleta y sombra de 1 px en `ink`.
+- Nada de transparencias parciales: para oscurecer se usa tramado (1 de cada 2 píxeles).

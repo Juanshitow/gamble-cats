@@ -30,7 +30,9 @@ Marca las casillas a medida que avances (Claude Code las actualiza).
 - [x] Primeros borradores: Mamá (idle + click), huevo común, huevo legendario, 3 gatos (Michi Pan, Crupier, Rey del Póker), una moneda.
       *(Extra: cojín de Mamá, íconos del Catdex con silueta, panel dorado 9-slice.)*
 - [x] Fondo del casino v1 (puede ser simple). *(Con luces de tragamonedas animadas.)*
-- [ ] **Parar y mostrar capturas al dueño.** Iterar hasta que apruebe el estilo. Anotar en ARTE_Y_SONIDO.md lo aprendido.
+- [x] **Parar y mostrar capturas al dueño.** Iterar hasta que apruebe el estilo. Anotar en ARTE_Y_SONIDO.md lo aprendido.
+      *(Aprobado el 2026-12-02 tras una iteración: Mamá 96×96, huevos 24×30, menús desplegables en vez de
+      paneles fijos, vista frontal elegida y cenital guardada. Ver ARTE_Y_SONIDO.md §8.)*
 **Terminado cuando:** el dueño dice "este es el estilo".
 
 ## Hito 2 — Bucle principal  `v0.2.0`

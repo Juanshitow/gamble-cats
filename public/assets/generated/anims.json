@@ -357,6 +357,22 @@
       "repeat": -1
     },
     {
+      "key": "egg_crack/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_crack/default/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_crack/default/1"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "egg_shadow/default",
       "type": "frame",
       "frames": [

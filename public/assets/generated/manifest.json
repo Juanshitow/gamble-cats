@@ -503,6 +503,33 @@
       "silhouette": null
     },
     {
+      "id": "egg_crack",
+      "group": "efectos",
+      "size": [
+        24,
+        30
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "egg_crack/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "egg_crack/default/0",
+              "ms": 1000
+            },
+            {
+              "name": "egg_crack/default/1",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "egg_shadow",
       "group": "efectos",
       "size": [

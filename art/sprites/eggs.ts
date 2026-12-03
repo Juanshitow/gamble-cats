@@ -321,6 +321,50 @@ export const eggCosmic = defineSprite({
   },
 });
 
+// ---- Grietas: se superponen al huevo en cada toque que no lo abre ----------------------------
+// Sirven para cualquier rareza (todos los huevos tienen la misma forma).
+const CRACK_1: readonly [number, number][] = [
+  [13, 5],
+  [12, 6],
+  [12, 7],
+  [13, 8],
+  [14, 9],
+  [13, 10],
+  [12, 11],
+  [12, 12],
+];
+const CRACK_2: readonly [number, number][] = [
+  ...CRACK_1,
+  [11, 13],
+  [10, 13],
+  [9, 14],
+  [8, 15],
+  [8, 16],
+  [15, 10],
+  [16, 10],
+  [17, 11],
+  [17, 12],
+  [12, 13],
+  [13, 14],
+  [13, 15],
+  [12, 16],
+];
+
+function crackRows(points: readonly [number, number][]): Rows {
+  const grid = Array.from({ length: H }, () => Array.from({ length: W }, () => '.'));
+  for (const [x, y] of points) (grid[y] as string[])[x] = 'k';
+  return grid.map((row) => row.join(''));
+}
+
+export const eggCrack = defineSprite({
+  id: 'egg_crack',
+  group: 'efectos',
+  size: [W, H],
+  animations: {
+    default: { fps: 1, loop: false, frames: [crackRows(CRACK_1), crackRows(CRACK_2)] },
+  },
+});
+
 // ---- Sombra tramada bajo los huevos (1 de cada 2 píxeles: deja ver el fieltro) ---------------
 const shadowRows = ellipse(22, 6, 11, 3, 10.5, 2.6, 'k').map((row, y) =>
   [...row].map((ch, x) => ((x + y) % 2 === 0 ? ch : '.')).join(''),
@@ -342,5 +386,6 @@ export const EGG_SPRITES = [
   eggLegendary,
   eggMythic,
   eggCosmic,
+  eggCrack,
   eggShadow,
 ];

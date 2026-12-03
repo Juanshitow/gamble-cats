@@ -1,0 +1,317 @@
+/**
+ * Guardado (regla de arquitectura #7: el guardado nunca debe perderse).
+ *
+ * - Formato: JSON con `game`, `version`, `savedAt` y el estado (el dinero `Decimal` va como texto).
+ * - `version` + migraciones: un guardado viejo se convierte paso a paso a la versión actual.
+ * - Al guardar, el guardado anterior (si es válido) pasa a ser el respaldo.
+ * - Al cargar, si el principal está corrupto se usa el respaldo y se avisa; el texto corrupto se
+ *   conserva aparte para poder recuperarlo a mano.
+ * - Exportar/importar: el mismo JSON en base64, para copiar y pegar como texto.
+ */
+import Decimal from 'break_eternity.js';
+import { catsOfRarity, getCat } from '../data/cats';
+import { getRarity, isRarityId } from '../data/rarities';
+import { isVariantId } from '../data/variants';
+import {
+  LANGS,
+  type CatdexEntry,
+  type Egg,
+  type GameState,
+  type Lang,
+  type Notation,
+} from './state';
+
+export const SAVE_VERSION = 1;
+export const SAVE_GAME_ID = 'gamble-cats';
+
+export const SAVE_KEY = 'gamble-cats/save';
+export const BACKUP_KEY = 'gamble-cats/save-backup';
+/** Último guardado que no se pudo leer (no se borra nunca solo: se puede recuperar a mano). */
+export const CORRUPT_KEY = 'gamble-cats/save-corrupt';
+
+type Json = Record<string, unknown>;
+
+/** Convierte el estado de la versión `n` (la clave) a la versión `n + 1`. */
+export type Migration = (state: Json) => Json;
+
+/**
+ * Migraciones registradas. Cuando cambie la forma del estado: subir SAVE_VERSION y añadir aquí
+ * `[versiónVieja]: (s) => ({ ...s, campoNuevo: valorPorDefecto })`, con su test.
+ */
+export const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+
+export type SaveErrorCode =
+  'notJson' | 'notOurs' | 'futureVersion' | 'noMigration' | 'invalid' | 'badCode';
+
+export class SaveError extends Error {
+  readonly code: SaveErrorCode;
+  constructor(code: SaveErrorCode, message: string) {
+    super(message);
+    this.code = code;
+    this.name = 'SaveError';
+  }
+}
+
+// ---- Serializar ------------------------------------------------------------------------------
+
+function stateToJson(state: GameState): Json {
+  return {
+    ...state,
+    money: state.money.toString(),
+    eggs: state.eggs.map((e) => ({ ...e })),
+    stats: { ...state.stats, moneyEarned: state.stats.moneyEarned.toString() },
+  };
+}
+
+export function serializeState(state: GameState, now: number): string {
+  return JSON.stringify({
+    game: SAVE_GAME_ID,
+    version: SAVE_VERSION,
+    savedAt: now,
+    state: stateToJson(state),
+  });
+}
+
+// ---- Migrar ----------------------------------------------------------------------------------
+
+export function migrate(
+  state: Json,
+  fromVersion: number,
+  toVersion: number = SAVE_VERSION,
+  migrations: Readonly<Record<number, Migration>> = MIGRATIONS,
+): Json {
+  let s = state;
+  for (let v = fromVersion; v < toVersion; v++) {
+    const step = migrations[v];
+    if (!step) throw new SaveError('noMigration', `Falta la migración ${v} → ${v + 1}`);
+    s = step(s);
+  }
+  return s;
+}
+
+// ---- Validar ---------------------------------------------------------------------------------
+
+function fail(path: string, why: string): never {
+  throw new SaveError('invalid', `Guardado inválido en "${path}": ${why}`);
+}
+
+function isObject(v: unknown): v is Json {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function obj(v: unknown, path: string): Json {
+  if (!isObject(v)) fail(path, 'no es un objeto');
+  return v;
+}
+
+function int(v: unknown, path: string, min = 0): number {
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < min)
+    fail(path, `entero ≥ ${min} esperado`);
+  return v;
+}
+
+function num(v: unknown, path: string, min = 0): number {
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < min)
+    fail(path, `número ≥ ${min} esperado`);
+  return v;
+}
+
+function bool(v: unknown, path: string): boolean {
+  if (typeof v !== 'boolean') fail(path, 'booleano esperado');
+  return v;
+}
+
+/**
+ * Formas en que break_eternity escribe un número: `123`, `1.5e300`, `ee20`, `(e^5)1.2`.
+ * Se valida antes de convertir porque `new Decimal('hola')` no falla: devuelve 0.
+ */
+const DECIMAL_TEXT = /^-?(\(e\^\d+\))?e*\d+(\.\d+)?(e[+-]?\d+(\.\d+)?)?$/;
+
+function money(v: unknown, path: string): Decimal {
+  const valid = typeof v === 'number' || (typeof v === 'string' && DECIMAL_TEXT.test(v));
+  if (!valid) fail(path, `cantidad inválida (${String(v)})`);
+  const d = new Decimal(v);
+  if (d.isNan() || !d.isFinite() || d.sign < 0) fail(path, `cantidad inválida (${String(v)})`);
+  return d;
+}
+
+function parseEgg(v: unknown, path: string): Egg | null {
+  const e = obj(v, path);
+  // Una rareza o variante desconocida invalida solo ese huevo, no toda la partida.
+  if (!isRarityId(e.rarity) || !isVariantId(e.variant)) return null;
+  const taps = getRarity(e.rarity).taps;
+  let catId = typeof e.catId === 'string' ? e.catId : '';
+  // Si el gato ya no existe (se quitó del juego), el huevo trae otro de la misma rareza.
+  if (getCat(catId)?.rarity !== e.rarity) catId = catsOfRarity(e.rarity)[0]?.id ?? '';
+  if (!catId) return null;
+  return {
+    id: int(e.id, `${path}.id`, 1),
+    rarity: e.rarity,
+    variant: e.variant,
+    catId,
+    tapsLeft: Math.min(taps, int(e.tapsLeft, `${path}.tapsLeft`, 1)),
+  };
+}
+
+/** Valida un estado leído de JSON (ya migrado a la versión actual) y lo convierte en GameState. */
+export function parseState(raw: unknown): GameState {
+  const s = obj(raw, 'state');
+
+  const eggsRaw = s.eggs;
+  if (!Array.isArray(eggsRaw)) fail('state.eggs', 'lista esperada');
+  const eggs = eggsRaw
+    .map((e, i) => parseEgg(e, `state.eggs[${i}]`))
+    .filter((e): e is Egg => e !== null);
+  const maxEggId = eggs.reduce((m, e) => Math.max(m, e.id), 0);
+
+  const cats: Record<string, number> = {};
+  for (const [id, count] of Object.entries(obj(s.cats, 'state.cats'))) {
+    const n = int(count, `state.cats.${id}`);
+    if (getCat(id) && n > 0) cats[id] = n;
+  }
+
+  const catdex: Record<string, CatdexEntry> = {};
+  for (const [id, entry] of Object.entries(obj(s.catdex, 'state.catdex'))) {
+    const e = obj(entry, `state.catdex.${id}`);
+    if (!getCat(id)) continue;
+    catdex[id] = {
+      seenGolden: bool(e.seenGolden, `state.catdex.${id}.seenGolden`),
+      seenHolo: bool(e.seenHolo, `state.catdex.${id}.seenHolo`),
+    };
+  }
+
+  const stats = obj(s.stats, 'state.stats');
+  const settings = obj(s.settings, 'state.settings');
+  const lang: Lang = LANGS.includes(settings.lang as Lang) ? (settings.lang as Lang) : 'es';
+  const notation: Notation = settings.notation === 'scientific' ? 'scientific' : 'short';
+
+  return {
+    money: money(s.money, 'state.money'),
+    barProgress: num(s.barProgress, 'state.barProgress'),
+    eggs,
+    nextEggId: Math.max(int(s.nextEggId, 'state.nextEggId', 1), maxEggId + 1),
+    momLevel: int(s.momLevel, 'state.momLevel'),
+    momXp: num(s.momXp, 'state.momXp'),
+    cats,
+    catdex,
+    stats: {
+      momClicks: int(stats.momClicks, 'state.stats.momClicks'),
+      eggsDropped: int(stats.eggsDropped, 'state.stats.eggsDropped'),
+      eggsOpened: int(stats.eggsOpened, 'state.stats.eggsOpened'),
+      moneyEarned: money(stats.moneyEarned, 'state.stats.moneyEarned'),
+    },
+    settings: { lang, notation },
+  };
+}
+
+export function deserializeState(
+  text: string,
+  migrations: Readonly<Record<number, Migration>> = MIGRATIONS,
+  currentVersion: number = SAVE_VERSION,
+): GameState {
+  let file: unknown;
+  try {
+    file = JSON.parse(text);
+  } catch {
+    throw new SaveError('notJson', 'El guardado no es JSON válido');
+  }
+  if (!isObject(file) || file.game !== SAVE_GAME_ID) {
+    throw new SaveError('notOurs', 'No es un guardado de Gamble Cats');
+  }
+  const version = file.version;
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
+    throw new SaveError('invalid', 'El guardado no tiene versión');
+  }
+  if (version > currentVersion) {
+    throw new SaveError('futureVersion', `Guardado de una versión más nueva (${version})`);
+  }
+  return parseState(migrate(obj(file.state, 'state'), version, currentVersion, migrations));
+}
+
+// ---- Exportar / importar ---------------------------------------------------------------------
+
+function toBase64(text: string): string {
+  let binary = '';
+  for (const byte of new TextEncoder().encode(text)) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+function fromBase64(code: string): string {
+  try {
+    const binary = atob(code.replace(/\s+/g, ''));
+    const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    throw new SaveError('badCode', 'El código de guardado no es válido');
+  }
+}
+
+/** Texto para copiar y pegar (base64 del guardado). */
+export function exportSave(state: GameState, now: number): string {
+  return toBase64(serializeState(state, now));
+}
+
+/** Lee un texto exportado. Lanza SaveError si no es un guardado válido. */
+export function importSave(code: string): GameState {
+  return deserializeState(fromBase64(code.trim()));
+}
+
+// ---- Guardar y cargar en el almacenamiento (localStorage) -------------------------------------
+
+/** Lo mínimo de `localStorage` que se usa (en los tests, un Map). */
+export interface SaveStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
+function isReadable(text: string): boolean {
+  try {
+    deserializeState(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Guarda la partida. El guardado anterior pasa a ser el respaldo (solo si se puede leer). */
+export function writeSave(storage: SaveStorage, state: GameState, now: number): void {
+  const previous = storage.getItem(SAVE_KEY);
+  if (previous !== null && isReadable(previous)) storage.setItem(BACKUP_KEY, previous);
+  storage.setItem(SAVE_KEY, serializeState(state, now));
+}
+
+export type LoadSource = 'main' | 'backup' | 'new';
+/** `mainCorrupt`: se cargó el respaldo. `allCorrupt`: ni el respaldo sirvió; partida nueva. */
+export type LoadProblem = 'mainCorrupt' | 'allCorrupt' | null;
+
+export interface LoadResult {
+  state: GameState;
+  source: LoadSource;
+  problem: LoadProblem;
+}
+
+export function readSave(storage: SaveStorage, newState: () => GameState): LoadResult {
+  const main = storage.getItem(SAVE_KEY);
+  const backup = storage.getItem(BACKUP_KEY);
+  if (main !== null) {
+    try {
+      return { state: deserializeState(main), source: 'main', problem: null };
+    } catch {
+      storage.setItem(CORRUPT_KEY, main);
+    }
+  }
+  const mainCorrupt = main !== null;
+  if (backup !== null) {
+    try {
+      return {
+        state: deserializeState(backup),
+        source: 'backup',
+        problem: mainCorrupt ? 'mainCorrupt' : null,
+      };
+    } catch {
+      if (!mainCorrupt) storage.setItem(CORRUPT_KEY, backup);
+      return { state: newState(), source: 'new', problem: 'allCorrupt' };
+    }
+  }
+  return { state: newState(), source: 'new', problem: mainCorrupt ? 'allCorrupt' : null };
+}

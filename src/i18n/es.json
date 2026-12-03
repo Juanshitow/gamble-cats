@@ -1,0 +1,145 @@
+{
+  "lang": {
+    "es": "ES",
+    "en": "EN"
+  },
+  "hud": {
+    "momLevel": "Mamá Nv. {level}"
+  },
+  "bar": {
+    "full": "¡Abre tus huevos!"
+  },
+  "hint": {
+    "clickMom": "¡Haz click en Mamá!",
+    "openEgg": "¡Abre el huevo!"
+  },
+  "rarity": {
+    "common": "Común",
+    "uncommon": "Poco común",
+    "special": "Especial",
+    "epic": "Épico",
+    "legendary": "Legendario",
+    "mythic": "Mítico",
+    "cosmic": "Cósmico"
+  },
+  "rarityShout": {
+    "common": "Común",
+    "uncommon": "Poco común",
+    "special": "¡Especial!",
+    "epic": "¡ÉPICO!",
+    "legendary": "¡LEGENDARIO!",
+    "mythic": "¡MÍTICO!",
+    "cosmic": "¡CÓSMICO!"
+  },
+  "variant": {
+    "golden": "¡Dorado! ×{mult}",
+    "holo": "¡Holográfico! ×{mult}"
+  },
+  "reveal": {
+    "new": "¡NUEVO!",
+    "close": "click para cerrar"
+  },
+  "save": {
+    "backupLoaded": "El guardado estaba dañado: se cargó la copia de respaldo.",
+    "allCorrupt": "No se pudo leer el guardado: empieza una partida nueva.",
+    "writeFailed": "No se pudo guardar la partida (¿almacenamiento lleno?)."
+  },
+  "cats": {
+    "michi_pan": {
+      "name": "Michi Pan",
+      "desc": "Horneado a la perfección. No apto para tostadora."
+    },
+    "bolita": {
+      "name": "Bolita",
+      "desc": "Rueda más de lo que camina."
+    },
+    "siestas": {
+      "name": "Siestas",
+      "desc": "Ha dormido 20 horas hoy. Récord personal."
+    },
+    "calcetines": {
+      "name": "Calcetines",
+      "desc": "Nunca pierde un calcetín. Los tiene puestos."
+    },
+    "fichita": {
+      "name": "Fichita",
+      "desc": "No la suelta. Es su ficha favorita."
+    },
+    "dadito": {
+      "name": "Dadito",
+      "desc": "Hoy le salió un 6. Mañana, quién sabe."
+    },
+    "bigotes": {
+      "name": "Don Bigotes",
+      "desc": "Su bigote tiene su propio seguro."
+    },
+    "ovillo": {
+      "name": "Ovillo",
+      "desc": "Iba a tejer una bufanda. Ahora ES la bufanda."
+    },
+    "crupier": {
+      "name": "Crupier",
+      "desc": "Reparte cartas y ronroneos."
+    },
+    "trebol": {
+      "name": "Trébol",
+      "desc": "La suerte le crece en la cabeza. Literalmente."
+    },
+    "maneki": {
+      "name": "Maneki",
+      "desc": "Saluda tan rápido que genera viento."
+    },
+    "herradura": {
+      "name": "Herradura",
+      "desc": "Nadie sabe de dónde la sacó. Ni el caballo."
+    },
+    "as_de_gatos": {
+      "name": "As de Gatos",
+      "desc": "Siempre gana la mano. Tiene cuatro."
+    },
+    "tragamonedas": {
+      "name": "Tragamonedas",
+      "desc": "Tira de su cola para jugar."
+    },
+    "magnate": {
+      "name": "El Magnate",
+      "desc": "Compró el casino. Dos veces."
+    },
+    "dj_miau": {
+      "name": "DJ Miau",
+      "desc": "Pone la música del casino a las 3 a.m."
+    },
+    "rey_poker": {
+      "name": "Rey del Póker",
+      "desc": "Nunca ha perdido. Nadie se atreve a ganarle."
+    },
+    "ruleta": {
+      "name": "Gata Ruleta",
+      "desc": "Si la acaricias, gira."
+    },
+    "jackpot": {
+      "name": "Jackpot",
+      "desc": "Donde pisa, suena una campanita."
+    },
+    "schrodinger": {
+      "name": "Gato de Schrödinger",
+      "desc": "Está y no está en tu colección."
+    },
+    "fenix": {
+      "name": "Fénix Gatuno",
+      "desc": "Renace cada vez que tú renaces."
+    },
+    "luna": {
+      "name": "Michi Lunar",
+      "desc": "Solo sale en noches de jackpot."
+    },
+    "infinito": {
+      "name": "El Gato Infinito",
+      "desc": "Contiene todos los gatos. Incluso a ti."
+    },
+    "big_bang": {
+      "name": "Big Miau",
+      "desc": "Así empezó todo. Con un miau."
+    }
+  }
+}

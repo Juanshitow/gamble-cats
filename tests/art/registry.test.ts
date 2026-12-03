@@ -25,9 +25,9 @@ describe('arte registrado', () => {
         expect(s.size, s.id).toEqual([24, 24]);
         expect(s.silhouette, s.id).toBe(true);
       }
-      if (s.group === 'huevos') expect(s.size, s.id).toEqual([16, 20]);
+      if (s.group === 'huevos') expect(s.size, s.id).toEqual([24, 30]);
     }
-    expect(ALL_SPRITES.find((s) => s.id === 'mom')?.size).toEqual([64, 64]);
+    expect(ALL_SPRITES.find((s) => s.id === 'mom')?.size).toEqual([96, 96]);
   });
 
   it('cada gato tiene su ícono del Catdex', () => {

@@ -9,7 +9,7 @@ import type { SpriteDef } from './sprites/dsl.ts';
 import { EGG_SPRITES } from './sprites/eggs.ts';
 import { ITEM_SPRITES } from './sprites/items.ts';
 import { MOM_SPRITES } from './sprites/mom.ts';
-import { CAT_ICON_SPRITES, CAT_SPRITES } from './sprites/cats/index.ts';
+import { CAT_ICON_SPRITES, CAT_PLACEHOLDER, CAT_SPRITES } from './sprites/cats/index.ts';
 import { UI_SPRITES } from './sprites/ui.ts';
 import { BACKGROUND_SPRITES } from './sprites/background.ts';
 import { casinoBackground } from './backgrounds/casino.ts';
@@ -19,6 +19,7 @@ export const ALL_SPRITES: readonly SpriteDef[] = [
   ...MOM_SPRITES,
   ...CAT_SPRITES,
   ...CAT_ICON_SPRITES,
+  CAT_PLACEHOLDER,
   ...EGG_SPRITES,
   ...ITEM_SPRITES,
   ...UI_SPRITES,

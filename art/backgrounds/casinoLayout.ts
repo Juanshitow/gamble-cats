@@ -37,6 +37,16 @@ export interface StageLayout {
   eggSpots: readonly Point[];
 }
 
+/**
+ * Barra de progreso de Mamá: marco de w×h; el relleno va adentro, a `inset` px de cada borde.
+ * `x`/`y` = esquina superior izquierda en la vista frontal (centrada bajo el cojín).
+ */
+export const PROGRESS_BAR = { w: 128, h: 12, inset: 3, x: STAGE_X - 64, y: 266 } as const;
+export const PROGRESS_FILL = {
+  w: PROGRESS_BAR.w - 2 * PROGRESS_BAR.inset,
+  h: PROGRESS_BAR.h - 2 * PROGRESS_BAR.inset,
+} as const;
+
 // ---- Vista frontal (por defecto) -------------------------------------------------------------
 
 /** Baranda dorada de la mesa: de aquí hacia abajo es fieltro. */

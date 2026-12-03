@@ -141,6 +141,7 @@ const accented = {
   ó: withMark(lower.o, ACUTE_LOW),
   ú: withMark(lower.u, ACUTE_LOW),
   ü: withMark(lower.u, DIAERESIS_LOW),
+  ö: withMark(lower.o, DIAERESIS_LOW),
   ñ: withMark(lower.n, TILDE_LOW),
   Á: withMark(upper.A, ACUTE_UP),
   É: withMark(upper.E, ACUTE_UP),
@@ -148,6 +149,7 @@ const accented = {
   Ó: withMark(upper.O, ACUTE_UP),
   Ú: withMark(upper.U, ACUTE_UP),
   Ü: withMark(upper.U, DIAERESIS_UP),
+  Ö: withMark(upper.O, DIAERESIS_UP),
   Ñ: withMark(upper.N, TILDE_UP),
 };
 

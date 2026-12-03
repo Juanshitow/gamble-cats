@@ -263,6 +263,33 @@
       "silhouette": "cat_rey_poker_icon/silhouette"
     },
     {
+      "id": "cat_unknown",
+      "group": "marcadores",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_unknown/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_unknown/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_unknown/idle/1",
+              "ms": 600
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "egg_common",
       "group": "huevos",
       "size": [
@@ -290,6 +317,87 @@
       "silhouette": null
     },
     {
+      "id": "egg_uncommon",
+      "group": "huevos",
+      "size": [
+        24,
+        30
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "egg_uncommon/idle",
+          "fps": 2,
+          "loop": true,
+          "frames": [
+            {
+              "name": "egg_uncommon/idle/0",
+              "ms": 1300
+            },
+            {
+              "name": "egg_uncommon/idle/1",
+              "ms": 250
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_special",
+      "group": "huevos",
+      "size": [
+        24,
+        30
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "egg_special/idle",
+          "fps": 3,
+          "loop": true,
+          "frames": [
+            {
+              "name": "egg_special/idle/0",
+              "ms": 900
+            },
+            {
+              "name": "egg_special/idle/1",
+              "ms": 220
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_epic",
+      "group": "huevos",
+      "size": [
+        24,
+        30
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "egg_epic/idle",
+          "fps": 3,
+          "loop": true,
+          "frames": [
+            {
+              "name": "egg_epic/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "egg_epic/idle/1",
+              "ms": 220
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "egg_legendary",
       "group": "huevos",
       "size": [
@@ -310,6 +418,84 @@
             {
               "name": "egg_legendary/idle/1",
               "ms": 220
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_mythic",
+      "group": "huevos",
+      "size": [
+        24,
+        30
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "egg_mythic/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "egg_mythic/idle/0",
+              "ms": 600
+            },
+            {
+              "name": "egg_mythic/idle/1",
+              "ms": 180
+            },
+            {
+              "name": "egg_mythic/idle/2",
+              "ms": 300
+            },
+            {
+              "name": "egg_mythic/idle/3",
+              "ms": 180
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_cosmic",
+      "group": "huevos",
+      "size": [
+        24,
+        30
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "egg_cosmic/idle",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "egg_cosmic/idle/0",
+              "ms": 167
+            },
+            {
+              "name": "egg_cosmic/idle/1",
+              "ms": 167
+            },
+            {
+              "name": "egg_cosmic/idle/2",
+              "ms": 167
+            },
+            {
+              "name": "egg_cosmic/idle/3",
+              "ms": 167
+            },
+            {
+              "name": "egg_cosmic/idle/4",
+              "ms": 167
+            },
+            {
+              "name": "egg_cosmic/idle/5",
+              "ms": 167
             }
           ]
         }
@@ -483,6 +669,64 @@
             {
               "name": "ui_dim/default/0",
               "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "ui_bar",
+      "group": "interfaz",
+      "size": [
+        128,
+        12
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "ui_bar/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "ui_bar/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "ui_bar_fill",
+      "group": "interfaz",
+      "size": [
+        122,
+        6
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "ui_bar_fill/default",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "ui_bar_fill/default/0",
+              "ms": 125
+            },
+            {
+              "name": "ui_bar_fill/default/1",
+              "ms": 125
+            },
+            {
+              "name": "ui_bar_fill/default/2",
+              "ms": 125
+            },
+            {
+              "name": "ui_bar_fill/default/3",
+              "ms": 125
             }
           ]
         }

@@ -3,7 +3,18 @@
  * se dibujan tal cual, los bordes se estiran en una dirección y el centro en ambas. Así un mismo
  * dibujo de 18×18 sirve para paneles de cualquier tamaño sin deformar las esquinas.
  */
-import { art, defineSprite } from './dsl.ts';
+import {
+  art,
+  defineSprite,
+  ellipse,
+  outline,
+  overlay,
+  place,
+  polygon,
+  recolor,
+  shade,
+  type Rows,
+} from './dsl.ts';
 
 /** Tamaño de las esquinas del 9-slice (ARTE_Y_SONIDO.md §2). */
 export const PANEL_CORNER = 6;
@@ -37,4 +48,112 @@ export const uiPanel = defineSprite({
   animations: { default: { fps: 1, loop: false, frames: [panel] } },
 });
 
-export const UI_SPRITES = [uiPanel];
+// ---- Íconos de los botones del borde (16×16) ------------------------------------------------
+
+/** Tienda: saco de monedas con el signo $. */
+const shopIcon = (() => {
+  let s = overlay(
+    ellipse(16, 16, 8, 10.5, 6.2, 4.6, 'o'),
+    polygon(
+      16,
+      16,
+      [
+        [4.5, 1.5],
+        [11.5, 1.5],
+        [9.5, 6.5],
+        [6.5, 6.5],
+      ],
+      'o',
+    ),
+  );
+  s = recolor(s, { o: 'y' }, { x: 0, y: 5, w: 16, h: 1 });
+  s = shade(s, { side: 'right', depth: 2, from: 'o', to: 'O' });
+  s = shade(s, { side: 'bottom', depth: 1, from: 'o', to: 'O' });
+  s = overlay(
+    s,
+    art`
+      .y.
+      yyy
+      y..
+      yyy
+      ..y
+      yyy
+      .y.
+    `,
+    6,
+    7,
+  );
+  return outline(s);
+})();
+
+/** Catdex: libro de terciopelo con una huellita dorada en la tapa. */
+const catdexIcon = outline(
+  place(
+    art`
+      Rtttttttt...
+      RrrrrrrrrC..
+      RrrrrrrrrCq.
+      RrryryryrCq.
+      RrrrrrrrrCq.
+      RrrryyyrrCq.
+      RrryyyyyrCq.
+      RrrryyyrrCq.
+      RrrrrrrrrCq.
+      RrrrrrrrrCq.
+      RRRRRRRRRCq.
+      .CCCCCCCCCq.
+      ..qqqqqqqqq.
+    `,
+    16,
+    16,
+    2,
+    1,
+  ),
+);
+
+/** Cerrar: botón rojo con una X crema. */
+const closeIcon = (() => {
+  let c = ellipse(12, 12, 6, 6, 5, 5, 'r');
+  c = shade(c, { side: 'right', depth: 1, from: 'r', to: 'R' });
+  c = shade(c, { side: 'bottom', depth: 1, from: 'r', to: 'R' });
+  c = shade(c, { side: 'top', depth: 1, from: 'r', to: 't' });
+  c = overlay(
+    c,
+    art`
+      C...C
+      .C.C.
+      ..C..
+      .C.C.
+      C...C
+    `,
+    3,
+    3,
+  );
+  return outline(c);
+})();
+
+const icon = (id: string, size: number, rows: Rows) =>
+  defineSprite({
+    id,
+    group: 'interfaz',
+    size: [size, size],
+    animations: { default: { fps: 1, loop: false, frames: [rows] } },
+  });
+
+export const iconShop = icon('icon_shop', 16, shopIcon);
+export const iconCatdex = icon('icon_catdex', 16, catdexIcon);
+export const iconClose = icon('icon_close', 12, closeIcon);
+
+/**
+ * Tramado para oscurecer la pantalla detrás de un menú o una tarjeta: 1 de cada 2 píxeles en
+ * tinta (sin semitransparencias, así no aparecen colores fuera de la paleta). Se repite en mosaico.
+ */
+export const uiDim = defineSprite({
+  id: 'ui_dim',
+  group: 'interfaz',
+  size: [2, 2],
+  allowOrphans: true,
+  animations: { default: { fps: 1, loop: false, frames: [['k.', '.k']] } },
+});
+
+export const UI_SPRITES = [uiPanel, iconShop, iconCatdex, iconClose, uiDim];

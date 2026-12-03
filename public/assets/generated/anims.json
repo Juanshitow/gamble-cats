@@ -225,6 +225,18 @@
       "repeat": -1
     },
     {
+      "key": "egg_shadow/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_shadow/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "coin/spin",
       "type": "frame",
       "frames": [
@@ -255,6 +267,54 @@
         {
           "key": "sprites",
           "frame": "ui_panel/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "icon_shop/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "icon_shop/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "icon_catdex/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "icon_catdex/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "icon_close/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "icon_close/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "ui_dim/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "ui_dim/default/0"
         }
       ],
       "frameRate": 1,

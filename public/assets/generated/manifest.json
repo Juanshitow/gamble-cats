@@ -10,8 +10,8 @@
       "id": "mom",
       "group": "mamá",
       "size": [
-        64,
-        64
+        96,
+        96
       ],
       "animations": [
         {
@@ -65,8 +65,8 @@
       "id": "mom_cushion",
       "group": "mamá",
       "size": [
-        76,
-        21
+        116,
+        30
       ],
       "animations": [
         {
@@ -266,8 +266,8 @@
       "id": "egg_common",
       "group": "huevos",
       "size": [
-        16,
-        20
+        24,
+        30
       ],
       "animations": [
         {
@@ -293,8 +293,8 @@
       "id": "egg_legendary",
       "group": "huevos",
       "size": [
-        16,
-        20
+        24,
+        30
       ],
       "animations": [
         {
@@ -310,6 +310,29 @@
             {
               "name": "egg_legendary/idle/1",
               "ms": 220
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_shadow",
+      "group": "efectos",
+      "size": [
+        22,
+        6
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "egg_shadow/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "egg_shadow/default/0",
+              "ms": 1000
             }
           ]
         }
@@ -375,6 +398,98 @@
       "silhouette": null
     },
     {
+      "id": "icon_shop",
+      "group": "interfaz",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "icon_shop/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "icon_shop/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "icon_catdex",
+      "group": "interfaz",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "icon_catdex/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "icon_catdex/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "icon_close",
+      "group": "interfaz",
+      "size": [
+        12,
+        12
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "icon_close/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "icon_close/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "ui_dim",
+      "group": "interfaz",
+      "size": [
+        2,
+        2
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "ui_dim/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "ui_dim/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "bg_slot_lights",
       "group": "fondo",
       "size": [
@@ -406,6 +521,14 @@
     {
       "id": "bg_casino",
       "image": "bg_casino.png",
+      "size": [
+        640,
+        360
+      ]
+    },
+    {
+      "id": "bg_casino_top",
+      "image": "bg_casino_top.png",
       "size": [
         640,
         360

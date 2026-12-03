@@ -17,7 +17,7 @@ export class PreloadScene extends Scene {
     // Las animaciones se registran solas al terminar la carga (necesitan el atlas ya cargado).
     this.load.animation(ANIMS.key, ANIMS.data);
     this.load.bitmapFont(FONT_SMALL.key, FONT_SMALL.image, FONT_SMALL.data);
-    this.load.image(BACKGROUNDS.casino.key, BACKGROUNDS.casino.image);
+    for (const bg of Object.values(BACKGROUNDS)) this.load.image(bg.key, bg.image);
   }
 
   create(): void {

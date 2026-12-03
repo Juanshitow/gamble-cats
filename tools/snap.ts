@@ -91,12 +91,17 @@ async function main(): Promise<void> {
     await page1x.close();
 
     // 2× — escala entera, como se vería en una pantalla 1280×720.
-    const page = await browser.newPage({
-      viewport: { width: GAME.width * 2, height: GAME.height * 2 },
-    });
-    watchErrors(page);
-    await page.goto(url);
-    await waitForScene(page);
+    const open = async (query = ''): Promise<Page> => {
+      const p = await browser.newPage({
+        viewport: { width: GAME.width * 2, height: GAME.height * 2 },
+      });
+      watchErrors(p);
+      await p.goto(url + query);
+      await waitForScene(p);
+      return p;
+    };
+
+    const page = await open();
     await shot(page, 'game');
 
     // Interacción: 3 clicks a Mamá y captura en pleno "juice" (squash + textos flotantes).
@@ -105,7 +110,25 @@ async function main(): Promise<void> {
       await page.waitForTimeout(90);
     }
     await shot(page, 'game-click');
+
+    // Menú desplegable de la tienda.
+    await clickGamePoint(page, 'shopButton');
+    await page.waitForTimeout(350);
+    await shot(page, 'game-tienda');
     await page.close();
+
+    // Vista cenital (la alternativa): escena, Catdex abierto y tarjeta de un huevo legendario.
+    const top = await open('?vista=cenital');
+    await shot(top, 'game-cenital');
+    await clickGamePoint(top, 'catdexButton');
+    await top.waitForTimeout(350);
+    await shot(top, 'game-cenital-catdex');
+    await clickGamePoint(top, 'catdexButton');
+    await top.waitForTimeout(300);
+    await clickGamePoint(top, 'eggLegendary');
+    await top.waitForTimeout(700);
+    await shot(top, 'game-revelacion');
+    await top.close();
 
     // Galería de arte (tools/gallery.html): todos los sprites a 1×/4×/8×, página completa.
     const gallery = await browser.newPage({ viewport: { width: 1280, height: 900 } });

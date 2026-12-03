@@ -1,16 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
   art,
+  blobStarts,
   defineSprite,
+  ellipse,
   findOrphans,
   halfShape,
   mirror,
   outline,
   overlay,
+  polygon,
   recolor,
   recolorMask,
   shade,
   shift,
+  stroke,
   symmetric,
   validateSprite,
 } from '../../art/sprites/dsl';
@@ -118,5 +122,53 @@ describe('findOrphans', () => {
     }).legend;
     expect(findOrphans(['k...', '....', '..kk'], legend)).toEqual([{ x: 0, y: 0 }]);
     expect(findOrphans(['k.', '.k'], legend)).toEqual([]);
+  });
+});
+
+describe('formas', () => {
+  it('ellipse rellena un óvalo simétrico', () => {
+    const rows = ellipse(6, 4, 3, 2, 3, 2, 'c');
+    expect(rows).toHaveLength(4);
+    for (const row of rows) expect(row).toBe([...row].reverse().join(''));
+    expect(rows[1]).toBe('cccccc');
+  });
+
+  it('polygon rellena un triángulo', () => {
+    expect(
+      polygon(
+        4,
+        2,
+        [
+          [0, 0],
+          [4, 0],
+          [0, 2],
+        ],
+        'c',
+      ),
+    ).toEqual(['ccc.', 'c...']);
+  });
+
+  it('stroke traza una línea gruesa entre puntos', () => {
+    const rows = stroke(
+      5,
+      3,
+      [
+        [0.5, 1.5],
+        [4.5, 1.5],
+      ],
+      0.6,
+      'c',
+    );
+    expect(rows).toEqual(['.....', 'ccccc', '.....']);
+  });
+
+  it('blobStarts da una silueta que se angosta arriba y abajo', () => {
+    const starts = blobStarts(10, 12, 1, 10, 2, 2);
+    expect(starts[0]).toBeNull();
+    expect(starts[11]).toBeNull();
+    const mid = starts[5] ?? 99;
+    expect(starts[1]).toBeGreaterThan(mid);
+    expect(starts[10]).toBeGreaterThan(mid);
+    expect(mid).toBe(1);
   });
 });

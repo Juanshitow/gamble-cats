@@ -279,6 +279,109 @@ export function outline(rows: Rows, ch = 'k'): Rows {
   );
 }
 
+// ---------------------------------------------------------------------------------------------
+// Formas (para dibujos grandes: se rellena con formas y luego se detalla a mano)
+// ---------------------------------------------------------------------------------------------
+
+/** Elipse rellena en un lienzo w×h (centro y radios en píxeles; se prueba el centro de cada píxel). */
+export function ellipse(
+  w: number,
+  h: number,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  ch: string,
+): Rows {
+  return Array.from({ length: h }, (_, y) => {
+    let row = '';
+    for (let x = 0; x < w; x++) {
+      const nx = (x + 0.5 - cx) / rx;
+      const ny = (y + 0.5 - cy) / ry;
+      row += nx * nx + ny * ny <= 1 ? ch : TRANSPARENT;
+    }
+    return row;
+  });
+}
+
+/** Polígono relleno (regla par-impar, centro de cada píxel). Útil para orejas, coronas, picos. */
+export function polygon(
+  w: number,
+  h: number,
+  points: readonly [number, number][],
+  ch: string,
+): Rows {
+  const inside = (px: number, py: number): boolean => {
+    let hit = false;
+    for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+      const [xi, yi] = points[i] ?? [0, 0];
+      const [xj, yj] = points[j] ?? [0, 0];
+      if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) hit = !hit;
+    }
+    return hit;
+  };
+  return Array.from({ length: h }, (_, y) => {
+    let row = '';
+    for (let x = 0; x < w; x++) row += inside(x + 0.5, y + 0.5) ? ch : TRANSPARENT;
+    return row;
+  });
+}
+
+/** Trazo grueso que pasa por varios puntos (discos a lo largo de la línea). Para colas, cetros... */
+export function stroke(
+  w: number,
+  h: number,
+  points: readonly [number, number][],
+  radius: number,
+  ch: string,
+): Rows {
+  const r2 = radius * radius;
+  const near = (px: number, py: number): boolean => {
+    for (let i = 0; i < points.length - 1; i++) {
+      const [ax, ay] = points[i] ?? [0, 0];
+      const [bx, by] = points[i + 1] ?? [0, 0];
+      const dx = bx - ax;
+      const dy = by - ay;
+      const len2 = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2));
+      const ex = ax + t * dx - px;
+      const ey = ay + t * dy - py;
+      if (ex * ex + ey * ey <= r2) return true;
+    }
+    return false;
+  };
+  return Array.from({ length: h }, (_, y) => {
+    let row = '';
+    for (let x = 0; x < w; x++) row += near(x + 0.5, y + 0.5) ? ch : TRANSPARENT;
+    return row;
+  });
+}
+
+/**
+ * Bordes de una silueta tipo "mochi" (superelipse) para usar con `halfShape`: arriba y abajo
+ * pueden ser más redondos o más planos (`nTop`, `nBottom`: 2 = elipse, más alto = más cuadrado).
+ * Devuelve `rows` valores: `null` fuera de [top, bottom].
+ */
+export function blobStarts(
+  halfWidth: number,
+  rows: number,
+  top: number,
+  bottom: number,
+  nTop: number,
+  nBottom: number,
+): (number | null)[] {
+  const cy = (top + bottom + 1) / 2;
+  const b = (bottom - top + 1) / 2;
+  const a = halfWidth - 1;
+  return Array.from({ length: rows }, (_, y) => {
+    if (y < top || y > bottom) return null;
+    const v = Math.abs((y + 0.5 - cy) / b);
+    const n = y + 0.5 < cy ? nTop : nBottom;
+    const hw = a * Math.pow(Math.max(0, 1 - Math.pow(v, n)), 1 / n);
+    return Math.min(halfWidth - 1, Math.max(1, halfWidth - Math.round(hw)));
+  });
+}
+
 /**
  * Media silueta a partir de dónde empieza el relleno en cada fila (`null` = fila vacía).
  * Combinada con `symmetric` arma formas grandes (cabezas, cuerpos) sin contar puntos a mano.

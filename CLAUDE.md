@@ -43,9 +43,12 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
 - `npm run build` — build de producción en `dist/` · `npm run preview` — sirve ese build.
 - `npm run typecheck` · `npm run lint` · `npm run test` — deben pasar antes de cada commit.
   `lint` = ESLint + `prettier --check`; `npm run format` arregla el formato.
-- `npm run snap` — capturas con Playwright en `screenshots/` (1× y 2×, más clicks de prueba). Falla si hay
-  errores en consola. Las escenas publican puntos clickeables con `registerSnapPoint` (`src/debug/snapHooks.ts`).
-- `npm run art` — *(desde el Hito 1)* regenera sprites/atlas desde `art/` hacia `public/assets/generated/`.
+- `npm run snap` — capturas con Playwright en `screenshots/` (juego a 1× y 2×, clicks de prueba, menús
+  abiertos, ambas vistas del escenario y `gallery.png` con la galería completa). Falla si hay errores
+  en consola. Las escenas publican puntos clickeables con `registerSnapPoint` (`src/debug/snapHooks.ts`).
+- `npm run art` — valida el arte de `art/` y regenera atlas, animaciones, siluetas, fondos y fuentes en
+  `public/assets/generated/`. Si hay errores no escribe nada. Galería: http://localhost:8080/tools/gallery.html
+  (con `npm run dev` corriendo).
 - `npm run sfx` — *(desde el Hito 3)* regenera efectos de sonido desde `tools/sfx-presets.ts`.
 - `npm run sim` — *(desde el Hito 5)* simulador de balance; imprime tiempos a cada hito de progreso.
 
@@ -68,7 +71,7 @@ src/
   data/                   # CONTENIDO como datos: rarezas, gatos, mejoras, VIP, eventos, logros
     cats/                 # un archivo por gato (datos), índice en cats/index.ts
   scenes/                 # Boot, Preload, CasinoScene (el escenario), UIScene (HUD superpuesto)
-                          #   (TestScene: escena de prueba del Hito 0, se borra en el Hito 2)
+                          #   (TestScene: vitrina de estilo del Hito 1, se borra en el Hito 2)
   debug/snapHooks.ts      # window.__gc: escena lista + puntos clickeables para `npm run snap`
   ui/                     # componentes reutilizables: Button, Panel(9-slice), ScrollList, Tooltip, Modal, Toast, Tabs
   fx/                     # juice: floatingText, particles, screenShake, rollingCounter, revealSequence, flash
@@ -77,9 +80,16 @@ src/
   i18n/                   # es.json, en.json, t('clave', {vars})
 art/
   palette.ts              # la paleta oficial (ver ARTE_Y_SONIDO.md). Ningún color fuera de ella
-  sprites/                # sprites definidos como texto (DSL), un archivo por grupo
+  index.ts                # registro: todo lo que `npm run art` genera (sprites, fondos, fuentes)
+  assetKeys.ts            # nombres/rutas de lo generado; los comparten tools/ y las escenas
+  sprites/dsl.ts          # el DSL: leyenda estándar, transformaciones y validación
+  sprites/canvas.ts       # PixelCanvas: lienzo con primitivas para dibujos grandes (fondos)
+  sprites/                # sprites como texto, un archivo por grupo (mom, eggs, items, ui, cats/...)
+  backgrounds/            # fondos (casino.ts frontal, casinoTop.ts cenital, pieces.ts compartidas) y su
+                          #   layout compartido con el juego (casinoLayout.ts)
+  fonts/                  # fuente bitmap propia gc_small (DSL de letras)
   png/                    # PNG dibujados a mano (Aseprite/LibreSprite) que se incluyen en el atlas
-tools/                    # build-sprites.ts, build-sfx.ts, sim.ts, snap.ts, gallery.html
+tools/                    # build-sprites.ts, build-sfx.ts, sim.ts, snap.ts, gallery.html (+ lib/)
 tests/                    # tests de Vitest (espejo de src/core)
 public/assets/generated/  # salida de `npm run art` y `npm run sfx` (SÍ se commitea)
 ```

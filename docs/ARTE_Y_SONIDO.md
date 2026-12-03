@@ -14,10 +14,11 @@
 ## 2. Tamaños
 | Elemento | Tamaño (px) | Frames |
 |---|---|---|
-| Mamá gata | 64×64 | idle 4, click (squash) 3, feliz 6, subir nivel 8 |
+| Mamá gata | 96×96 *(era 64×64; agrandada a pedido del dueño)* | idle 4, click (squash) 3, feliz 6, subir nivel 8 |
+| Cojín de Mamá | 116×30 | 1 |
 | Gato en tarjeta de revelación | 48×48 | idle 4 (respiración/parpadeo), reacción 4 |
 | Gato en Catdex (ícono) | 24×24 | 1 (+ silueta generada automáticamente) |
-| Huevo | 16×20 | idle 2 (brillo), temblor 3, grieta 3 etapas, estallido 4 |
+| Huevo | 24×30 *(era 16×20)* | idle 2 (brillo), temblor 3, grieta 3 etapas, estallido 4 |
 | Ficha Dorada | 16×16 | giro 8 |
 | Íconos de mejoras | 16×16 | 1 |
 | Monedas/partículas | 4×4 a 8×8 | 2–4 |
@@ -67,24 +68,52 @@ Los sprites se escriben como **texto** (cada carácter = un color de la paleta) 
 Ventajas: control píxel a píxel, diffs legibles en Git, fácil de iterar por instrucciones.
 
 ```ts
-// art/sprites/cats/michi_pan.ts
-import { defineSprite } from '../dsl';
-export default defineSprite({
-  id: 'cat_michi_pan',
-  size: [48, 48],
-  legend: { '.': null, 'k': 'ink', 'o': 'fur_orange_2', 'O': 'fur_orange_1', 'w': 'white', 'p': 'pink' },
-  animations: {
-    idle: { fps: 4, loop: true, frames: [ /* filas de 48 caracteres × 48 */ ] },
-  },
+// art/sprites/items.ts (resumido)
+import { art, defineSprite } from './dsl.ts';
+const face = art`
+  ..kkkk..
+  .klllyk.
+  ...
+`;
+export const coin = defineSprite({
+  id: 'coin',
+  group: 'objetos',            // sección de la galería
+  size: [8, 8],
+  legend: { /* solo lo que cambia respecto a STD_LEGEND */ },
+  animations: { spin: { fps: 10, loop: true, frames: [face, side, edge, side] } },
 });
 ```
-- `npm run art` → `tools/build-sprites.ts` valida (tamaños, caracteres de la leyenda, colores en paleta),
-  genera PNG + atlas JSON de Phaser en `public/assets/generated/`, y genera silueta automática para el Catdex.
-- Se permiten transformaciones en el DSL para ahorrar trabajo: `mirror`, `shift(dx,dy)`, `recolor(map)`
-  (p. ej. variante dorada o crear el frame de parpadeo cambiando solo los ojos), `overlay` (accesorios).
-- PNG dibujados a mano en `art/png/` (Aseprite o LibreSprite) entran al mismo atlas.
-- **Galería**: `tools/gallery.html` muestra todos los sprites y animaciones a 1×, 4× y 8× sobre fondo oscuro.
-  `npm run snap` la captura. Claude Code **mira las capturas** antes de dar por bueno un sprite.
+- **Leyenda estándar** (`STD_LEGEND` en `art/sprites/dsl.ts`, cada sprite puede sobrescribirla):
+  `.` transparente · `k` ink · `1 2 3` night_1..3 · `G g h` felt_1..3 · `R r t` velvet_1..3 ·
+  `U Y y l` gold_1..4 · `C` cream · `w` white · `S s` grey_1..2 · `O o` fur_orange_1..2 · `c` fur_cream ·
+  `b` fur_black · `p` pink · `q` rare_common · `x` neon_orange. (Convención: MAYÚSCULA = sombra.)
+- **Herramientas del DSL** (todas puras, devuelven filas nuevas):
+  `art\`...\`` (bloque de texto → filas) · `symmetric` (dibujar solo la mitad izquierda) · `halfShape`
+  (silueta grande desde "dónde empieza cada fila") · `outline` (contorno ink automático de 1 px, sin dobles) ·
+  `shade` (sombra/luz en un borde de la silueta) · `recolor` / `recolorMask` (manchas de pelaje, variantes) ·
+  `overlay` (`.` deja ver, `_` borra) · `compose` (apilar partes: cola, cuerpo, cabeza…) · `shift`, `mirror`,
+  `flipV`, `place`, `crop` · `hold(rows, ms)` (frame con duración propia, p. ej. parpadeo de 140 ms).
+- **Formas para dibujos grandes** (Mamá 96×96, huevos, íconos): `blobStarts` (silueta "mochi" de
+  superelipse para `halfShape`), `ellipse`, `polygon` (orejas, picos) y `stroke` (trazo grueso: colas,
+  cetros). Se rellena con formas, se sombrea con `shade`, se detalla a mano (ojos, boca) y se cierra con
+  `outline`. Las curvas salen limpias sin contar píxeles.
+- **Animar por partes**: cada sprite grande se arma con `compose` a partir de partes (cola, cuerpo, patitas,
+  cabeza, accesorios). Respirar = bajar la cabeza 1 px; parpadear = cambiar el parche de los ojos.
+- `npm run art` → `tools/build-sprites.ts` valida (tamaños, caracteres de la leyenda, colores en paleta;
+  avisa de píxeles sueltos salvo `allowOrphans`), y genera en `public/assets/generated/`: `atlas.png/json`
+  (frames repetidos se guardan una vez), `anims.json` (Phaser), siluetas blancas (`silhouette: true`, se
+  tiñen en el juego), fondos, fuentes y `manifest.json` para la galería.
+- **Nombres**: frame `<id>/<anim>/<n>` (p. ej. `mom/idle/0`), animación `<id>/<anim>`, silueta
+  `<id>/silhouette`. Helpers en `art/assetKeys.ts`.
+- **Fondos** (`art/backgrounds/`): 640×360 no se escribe a mano; se dibuja con `PixelCanvas`
+  (`rect`, `dither` con tramado Bayer, `ellipse`, `stamp` de piezas del DSL…), que solo acepta colores de la
+  paleta. Las posiciones que el juego necesita (centro del escenario, cojín, baranda, tragamonedas) viven en
+  `casinoLayout.ts`, compartido con las escenas. Lo animado del fondo (luces) son sprites aparte.
+- PNG dibujados a mano en `art/png/` (Aseprite o LibreSprite) entran al mismo atlas. Un `<id>.json` al lado
+  define `frameWidth/frameHeight` y `animations` (índices de frame). Se valida que usen solo la paleta.
+- **Galería**: `tools/gallery.html` muestra todos los sprites y animaciones a 1×, 4× y 8× sobre fondo oscuro,
+  sus tiras de frames, siluetas, fondos y fuentes. `npm run snap` la captura (`screenshots/gallery.png`).
+  Claude Code **mira las capturas** antes de dar por bueno un sprite.
 
 ### Checklist de un buen sprite
 - [ ] Silueta clara a 1×.  [ ] Contorno de 1 px continuo, sin "dobles" (pixeles en escalera limpios).
@@ -97,9 +126,18 @@ Misma forma, distinto cascarón: Común manchas grises · Poco común lunares ve
 Cósmico negro estrellado con colores ciclando. Más rareza = más brillo/aura animada.
 
 ## 6. Tipografía
-Fuente pixel con licencia libre (OFL o similar) y **soporte para á é í ó ú ü ñ ¡ ¿**. Verificar con una
-captura de una frase de prueba: "¡Ñandú pidió más jugo! ¿Qué? — 1.234.567". Si ninguna sirve, Claude Code
-crea una fuente bitmap propia con el mismo pipeline DSL. Guardar la licencia en `public/assets/fonts/LICENSE`.
+Fuente pixel con **soporte para á é í ó ú ü ñ ¡ ¿**. Verificar con una captura de una frase de prueba:
+"¡Ñandú pidió más jugo! ¿Qué? — 1.234.567".
+
+**Decisión (Hito 1): fuente bitmap propia `gc_small`** (`art/fonts/gc_small.ts`), dibujada con el DSL.
+Motivo: las fuentes TTF en Phaser se dibujan con suavizado (bordes grises, colores fuera de paleta); una
+fuente bitmap se ve nítida y controlamos cada letra. Al ser propia no hay licencia de terceros que guardar.
+- Mayúsculas 5×7, minúsculas de 4 de ancho (m, v, w, x de 5), **dígitos todos de 5 px** (los contadores no
+  "bailan"). Celda de 12 filas: 0–1 tildes de mayúsculas, 3–9 mayúsculas, 5–9 minúsculas, 10–11 descendentes.
+  Interlineado 12, espacio de 4 px, 1 px entre letras.
+- 116 letras: ASCII imprimible + á é í ó ú ü ñ Á É Í Ó Ú Ü Ñ ¡ ¿ — – · × … °.
+- En el juego: `bitmapText(x, y, 'gc_small', texto, 12)` = 1× (24 = 2×). Se tiñe con `setTint(color)`
+  (la tinta es blanca) y se le pone `setDropShadow(1, 1, ink)` para leerse sobre cualquier fondo.
 
 ## 7. Sonido
 ### 7.1 Efectos (jsfxr)
@@ -117,3 +155,39 @@ Opción A (por defecto para arrancar): loop chiptune lounge/jazz generado por c�
 (bajo caminante + acordes de 7ª + batería suave), intensidad que sube con Frenesí/Hora Feliz.
 Opción B (más adelante): música licenciada o encargada; documentar la licencia en `public/assets/music/LICENSE`.
 La música nunca debe tapar los SFX; arranca después del primer click (política de autoplay del navegador).
+
+## 8. Estilo aprobado: lo aprendido en el Hito 1
+El dueño aprobó el estilo el 2026-12-02 ("este es el estilo"). Capturas en `docs/capturas/hito-1-*.png`.
+Esto es lo que funcionó y hay que mantener en todo el arte que venga:
+
+**Composición**
+- **Mamá es la protagonista**: 96×96, al centro, bajo el foco de luz. Lo que compita con ella por
+  espacio (tienda, Catdex, renacer, mesas) va en **botones de borde que despliegan cajones**, nunca en
+  paneles fijos. Las ventanas emergentes (tarjeta de revelación) oscurecen el fondo con el tramado `ui_dim`.
+- **Vista frontal** elegida. La vista cenital (`art/backgrounds/casinoTop.ts`, layout `TOP`) queda guardada
+  por si la cantidad de huevos no cabe más adelante.
+- Todo se dibuja **a su tamaño real** (nada de agrandar sprites ×1,5). Excepción aceptada: el gato de la
+  tarjeta de revelación se muestra a 2× como "zoom" de premio.
+
+**Gatos**
+- Chibi: cabeza ≈ 55–60% del alto, forma de "mochi" (superelipse más plana abajo, mejillas anchas).
+- Ojos grandes oscuros: brillo blanco grande arriba-izquierda, brillo chico abajo-derecha y un reflejo
+  violeta (`night_3`) abajo. **Iris de color = aro alrededor de una pupila grande y centrada**; una pupila
+  pegada a un lado se lee como la letra "n".
+- Pelaje claro sombreado hacia el violeta (`rare_common` → `grey_2`): encaja con la luz nocturna del
+  casino. Borde superior con un píxel de luz en las manchas de color.
+- Cada gato tiene una idea que se lee desde la silueta (rebanada de pan, visera, corona) y un accesorio
+  de casino. Mamá es calicó con moño de terciopelo y medalla con huellita.
+- Respirar = bajar la cabeza 1 px; parpadeo de ~140 ms una vez cada ~3 s; click = ojos felices (^ ^).
+
+**Cómo dibujar (flujo que dio buen resultado)**
+1. Silueta con formas (`blobStarts`/`ellipse`/`polygon`/`stroke`), dibujando solo la mitad (`symmetric`).
+2. Manchas con `recolorMask` (nunca pintan fuera), sombras con `shade` (luz arriba-izquierda).
+3. Detalles a mano como texto (ojos, nariz, boca), `outline` al final.
+4. Antes de generar, imprimir el frame como texto en la terminal para revisar la forma; después,
+   ampliar el PNG del atlas a 5–8× y mirarlo.
+
+**Interfaz y texto**
+- Paneles con marco dorado biselado y remaches (9-slice de 18×18), interior `night_2`.
+- Texto siempre con `gc_small`, teñido con un color de la paleta y sombra de 1 px en `ink`.
+- Nada de transparencias parciales: para oscurecer se usa tramado (1 de cada 2 píxeles).

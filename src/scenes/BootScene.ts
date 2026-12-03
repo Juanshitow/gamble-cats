@@ -1,8 +1,8 @@
 import { Scene } from 'phaser';
 
 /**
- * Primera escena en arrancar. Aquí irá la carga mínima (logo/barra de carga) antes de Preload.
- * En el Hito 0 solo pasa directo a la escena de prueba.
+ * Primera escena en arrancar. Más adelante mostrará un logo mínimo; por ahora pasa directo
+ * a Preload, que carga los assets.
  */
 export class BootScene extends Scene {
   constructor() {
@@ -10,6 +10,6 @@ export class BootScene extends Scene {
   }
 
   create(): void {
-    this.scene.start('Test');
+    this.scene.start('Preload');
   }
 }

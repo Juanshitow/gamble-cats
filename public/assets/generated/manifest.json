@@ -1,0 +1,547 @@
+{
+  "note": "Generado por tools/build-sprites.ts. No editar a mano.",
+  "atlas": {
+    "key": "sprites",
+    "image": "atlas.png",
+    "data": "atlas.json"
+  },
+  "sprites": [
+    {
+      "id": "mom",
+      "group": "mamá",
+      "size": [
+        96,
+        96
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "mom/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "mom/idle/0",
+              "ms": 900
+            },
+            {
+              "name": "mom/idle/1",
+              "ms": 700
+            },
+            {
+              "name": "mom/idle/2",
+              "ms": 900
+            },
+            {
+              "name": "mom/idle/3",
+              "ms": 140
+            }
+          ]
+        },
+        {
+          "name": "click",
+          "key": "mom/click",
+          "fps": 20,
+          "loop": false,
+          "frames": [
+            {
+              "name": "mom/click/0",
+              "ms": 70
+            },
+            {
+              "name": "mom/click/1",
+              "ms": 60
+            },
+            {
+              "name": "mom/click/2",
+              "ms": 60
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "mom_cushion",
+      "group": "mamá",
+      "size": [
+        116,
+        30
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "mom_cushion/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "mom_cushion/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_michi_pan",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_michi_pan/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_michi_pan/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_michi_pan/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_michi_pan/idle/2",
+              "ms": 800
+            },
+            {
+              "name": "cat_michi_pan/idle/3",
+              "ms": 140
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_crupier",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_crupier/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_crupier/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_crupier/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_crupier/idle/2",
+              "ms": 800
+            },
+            {
+              "name": "cat_crupier/idle/3",
+              "ms": 140
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_rey_poker",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_rey_poker/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_rey_poker/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_rey_poker/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_rey_poker/idle/2",
+              "ms": 300
+            },
+            {
+              "name": "cat_rey_poker/idle/3",
+              "ms": 500
+            },
+            {
+              "name": "cat_rey_poker/idle/4",
+              "ms": 140
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_michi_pan_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_michi_pan_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_michi_pan_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_michi_pan_icon/silhouette"
+    },
+    {
+      "id": "cat_crupier_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_crupier_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_crupier_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_crupier_icon/silhouette"
+    },
+    {
+      "id": "cat_rey_poker_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_rey_poker_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_rey_poker_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_rey_poker_icon/silhouette"
+    },
+    {
+      "id": "egg_common",
+      "group": "huevos",
+      "size": [
+        24,
+        30
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "egg_common/idle",
+          "fps": 2,
+          "loop": true,
+          "frames": [
+            {
+              "name": "egg_common/idle/0",
+              "ms": 1400
+            },
+            {
+              "name": "egg_common/idle/1",
+              "ms": 250
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_legendary",
+      "group": "huevos",
+      "size": [
+        24,
+        30
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "egg_legendary/idle",
+          "fps": 3,
+          "loop": true,
+          "frames": [
+            {
+              "name": "egg_legendary/idle/0",
+              "ms": 700
+            },
+            {
+              "name": "egg_legendary/idle/1",
+              "ms": 220
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_shadow",
+      "group": "efectos",
+      "size": [
+        22,
+        6
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "egg_shadow/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "egg_shadow/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "coin",
+      "group": "objetos",
+      "size": [
+        8,
+        8
+      ],
+      "animations": [
+        {
+          "name": "spin",
+          "key": "coin/spin",
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            {
+              "name": "coin/spin/0",
+              "ms": 100
+            },
+            {
+              "name": "coin/spin/1",
+              "ms": 100
+            },
+            {
+              "name": "coin/spin/2",
+              "ms": 100
+            },
+            {
+              "name": "coin/spin/3",
+              "ms": 100
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "ui_panel",
+      "group": "interfaz",
+      "size": [
+        18,
+        18
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "ui_panel/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "ui_panel/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "icon_shop",
+      "group": "interfaz",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "icon_shop/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "icon_shop/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "icon_catdex",
+      "group": "interfaz",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "icon_catdex/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "icon_catdex/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "icon_close",
+      "group": "interfaz",
+      "size": [
+        12,
+        12
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "icon_close/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "icon_close/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "ui_dim",
+      "group": "interfaz",
+      "size": [
+        2,
+        2
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "ui_dim/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "ui_dim/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "bg_slot_lights",
+      "group": "fondo",
+      "size": [
+        28,
+        4
+      ],
+      "animations": [
+        {
+          "name": "blink",
+          "key": "bg_slot_lights/blink",
+          "fps": 3,
+          "loop": true,
+          "frames": [
+            {
+              "name": "bg_slot_lights/blink/0",
+              "ms": 333
+            },
+            {
+              "name": "bg_slot_lights/blink/1",
+              "ms": 333
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    }
+  ],
+  "backgrounds": [
+    {
+      "id": "bg_casino",
+      "image": "bg_casino.png",
+      "size": [
+        640,
+        360
+      ]
+    },
+    {
+      "id": "bg_casino_top",
+      "image": "bg_casino_top.png",
+      "size": [
+        640,
+        360
+      ]
+    }
+  ],
+  "fonts": [
+    {
+      "id": "gc_small",
+      "image": "fonts/gc_small.png",
+      "data": "fonts/gc_small.xml",
+      "size": 12,
+      "lineHeight": 12
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+/**
+ * Registro de todo el arte. `npm run art` genera exactamente lo que se lista aquí.
+ * Un sprite nuevo = un archivo en art/sprites/ + añadirlo a su lista de grupo.
+ */
+import type { FontDef } from './fonts/dsl.ts';
+import gcSmall from './fonts/gc_small.ts';
+import type { BackgroundDef } from './sprites/canvas.ts';
+import type { SpriteDef } from './sprites/dsl.ts';
+import { EGG_SPRITES } from './sprites/eggs.ts';
+import { ITEM_SPRITES } from './sprites/items.ts';
+import { MOM_SPRITES } from './sprites/mom.ts';
+import { CAT_ICON_SPRITES, CAT_SPRITES } from './sprites/cats/index.ts';
+import { UI_SPRITES } from './sprites/ui.ts';
+import { BACKGROUND_SPRITES } from './sprites/background.ts';
+import { casinoBackground } from './backgrounds/casino.ts';
+import { casinoTopBackground } from './backgrounds/casinoTop.ts';
+
+export const ALL_SPRITES: readonly SpriteDef[] = [
+  ...MOM_SPRITES,
+  ...CAT_SPRITES,
+  ...CAT_ICON_SPRITES,
+  ...EGG_SPRITES,
+  ...ITEM_SPRITES,
+  ...UI_SPRITES,
+  ...BACKGROUND_SPRITES,
+];
+
+export const ALL_BACKGROUNDS: readonly BackgroundDef[] = [casinoBackground, casinoTopBackground];
+
+export const ALL_FONTS: readonly FontDef[] = [gcSmall];

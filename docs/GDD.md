@@ -278,21 +278,30 @@ Reglas comunes:
 ---
 
 ## 10. Interfaz (640×360)
+**Mamá es la protagonista y el escenario usa todo el ancho** (decidido en el Hito 1). Nada de paneles
+fijos a los lados: la Tienda, el Catdex, Renacer y las Mesas son **botones en los bordes** que despliegan
+su menú (un cajón que entra deslizándose desde ese borde y se cierra con el mismo botón o con ✕).
+La tarjeta de revelación es una **ventana emergente** sobre el escenario (fondo oscurecido con tramado).
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
 │ $ 12.4M  (+3.2K/huevo)          GAMBLE CATS (neón)        ◆ 37 fichas   ⚙ │
-├──────────────┬───────────────────────────────────────┬───────────────────┤
-│ [CATDEX]     │        cortinas · luces · tragamonedas │  TIENDA           │
-│ [RENACER]    │                                       │ [Mejoras][Habil.] │
-│              │              ★ MAMÁ ★                 │  ▸ Patitas  $1.2K │
-│ Mesas:       │          (cojín sobre fieltro)        │  ▸ Leche    $3.4K │
-│ [Dados]      │   ▓▓▓▓▓▓▓▓▓▓░░░░░  34/50              │  ▸ ...            │
-│ [Ruleta]     │        combo x1.4 🔥                   │  (scroll)         │
-│              │   🥚  🥚   🥚    (piso / canasta)      │  [x1][x10][MAX]   │
-├──────────────┴───────────────────────────────────────┴───────────────────┤
+│                                                                          │
+│[📖]                     cortinas · luces · tragamonedas              [💰]│
+│Catdex                                                              Tienda│
+│[♻]                            ★ MAMÁ ★ (96×96)                      [🎲]│
+│Renacer                       (cojín sobre fieltro)                  Mesas│
+│                         ▓▓▓▓▓▓▓▓▓▓░░░░░  34/50                           │
+│                              combo x1.4 🔥                               │
+│                      🥚   🥚   🥚   🥚   🥚   🥚                            │
 │ habilidades: [Hora Feliz ◔] [Lluvia ◑] [Todo al Rojo ●]    toasts →       │
 └──────────────────────────────────────────────────────────────────────────┘
+   Botón [💰] → cajón de la Tienda desde la derecha (mejoras, x1/x10/MAX), sin tapar a Mamá.
 ```
+**Vista del escenario: frontal** (elegida por el dueño): Mamá frente a la pared de tragamonedas, huevos
+sobre el fieltro delante de ella. La vista *cenital* (mesa ovalada vista desde arriba, huevos en un anillo
+alrededor de Mamá) **queda guardada para usarla después** (p. ej. si la capacidad de huevos no cabe en la
+frontal, o para una mesa o modo especial): fondo en `art/backgrounds/casinoTop.ts` y layout `TOP` en
+`casinoLayout.ts`. No borrarla.
 - Ajustes: idioma, volumen música/SFX, notación (corta / científica), reducir efectos, revelación rápida,
   exportar/importar guardado, borrar partida (doble confirmación).
 - Primeros 60 s guiados con flechas/hints: "¡Haz click en Mamá!", "¡Abre el huevo!", "¡Compra tu primera mejora!".
@@ -346,3 +355,12 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-11-29 | Skills de Phaser en `.claude/skills/phaser-<tema>/` (21 de 28, sin física/tilemaps/curvas) | Claude Code solo descubre skills a un nivel de profundidad |
 | 2026-11-29 | `roundPixels: true` explícito | En Phaser 4 viene en `false` por defecto (en v3 era `true`) |
 | 2026-11-29 | Escena de prueba del Hito 0 con fuente del sistema y textos sin `t()` | Andamiaje temporal: la fuente pixel llega en el Hito 1 e i18n en el Hito 2; la escena se borra en el Hito 2 |
+| 2026-11-29 | Fuente bitmap **propia** `gc_small` (5×7, dígitos de ancho fijo) en vez de descargar una | Nitidez sin suavizado, español completo bajo control, sin licencias de terceros. Elegido por el dueño |
+| 2026-11-29 | `pngjs` como única dependencia nueva del pipeline de arte | Escribir el atlas y leer los PNG dibujados a mano (ya prevista en CLAUDE.md) |
+| 2026-11-29 | Layout del escenario: panel izq. 0–120, escenario 120–460 (centro x=290), tienda 460–640; mesa desde y=236 | Proporciones del boceto de §10; vive en `art/backgrounds/casinoLayout.ts` y se ajusta en el Hito 2 |
+| 2026-11-29 | Mamá (borrador): gata **calicó** con moño de terciopelo y medalla-ficha dorada, sentada en un cojín | Las calicó casi siempre son hembras: encaja con "mamá". Pendiente de aprobación de estilo |
+| 2026-11-29 | La escena de prueba pasa a ser la **vitrina de estilo** del Hito 1 (textos aún sin `t()`) | Ver todo el arte junto en el escenario; se reemplaza por CasinoScene en el Hito 2 |
+| 2026-12-02 | Mamá **96×96** (era 64) y huevos **24×30** (eran 16×20), redibujados a tamaño real | Pedido del dueño: Mamá debe verse grande y "clickeable"; huevos más visibles |
+| 2026-12-02 | Sin paneles fijos: botones en los bordes que despliegan menús (cajones) y tarjeta emergente | Pedido del dueño: los paneles le quitaban espacio y protagonismo a Mamá (ver §10) |
+| 2026-12-02 | Se prueban dos vistas del escenario (frontal y cenital); el dueño elige | Pedido del dueño: con la cenital los huevos rodean a Mamá y caben más |
+| 2026-12-02 | **Vista frontal** elegida; la cenital se conserva (arte + layout) para usarla más adelante | Decisión del dueño |

@@ -24,12 +24,15 @@ Marca las casillas a medida que avances (Claude Code las actualiza).
 **Terminado cuando:** el dueño abre el link de GitHub Pages y ve la escena de prueba.
 
 ## Hito 1 — Pipeline de arte y aprobación de estilo  `v0.1.0`
-- [ ] `art/palette.ts`, `art/sprites/dsl.ts`, `tools/build-sprites.ts` (validación + PNG + atlas + siluetas).
-- [ ] `tools/gallery.html` + captura en `npm run snap`.
-- [ ] Fuente pixel con español verificado.
-- [ ] Primeros borradores: Mamá (idle + click), huevo común, huevo legendario, 3 gatos (Michi Pan, Crupier, Rey del Póker), una moneda.
-- [ ] Fondo del casino v1 (puede ser simple).
-- [ ] **Parar y mostrar capturas al dueño.** Iterar hasta que apruebe el estilo. Anotar en ARTE_Y_SONIDO.md lo aprendido.
+- [x] `art/palette.ts`, `art/sprites/dsl.ts`, `tools/build-sprites.ts` (validación + PNG + atlas + siluetas).
+- [x] `tools/gallery.html` + captura en `npm run snap`.
+- [x] Fuente pixel con español verificado. *(Fuente bitmap propia `gc_small`.)*
+- [x] Primeros borradores: Mamá (idle + click), huevo común, huevo legendario, 3 gatos (Michi Pan, Crupier, Rey del Póker), una moneda.
+      *(Extra: cojín de Mamá, íconos del Catdex con silueta, panel dorado 9-slice.)*
+- [x] Fondo del casino v1 (puede ser simple). *(Con luces de tragamonedas animadas.)*
+- [x] **Parar y mostrar capturas al dueño.** Iterar hasta que apruebe el estilo. Anotar en ARTE_Y_SONIDO.md lo aprendido.
+      *(Aprobado el 2026-12-02 tras una iteración: Mamá 96×96, huevos 24×30, menús desplegables en vez de
+      paneles fijos, vista frontal elegida y cenital guardada. Ver ARTE_Y_SONIDO.md §8.)*
 **Terminado cuando:** el dueño dice "este es el estilo".
 
 ## Hito 2 — Bucle principal  `v0.2.0`

@@ -297,9 +297,11 @@ La tarjeta de revelación es una **ventana emergente** sobre el escenario (fondo
 └──────────────────────────────────────────────────────────────────────────┘
    Botón [💰] → cajón de la Tienda desde la derecha (mejoras, x1/x10/MAX), sin tapar a Mamá.
 ```
-**Vista del escenario: pendiente de elegir** entre *frontal* (Mamá frente a la pared de tragamonedas,
-huevos en el fieltro delante) y *cenital* (mesa ovalada vista desde arriba, huevos en un anillo
-alrededor de Mamá). Ambas están en la vitrina del Hito 1 (tecla V).
+**Vista del escenario: frontal** (elegida por el dueño): Mamá frente a la pared de tragamonedas, huevos
+sobre el fieltro delante de ella. La vista *cenital* (mesa ovalada vista desde arriba, huevos en un anillo
+alrededor de Mamá) **queda guardada para usarla después** (p. ej. si la capacidad de huevos no cabe en la
+frontal, o para una mesa o modo especial): fondo en `art/backgrounds/casinoTop.ts` y layout `TOP` en
+`casinoLayout.ts`. No borrarla.
 - Ajustes: idioma, volumen música/SFX, notación (corta / científica), reducir efectos, revelación rápida,
   exportar/importar guardado, borrar partida (doble confirmación).
 - Primeros 60 s guiados con flechas/hints: "¡Haz click en Mamá!", "¡Abre el huevo!", "¡Compra tu primera mejora!".
@@ -361,3 +363,4 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-02 | Mamá **96×96** (era 64) y huevos **24×30** (eran 16×20), redibujados a tamaño real | Pedido del dueño: Mamá debe verse grande y "clickeable"; huevos más visibles |
 | 2026-12-02 | Sin paneles fijos: botones en los bordes que despliegan menús (cajones) y tarjeta emergente | Pedido del dueño: los paneles le quitaban espacio y protagonismo a Mamá (ver §10) |
 | 2026-12-02 | Se prueban dos vistas del escenario (frontal y cenital); el dueño elige | Pedido del dueño: con la cenital los huevos rodean a Mamá y caben más |
+| 2026-12-02 | **Vista frontal** elegida; la cenital se conserva (arte + layout) para usarla más adelante | Decisión del dueño |

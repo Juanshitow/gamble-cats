@@ -14,10 +14,11 @@
 ## 2. Tamaños
 | Elemento | Tamaño (px) | Frames |
 |---|---|---|
-| Mamá gata | 64×64 | idle 4, click (squash) 3, feliz 6, subir nivel 8 |
+| Mamá gata | 96×96 *(era 64×64; agrandada a pedido del dueño)* | idle 4, click (squash) 3, feliz 6, subir nivel 8 |
+| Cojín de Mamá | 116×30 | 1 |
 | Gato en tarjeta de revelación | 48×48 | idle 4 (respiración/parpadeo), reacción 4 |
 | Gato en Catdex (ícono) | 24×24 | 1 (+ silueta generada automáticamente) |
-| Huevo | 16×20 | idle 2 (brillo), temblor 3, grieta 3 etapas, estallido 4 |
+| Huevo | 24×30 *(era 16×20)* | idle 2 (brillo), temblor 3, grieta 3 etapas, estallido 4 |
 | Ficha Dorada | 16×16 | giro 8 |
 | Íconos de mejoras | 16×16 | 1 |
 | Monedas/partículas | 4×4 a 8×8 | 2–4 |
@@ -92,6 +93,10 @@ export const coin = defineSprite({
   `shade` (sombra/luz en un borde de la silueta) · `recolor` / `recolorMask` (manchas de pelaje, variantes) ·
   `overlay` (`.` deja ver, `_` borra) · `compose` (apilar partes: cola, cuerpo, cabeza…) · `shift`, `mirror`,
   `flipV`, `place`, `crop` · `hold(rows, ms)` (frame con duración propia, p. ej. parpadeo de 140 ms).
+- **Formas para dibujos grandes** (Mamá 96×96, huevos, íconos): `blobStarts` (silueta "mochi" de
+  superelipse para `halfShape`), `ellipse`, `polygon` (orejas, picos) y `stroke` (trazo grueso: colas,
+  cetros). Se rellena con formas, se sombrea con `shade`, se detalla a mano (ojos, boca) y se cierra con
+  `outline`. Las curvas salen limpias sin contar píxeles.
 - **Animar por partes**: cada sprite grande se arma con `compose` a partir de partes (cola, cuerpo, patitas,
   cabeza, accesorios). Respirar = bajar la cabeza 1 px; parpadear = cambiar el parche de los ojos.
 - `npm run art` → `tools/build-sprites.ts` valida (tamaños, caracteres de la leyenda, colores en paleta;

@@ -43,9 +43,9 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
 - `npm run build` — build de producción en `dist/` · `npm run preview` — sirve ese build.
 - `npm run typecheck` · `npm run lint` · `npm run test` — deben pasar antes de cada commit.
   `lint` = ESLint + `prettier --check`; `npm run format` arregla el formato.
-- `npm run snap` — capturas con Playwright en `screenshots/` (juego a 1× y 2×, clicks de prueba y
-  `gallery.png` con la galería completa). Falla si hay errores en consola. Las escenas publican puntos
-  clickeables con `registerSnapPoint` (`src/debug/snapHooks.ts`).
+- `npm run snap` — capturas con Playwright en `screenshots/` (juego a 1× y 2×, clicks de prueba, menús
+  abiertos, ambas vistas del escenario y `gallery.png` con la galería completa). Falla si hay errores
+  en consola. Las escenas publican puntos clickeables con `registerSnapPoint` (`src/debug/snapHooks.ts`).
 - `npm run art` — valida el arte de `art/` y regenera atlas, animaciones, siluetas, fondos y fuentes en
   `public/assets/generated/`. Si hay errores no escribe nada. Galería: http://localhost:8080/tools/gallery.html
   (con `npm run dev` corriendo).
@@ -85,7 +85,8 @@ art/
   sprites/dsl.ts          # el DSL: leyenda estándar, transformaciones y validación
   sprites/canvas.ts       # PixelCanvas: lienzo con primitivas para dibujos grandes (fondos)
   sprites/                # sprites como texto, un archivo por grupo (mom, eggs, items, ui, cats/...)
-  backgrounds/            # fondos (casino.ts) y su layout compartido con el juego (casinoLayout.ts)
+  backgrounds/            # fondos (casino.ts frontal, casinoTop.ts cenital, pieces.ts compartidas) y su
+                          #   layout compartido con el juego (casinoLayout.ts)
   fonts/                  # fuente bitmap propia gc_small (DSL de letras)
   png/                    # PNG dibujados a mano (Aseprite/LibreSprite) que se incluyen en el atlas
 tools/                    # build-sprites.ts, build-sfx.ts, sim.ts, snap.ts, gallery.html (+ lib/)

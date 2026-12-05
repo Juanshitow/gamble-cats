@@ -9,6 +9,7 @@ import {
   sfxFile,
 } from '../../art/assetKeys';
 import { initAudio } from '../audio';
+import { reportLoadedAudio } from '../debug/snapHooks';
 
 /**
  * Carga todo lo que genera `npm run art`: el atlas de sprites, sus animaciones, la fuente bitmap
@@ -32,6 +33,7 @@ export class PreloadScene extends Scene {
 
   create(): void {
     initAudio(this.sound);
+    reportLoadedAudio(SFX_IDS.filter((id) => this.cache.audio.exists(id)));
     this.scene.start('Casino');
   }
 }

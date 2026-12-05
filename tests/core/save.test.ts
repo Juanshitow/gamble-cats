@@ -1,0 +1,221 @@
+import Decimal from 'break_eternity.js';
+import { describe, expect, it } from 'vitest';
+import {
+  BACKUP_KEY,
+  CORRUPT_KEY,
+  SAVE_KEY,
+  SAVE_VERSION,
+  SaveError,
+  deserializeState,
+  exportSave,
+  importSave,
+  migrate,
+  readSave,
+  serializeState,
+  writeSave,
+  type SaveStorage,
+} from '../../src/core/save';
+import { createInitialState, type GameState } from '../../src/core/state';
+
+const NOW = 1_764_700_000_000;
+
+function sampleState(): GameState {
+  const s = createInitialState('es');
+  s.money = new Decimal('1.2345e300');
+  s.barProgress = 7;
+  s.eggs = [
+    { id: 4, rarity: 'epic', variant: 'golden', catId: 'magnate', tapsLeft: 2 },
+    { id: 5, rarity: 'common', variant: 'normal', catId: 'michi_pan', tapsLeft: 1 },
+  ];
+  s.nextEggId = 6;
+  s.momLevel = 3;
+  s.momXp = 2;
+  s.cats = { michi_pan: 12, rey_poker: 1 };
+  s.catdex = {
+    michi_pan: { seenGolden: true, seenHolo: false },
+    rey_poker: { seenGolden: false, seenHolo: false },
+  };
+  s.stats = { momClicks: 321, eggsDropped: 30, eggsOpened: 28, moneyEarned: new Decimal(5000.5) };
+  s.settings = { lang: 'en', notation: 'scientific' };
+  return s;
+}
+
+class MemoryStorage implements SaveStorage {
+  data = new Map<string, string>();
+  getItem(key: string): string | null {
+    return this.data.get(key) ?? null;
+  }
+  setItem(key: string, value: string): void {
+    this.data.set(key, value);
+  }
+}
+
+/** Compara estados convirtiendo los Decimal a texto. */
+function plain(s: GameState): unknown {
+  return JSON.parse(
+    JSON.stringify(s, (_k, v: unknown) => (v instanceof Decimal ? `D:${v.toString()}` : v)),
+  );
+}
+
+describe('serializar y leer', () => {
+  it('ida y vuelta sin perder nada (incluido dinero gigante)', () => {
+    const s = sampleState();
+    const back = deserializeState(serializeState(s, NOW));
+    expect(plain(back)).toEqual(plain(s));
+    expect(back.money.eq(s.money)).toBe(true);
+  });
+
+  it('el archivo lleva juego, versión y fecha', () => {
+    const file = JSON.parse(serializeState(createInitialState(), NOW));
+    expect(file).toMatchObject({ game: 'gamble-cats', version: SAVE_VERSION, savedAt: NOW });
+  });
+
+  it('rechaza lo que no es un guardado nuestro', () => {
+    const code = (fn: () => unknown): string | undefined => {
+      try {
+        fn();
+      } catch (e) {
+        return e instanceof SaveError ? e.code : 'otro';
+      }
+      return undefined;
+    };
+    expect(code(() => deserializeState('{no json'))).toBe('notJson');
+    expect(code(() => deserializeState('{"game":"otro","version":1,"state":{}}'))).toBe('notOurs');
+    expect(code(() => deserializeState('{"game":"gamble-cats","version":99,"state":{}}'))).toBe(
+      'futureVersion',
+    );
+    expect(code(() => deserializeState('{"game":"gamble-cats","version":1,"state":{}}'))).toBe(
+      'invalid',
+    );
+  });
+
+  it('rechaza dinero inválido (NaN, negativo)', () => {
+    for (const bad of ['"NaN"', '"-5"', '"hola"', 'null']) {
+      const text = serializeState(createInitialState(), NOW).replace(
+        '"money":"0"',
+        `"money":${bad}`,
+      );
+      expect(() => deserializeState(text), bad).toThrow(SaveError);
+    }
+  });
+
+  it('tolera contenido que ya no existe: gatos borrados y huevos de rareza desconocida', () => {
+    const s = sampleState();
+    const json = JSON.parse(serializeState(s, NOW));
+    json.state.cats.gato_borrado = 3;
+    json.state.catdex.gato_borrado = { seenGolden: false, seenHolo: false };
+    json.state.eggs.push({ id: 9, rarity: 'ultra', variant: 'normal', catId: 'x', tapsLeft: 1 });
+    json.state.eggs.push({ id: 10, rarity: 'common', variant: 'normal', catId: 'x', tapsLeft: 1 });
+    const back = deserializeState(JSON.stringify(json));
+    expect(back.cats.gato_borrado).toBeUndefined();
+    expect(back.catdex.gato_borrado).toBeUndefined();
+    expect(back.eggs.map((e) => e.id)).toEqual([4, 5, 10]);
+    expect(back.eggs[2]?.catId).toBe('michi_pan'); // reemplazado por un Común que sí existe
+    expect(back.nextEggId).toBe(11); // nunca repite ids
+  });
+});
+
+describe('migraciones', () => {
+  it('aplica cada paso en orden hasta la versión actual', () => {
+    const migrations = {
+      1: (s: Record<string, unknown>) => ({ ...s, steps: ['1→2'] }),
+      2: (s: Record<string, unknown>) => ({ ...s, steps: [...(s.steps as string[]), '2→3'] }),
+    };
+    expect(migrate({}, 1, 3, migrations)).toEqual({ steps: ['1→2', '2→3'] });
+    expect(migrate({ a: 1 }, 3, 3, migrations)).toEqual({ a: 1 });
+  });
+
+  it('un guardado viejo se migra al leerlo', () => {
+    // Simula una versión 2 que renombró "dinero" → "money".
+    const v1 = JSON.parse(serializeState(sampleState(), NOW));
+    v1.state.dinero = v1.state.money;
+    delete v1.state.money;
+    const migrations = {
+      1: ({ dinero, ...rest }: Record<string, unknown>) => ({ ...rest, money: dinero }),
+    };
+    const back = deserializeState(JSON.stringify(v1), migrations, 2);
+    expect(back.money.eq(new Decimal('1.2345e300'))).toBe(true);
+  });
+
+  it('si falta una migración, falla con un error claro', () => {
+    expect(() => migrate({}, 1, 2, {})).toThrow(/Falta la migración 1 → 2/);
+  });
+});
+
+describe('exportar / importar (base64)', () => {
+  it('ida y vuelta, incluso con espacios o saltos de línea al pegar', () => {
+    const s = sampleState();
+    const code = exportSave(s, NOW);
+    expect(code).toMatch(/^[A-Za-z0-9+/=]+$/);
+    const pasted = `  ${code.slice(0, 20)}\n${code.slice(20)}  `;
+    expect(plain(importSave(pasted))).toEqual(plain(s));
+  });
+
+  it('acentos y ñ sobreviven (UTF-8)', () => {
+    const json = JSON.parse(serializeState(createInitialState(), NOW));
+    json.note = 'Mamá ñandú ¡sí!';
+    const code = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(json))));
+    expect(() => importSave(code)).not.toThrow();
+  });
+
+  it('un código roto da SaveError, no una excepción cualquiera', () => {
+    expect(() => importSave('esto no es base64 !!!')).toThrow(SaveError);
+    expect(() => importSave(btoa('hola'))).toThrow(SaveError);
+  });
+});
+
+describe('guardar y cargar con respaldo', () => {
+  it('sin nada guardado: partida nueva sin problemas', () => {
+    const r = readSave(new MemoryStorage(), () => createInitialState('en'));
+    expect(r.source).toBe('new');
+    expect(r.problem).toBeNull();
+    expect(r.state.settings.lang).toBe('en');
+  });
+
+  it('carga lo último guardado; el guardado anterior queda como respaldo', () => {
+    const storage = new MemoryStorage();
+    const a = createInitialState();
+    a.momLevel = 1;
+    writeSave(storage, a, NOW);
+    expect(storage.getItem(BACKUP_KEY)).toBeNull();
+    const b = createInitialState();
+    b.momLevel = 2;
+    writeSave(storage, b, NOW + 15_000);
+    expect(deserializeState(storage.getItem(BACKUP_KEY)!).momLevel).toBe(1);
+    const r = readSave(storage, createInitialState);
+    expect(r).toMatchObject({ source: 'main', problem: null });
+    expect(r.state.momLevel).toBe(2);
+  });
+
+  it('si el principal está corrupto: carga el respaldo, avisa y guarda el texto roto aparte', () => {
+    const storage = new MemoryStorage();
+    const a = createInitialState();
+    a.momLevel = 4;
+    writeSave(storage, a, NOW);
+    writeSave(storage, a, NOW + 1);
+    storage.setItem(SAVE_KEY, '{"game":"gamble-cats","version":1,"sta');
+    const r = readSave(storage, createInitialState);
+    expect(r).toMatchObject({ source: 'backup', problem: 'mainCorrupt' });
+    expect(r.state.momLevel).toBe(4);
+    expect(storage.getItem(CORRUPT_KEY)).toContain('"sta');
+  });
+
+  it('un principal corrupto nunca pisa un respaldo bueno', () => {
+    const storage = new MemoryStorage();
+    writeSave(storage, sampleState(), NOW);
+    writeSave(storage, sampleState(), NOW + 1);
+    const goodBackup = storage.getItem(BACKUP_KEY);
+    storage.setItem(SAVE_KEY, 'basura');
+    writeSave(storage, createInitialState(), NOW + 2);
+    expect(storage.getItem(BACKUP_KEY)).toBe(goodBackup);
+  });
+
+  it('si los dos están corruptos: partida nueva y aviso, sin romper el juego', () => {
+    const storage = new MemoryStorage();
+    storage.setItem(SAVE_KEY, 'basura 1');
+    storage.setItem(BACKUP_KEY, 'basura 2');
+    const r = readSave(storage, createInitialState);
+    expect(r).toMatchObject({ source: 'new', problem: 'allCorrupt' });
+    expect(storage.getItem(CORRUPT_KEY)).toBe('basura 1');
+  });
+});

@@ -2,12 +2,15 @@
  * Ganchos para `npm run snap` (Playwright).
  * Las escenas avisan cuándo están listas y publican puntos clickeables con nombre
  * (en coordenadas del juego, 640×360), para que el script de capturas pueda interactuar.
+ * En desarrollo también hay acciones de depuración (p. ej. cargar una partida de muestra).
  * No afectan al juego: es solo un objeto en `window.__gc`.
  */
 export interface SnapHooks {
   ready: boolean;
   scene: string;
   points: Record<string, { x: number; y: number }>;
+  /** Solo en `npm run dev`/`snap` (import.meta.env.DEV); vacío en producción. */
+  actions: Record<string, () => void>;
 }
 
 declare global {
@@ -17,16 +20,25 @@ declare global {
 }
 
 function hooks(): SnapHooks {
-  window.__gc ??= { ready: false, scene: '', points: {} };
+  window.__gc ??= { ready: false, scene: '', points: {}, actions: {} };
   return window.__gc;
 }
 
 export function registerSnapPoint(name: string, x: number, y: number): void {
-  hooks().points[name] = { x, y };
+  hooks().points[name] = { x: Math.round(x), y: Math.round(y) };
+}
+
+export function removeSnapPoint(name: string): void {
+  delete hooks().points[name];
 }
 
 export function markSceneReady(sceneKey: string): void {
   const h = hooks();
   h.scene = sceneKey;
   h.ready = true;
+}
+
+/** Acción de depuración. Solo se registra en desarrollo: en producción no hace nada. */
+export function registerDebugAction(name: string, fn: () => void): void {
+  if (import.meta.env.DEV) hooks().actions[name] = fn;
 }

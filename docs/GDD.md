@@ -45,10 +45,14 @@ CLICK a Mamá ──► barra de progreso +X ──► barra llena ──► cae
 - **Auto-patita**: clicks automáticos por segundo (mejora). No disparan combo ni crítico (o con la mitad de probabilidad — decidir en balance).
 
 ### 2.2 Huevos
-- Al llenarse la barra caen `huevosPorBarra` (base **1**) huevos desde arriba con rebote al piso.
+- Al llenarse la barra caen `huevosPorBarra` (base **1**) huevos desde arriba con rebote al piso, cada
+  uno en un **lugar al azar del fieltro** (sin tapar a Mamá ni la barra, separados mientras haya espacio).
 - La **rareza se tira al caer** y el cascarón la muestra (color/brillo/aura). Esto genera anticipación.
-- Capacidad del piso: `capacidadCanasta` (base **6**). Si está lleno, la barra se queda llena brillando
-  ("¡Abre tus huevos!") y los clicks a Mamá siguen sumando combo pero no progreso.
+- Capacidad del piso: `capacidadCanasta` (base **100**: un tope muy alto, casi nunca se alcanza; decidido
+  2026-12-05). Si está lleno, la barra se queda llena brillando
+  ("¡Abre tus huevos!") y los clicks a Mamá siguen sumando combo pero no progreso. Al abrir un huevo,
+  el que estaba esperando cae enseguida. Si caben menos huevos que `huevosPorBarra`, caen los que caben.
+- Al caer se decide **todo** lo que trae el huevo (rareza, gato y variante) y se guarda con la partida.
 - Toques para abrir: Común/Poco común/Especial **1**, Épico/Legendario **2**, Mítico/Cósmico **3**
   (cada toque: grieta, temblor, sonido más agudo).
 
@@ -56,7 +60,9 @@ CLICK a Mamá ──► barra de progreso +X ──► barra llena ──► cae
 Tarjeta emergente con: sprite animado del gato, nombre, rareza (color + etiqueta), descripción
 corta graciosa, variante (si aplica), y **"+$X"** volando al contador. Si es **nuevo** en el Catdex:
 banner "¡NUEVO!" y sonido especial. Rarezas altas tienen secuencia de revelación más larga (ver §9).
-La tarjeta se cierra con click o sola a los 2 s (Común) / 4 s (Legendario+). Opción "revelación rápida" en ajustes.
+La tarjeta **se queda abierta hasta que haces click** (decidido 2026-12-05); los clicks de los primeros
+0,35 s no la cierran, para no cerrarla sin verla si venías clickeando rápido. Opción "revelación
+rápida" en ajustes (Hito 9): definir entonces si la cierra sola o acorta la secuencia.
 
 ### 2.4 Dinero por gato
 ```
@@ -69,6 +75,7 @@ multÁlbum  = 1 + 0.01 × especiesDescubiertasAlgunaVez
 - Cada huevo abierto da 1 XP. Subir de nivel cuesta `ceil(5 × 1.4^nivel)` XP.
 - Al subir: dinero ×1.35 (multiplicativo, acumulado) y la barra pide 8% más clicks.
 - Celebración: Mamá se pone una corona/accesorio nuevo cada 5 niveles, fanfarria, confeti.
+- En las fórmulas el nivel empieza en **0**; al jugador se le muestra desde **1** ("Mamá Nv. 1").
 
 ---
 
@@ -145,7 +152,7 @@ Las mejoras que puedes pagar brillan y rebotan suavemente. Tooltip con valor act
 | strong_paws | Patitas Fuertes | Strong Paws | +1 progreso por click | $10 | 1.15 | ∞ |
 | express_bar | Barra Exprés | Express Bar | clicks requeridos ×0.93 | $50 | 1.6 | 25 |
 | golden_milk | Leche de Oro | Golden Milk | dinero ×1.25 | $100 | 1.45 | ∞ |
-| big_basket | Canasta Grande | Big Basket | +3 capacidad de huevos | $150 | 1.5 | 10 |
+| big_basket | Canasta Grande | Big Basket | +3 capacidad de huevos ⚠️ *repensar: la canasta ya aguanta 100 (ver §14)* | $150 | 1.5 | 10 |
 | extra_nest | Nido Extra | Extra Nest | +1 huevo por barra | $200 | 3.0 | 9 |
 | crit_swipe | Zarpazo Crítico | Critical Swipe | +2% prob. crítico (×10) | $300 | 1.7 | 25 |
 | four_leaf | Trébol de 4 Hojas | Four-Leaf Clover | +1 nivel de suerte | $500 | 1.8 | 50 |
@@ -339,6 +346,8 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 - ¿El auto-click puede generar críticos? (propuesta: sí, con la mitad de probabilidad).
 - ¿Música original procedural o licenciada? (ver ARTE_Y_SONIDO.md).
 - ¿Segundo nivel de prestigio (p. ej. "Dueño del Casino") más adelante?
+- **Hito 5:** con la canasta de 100, "Canasta Grande" (+3 capacidad) ya no sirve. ¿Reemplazarla por otra
+  mejora o quitarla? (Las 10 mejoras de §5 se revisan juntas al empezar el Hito 5.)
 
 ## 15. Registro de decisiones
 | Fecha | Decisión | Motivo |
@@ -364,3 +373,17 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-02 | Sin paneles fijos: botones en los bordes que despliegan menús (cajones) y tarjeta emergente | Pedido del dueño: los paneles le quitaban espacio y protagonismo a Mamá (ver §10) |
 | 2026-12-02 | Se prueban dos vistas del escenario (frontal y cenital); el dueño elige | Pedido del dueño: con la cenital los huevos rodean a Mamá y caben más |
 | 2026-12-02 | **Vista frontal** elegida; la cenital se conserva (arte + layout) para usarla más adelante | Decisión del dueño |
+| 2026-12-02 | Hito 2: los **24 gatos** entran en los datos con textos es/en; los 21 sin dibujo salen con una silueta "?" teñida de su rareza hasta el Hito 4. Huevos borrador para las 5 rarezas sin dibujo | Que todas las rarezas puedan salir desde ya. Aprobado por el dueño |
+| 2026-12-02 | Nivel de Mamá (XP y subida) ya funciona desde el Hito 2, con solo "Mamá Nv. N" en el HUD; la celebración llega en el Hito 5 | Sin tienda, es lo único que da sensación de progreso. Aprobado por el dueño |
+| 2026-12-02 | Números: 3 cifras + sufijo (K, M, B, T, Qa, Qi, Sx, Sp, Oc, No, Dc, luego aa…zz, luego científica), **redondeo hacia abajo**, separador decimal según idioma (`1,23K` / `1.23K`) | Nunca mostrar más dinero del que hay; aprobado por el dueño |
+| 2026-12-02 | Tienda y Catdex sin botón hasta los Hitos 5 y 4; exportar/importar listos en el core pero sin botón hasta Ajustes (Hito 9); selector ES/EN temporal arriba a la derecha | No mostrar interfaz vacía. Aprobado por el dueño |
+| 2026-12-02 | Rareza, gato y variante se tiran al **caer** el huevo y se guardan | Recargar la página no cambia lo que trae un huevo |
+| 2026-12-02 | Barra llena con canasta llena: el progreso de más se pierde; al abrir un huevo cae el que esperaba | Respuesta inmediata al liberar lugar; sin "deuda" de huevos |
+| 2026-12-02 | Bono de Álbum: cuenta las especies descubiertas **antes** del gato que sale | Regla simple y predecible |
+| 2026-12-02 | Idioma inicial = el del navegador (es/en); si es otro, inglés. Se guarda con la partida | Jugadores de otros países entienden mejor inglés |
+| 2026-12-02 | Nivel de Mamá mostrado desde 1 (internamente desde 0) | "Nivel 0" se ve raro; las fórmulas del GDD no cambian |
+| 2026-12-02 | Pistas mínimas "¡Haz click en Mamá!" y "¡Abre el huevo!" adelantadas del tutorial del Hito 9 | Que un jugador nuevo entienda el bucle sin explicación |
+| 2026-12-02 | Guardado: el respaldo es el guardado anterior **solo si se puede leer**; un guardado ilegible se conserva en `gamble-cats/save-corrupt` | Un bug nunca debe pisar el último guardado bueno |
+| 2026-12-05 | Canasta de **100** huevos (era 6) | Pedido del dueño: sin límite o con uno muy alto. 100 llena el fieltro sin tapar a Mamá y sigue fluido |
+| 2026-12-05 | Cada huevo cae en un **lugar al azar** del fieltro (separado de los demás mientras haya espacio); al recargar se reacomodan | Pedido del dueño: antes caían siempre en los mismos 6 lugares y en el mismo orden. La posición es solo visual: no se guarda |
+| 2026-12-05 | La tarjeta de revelación **no se cierra sola**: espera el click (con 0,35 s de gracia) | Pedido del dueño: decía "click para cerrar" pero se cerraba a los 2–4 s |

@@ -82,53 +82,116 @@ async function main(): Promise<void> {
   try {
     console.log(`Capturando ${url}`);
 
-    // 1× — exactamente la resolución base del juego, píxel por píxel.
-    const page1x = await browser.newPage({ viewport: GAME });
-    watchErrors(page1x);
-    await page1x.goto(url);
-    await waitForScene(page1x);
-    await shot(page1x, 'game-1x');
-    await page1x.close();
-
-    // 2× — escala entera, como se vería en una pantalla 1280×720.
-    const open = async (query = ''): Promise<Page> => {
+    // Cada página nueva es un navegador "limpio" (sin guardado). Locale español para los textos.
+    const open = async (scale: 1 | 2): Promise<Page> => {
       const p = await browser.newPage({
-        viewport: { width: GAME.width * 2, height: GAME.height * 2 },
+        viewport: { width: GAME.width * scale, height: GAME.height * scale },
+        locale: 'es-ES',
       });
       watchErrors(p);
-      await p.goto(url + query);
+      await p.goto(url);
       await waitForScene(p);
       return p;
     };
+    const clicks = async (p: Page, point: string, n: number, gapMs = 90): Promise<void> => {
+      for (let i = 0; i < n; i++) {
+        await clickGamePoint(p, point);
+        await p.waitForTimeout(gapMs);
+      }
+    };
 
-    const page = await open();
+    // 1× — exactamente la resolución base del juego, píxel por píxel.
+    const page1x = await open(1);
+    await shot(page1x, 'game-1x');
+    await page1x.close();
+
+    // 2× — escala entera, como se vería en una pantalla 1280×720. El bucle completo:
+    const page = await open(2);
     await shot(page, 'game');
+    await clicks(page, 'mom', 3);
+    await shot(page, 'game-click'); // en pleno "juice" (squash + textos flotantes)
+    await clicks(page, 'mom', 7);
+    await page.waitForTimeout(900);
+    await shot(page, 'game-huevo'); // cayó el primer huevo
+    await clickGamePoint(page, 'egg');
+    await page.waitForTimeout(700);
+    await shot(page, 'game-revelacion');
+    // La tarjeta no se cierra sola: sigue abierta varios segundos después, hasta el click.
+    await page.waitForTimeout(4500);
+    const stillOpen = await page.evaluate(
+      () => 'card' in ((window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {}),
+    );
+    if (!stillOpen) errors.push('[tarjeta] se cerró sola antes del click');
+    await clickGamePoint(page, 'card');
+    await page.waitForTimeout(200);
 
-    // Interacción: 3 clicks a Mamá y captura en pleno "juice" (squash + textos flotantes).
-    for (let i = 0; i < 3; i++) {
-      await clickGamePoint(page, 'mom');
-      await page.waitForTimeout(90);
+    // Recargar la página: la partida tiene que seguir donde estaba.
+    await page.reload();
+    await waitForScene(page);
+    await shot(page, 'game-recarga');
+    const saved = await page.evaluate(() => localStorage.getItem('gamble-cats/save'));
+    const stats = saved
+      ? (JSON.parse(saved) as { state: { stats: Record<string, number> } }).state.stats
+      : null;
+    if (stats?.eggsOpened !== 1 || stats.momClicks !== 10) {
+      errors.push(
+        `[guardado] tras recargar se esperaban 10 clicks y 1 huevo: ${JSON.stringify(stats)}`,
+      );
     }
-    await shot(page, 'game-click');
 
-    // Menú desplegable de la tienda.
-    await clickGamePoint(page, 'shopButton');
-    await page.waitForTimeout(350);
-    await shot(page, 'game-tienda');
+    // Partida de muestra (solo en desarrollo): un huevo de cada rareza alta, dinero grande.
+    await page.evaluate(() =>
+      (
+        window as unknown as { __gc: { actions: Record<string, () => void> } }
+      ).__gc.actions.showcase?.(),
+    );
+    await page.waitForTimeout(400);
+    await shot(page, 'game-muestra');
+    await clickGamePoint(page, 'egg_4'); // legendario: 2 toques
+    await page.waitForTimeout(150);
+    await shot(page, 'game-grieta');
+    await clickGamePoint(page, 'egg_4');
+    await page.waitForTimeout(700);
+    await shot(page, 'game-carta-legendario');
+    await clickGamePoint(page, 'card');
+    await page.waitForTimeout(300);
+    await clicks(page, 'egg_5', 3, 120); // mítico holográfico: 3 toques
+    await page.waitForTimeout(700);
+    await shot(page, 'game-carta-mitico-holo');
+    await clickGamePoint(page, 'card');
+    await page.waitForTimeout(300);
+
+    // Canasta llena (100 huevos repartidos al azar por el fieltro): "¡Abre tus huevos!".
+    await page.evaluate(() =>
+      (
+        window as unknown as { __gc: { actions: Record<string, () => void> } }
+      ).__gc.actions.fillBasket?.(),
+    );
+    await page.waitForTimeout(1200);
+    await shot(page, 'game-canasta-llena');
+
+    // Cambiar a inglés.
+    await clickGamePoint(page, 'lang_en');
+    await waitForScene(page);
+    await page.waitForTimeout(300);
+    await shot(page, 'game-en');
     await page.close();
 
-    // Vista cenital (la alternativa): escena, Catdex abierto y tarjeta de un huevo legendario.
-    const top = await open('?vista=cenital');
-    await shot(top, 'game-cenital');
-    await clickGamePoint(top, 'catdexButton');
-    await top.waitForTimeout(350);
-    await shot(top, 'game-cenital-catdex');
-    await clickGamePoint(top, 'catdexButton');
-    await top.waitForTimeout(300);
-    await clickGamePoint(top, 'eggLegendary');
-    await top.waitForTimeout(700);
-    await shot(top, 'game-revelacion');
-    await top.close();
+    // Guardado corrupto: el juego no se rompe, carga el respaldo y avisa.
+    const damaged = await browser.newPage({
+      viewport: { width: GAME.width * 2, height: GAME.height * 2 },
+      locale: 'es-ES',
+    });
+    watchErrors(damaged);
+    await damaged.addInitScript((backup) => {
+      localStorage.setItem('gamble-cats/save', '{"game":"gamble-cats","version":1,"sta');
+      if (backup) localStorage.setItem('gamble-cats/save-backup', backup);
+    }, saved);
+    await damaged.goto(url);
+    await waitForScene(damaged);
+    await damaged.waitForTimeout(1200);
+    await shot(damaged, 'game-respaldo');
+    await damaged.close();
 
     // Galería de arte (tools/gallery.html): todos los sprites a 1×/4×/8×, página completa.
     const gallery = await browser.newPage({ viewport: { width: 1280, height: 900 } });

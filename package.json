@@ -21,6 +21,7 @@
     "art": "node tools/build-sprites.ts"
   },
   "dependencies": {
+    "break_eternity.js": "2.2.2",
     "phaser": "4.2.1"
   },
   "devDependencies": {

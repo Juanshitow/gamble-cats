@@ -189,6 +189,24 @@
       "repeat": 0
     },
     {
+      "key": "cat_unknown/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_unknown/idle/0",
+          "duration": 800
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_unknown/idle/1",
+          "duration": 600
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
       "key": "egg_common/idle",
       "type": "frame",
       "frames": [
@@ -204,6 +222,60 @@
         }
       ],
       "frameRate": 2,
+      "repeat": -1
+    },
+    {
+      "key": "egg_uncommon/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_uncommon/idle/0",
+          "duration": 1300
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_uncommon/idle/1",
+          "duration": 250
+        }
+      ],
+      "frameRate": 2,
+      "repeat": -1
+    },
+    {
+      "key": "egg_special/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_special/idle/0",
+          "duration": 900
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_special/idle/1",
+          "duration": 220
+        }
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "egg_epic/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_epic/idle/0",
+          "duration": 800
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_epic/idle/1",
+          "duration": 220
+        }
+      ],
+      "frameRate": 3,
       "repeat": -1
     },
     {
@@ -223,6 +295,82 @@
       ],
       "frameRate": 3,
       "repeat": -1
+    },
+    {
+      "key": "egg_mythic/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_mythic/idle/0",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_mythic/idle/1",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_mythic/idle/2",
+          "duration": 300
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_mythic/idle/3",
+          "duration": 180
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "egg_cosmic/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_cosmic/idle/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_cosmic/idle/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_cosmic/idle/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_cosmic/idle/3"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_cosmic/idle/4"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_cosmic/idle/5"
+        }
+      ],
+      "frameRate": 6,
+      "repeat": -1
+    },
+    {
+      "key": "egg_crack/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_crack/default/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_crack/default/1"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
     },
     {
       "key": "egg_shadow/default",
@@ -319,6 +467,42 @@
       ],
       "frameRate": 1,
       "repeat": 0
+    },
+    {
+      "key": "ui_bar/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "ui_bar/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "ui_bar_fill/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "ui_bar_fill/default/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_bar_fill/default/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_bar_fill/default/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_bar_fill/default/3"
+        }
+      ],
+      "frameRate": 8,
+      "repeat": -1
     },
     {
       "key": "bg_slot_lights/blink",

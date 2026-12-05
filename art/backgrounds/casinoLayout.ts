@@ -26,6 +26,25 @@ export interface Point {
   y: number;
 }
 
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * Dónde pueden caer los huevos. Las coordenadas son del punto de apoyo del huevo (borde inferior
+ * al centro), y el huevo entero (EGG_SIZE) nunca puede tapar una zona de `blocked`.
+ */
+export interface EggFloor {
+  x: readonly [min: number, max: number];
+  y: readonly [min: number, max: number];
+  /** Si está, el punto de apoyo además tiene que caer dentro de esta elipse (mesa ovalada). */
+  ellipse?: { cx: number; cy: number; rx: number; ry: number };
+  blocked: readonly Rect[];
+}
+
 /** Todo lo que una vista del escenario necesita para colocar las cosas. */
 export interface StageLayout {
   /** Mamá: centro x y la línea donde se apoya (su borde inferior). */
@@ -33,9 +52,19 @@ export interface StageLayout {
   /** Cojín: centro x y borde superior. */
   cushion: Point;
   slotMachines: readonly Point[];
-  /** Dónde se ven los huevos en la vitrina (borde inferior al centro de cada huevo). */
-  eggSpots: readonly Point[];
+  /** Zona del piso donde caen los huevos (cada uno en un lugar al azar). */
+  eggFloor: EggFloor;
 }
+
+/**
+ * Barra de progreso de Mamá: marco de w×h; el relleno va adentro, a `inset` px de cada borde.
+ * `x`/`y` = esquina superior izquierda en la vista frontal (centrada bajo el cojín).
+ */
+export const PROGRESS_BAR = { w: 128, h: 12, inset: 3, x: STAGE_X - 64, y: 266 } as const;
+export const PROGRESS_FILL = {
+  w: PROGRESS_BAR.w - 2 * PROGRESS_BAR.inset,
+  h: PROGRESS_BAR.h - 2 * PROGRESS_BAR.inset,
+} as const;
 
 // ---- Vista frontal (por defecto) -------------------------------------------------------------
 
@@ -45,6 +74,9 @@ export const RAIL_H = 7;
 
 const FRONT_CUSHION_Y = 232;
 
+/** Mamá, su cojín, la barra y el texto "n/N": ningún huevo puede taparlos. */
+const FRONT_MOM_ZONE: Rect = { x: STAGE_X - 68, y: 140, w: 136, h: 156 };
+
 export const FRONT: StageLayout = {
   cushion: { x: STAGE_X, y: FRONT_CUSHION_Y },
   mom: { x: STAGE_X, y: FRONT_CUSHION_Y + CUSHION_SEAT },
@@ -53,15 +85,12 @@ export const FRONT: StageLayout = {
     x,
     y: RAIL_Y - SLOT_MACHINE.h,
   })),
-  // Dos filas en el fieltro, delante del cojín.
-  eggSpots: [
-    { x: 236, y: 304 },
-    { x: 404, y: 304 },
-    { x: 268, y: 336 },
-    { x: 300, y: 336 },
-    { x: 340, y: 336 },
-    { x: 372, y: 336 },
-  ],
+  // Todo el fieltro, desde la baranda hasta casi el borde de abajo, menos la zona de Mamá.
+  eggFloor: {
+    x: [20, SCREEN.width - 20],
+    y: [RAIL_Y + 22, SCREEN.height - 8],
+    blocked: [FRONT_MOM_ZONE],
+  },
 };
 
 // ---- Vista cenital (desde arriba, inclinada) ---------------------------------------------------
@@ -80,18 +109,15 @@ export const TOP_EGG_RING = { cx: STAGE_X, cy: 236, rx: 168, ry: 70 } as const;
 
 const TOP_CUSHION_Y = 214;
 
-/** Ángulos (grados; 0 = derecha, 90 = abajo) de los huevos de muestra; arriba los tapa Mamá. */
-const TOP_EGG_ANGLES = [324, 0, 36, 72, 108, 144, 180, 216];
-
 export const TOP: StageLayout = {
   cushion: { x: STAGE_X, y: TOP_CUSHION_Y },
   mom: { x: STAGE_X, y: TOP_CUSHION_Y + CUSHION_SEAT },
   slotMachines: Array.from({ length: 14 }, (_, i) => ({ x: 4 + i * 46, y: 26 })),
-  eggSpots: TOP_EGG_ANGLES.map((deg) => {
-    const rad = (deg * Math.PI) / 180;
-    return {
-      x: Math.round(TOP_EGG_RING.cx + Math.cos(rad) * TOP_EGG_RING.rx),
-      y: Math.round(TOP_EGG_RING.cy + Math.sin(rad) * TOP_EGG_RING.ry),
-    };
-  }),
+  // El fieltro de la mesa ovalada (un poco hacia adentro de la baranda), menos Mamá y su cojín.
+  eggFloor: {
+    x: [40, SCREEN.width - 40],
+    y: [110, 330],
+    ellipse: { ...TOP_TABLE.inner, rx: TOP_TABLE.inner.rx - 18, ry: TOP_TABLE.inner.ry - 6 },
+    blocked: [{ x: STAGE_X - 60, y: 110, w: 120, h: 140 }],
+  },
 };

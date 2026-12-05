@@ -1,0 +1,129 @@
+/**
+ * La sesión une el core con el navegador: carga la partida guardada, crea el GameCore, mantiene el
+ * idioma de i18n sincronizado y guarda solo (cada 15 s, al cambiar de pestaña y al cerrar).
+ * Las escenas la piden con `getSession()`.
+ */
+import type { DecimalSource } from 'break_eternity.js';
+import { formatMoney, formatNumber } from './core/format';
+import { createGame, type GameCore } from './core/game';
+import { randomSeed, createRng } from './core/rng';
+import {
+  readSave,
+  writeSave,
+  exportSave,
+  importSave,
+  type LoadProblem,
+  type SaveStorage,
+} from './core/save';
+import { createInitialState, detectLang, type Lang } from './core/state';
+import { registerDebugAction } from './debug/snapHooks';
+import { showcaseState } from './debug/showcase';
+import { setLang } from './i18n';
+
+/** Cada cuánto se guarda solo (regla de arquitectura #7). */
+export const AUTOSAVE_MS = 15_000;
+
+export interface Session {
+  readonly core: GameCore;
+  /** Problema al cargar (para avisar una vez al jugador). */
+  readonly loadProblem: LoadProblem;
+  /** Guarda ya. `false` si el navegador no dejó guardar. */
+  save(): boolean;
+  /** Avisa cuando falla un guardado automático (una vez, hasta que vuelva a funcionar). */
+  onSaveFailed(fn: () => void): void;
+  changeLang(lang: Lang): void;
+  exportCode(): string;
+  /** Carga un texto exportado. Lanza SaveError si no sirve (la partida actual no cambia). */
+  importCode(code: string): void;
+  money(value: DecimalSource): string;
+  number(value: DecimalSource): string;
+}
+
+/** `localStorage` puede no existir o fallar (modo privado, cookies bloqueadas): entonces, memoria. */
+function browserStorage(): SaveStorage {
+  try {
+    const probe = '__gc_probe__';
+    window.localStorage.setItem(probe, probe);
+    window.localStorage.removeItem(probe);
+    return window.localStorage;
+  } catch {
+    const mem = new Map<string, string>();
+    return { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => void mem.set(k, v) };
+  }
+}
+
+function createSession(storage: SaveStorage): Session {
+  const loaded = readSave(storage, () => createInitialState(detectLang(navigator.languages)));
+  const core = createGame(loaded.state, createRng(randomSeed()));
+  setLang(core.state.settings.lang);
+
+  let failed = false;
+  const failListeners: (() => void)[] = [];
+
+  const save = (): boolean => {
+    try {
+      writeSave(storage, core.state, Date.now());
+      failed = false;
+      return true;
+    } catch (err) {
+      console.warn('No se pudo guardar la partida', err);
+      if (!failed) for (const fn of failListeners) fn();
+      failed = true;
+      return false;
+    }
+  };
+
+  const replace = (state: typeof core.state): void => {
+    core.replaceState(state);
+    setLang(state.settings.lang);
+    save();
+  };
+
+  const fmt = () => ({ lang: core.state.settings.lang, notation: core.state.settings.notation });
+
+  // Guardar solo: cada 15 s, al ocultar la pestaña y al cerrar (pagehide sirve también en móvil).
+  window.setInterval(save, AUTOSAVE_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') save();
+  });
+  window.addEventListener('pagehide', save);
+  window.addEventListener('beforeunload', save);
+
+  // Herramientas de desarrollo (no existen en el build de producción).
+  registerDebugAction('showcase', () => replace(showcaseState(core.state.settings.lang)));
+  registerDebugAction('reset', () => replace(createInitialState(core.state.settings.lang)));
+  registerDebugAction('save', () => void save());
+  registerDebugAction('fillBasket', () => {
+    while (!core.isBarBlocked()) core.clickMom();
+  });
+
+  return {
+    core,
+    loadProblem: loaded.problem,
+    save,
+    onSaveFailed: (fn) => void failListeners.push(fn),
+    changeLang(lang) {
+      if (core.state.settings.lang === lang) return;
+      core.state.settings.lang = lang;
+      setLang(lang);
+      save();
+    },
+    exportCode: () => exportSave(core.state, Date.now()),
+    importCode: (code) => replace(importSave(code)),
+    money: (value) => formatMoney(value, fmt()),
+    number: (value) => formatNumber(value, fmt()),
+  };
+}
+
+let current: Session | null = null;
+
+/** Crea la sesión (una vez, en main.ts, antes de arrancar Phaser). */
+export function initSession(): Session {
+  current ??= createSession(browserStorage());
+  return current;
+}
+
+export function getSession(): Session {
+  if (!current) throw new Error('La sesión no se inició (initSession en main.ts)');
+  return current;
+}

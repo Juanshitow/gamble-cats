@@ -15,9 +15,7 @@ import {
   shade,
   type Rows,
 } from './dsl.ts';
-
-/** Tamaño de las esquinas del 9-slice (ARTE_Y_SONIDO.md §2). */
-export const PANEL_CORNER = 6;
+import { PROGRESS_BAR, PROGRESS_FILL } from '../backgrounds/casinoLayout.ts';
 
 // Marco dorado biselado (luz arriba-izquierda) con remaches en las esquinas y fondo night_2.
 const panel = art`
@@ -156,4 +154,63 @@ export const uiDim = defineSprite({
   animations: { default: { fps: 1, loop: false, frames: [['k.', '.k']] } },
 });
 
-export const UI_SPRITES = [uiPanel, iconShop, iconCatdex, iconClose, uiDim];
+// ---- Barra de progreso de Mamá ----------------------------------------------------------------
+
+/** Marco: contorno de tinta, bisel dorado (luz arriba-izquierda) y fondo oscuro. */
+function barFrame(w: number, h: number): Rows {
+  return Array.from({ length: h }, (_, y) => {
+    let row = '';
+    for (let x = 0; x < w; x++) {
+      const edgeX = x === 0 || x === w - 1;
+      const edgeY = y === 0 || y === h - 1;
+      if (edgeX && edgeY) row += '.';
+      else if (edgeX || edgeY) row += 'k';
+      else if (x === 1 || y === 1) row += x === w - 2 || y === h - 2 ? 'Y' : 'y';
+      else if (x === w - 2 || y === h - 2) row += 'Y';
+      else if (x === 2 || y === 2 || x === w - 3 || y === h - 3) row += 'U';
+      else row += '1';
+    }
+    return row;
+  });
+}
+
+export const uiBar = defineSprite({
+  id: 'ui_bar',
+  group: 'interfaz',
+  size: [PROGRESS_BAR.w, PROGRESS_BAR.h],
+  animations: {
+    default: { fps: 1, loop: false, frames: [barFrame(PROGRESS_BAR.w, PROGRESS_BAR.h)] },
+  },
+});
+
+/** Relleno rosa neón con rayas diagonales que avanzan (se recorta al ancho del progreso). */
+const STRIPE_PERIOD = 8;
+function barFill(step: number): Rows {
+  const { w, h } = PROGRESS_FILL;
+  return Array.from({ length: h }, (_, y) => {
+    let row = '';
+    for (let x = 0; x < w; x++) {
+      if (y === 0) row += 'p';
+      else if (y === h - 1) row += 'r';
+      else if (y === h - 2) row += 't';
+      else row += (x - y - step * 2 + STRIPE_PERIOD * 100) % STRIPE_PERIOD < 3 ? 'p' : 'm';
+    }
+    return row;
+  });
+}
+
+export const uiBarFill = defineSprite({
+  id: 'ui_bar_fill',
+  group: 'interfaz',
+  size: [PROGRESS_FILL.w, PROGRESS_FILL.h],
+  legend: { m: 'rare_mythic' },
+  animations: {
+    default: {
+      fps: 8,
+      loop: true,
+      frames: Array.from({ length: STRIPE_PERIOD / 2 }, (_, step) => barFill(step)),
+    },
+  },
+});
+
+export const UI_SPRITES = [uiPanel, iconShop, iconCatdex, iconClose, uiDim, uiBar, uiBarFill];

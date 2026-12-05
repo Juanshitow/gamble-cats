@@ -36,11 +36,15 @@ Marca las casillas a medida que avances (Claude Code las actualiza).
 **Terminado cuando:** el dueño dice "este es el estilo".
 
 ## Hito 2 — Bucle principal  `v0.2.0`
-- [ ] `core/state`, `core/rng`, `core/economy`, `core/rarity`, `core/format`, `core/events` con tests.
-- [ ] Click a Mamá → barra → caída de huevo con rebote → click → revelación simple → dinero.
-- [ ] HUD: dinero con contador rodante, barra con clicks n/N.
-- [ ] `core/save`: autosave, respaldo, versión, migraciones, export/import (con tests).
-- [ ] i18n básico (es/en) con selector temporal.
+- [x] `core/state`, `core/rng`, `core/economy`, `core/rarity`, `core/format`, `core/events` con tests.
+      *(Más `core/game.ts`: las acciones click a Mamá y tocar huevo. Nivel de Mamá ya funciona.)*
+- [x] Click a Mamá → barra → caída de huevo con rebote → click → revelación simple → dinero.
+      *(Huevos de 1–3 toques con grietas que caen al azar por el fieltro, hasta 100 a la vez; la tarjeta
+      espera el click; los 24 gatos en datos, 21 con silueta "?" hasta el Hito 4.)*
+- [x] HUD: dinero con contador rodante, barra con clicks n/N.
+- [x] `core/save`: autosave, respaldo, versión, migraciones, export/import (con tests).
+      *(Export/import sin botón hasta Ajustes, Hito 9. Guardado corrupto → respaldo + aviso.)*
+- [x] i18n básico (es/en) con selector temporal.
 **Terminado cuando:** se puede jugar el bucle, recargar la página y seguir donde estaba.
 
 ## Hito 3 — Juice, primera pasada  `v0.3.0`

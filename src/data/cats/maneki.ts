@@ -1,0 +1,4 @@
+import { defineCat } from './defineCat';
+
+/** Maneki: gato de la fortuna saludando con la pata. */
+export default defineCat({ id: 'maneki', rarity: 'special' });

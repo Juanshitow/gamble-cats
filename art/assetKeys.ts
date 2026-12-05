@@ -27,6 +27,9 @@ export const BACKGROUNDS = {
   casinoTop: { key: 'bg_casino_top', image: 'bg_casino_top.png' },
 } as const;
 
+/** Tamaño de las esquinas del panel 9-slice `ui_panel` (ARTE_Y_SONIDO.md §2). */
+export const PANEL_CORNER = 6;
+
 /** Nombre de un frame dentro del atlas. */
 export function frameName(spriteId: string, anim: string, index: number): string {
   return `${spriteId}/${anim}/${index}`;

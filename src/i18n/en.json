@@ -1,0 +1,145 @@
+{
+  "lang": {
+    "es": "ES",
+    "en": "EN"
+  },
+  "hud": {
+    "momLevel": "Mom Lv. {level}"
+  },
+  "bar": {
+    "full": "Open your eggs!"
+  },
+  "hint": {
+    "clickMom": "Click on Mom!",
+    "openEgg": "Open the egg!"
+  },
+  "rarity": {
+    "common": "Common",
+    "uncommon": "Uncommon",
+    "special": "Special",
+    "epic": "Epic",
+    "legendary": "Legendary",
+    "mythic": "Mythic",
+    "cosmic": "Cosmic"
+  },
+  "rarityShout": {
+    "common": "Common",
+    "uncommon": "Uncommon",
+    "special": "Special!",
+    "epic": "EPIC!",
+    "legendary": "LEGENDARY!",
+    "mythic": "MYTHIC!",
+    "cosmic": "COSMIC!"
+  },
+  "variant": {
+    "golden": "Golden! ×{mult}",
+    "holo": "Holographic! ×{mult}"
+  },
+  "reveal": {
+    "new": "NEW!",
+    "close": "click to close"
+  },
+  "save": {
+    "backupLoaded": "Your save was damaged: the backup copy was loaded.",
+    "allCorrupt": "Your save couldn't be read: starting a new game.",
+    "writeFailed": "Couldn't save the game (storage full?)."
+  },
+  "cats": {
+    "michi_pan": {
+      "name": "Loaf Cat",
+      "desc": "Baked to perfection. Not toaster-safe."
+    },
+    "bolita": {
+      "name": "Fluffball",
+      "desc": "Rolls more than it walks."
+    },
+    "siestas": {
+      "name": "Napper",
+      "desc": "Slept 20 hours today. Personal best."
+    },
+    "calcetines": {
+      "name": "Socks",
+      "desc": "Never loses a sock. It's wearing them."
+    },
+    "fichita": {
+      "name": "Chipper",
+      "desc": "Won't let go. It's its favorite chip."
+    },
+    "dadito": {
+      "name": "Dicey",
+      "desc": "Rolled a 6 today. Tomorrow, who knows."
+    },
+    "bigotes": {
+      "name": "Sir Whiskers",
+      "desc": "His mustache has its own insurance."
+    },
+    "ovillo": {
+      "name": "Yarnball",
+      "desc": "Was going to knit a scarf. Now it IS the scarf."
+    },
+    "crupier": {
+      "name": "Dealer",
+      "desc": "Deals cards and purrs."
+    },
+    "trebol": {
+      "name": "Clover",
+      "desc": "Luck grows on its head. Literally."
+    },
+    "maneki": {
+      "name": "Maneki",
+      "desc": "Waves so fast it makes wind."
+    },
+    "herradura": {
+      "name": "Horseshoe",
+      "desc": "Nobody knows where it got it. Not even the horse."
+    },
+    "as_de_gatos": {
+      "name": "Ace of Cats",
+      "desc": "Always wins the hand. It has four paws."
+    },
+    "tragamonedas": {
+      "name": "Slot Cat",
+      "desc": "Pull its tail to play."
+    },
+    "magnate": {
+      "name": "The Tycoon",
+      "desc": "Bought the casino. Twice."
+    },
+    "dj_miau": {
+      "name": "DJ Meow",
+      "desc": "Plays the casino music at 3 a.m."
+    },
+    "rey_poker": {
+      "name": "Poker King",
+      "desc": "Has never lost. Nobody dares to win."
+    },
+    "ruleta": {
+      "name": "Roulette Cat",
+      "desc": "Pet her and she spins."
+    },
+    "jackpot": {
+      "name": "Jackpot",
+      "desc": "Wherever it steps, a little bell rings."
+    },
+    "schrodinger": {
+      "name": "Schrödinger's Cat",
+      "desc": "It is and isn't in your collection."
+    },
+    "fenix": {
+      "name": "Phoenix Cat",
+      "desc": "Reborn every time you are."
+    },
+    "luna": {
+      "name": "Moon Cat",
+      "desc": "Only comes out on jackpot nights."
+    },
+    "infinito": {
+      "name": "The Infinite Cat",
+      "desc": "Contains every cat. Even you."
+    },
+    "big_bang": {
+      "name": "Big Meow",
+      "desc": "That's how it all began. With a meow."
+    }
+  }
+}

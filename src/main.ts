@@ -1,8 +1,10 @@
 import { AUTO, Game, Scale } from 'phaser';
 import { PALETTE } from '../art/palette';
 import { BootScene } from './scenes/BootScene';
+import { CasinoScene } from './scenes/CasinoScene';
 import { PreloadScene } from './scenes/PreloadScene';
-import { TestScene } from './scenes/TestScene';
+import { UIScene } from './scenes/UIScene';
+import { initSession } from './session';
 import './style.css';
 
 /** Resolución base del juego: todo se dibuja en 640×360 y luego se escala al tamaño de la ventana. */
@@ -25,8 +27,11 @@ const config: Phaser.Types.Core.GameConfig = {
   },
   banner: false,
   disableContextMenu: true,
-  // Orden de escenas: solo la primera arranca sola; Boot decide a cuál pasar.
-  scene: [BootScene, PreloadScene, TestScene],
+  // Orden de escenas: solo la primera arranca sola; Boot decide a cuál pasar. Las que van más
+  // tarde en la lista se dibujan encima: UIScene (el HUD) queda sobre CasinoScene.
+  scene: [BootScene, PreloadScene, CasinoScene, UIScene],
 };
 
+// La partida se carga antes de arrancar Phaser: las escenas la encuentran lista con getSession().
+initSession();
 new Game(config);

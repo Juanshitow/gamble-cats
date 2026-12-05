@@ -6,7 +6,6 @@ import { paletteInt, type PaletteName } from '../../art/palette';
 import { sfx } from '../audio';
 import type { GameEvents } from '../core/events';
 import { createRng, randomSeed, type Rng } from '../core/rng';
-import { LANGS, type Lang } from '../core/state';
 import { getCat } from '../data/cats';
 import { getRarity } from '../data/rarities';
 import { variantMoneyMult } from '../data/variants';
@@ -16,15 +15,16 @@ import { flash } from '../fx/effects';
 import { coinsForReveal } from '../fx/math';
 import { Particles } from '../fx/particles';
 import { RollingCounter } from '../fx/rollingCounter';
-import { getLang, t, tKey } from '../i18n';
+import { t, tKey } from '../i18n';
 import { getSession, type Session } from '../session';
 import { panel, pixelText } from '../ui/pixel';
+import { SettingsDrawer } from '../ui/settingsDrawer';
 import { showToast } from '../ui/toast';
 import { FX_EVENTS } from './fxEvents';
 import { listen, restartOnLangChange } from './listen';
 
 /**
- * HUD superpuesto: dinero, nivel de Mamá, selector de idioma y la tarjeta de revelación.
+ * HUD superpuesto: dinero, nivel de Mamá, ajustes (⚙) y la tarjeta de revelación.
  * Corre encima de CasinoScene al mismo tiempo; como está arriba, cuando la tarjeta está abierta su
  * fondo oscurecido recibe los clicks y el escenario de abajo no.
  *
@@ -33,9 +33,8 @@ import { listen, restartOnLangChange } from './listen';
  * `dinero − pendiente` (lo que todavía no llegó volando). Es solo presentación.
  */
 
-const DEPTH = { hud: 100, modal: 2000, particles: 2100, coins: 2200 } as const;
+const DEPTH = { hud: 100, drawer: 150, modal: 2000, particles: 2100, coins: 2200 } as const;
 const MONEY_PANEL = { x: 4, y: 4, w: 112, h: 22 } as const;
-const LANG_PANEL = { w: 50, h: 22, y: 4 } as const;
 const CARD = { w: 184, h: 216 } as const;
 /** Dónde está el "+$X" dentro de la tarjeta (de ahí salen las monedas) y dónde llegan. */
 const CARD_MONEY_Y = 81;
@@ -112,7 +111,7 @@ export class UIScene extends Scene {
     this.pending = new Decimal(0);
 
     this.createMoneyHud();
-    this.createLangToggle();
+    new SettingsDrawer(this, this.session, DEPTH.drawer);
     this.particles = new Particles(this, this.fxRng, DEPTH.particles);
     this.coins = new CoinFlight(this, this.fxRng, DEPTH.coins);
 
@@ -234,34 +233,6 @@ export class UIScene extends Scene {
         });
       }
       if (item.levelUp !== null) this.celebrateLevel(item.levelUp);
-    });
-  }
-
-  // ---- Selector de idioma (temporal: pasa a Ajustes en el Hito 9) -----------------------------
-
-  private createLangToggle(): void {
-    const x = SCREEN.width - 4 - LANG_PANEL.w;
-    const y = LANG_PANEL.y;
-    panel(this, x, y, LANG_PANEL.w, LANG_PANEL.h).setDepth(DEPTH.hud);
-    const current = getLang();
-    LANGS.forEach((lang: Lang, i) => {
-      const cx = x + 14 + i * 22;
-      const label = pixelText(
-        this,
-        cx,
-        y + 5,
-        t(`lang.${lang}`),
-        lang === current ? 'gold_3' : 'grey_1',
-      )
-        .setOrigin(0.5, 0)
-        .setDepth(DEPTH.hud);
-      if (lang !== current) {
-        label.setInteractive({ useHandCursor: true });
-        label.on('pointerover', () => label.setTint(paletteInt('cream')));
-        label.on('pointerout', () => label.setTint(paletteInt('grey_1')));
-        label.on('pointerdown', () => this.session.changeLang(lang));
-      }
-      registerSnapPoint(`lang_${lang}`, cx, y + 10);
     });
   }
 

@@ -13,6 +13,13 @@
     "clickMom": "¡Haz click en Mamá!",
     "openEgg": "¡Abre el huevo!"
   },
+  "settings": {
+    "title": "Ajustes",
+    "lang": "Idioma",
+    "volume": "Volumen",
+    "reduceEffects": "Reducir efectos",
+    "reduceEffectsHint": "Sin destellos ni temblores"
+  },
   "rarity": {
     "common": "Común",
     "uncommon": "Poco común",

@@ -32,6 +32,10 @@ function putEgg(game: GameCore, egg: Partial<Egg> & Pick<Egg, 'rarity' | 'catId'
 }
 
 describe('click a Mamá → barra → huevo', () => {
+  it('la canasta aguanta muchos huevos (tope alto, no 6)', () => {
+    expect(newGame().basketCapacity()).toBeGreaterThanOrEqual(100);
+  });
+
   it('10 clicks llenan la barra y cae 1 huevo; la barra vuelve a 0', () => {
     const game = newGame();
     const log = record(game);
@@ -59,8 +63,10 @@ describe('click a Mamá → barra → huevo', () => {
 
   it('con la canasta llena la barra se queda llena y bloqueada', () => {
     const game = newGame();
-    for (let i = 0; i < 60; i++) game.clickMom();
-    expect(game.state.eggs).toHaveLength(6);
+    const capacity = game.basketCapacity();
+    // Llenar la canasta sin abrir nada (el nivel de Mamá no sube: solo sube al abrir huevos).
+    for (let i = 0; i < capacity * 10; i++) game.clickMom();
+    expect(game.state.eggs).toHaveLength(capacity);
     for (let i = 0; i < 10; i++) game.clickMom();
     expect(game.isBarBlocked()).toBe(true);
     expect(game.state.barProgress).toBe(10);
@@ -69,7 +75,7 @@ describe('click a Mamá → barra → huevo', () => {
     game.events.on('mom:clicked', (e) => (gained = e.gained));
     game.clickMom();
     expect(gained).toBe(0);
-    expect(game.state.eggs).toHaveLength(6);
+    expect(game.state.eggs).toHaveLength(capacity);
 
     // Al abrir un huevo, el que estaba esperando cae enseguida y la barra se vacía.
     const first = game.state.eggs[0]!;
@@ -77,7 +83,7 @@ describe('click a Mamá → barra → huevo', () => {
     const log = record(game);
     game.tapEgg(first.id);
     expect(game.isBarBlocked()).toBe(false);
-    expect(game.state.eggs).toHaveLength(6);
+    expect(game.state.eggs).toHaveLength(capacity);
     expect(game.state.barProgress).toBe(0);
     expect(log.indexOf('egg:dropped')).toBeGreaterThan(log.indexOf('cat:revealed'));
   });

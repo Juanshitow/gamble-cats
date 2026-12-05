@@ -93,6 +93,9 @@ function createSession(storage: SaveStorage): Session {
   registerDebugAction('showcase', () => replace(showcaseState(core.state.settings.lang)));
   registerDebugAction('reset', () => replace(createInitialState(core.state.settings.lang)));
   registerDebugAction('save', () => void save());
+  registerDebugAction('fillBasket', () => {
+    while (!core.isBarBlocked()) core.clickMom();
+  });
 
   return {
     core,

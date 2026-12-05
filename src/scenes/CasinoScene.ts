@@ -5,6 +5,7 @@ import {
   FRONT,
   PROGRESS_BAR,
   PROGRESS_FILL,
+  SCREEN,
   SLOT_LIGHTS_OFFSET,
   STAGE_X,
   type Point,
@@ -17,6 +18,7 @@ import { registerSnapPoint, removeSnapPoint } from '../debug/snapHooks';
 import { t } from '../i18n';
 import { getSession, type Session } from '../session';
 import { pixelText } from '../ui/pixel';
+import { pickEggSpot } from './eggFloor';
 import { listen, restartOnLangChange } from './listen';
 
 /**
@@ -28,8 +30,6 @@ import { listen, restartOnLangChange } from './listen';
 const MOM_CLICK = animKey('mom', 'click');
 const MOM_IDLE = animKey('mom', 'idle');
 
-/** Orden en que se ocupan los lugares de FRONT.eggSpots: fila de adelante desde el centro. */
-const EGG_FILL_ORDER = [3, 4, 2, 5, 0, 1];
 /** Desde qué altura (px sobre su lugar) cae un huevo nuevo. */
 const EGG_DROP_HEIGHT = 150;
 const EGG_DROP_MS = 650;
@@ -43,7 +43,6 @@ const DEPTH = { floating: 900, hint: 950 } as const;
 
 interface EggView {
   id: number;
-  slot: number;
   spot: Point;
   sprite: Phaser.GameObjects.Sprite;
   shadow: Phaser.GameObjects.Image;
@@ -261,26 +260,10 @@ export class CasinoScene extends Scene {
 
   // ---- Huevos ---------------------------------------------------------------------------------
 
-  private freeSlot(): number {
-    const used = new Set([...this.eggs.values()].map((v) => v.slot));
-    for (const slot of EGG_FILL_ORDER) if (!used.has(slot)) return slot;
-    // Más huevos que lugares (llegará con "Canasta Grande"): se apilan corridos sobre los lugares.
-    let slot = FRONT.eggSpots.length;
-    while (used.has(slot)) slot++;
-    return slot;
-  }
-
-  private spotFor(slot: number): Point {
-    const spots = FRONT.eggSpots;
-    if (slot < spots.length) return spots[slot] as Point;
-    const base = spots[EGG_FILL_ORDER[slot % spots.length] as number] as Point;
-    const layer = Math.floor(slot / spots.length);
-    return { x: base.x + layer * 9, y: base.y - layer * 3 };
-  }
-
   private addEgg(egg: Egg, animate: boolean): void {
-    const slot = this.freeSlot();
-    const spot = this.spotFor(slot);
+    // Un lugar al azar del fieltro, separado de los otros huevos mientras haya espacio.
+    const taken = [...this.eggs.values()].map((v) => v.spot);
+    const spot = pickEggSpot(this.fxRng, taken, FRONT.eggFloor);
     const shadow = this.add
       .image(spot.x, spot.y - 2, ATLAS.key, frameName('egg_shadow', 'default', 0))
       .setOrigin(0.5, 0)
@@ -295,7 +278,7 @@ export class CasinoScene extends Scene {
       .setOrigin(0.5, 1)
       .setDepth(spot.y + 0.5)
       .setVisible(false);
-    const view: EggView = { id: egg.id, slot, spot, sprite, shadow, crack };
+    const view: EggView = { id: egg.id, spot, sprite, shadow, crack };
     this.eggs.set(egg.id, view);
     registerSnapPoint(`egg_${egg.id}`, spot.x, spot.y - 14);
     this.showCrack(view, egg);
@@ -400,13 +383,11 @@ export class CasinoScene extends Scene {
     this.updateHint();
   }
 
-  /** El huevo que ocupa el primer lugar en el orden de llenado (al que apuntan pista y snap). */
+  /** El huevo más viejo del piso (al que apuntan la pista y `npm run snap`). */
   private firstEgg(): EggView | undefined {
-    const rank = (v: EggView): number => {
-      const i = EGG_FILL_ORDER.indexOf(v.slot);
-      return i < 0 ? v.slot : i;
-    };
-    return [...this.eggs.values()].sort((a, b) => rank(a) - rank(b))[0];
+    let first: EggView | undefined;
+    for (const v of this.eggs.values()) if (!first || v.id < first.id) first = v;
+    return first;
   }
 
   private updateEggSnapPoint(): void {
@@ -425,9 +406,13 @@ export class CasinoScene extends Scene {
       const text = t('hint.clickMom');
       wanted = { text, x: STAGE_X, y: FRONT.mom.y - 112, originX: 0.5, dx: 0, dy: -3 };
     } else if (stats.eggsOpened === 0 && this.eggs.size > 0) {
+      // A la derecha del huevo apuntándolo con "<", o a la izquierda con ">" si no cabe.
       const first = this.firstEgg() as EggView;
-      const text = `< ${t('hint.openEgg')}`;
-      wanted = { text, x: first.spot.x + 15, y: first.spot.y - 19, originX: 0, dx: 3, dy: 0 };
+      const right = first.spot.x < SCREEN.width - 140;
+      wanted = right
+        ? { text: `< ${t('hint.openEgg')}`, x: first.spot.x + 15, originX: 0, dx: 3, dy: 0, y: 0 }
+        : { text: `${t('hint.openEgg')} >`, x: first.spot.x - 15, originX: 1, dx: -3, dy: 0, y: 0 };
+      wanted.y = first.spot.y - 19;
     } else {
       wanted = { text: '', x: 0, y: 0, originX: 0, dx: 0, dy: 0 };
     }

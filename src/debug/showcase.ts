@@ -1,7 +1,7 @@
 /**
  * Partida de muestra para las capturas (`npm run snap`) y para probar a mano en desarrollo:
  * dinero grande, Mamá con nivel, y un huevo de cada rareza alta en el piso.
- * Se carga con `window.__gc.actions.showcase()` (solo en desarrollo).
+ * Se carga con `window.__gc.actions.showcase()` (solo en desarrollo). `fillBasket()` llena la canasta.
  */
 import Decimal from 'break_eternity.js';
 import { clicksRequired } from '../core/economy';

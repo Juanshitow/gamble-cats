@@ -17,7 +17,11 @@ export const MIN_CLICKS_REQUIRED = 1;
 
 // ---- Huevos (GDD §2.2) -----------------------------------------------------------------------
 export const BASE_EGGS_PER_BAR = 1;
-export const BASE_BASKET_CAPACITY = 6;
+/**
+ * Máximo de huevos esperando en el piso. Muy alto a propósito (decidido 2026-12-05): casi nunca
+ * se alcanza; es solo un tope para que el piso y el rendimiento no se desborden.
+ */
+export const BASE_BASKET_CAPACITY = 100;
 
 // ---- Nivel de Mamá (GDD §2.5) ----------------------------------------------------------------
 export const XP_PER_EGG = 1;

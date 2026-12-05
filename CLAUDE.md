@@ -44,8 +44,8 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
 - `npm run typecheck` · `npm run lint` · `npm run test` — deben pasar antes de cada commit.
   `lint` = ESLint + `prettier --check`; `npm run format` arregla el formato.
 - `npm run snap` — capturas con Playwright en `screenshots/`: el bucle completo a 1× y 2× (clicks,
-  huevo, tarjeta), recarga (y comprueba que se guardó), partida de muestra con huevos de cada rareza,
-  inglés, guardado corrupto y `gallery.png`. Falla si hay errores en consola. Las escenas publican puntos
+  huevo, tarjeta; comprueba que la tarjeta espera el click), recarga (y comprueba que se guardó), partida
+  de muestra con huevos de cada rareza, canasta llena (100 huevos), inglés, guardado corrupto y `gallery.png`. Falla si hay errores en consola. Las escenas publican puntos
   clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`
   (`src/debug/snapHooks.ts`, `src/debug/showcase.ts`).
 - `npm run art` — valida el arte de `art/` y regenera atlas, animaciones, siluetas, fondos y fuentes en

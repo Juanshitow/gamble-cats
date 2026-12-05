@@ -45,9 +45,11 @@ CLICK a Mamá ──► barra de progreso +X ──► barra llena ──► cae
 - **Auto-patita**: clicks automáticos por segundo (mejora). No disparan combo ni crítico (o con la mitad de probabilidad — decidir en balance).
 
 ### 2.2 Huevos
-- Al llenarse la barra caen `huevosPorBarra` (base **1**) huevos desde arriba con rebote al piso.
+- Al llenarse la barra caen `huevosPorBarra` (base **1**) huevos desde arriba con rebote al piso, cada
+  uno en un **lugar al azar del fieltro** (sin tapar a Mamá ni la barra, separados mientras haya espacio).
 - La **rareza se tira al caer** y el cascarón la muestra (color/brillo/aura). Esto genera anticipación.
-- Capacidad del piso: `capacidadCanasta` (base **6**). Si está lleno, la barra se queda llena brillando
+- Capacidad del piso: `capacidadCanasta` (base **100**: un tope muy alto, casi nunca se alcanza; decidido
+  2026-12-05). Si está lleno, la barra se queda llena brillando
   ("¡Abre tus huevos!") y los clicks a Mamá siguen sumando combo pero no progreso. Al abrir un huevo,
   el que estaba esperando cae enseguida. Si caben menos huevos que `huevosPorBarra`, caen los que caben.
 - Al caer se decide **todo** lo que trae el huevo (rareza, gato y variante) y se guarda con la partida.
@@ -58,8 +60,9 @@ CLICK a Mamá ──► barra de progreso +X ──► barra llena ──► cae
 Tarjeta emergente con: sprite animado del gato, nombre, rareza (color + etiqueta), descripción
 corta graciosa, variante (si aplica), y **"+$X"** volando al contador. Si es **nuevo** en el Catdex:
 banner "¡NUEVO!" y sonido especial. Rarezas altas tienen secuencia de revelación más larga (ver §9).
-La tarjeta se cierra con click o sola a los 2 s (Común y Poco común) / 2,5 s (Especial) / 3 s (Épico) /
-4 s (Legendario+). Opción "revelación rápida" en ajustes.
+La tarjeta **se queda abierta hasta que haces click** (decidido 2026-12-05); los clicks de los primeros
+0,35 s no la cierran, para no cerrarla sin verla si venías clickeando rápido. Opción "revelación
+rápida" en ajustes (Hito 9): definir entonces si la cierra sola o acorta la secuencia.
 
 ### 2.4 Dinero por gato
 ```
@@ -149,7 +152,7 @@ Las mejoras que puedes pagar brillan y rebotan suavemente. Tooltip con valor act
 | strong_paws | Patitas Fuertes | Strong Paws | +1 progreso por click | $10 | 1.15 | ∞ |
 | express_bar | Barra Exprés | Express Bar | clicks requeridos ×0.93 | $50 | 1.6 | 25 |
 | golden_milk | Leche de Oro | Golden Milk | dinero ×1.25 | $100 | 1.45 | ∞ |
-| big_basket | Canasta Grande | Big Basket | +3 capacidad de huevos | $150 | 1.5 | 10 |
+| big_basket | Canasta Grande | Big Basket | +3 capacidad de huevos ⚠️ *repensar: la canasta ya aguanta 100 (ver §14)* | $150 | 1.5 | 10 |
 | extra_nest | Nido Extra | Extra Nest | +1 huevo por barra | $200 | 3.0 | 9 |
 | crit_swipe | Zarpazo Crítico | Critical Swipe | +2% prob. crítico (×10) | $300 | 1.7 | 25 |
 | four_leaf | Trébol de 4 Hojas | Four-Leaf Clover | +1 nivel de suerte | $500 | 1.8 | 50 |
@@ -343,6 +346,8 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 - ¿El auto-click puede generar críticos? (propuesta: sí, con la mitad de probabilidad).
 - ¿Música original procedural o licenciada? (ver ARTE_Y_SONIDO.md).
 - ¿Segundo nivel de prestigio (p. ej. "Dueño del Casino") más adelante?
+- **Hito 5:** con la canasta de 100, "Canasta Grande" (+3 capacidad) ya no sirve. ¿Reemplazarla por otra
+  mejora o quitarla? (Las 10 mejoras de §5 se revisan juntas al empezar el Hito 5.)
 
 ## 15. Registro de decisiones
 | Fecha | Decisión | Motivo |
@@ -379,3 +384,6 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-02 | Nivel de Mamá mostrado desde 1 (internamente desde 0) | "Nivel 0" se ve raro; las fórmulas del GDD no cambian |
 | 2026-12-02 | Pistas mínimas "¡Haz click en Mamá!" y "¡Abre el huevo!" adelantadas del tutorial del Hito 9 | Que un jugador nuevo entienda el bucle sin explicación |
 | 2026-12-02 | Guardado: el respaldo es el guardado anterior **solo si se puede leer**; un guardado ilegible se conserva en `gamble-cats/save-corrupt` | Un bug nunca debe pisar el último guardado bueno |
+| 2026-12-05 | Canasta de **100** huevos (era 6) | Pedido del dueño: sin límite o con uno muy alto. 100 llena el fieltro sin tapar a Mamá y sigue fluido |
+| 2026-12-05 | Cada huevo cae en un **lugar al azar** del fieltro (separado de los demás mientras haya espacio); al recargar se reacomodan | Pedido del dueño: antes caían siempre en los mismos 6 lugares y en el mismo orden. La posición es solo visual: no se guarda |
+| 2026-12-05 | La tarjeta de revelación **no se cierra sola**: espera el click (con 0,35 s de gracia) | Pedido del dueño: decía "click para cerrar" pero se cerraba a los 2–4 s |

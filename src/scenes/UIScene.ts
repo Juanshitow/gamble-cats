@@ -7,7 +7,7 @@ import { LANGS, type Lang } from '../core/state';
 import { getCat } from '../data/cats';
 import { getRarity } from '../data/rarities';
 import { variantMoneyMult } from '../data/variants';
-import { markSceneReady, registerSnapPoint } from '../debug/snapHooks';
+import { markSceneReady, registerSnapPoint, removeSnapPoint } from '../debug/snapHooks';
 import { RollingCounter } from '../fx/rollingCounter';
 import { getLang, t, tKey } from '../i18n';
 import { getSession, type Session } from '../session';
@@ -27,6 +27,11 @@ const LANG_PANEL = { w: 50, h: 22, y: 4 } as const;
 const CARD = { w: 184, h: 216 } as const;
 /** Espera antes de abrir la tarjeta, para que se vea al huevo romperse. */
 const REVEAL_DELAY_MS = 160;
+/**
+ * La tarjeta se queda hasta que hagas click (decidido 2026-12-05). Durante este rato los clicks no
+ * la cierran: así, si venías clickeando rápido, no la cierras sin haberla visto.
+ */
+const CARD_CLOSE_GUARD_MS = 350;
 /** Los colores que recorre el Cósmico y el holográfico. */
 const RAINBOW: readonly PaletteName[] = [
   'rare_mythic',
@@ -51,7 +56,6 @@ export class UIScene extends Scene {
   private levelText!: Phaser.GameObjects.BitmapText;
   private queue: Reveal[] = [];
   private card: Phaser.GameObjects.GameObject[] = [];
-  private cardTimer: Phaser.Time.TimerEvent | null = null;
 
   constructor() {
     super('UI');
@@ -61,7 +65,6 @@ export class UIScene extends Scene {
     this.session = getSession();
     this.queue = [];
     this.card = [];
-    this.cardTimer = null;
 
     this.createMoneyHud();
     this.createLangToggle();
@@ -266,17 +269,15 @@ export class UIScene extends Scene {
     this.tweens.add({ targets: box, scale: 1, duration: 260, ease: 'Back.easeOut' });
 
     this.card = [dim, box];
-    const close = (): void => {
-      if (this.card.length === 0) return;
+    const openedAt = this.time.now;
+    dim.on('pointerdown', () => {
+      if (this.time.now - openedAt < CARD_CLOSE_GUARD_MS) return;
       rainbow?.remove();
-      this.cardTimer?.remove();
-      this.cardTimer = null;
       for (const obj of this.card) obj.destroy();
       this.card = [];
+      removeSnapPoint('card');
       if (this.queue.length > 0) this.showNextCard();
-    };
-    dim.once('pointerdown', close);
-    this.cardTimer = this.time.delayedCall(rarity.revealSeconds * 1000, close);
+    });
     registerSnapPoint('card', cx, cy);
   }
 

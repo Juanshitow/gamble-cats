@@ -27,8 +27,6 @@ export interface RarityDef {
   rainbow: boolean;
   /** Toques necesarios para abrir el huevo. */
   taps: number;
-  /** Segundos que la tarjeta de revelación se queda abierta si no la cierras. */
-  revealSeconds: number;
   /** Bloqueada hasta comprar algo (el Cósmico necesita el Telescopio de la Tienda VIP). */
   locked: boolean;
 }
@@ -41,7 +39,6 @@ export const RARITIES: readonly RarityDef[] = [
     color: 'rare_common',
     rainbow: false,
     taps: 1,
-    revealSeconds: 2,
     locked: false,
   },
   {
@@ -51,7 +48,6 @@ export const RARITIES: readonly RarityDef[] = [
     color: 'rare_uncommon',
     rainbow: false,
     taps: 1,
-    revealSeconds: 2,
     locked: false,
   },
   {
@@ -61,7 +57,6 @@ export const RARITIES: readonly RarityDef[] = [
     color: 'rare_special',
     rainbow: false,
     taps: 1,
-    revealSeconds: 2.5,
     locked: false,
   },
   {
@@ -71,7 +66,6 @@ export const RARITIES: readonly RarityDef[] = [
     color: 'rare_epic',
     rainbow: false,
     taps: 2,
-    revealSeconds: 3,
     locked: false,
   },
   {
@@ -81,7 +75,6 @@ export const RARITIES: readonly RarityDef[] = [
     color: 'rare_legendary',
     rainbow: false,
     taps: 2,
-    revealSeconds: 4,
     locked: false,
   },
   {
@@ -91,7 +84,6 @@ export const RARITIES: readonly RarityDef[] = [
     color: 'rare_mythic',
     rainbow: false,
     taps: 3,
-    revealSeconds: 4,
     locked: false,
   },
   {
@@ -101,7 +93,6 @@ export const RARITIES: readonly RarityDef[] = [
     color: 'white',
     rainbow: true,
     taps: 3,
-    revealSeconds: 4,
     locked: true,
   },
 ];

@@ -1,5 +1,5 @@
 {
-  // Código del juego (navegador): src/, art/ y tests/.
+  // Código del juego (navegador): src/, art/ y tests/ (más los tipos de paquetes de tools/types).
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
@@ -22,5 +22,5 @@
     "noImplicitOverride": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src", "art", "tests"]
+  "include": ["src", "art", "tests", "tools/types"]
 }

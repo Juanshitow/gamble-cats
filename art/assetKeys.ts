@@ -27,6 +27,33 @@ export const BACKGROUNDS = {
   casinoTop: { key: 'bg_casino_top', image: 'bg_casino_top.png' },
 } as const;
 
+/**
+ * Efectos de sonido que genera `npm run sfx` (tools/sfx-presets.ts): `sfx/<id>.wav`.
+ * El juego carga cada uno con su id como clave. Añadir uno = añadirlo aquí y su preset.
+ */
+export const SFX_IDS = [
+  'click_pop',
+  'bar_full',
+  'egg_drop',
+  'egg_bounce',
+  'egg_crack_1',
+  'egg_crack_2',
+  'egg_crack_3',
+  'reveal_common',
+  'reveal_new',
+  'coin',
+  'coins_many',
+  'level_up',
+] as const;
+export type SfxId = (typeof SFX_IDS)[number];
+
+/** Índice de los sonidos para la galería (id, descripción, duración). */
+export const SFX_MANIFEST = 'sfx/manifest.json';
+
+export function sfxFile(id: SfxId): string {
+  return `sfx/${id}.wav`;
+}
+
 /** Tamaño de las esquinas del panel 9-slice `ui_panel` (ARTE_Y_SONIDO.md §2). */
 export const PANEL_CORNER = 6;
 

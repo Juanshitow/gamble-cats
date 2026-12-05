@@ -48,9 +48,9 @@ Marca las casillas a medida que avances (Claude Code las actualiza).
 **Terminado cuando:** se puede jugar el bucle, recargar la página y seguir donde estaba.
 
 ## Hito 3 — Juice, primera pasada  `v0.3.0`
-- [ ] Squash & stretch, textos flotantes, partículas, brillo de barra, monedas volando al contador.
-- [ ] Gestor de audio + `npm run sfx` con los primeros 12 sonidos.
-- [ ] Ajuste "Reducir efectos".
+- [x] Squash & stretch, textos flotantes, partículas, brillo de barra, monedas volando al contador.
+- [x] Gestor de audio + `npm run sfx` con los primeros 12 sonidos.
+- [x] Ajuste "Reducir efectos".
 **Terminado cuando:** clickear 30 segundos se siente adictivo (lo juzga el dueño).
 
 ## Hito 4 — Rarezas, gatos y Catdex  `v0.4.0`

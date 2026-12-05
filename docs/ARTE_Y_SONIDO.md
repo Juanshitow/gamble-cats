@@ -114,8 +114,10 @@ export const coin = defineSprite({
   `casinoLayout.ts`, compartido con las escenas. Lo animado del fondo (luces) son sprites aparte.
 - PNG dibujados a mano en `art/png/` (Aseprite o LibreSprite) entran al mismo atlas. Un `<id>.json` al lado
   define `frameWidth/frameHeight` y `animations` (índices de frame). Se valida que usen solo la paleta.
-- **Galería**: `tools/gallery.html` muestra todos los sprites y animaciones a 1×, 4× y 8× sobre fondo oscuro,
-  sus tiras de frames, siluetas, fondos y fuentes. `npm run snap` la captura (`screenshots/gallery.png`).
+- **Galería**: `tools/gallery.html` muestra los efectos de sonido (forma de onda y botón ▶ para escucharlos)
+  y todos los sprites y animaciones a 1×, 4× y 8× sobre fondo oscuro, sus tiras de frames, siluetas, fondos
+  y fuentes. `npm run snap` la captura por partes (`screenshots/gallery-1.png`, `-2`…): Chromium sin
+  ventana no dibuja más de ~8192 px de alto en una sola captura.
   Claude Code **mira las capturas** antes de dar por bueno un sprite.
 
 ### Checklist de un buen sprite
@@ -152,6 +154,22 @@ Lista inicial: `click_pop`, `crit`, `combo_up`, `bar_full`, `egg_drop`, `egg_bou
 
 Reglas del gestor de audio: variación de tono aleatoria ±8% en sonidos repetidos; el tono del pop sube
 con el combo; máximo 4 instancias simultáneas del mismo sonido; volumen maestro/música/SFX.
+
+**Cómo están hechos (Hito 3).** jsfxr es un sintetizador de 8 bits: un sonido es una lista de parámetros
+(onda, frecuencia, envolvente, barrido…). Cada preset de `tools/sfx-presets.ts` es una o más **capas**
+que se mezclan (por ejemplo, la moneda son dos notas cuadradas seguidas: "cling"), escritas con ayudantes
+legibles: `hz(784)` o `note('G5')` para el tono y `ms(90)` para la duración, que se traducen a la escala
+interna de sfxr. `tools/build-sfx.ts` fija la semilla del ruido de jsfxr (solo dentro de esa herramienta),
+así cada corrida da exactamente los mismos `.wav` (16 bits, mono, 44,1 kHz) y git solo ve cambios reales.
+También escribe `sfx/manifest.json` (id, descripción, duración) para la galería.
+
+Los 12 del Hito 3: `click_pop`, `bar_full`, `egg_drop`, `egg_bounce`, `egg_crack_1..3`, `reveal_common`,
+`reveal_new` (gato nuevo en el Catdex: arpegio brillante con vibrato), `coin`, `coins_many`, `level_up`.
+
+En el juego (`src/audio/sfx.ts`): volumen = maestro × SFX × el de cada uso; el tono del pop sube con la
+racha de clicks (+2,5% por click, hasta +50%) hasta que llegue el combo del Hito 5; las monedas al llegar
+al contador suben de tono una tras otra. El navegador no deja sonar nada antes del primer click: Phaser
+desbloquea el audio solo en ese click.
 
 ### 7.2 Música
 Opción A (por defecto para arrancar): loop chiptune lounge/jazz generado por código con Web Audio
@@ -195,7 +213,20 @@ Esto es lo que funcionó y hay que mantener en todo el arte que venga:
 - Texto siempre con `gc_small`, teñido con un color de la paleta y sombra de 1 px en `ink`.
 - Nada de transparencias parciales: para oscurecer se usa tramado (1 de cada 2 píxeles).
 
-## 9. Borradores del Hito 2 (a reemplazar en el Hito 4)
+## 9. Efectos visuales (Hito 3)
+Sprites en `art/sprites/fx.ts`; el código de cada efecto en `src/fx/`.
+- **Partículas**: `fx_heart` y `fx_star` (click a Mamá), `fx_sparkle` (destello de 5×5), `fx_shell`
+  (trocitos de cascarón, 3 formas), `fx_puff` (humo grande al abrir y polvo chico al aterrizar),
+  `fx_confetti` y `fx_ring` (anillo que se expande al abrir un huevo). `ui_bar_shine` es el brillo que
+  recorre la barra; `icon_settings` y `ui_toggle` son del cajón de ajustes.
+- `fx_sparkle`, `fx_shell` y `fx_ring` son **blancos** (el cascarón, con un tono de sombra) y se tiñen en
+  el juego: cascarón, destellos y anillo toman el color de la rareza del huevo.
+- Sin transparencias parciales tampoco aquí: las partículas no se desvanecen, **se encogen** al final de
+  su vida; el humo se "disuelve" con tramado en sus últimos frames.
+- Topes (regla de rendimiento): 200 partículas vivas por escena, 40 textos flotantes y 40 monedas en vuelo,
+  todos reutilizados (pools).
+
+## 10. Borradores del Hito 2 (a reemplazar en el Hito 4)
 - **Huevos de las 7 rarezas**: misma forma; el cascarón toma el color de su rareza y el adorno crece con
   ella (manchas → zigzag → diamante → rubí → corazón y franjas de oro → franja de arcoíris que corre
   sobre un cielo estrellado). Los de Poco común, Especial, Épico, Mítico y Cósmico son borradores.

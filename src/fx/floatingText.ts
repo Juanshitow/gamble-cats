@@ -12,8 +12,12 @@ import type { Rng } from '../core/rng';
 import type { FloatStyle } from './math';
 
 export const MAX_FLOATING = 40;
-const RISE_PX = 28;
-const DRIFT_PX = 10;
+// Suben rápido al principio (Cubic.easeOut): con clicks seguidos, cada "+1" ya dejó libre su lugar
+// cuando nace el siguiente, y no se amontonan sobre la cara de Mamá.
+const RISE_PX = 46;
+const JITTER_PX = 10;
+const DRIFT_PX = 12;
+const POP_SCALE = 1.3;
 const LIFE_MS = 700;
 const FADE_MS = 220;
 const POP_MS = 110;
@@ -30,14 +34,14 @@ export class FloatingTexts {
   show(value: string, x: number, y: number, style: FloatStyle): void {
     const text = this.take();
     if (!text) return;
-    const sx = Math.round(x + this.rng.int(-6, 6));
+    const sx = Math.round(x + this.rng.int(-JITTER_PX, JITTER_PX));
     const sy = Math.round(y);
     text
       .setText(value)
       .setTint(paletteInt(style.color))
       .setPosition(sx, sy)
       .setAlpha(1)
-      .setScale(style.scale * 1.5)
+      .setScale(style.scale * POP_SCALE)
       .setVisible(true)
       .setActive(true);
 
@@ -50,7 +54,7 @@ export class FloatingTexts {
       x: sx + this.rng.int(-DRIFT_PX, DRIFT_PX),
       y: sy - RISE_PX,
       duration: LIFE_MS,
-      ease: 'Quad.easeOut',
+      ease: 'Cubic.easeOut',
     });
     tweens.add({
       targets: text,

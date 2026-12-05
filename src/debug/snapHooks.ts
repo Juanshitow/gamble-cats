@@ -32,6 +32,13 @@ export function removeSnapPoint(name: string): void {
   delete hooks().points[name];
 }
 
+/** Quita todos los puntos cuyo nombre empieza con `prefix` (p. ej. al reconstruir una escena). */
+export function removeSnapPoints(prefix: string): void {
+  for (const name of Object.keys(hooks().points)) {
+    if (name.startsWith(prefix)) delete hooks().points[name];
+  }
+}
+
 export function markSceneReady(sceneKey: string): void {
   const h = hooks();
   h.scene = sceneKey;

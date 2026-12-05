@@ -1,30 +1,59 @@
+import Decimal from 'break_eternity.js';
 import { Scene } from 'phaser';
 import { ATLAS, animKey, frameName } from '../../art/assetKeys';
-import { SCREEN } from '../../art/backgrounds/casinoLayout';
+import { FRONT, SCREEN, STAGE_X } from '../../art/backgrounds/casinoLayout';
 import { paletteInt, type PaletteName } from '../../art/palette';
+import { sfx } from '../audio';
 import type { GameEvents } from '../core/events';
+import { createRng, randomSeed, type Rng } from '../core/rng';
 import { LANGS, type Lang } from '../core/state';
 import { getCat } from '../data/cats';
 import { getRarity } from '../data/rarities';
 import { variantMoneyMult } from '../data/variants';
 import { markSceneReady, registerSnapPoint, removeSnapPoint } from '../debug/snapHooks';
+import { CoinFlight } from '../fx/coinFlight';
+import { flash } from '../fx/effects';
+import { coinsForReveal } from '../fx/math';
+import { Particles } from '../fx/particles';
 import { RollingCounter } from '../fx/rollingCounter';
 import { getLang, t, tKey } from '../i18n';
 import { getSession, type Session } from '../session';
 import { panel, pixelText } from '../ui/pixel';
 import { showToast } from '../ui/toast';
+import { FX_EVENTS } from './fxEvents';
 import { listen, restartOnLangChange } from './listen';
 
 /**
  * HUD superpuesto: dinero, nivel de Mamá, selector de idioma y la tarjeta de revelación.
  * Corre encima de CasinoScene al mismo tiempo; como está arriba, cuando la tarjeta está abierta su
  * fondo oscurecido recibe los clicks y el escenario de abajo no.
+ *
+ * El dinero de un gato se "cobra" al cerrar su tarjeta: las monedas vuelan al contador y este sube
+ * a medida que llegan. El core ya sumó el dinero al revelarse el gato; el contador muestra
+ * `dinero − pendiente` (lo que todavía no llegó volando). Es solo presentación.
  */
 
-const DEPTH = { hud: 100, modal: 2000 } as const;
+const DEPTH = { hud: 100, modal: 2000, particles: 2100, coins: 2200 } as const;
 const MONEY_PANEL = { x: 4, y: 4, w: 112, h: 22 } as const;
 const LANG_PANEL = { w: 50, h: 22, y: 4 } as const;
 const CARD = { w: 184, h: 216 } as const;
+/** Dónde está el "+$X" dentro de la tarjeta (de ahí salen las monedas) y dónde llegan. */
+const CARD_MONEY_Y = 81;
+const COIN_TARGET = { x: MONEY_PANEL.x + 12, y: MONEY_PANEL.y + 11 } as const;
+/** Desde cuántas monedas suena la "lluvia de monedas" en vez de solo los cling sueltos. */
+const COINS_MANY = 10;
+/** Cada moneda que llega suena un poco más aguda (hasta un tope). */
+const COIN_PITCH_STEP = 0.04;
+const COIN_PITCH_STEPS = 10;
+/** Colores del confeti de la subida de nivel. */
+const CONFETTI: readonly PaletteName[] = [
+  'gold_3',
+  'rare_mythic',
+  'rare_special',
+  'rare_uncommon',
+  'neon_orange',
+  'cream',
+];
 /** Espera antes de abrir la tarjeta, para que se vea al huevo romperse. */
 const REVEAL_DELAY_MS = 160;
 /**
@@ -45,6 +74,12 @@ const RAINBOW_STEP_MS = 120;
 
 type Reveal = GameEvents['cat:revealed'];
 
+/** Una tarjeta por mostrar; si ese gato hizo subir de nivel a Mamá, se festeja al cobrarlo. */
+interface CardItem {
+  reveal: Reveal;
+  levelUp: number | null;
+}
+
 /** Avisos que se muestran una sola vez por sesión, aunque la escena se reinicie. */
 let loadProblemShown = false;
 let saveFailHooked = false;
@@ -54,8 +89,15 @@ export class UIScene extends Scene {
   private counter!: RollingCounter;
   private moneyText!: Phaser.GameObjects.BitmapText;
   private levelText!: Phaser.GameObjects.BitmapText;
-  private queue: Reveal[] = [];
+  private fxRng!: Rng;
+  private particles!: Particles;
+  private coins!: CoinFlight;
+  private coinIcon!: Phaser.GameObjects.Sprite;
+  private queue: CardItem[] = [];
+  private current: CardItem | null = null;
   private card: Phaser.GameObjects.GameObject[] = [];
+  /** Dinero de gatos ya revelados cuyas monedas todavía no llegaron al contador. */
+  private pending = new Decimal(0);
 
   constructor() {
     super('UI');
@@ -63,11 +105,16 @@ export class UIScene extends Scene {
 
   create(): void {
     this.session = getSession();
+    this.fxRng = createRng(randomSeed());
     this.queue = [];
+    this.current = null;
     this.card = [];
+    this.pending = new Decimal(0);
 
     this.createMoneyHud();
     this.createLangToggle();
+    this.particles = new Particles(this, this.fxRng, DEPTH.particles);
+    this.coins = new CoinFlight(this, this.fxRng, DEPTH.coins);
 
     const bus = this.session.core.events;
     listen(this, bus, 'money:changed', (e) => this.onMoneyChanged(e));
@@ -85,9 +132,8 @@ export class UIScene extends Scene {
   private createMoneyHud(): void {
     const { x, y, w, h } = MONEY_PANEL;
     panel(this, x, y, w, h).setDepth(DEPTH.hud);
-    this.add
-      .sprite(x + 8, y + 7, ATLAS.key)
-      .setOrigin(0, 0)
+    this.coinIcon = this.add
+      .sprite(x + 12, y + 11, ATLAS.key)
       .setDepth(DEPTH.hud)
       .play(animKey('coin', 'spin'));
     this.moneyText = pixelText(this, x + 20, y + 5, '', 'gold_3').setDepth(DEPTH.hud);
@@ -108,25 +154,44 @@ export class UIScene extends Scene {
     this.levelText.setText(t('hud.momLevel', { level: this.session.number(level + 1) }));
   }
 
-  private onMoneyChanged({ money, delta }: GameEvents['money:changed']): void {
-    const before = this.counter.value;
-    this.counter.setValue(money);
-    // Un salto grande (más de la mitad de lo que tenías) se nota: el contador da un saltito.
-    if (delta.gt(before.mul(0.5))) this.pop(this.moneyText);
+  /** Lo que muestra el contador: el dinero menos lo que todavía viene volando. */
+  private shownMoney(): Decimal {
+    return this.session.core.state.money.sub(this.pending);
   }
 
+  private onMoneyChanged(_: GameEvents['money:changed']): void {
+    this.counter.setValue(this.shownMoney());
+  }
+
+  /** La subida de nivel se festeja al cobrar el gato que la causó (no debajo de la tarjeta). */
   private onLevelUp({ level }: GameEvents['mom:levelUp']): void {
+    const owner = this.queue[this.queue.length - 1] ?? this.current;
+    if (owner) owner.levelUp = level;
+    else this.celebrateLevel(level);
+  }
+
+  private celebrateLevel(level: number): void {
     this.setLevel(level);
     this.levelText.setTint(paletteInt('gold_3'));
-    this.pop(this.levelText, () => this.levelText.setTint(paletteInt('cream')));
+    this.pop(this.levelText, 1.4, () => this.levelText.setTint(paletteInt('cream')));
+    sfx().play('level_up', { vary: false });
+    flash(this, 160, 'gold_4');
+    this.particles.burst('confetti', STAGE_X, FRONT.mom.y - 90, 24, {
+      tint: CONFETTI.map((c) => paletteInt(c)),
+    });
+    this.game.events.emit(FX_EVENTS.momLevelUp);
   }
 
-  private pop(obj: Phaser.GameObjects.BitmapText, then?: () => void): void {
+  private pop(
+    obj: Phaser.GameObjects.BitmapText | Phaser.GameObjects.Sprite,
+    scale = 1.25,
+    then?: () => void,
+  ): void {
     this.tweens.killTweensOf(obj);
     obj.setScale(1);
     this.tweens.add({
       targets: obj,
-      scale: 1.25,
+      scale,
       duration: 90,
       yoyo: true,
       ease: 'Quad.easeOut',
@@ -134,6 +199,41 @@ export class UIScene extends Scene {
         obj.setScale(1);
         then?.();
       },
+    });
+  }
+
+  /**
+   * Cobrar: las monedas vuelan de la tarjeta al contador. Cada una suma su parte y suena "cling"
+   * (un poco más agudo cada vez); la última suma lo que falte.
+   */
+  private collect(item: CardItem): void {
+    const { money, rarity, variant } = item.reveal;
+    const before = this.shownMoney();
+    const n = coinsForReveal(rarity, variant);
+    const share = money.div(n);
+    let released = new Decimal(0);
+    if (n >= COINS_MANY) sfx().play('coins_many');
+    const from = { x: SCREEN.width / 2, y: SCREEN.height / 2 + CARD_MONEY_Y };
+    this.coins.fly(from, COIN_TARGET, n, (i, last) => {
+      const part = last ? money.sub(released) : share;
+      released = released.add(part);
+      this.pending = Decimal.max(0, this.pending.sub(part));
+      this.counter.setValue(this.shownMoney());
+      sfx().play('coin', {
+        pitch: 1 + Math.min(i, COIN_PITCH_STEPS) * COIN_PITCH_STEP,
+        volume: 0.8,
+      });
+      this.pop(this.coinIcon, 1.3);
+      if (!last) return;
+      // Un salto grande (más de la mitad de lo que tenías) se nota: escala y brillo.
+      if (money.gt(before.mul(0.5))) {
+        this.moneyText.setTint(paletteInt('gold_4'));
+        this.pop(this.moneyText, 1.35, () => this.moneyText.setTint(paletteInt('gold_3')));
+        this.particles.burst('sparkle', COIN_TARGET.x, COIN_TARGET.y, 5, {
+          tint: paletteInt('gold_4'),
+        });
+      }
+      if (item.levelUp !== null) this.celebrateLevel(item.levelUp);
     });
   }
 
@@ -168,15 +268,19 @@ export class UIScene extends Scene {
   // ---- Tarjeta de revelación ------------------------------------------------------------------
 
   private onCatRevealed(reveal: Reveal): void {
-    this.queue.push(reveal);
+    this.pending = this.pending.add(reveal.money);
+    this.queue.push({ reveal, levelUp: null });
     if (this.card.length === 0 && this.queue.length === 1) {
       this.time.delayedCall(REVEAL_DELAY_MS, () => this.showNextCard());
     }
   }
 
   private showNextCard(): void {
-    const reveal = this.queue.shift();
-    if (!reveal || this.card.length > 0) return;
+    if (this.card.length > 0) return;
+    const item = this.queue.shift();
+    if (!item) return;
+    this.current = item;
+    const { reveal } = item;
     const rarity = getRarity(reveal.rarity);
     const cat = getCat(reveal.catId);
     const cx = SCREEN.width / 2;
@@ -244,7 +348,26 @@ export class UIScene extends Scene {
     // Dentro de la tarjeta: debajo quedaría encima del texto de la barra.
     box.add(pixelText(this, 0, h / 2 - 18, t('reveal.close'), 'grey_1').setOrigin(0.5, 0));
 
-    if (reveal.isNew) box.add(this.newRibbon(-w / 2 + 4, top - 6));
+    if (reveal.isNew) {
+      // La cinta entra de golpe un instante después, con destellos.
+      const ribbon = this.newRibbon(-w / 2 + 4, top - 6).setScale(0);
+      box.add(ribbon);
+      this.tweens.add({
+        targets: ribbon,
+        scale: 1,
+        delay: 220,
+        duration: 240,
+        ease: 'Back.easeOut',
+        onStart: () =>
+          this.particles.burst('sparkle', cx - w / 2 + 24, cy + top + 2, 6, {
+            tint: [paletteInt('gold_4'), paletteInt('white')],
+          }),
+      });
+    }
+    sfx().play(reveal.isNew ? 'reveal_new' : 'reveal_common', { vary: false });
+    this.particles.burst('sparkle', cx, cy - 20, 8, {
+      tint: [paletteInt(rarity.color), paletteInt('white')],
+    });
 
     // Colores que ciclan: título del Cósmico y gato holográfico.
     const cycling: Phaser.GameObjects.Components.Tint[] = [];
@@ -275,7 +398,9 @@ export class UIScene extends Scene {
       rainbow?.remove();
       for (const obj of this.card) obj.destroy();
       this.card = [];
+      this.current = null;
       removeSnapPoint('card');
+      this.collect(item);
       if (this.queue.length > 0) this.showNextCard();
     });
     registerSnapPoint('card', cx, cy);

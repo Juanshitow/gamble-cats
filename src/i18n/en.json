@@ -37,7 +37,7 @@
   },
   "reveal": {
     "new": "NEW!",
-    "close": "click to close"
+    "close": "click to collect"
   },
   "save": {
     "backupLoaded": "Your save was damaged: the backup copy was loaded.",

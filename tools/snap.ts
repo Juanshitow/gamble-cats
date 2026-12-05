@@ -116,6 +116,12 @@ async function main(): Promise<void> {
     await clickGamePoint(page, 'egg');
     await page.waitForTimeout(700);
     await shot(page, 'game-revelacion');
+    // La tarjeta no se cierra sola: sigue abierta varios segundos después, hasta el click.
+    await page.waitForTimeout(4500);
+    const stillOpen = await page.evaluate(
+      () => 'card' in ((window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {}),
+    );
+    if (!stillOpen) errors.push('[tarjeta] se cerró sola antes del click');
     await clickGamePoint(page, 'card');
     await page.waitForTimeout(200);
 
@@ -141,9 +147,6 @@ async function main(): Promise<void> {
     );
     await page.waitForTimeout(400);
     await shot(page, 'game-muestra');
-    await clicks(page, 'mom', 3);
-    await page.waitForTimeout(300);
-    await shot(page, 'game-canasta-llena'); // barra llena: "¡Abre tus huevos!"
     await clickGamePoint(page, 'egg_4'); // legendario: 2 toques
     await page.waitForTimeout(150);
     await shot(page, 'game-grieta');
@@ -157,6 +160,15 @@ async function main(): Promise<void> {
     await shot(page, 'game-carta-mitico-holo');
     await clickGamePoint(page, 'card');
     await page.waitForTimeout(300);
+
+    // Canasta llena (100 huevos repartidos al azar por el fieltro): "¡Abre tus huevos!".
+    await page.evaluate(() =>
+      (
+        window as unknown as { __gc: { actions: Record<string, () => void> } }
+      ).__gc.actions.fillBasket?.(),
+    );
+    await page.waitForTimeout(1200);
+    await shot(page, 'game-canasta-llena');
 
     // Cambiar a inglés.
     await clickGamePoint(page, 'lang_en');

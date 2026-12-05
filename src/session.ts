@@ -4,6 +4,7 @@
  * Las escenas la piden con `getSession()`.
  */
 import type { DecimalSource } from 'break_eternity.js';
+import { XP_PER_EGG, momXpToNext } from './core/economy';
 import { formatMoney, formatNumber } from './core/format';
 import { createGame, type GameCore } from './core/game';
 import { randomSeed, createRng } from './core/rng';
@@ -106,6 +107,10 @@ function createSession(storage: SaveStorage): Session {
   registerDebugAction('showcase', () => replace(showcaseState(core.state.settings.lang)));
   registerDebugAction('reset', () => replace(newState(core.state.settings.lang)));
   registerDebugAction('save', () => void save());
+  // El próximo huevo que abras sube de nivel a Mamá (para probar la celebración).
+  registerDebugAction('almostLevelUp', () => {
+    core.state.momXp = momXpToNext(core.state.momLevel) - XP_PER_EGG;
+  });
   registerDebugAction('fillBasket', () => {
     while (!core.isBarBlocked()) core.clickMom();
   });

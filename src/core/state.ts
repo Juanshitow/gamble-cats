@@ -35,9 +35,21 @@ export interface Stats {
   moneyEarned: Decimal;
 }
 
+/** Volúmenes de 0 a 1. Un efecto suena a `master × sfx`; la música, a `master × music`. */
+export interface Volume {
+  master: number;
+  sfx: number;
+  music: number;
+}
+
+export const DEFAULT_VOLUME: Readonly<Volume> = { master: 0.8, sfx: 1, music: 0.6 };
+
 export interface Settings {
   lang: Lang;
   notation: Notation;
+  /** Sin destellos ni temblores y con menos partículas (fotosensibilidad, mareo). */
+  reduceEffects: boolean;
+  volume: Volume;
 }
 
 export interface GameState {
@@ -66,7 +78,11 @@ export function detectLang(languages: readonly string[]): Lang {
   return 'en';
 }
 
-export function createInitialState(lang: Lang = 'es'): GameState {
+/**
+ * Partida nueva. `reduceEffects` empieza como diga el sistema ("reducir movimiento"): lo decide
+ * quien llama, porque el core no conoce el navegador.
+ */
+export function createInitialState(lang: Lang = 'es', reduceEffects = false): GameState {
   return {
     money: new Decimal(0),
     barProgress: 0,
@@ -77,6 +93,6 @@ export function createInitialState(lang: Lang = 'es'): GameState {
     cats: {},
     catdex: {},
     stats: { momClicks: 0, eggsDropped: 0, eggsOpened: 0, moneyEarned: new Decimal(0) },
-    settings: { lang, notation: 'short' },
+    settings: { lang, notation: 'short', reduceEffects, volume: { ...DEFAULT_VOLUME } },
   };
 }

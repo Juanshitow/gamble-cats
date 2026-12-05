@@ -13,15 +13,17 @@ import { catsOfRarity, getCat } from '../data/cats';
 import { getRarity, isRarityId } from '../data/rarities';
 import { isVariantId } from '../data/variants';
 import {
+  DEFAULT_VOLUME,
   LANGS,
   type CatdexEntry,
   type Egg,
   type GameState,
   type Lang,
   type Notation,
+  type Volume,
 } from './state';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const SAVE_GAME_ID = 'gamble-cats';
 
 export const SAVE_KEY = 'gamble-cats/save';
@@ -38,7 +40,17 @@ export type Migration = (state: Json) => Json;
  * Migraciones registradas. Cuando cambie la forma del estado: subir SAVE_VERSION y añadir aquí
  * `[versiónVieja]: (s) => ({ ...s, campoNuevo: valorPorDefecto })`, con su test.
  */
-export const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+export const MIGRATIONS: Readonly<Record<number, Migration>> = {
+  // v2 (Hito 3): ajustes de "Reducir efectos" y volumen.
+  1: (s) => ({
+    ...s,
+    settings: {
+      ...(isObject(s.settings) ? s.settings : {}),
+      reduceEffects: false,
+      volume: { ...DEFAULT_VOLUME },
+    },
+  }),
+};
 
 export type SaveErrorCode =
   'notJson' | 'notOurs' | 'futureVersion' | 'noMigration' | 'invalid' | 'badCode';
@@ -135,6 +147,21 @@ function money(v: unknown, path: string): Decimal {
   return d;
 }
 
+/**
+ * Los ajustes se leen con tolerancia: un volumen raro vuelve a su valor por defecto en vez de
+ * invalidar toda la partida (perder el progreso por un ajuste sería absurdo).
+ */
+function parseVolume(v: unknown): Volume {
+  const raw = isObject(v) ? v : {};
+  const level = (x: unknown, fallback: number): number =>
+    typeof x === 'number' && Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : fallback;
+  return {
+    master: level(raw.master, DEFAULT_VOLUME.master),
+    sfx: level(raw.sfx, DEFAULT_VOLUME.sfx),
+    music: level(raw.music, DEFAULT_VOLUME.music),
+  };
+}
+
 function parseEgg(v: unknown, path: string): Egg | null {
   const e = obj(v, path);
   // Una rareza o variante desconocida invalida solo ese huevo, no toda la partida.
@@ -200,7 +227,12 @@ export function parseState(raw: unknown): GameState {
       eggsOpened: int(stats.eggsOpened, 'state.stats.eggsOpened'),
       moneyEarned: money(stats.moneyEarned, 'state.stats.moneyEarned'),
     },
-    settings: { lang, notation },
+    settings: {
+      lang,
+      notation,
+      reduceEffects: settings.reduceEffects === true,
+      volume: parseVolume(settings.volume),
+    },
   };
 }
 

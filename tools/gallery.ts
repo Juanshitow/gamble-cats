@@ -1,8 +1,10 @@
 /**
  * Galería de arte (tools/gallery.html). Lee lo que genera `npm run art` y lo muestra:
- * cada sprite animado a 1×/4×/8×, su tira de frames, siluetas, fondos y fuentes.
+ * los efectos de sonido (con botón para escucharlos), cada sprite animado a 1×/4×/8×, su tira de
+ * frames, siluetas, fondos y fuentes.
  * `npm run snap` la abre y la captura (espera a `window.__galleryReady`).
  */
+import { SFX_MANIFEST } from '../art/assetKeys.ts';
 import { PALETTE } from '../art/palette.ts';
 
 const BASE = '/assets/generated/';
@@ -30,6 +32,12 @@ interface Manifest {
   }[];
   backgrounds: { id: string; image: string; size: [number, number] }[];
   fonts: { id: string; image: string; data: string; size: number; lineHeight: number }[];
+}
+
+interface SfxEntry {
+  id: string;
+  description: string;
+  ms: number;
 }
 
 interface AtlasJson {
@@ -303,6 +311,66 @@ function tick(dt: number, atlas: HTMLImageElement) {
   }
 }
 
+/** Lee las muestras de un .wav PCM de 16 bits mono (lo que escribe `npm run sfx`). */
+function wavSamples(buf: ArrayBuffer): Int16Array {
+  return new Int16Array(buf.slice(44));
+}
+
+/** Forma de onda: el pico de cada columna, en dorado sobre fondo oscuro. */
+function drawWave(samples: Int16Array, parent: HTMLElement): void {
+  const w = 260;
+  const h = 44;
+  const canvas = el('canvas', parent);
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.fillStyle = PALETTE.night_2;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = PALETTE.gold_3;
+  const per = Math.max(1, Math.ceil(samples.length / w));
+  for (let x = 0; x < w; x++) {
+    let peak = 0;
+    for (let i = x * per; i < Math.min(samples.length, (x + 1) * per); i++) {
+      peak = Math.max(peak, Math.abs(samples[i] ?? 0));
+    }
+    const bar = Math.max(1, Math.round((peak / 32768) * (h - 4)));
+    ctx.fillRect(x, Math.round((h - bar) / 2), 1, bar);
+  }
+}
+
+async function renderSounds(root: HTMLElement) {
+  let list: SfxEntry[];
+  try {
+    list = await fetchJson<SfxEntry[]>(SFX_MANIFEST);
+  } catch {
+    return; // todavía no se corrió `npm run sfx`
+  }
+  el('h2', root, 'sonidos');
+  el(
+    'p',
+    root,
+    'Generados con npm run sfx (tools/sfx-presets.ts). Click en ▶ para escuchar. ' +
+      'En el juego cada sonido repetido varía un poco de tono.',
+  ).className = 'hint';
+  const cards = el('div', root);
+  cards.className = 'cards';
+  for (const sfx of list) {
+    const card = el('div', cards);
+    card.className = 'card';
+    const title = el('h3', card, `${sfx.id} `);
+    el('small', title, `${sfx.ms} ms`);
+    const file = `${BASE}sfx/${sfx.id}.wav`;
+    const res = await fetch(file, { cache: 'no-store' });
+    drawWave(wavSamples(await res.arrayBuffer()), card);
+    const row = el('div', card);
+    row.className = 'row';
+    const play = el('button', row, '▶');
+    play.addEventListener('click', () => void new Audio(file).play());
+    el('span', row, sfx.description).className = 'hint';
+  }
+}
+
 async function main() {
   const root = document.getElementById('gallery');
   if (!root) return;
@@ -312,6 +380,7 @@ async function main() {
       fetchJson<AtlasJson>(manifest.atlas.data),
       loadImage(BASE + manifest.atlas.image),
     ]);
+    await renderSounds(root);
     renderSprites(manifest, atlasJson, atlas, root);
     await renderBackgrounds(manifest, root);
     await renderFonts(manifest, root);

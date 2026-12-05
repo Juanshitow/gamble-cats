@@ -4,6 +4,7 @@
  * Las escenas la piden con `getSession()`.
  */
 import type { DecimalSource } from 'break_eternity.js';
+import { XP_PER_EGG, momXpToNext } from './core/economy';
 import { formatMoney, formatNumber } from './core/format';
 import { createGame, type GameCore } from './core/game';
 import { randomSeed, createRng } from './core/rng';
@@ -15,7 +16,7 @@ import {
   type LoadProblem,
   type SaveStorage,
 } from './core/save';
-import { createInitialState, detectLang, type Lang } from './core/state';
+import { createInitialState, detectLang, type Lang, type Volume } from './core/state';
 import { registerDebugAction } from './debug/snapHooks';
 import { showcaseState } from './debug/showcase';
 import { setLang } from './i18n';
@@ -32,6 +33,9 @@ export interface Session {
   /** Avisa cuando falla un guardado automático (una vez, hasta que vuelva a funcionar). */
   onSaveFailed(fn: () => void): void;
   changeLang(lang: Lang): void;
+  setReduceEffects(on: boolean): void;
+  /** Cambia un volumen (0–1) y guarda. */
+  setVolume(kind: keyof Volume, value: number): void;
   exportCode(): string;
   /** Carga un texto exportado. Lanza SaveError si no sirve (la partida actual no cambia). */
   importCode(code: string): void;
@@ -52,8 +56,18 @@ function browserStorage(): SaveStorage {
   }
 }
 
+/** ¿El sistema pide "reducir movimiento"? Es el valor inicial de "Reducir efectos". */
+function prefersReducedMotion(): boolean {
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    return false;
+  }
+}
+
 function createSession(storage: SaveStorage): Session {
-  const loaded = readSave(storage, () => createInitialState(detectLang(navigator.languages)));
+  const newState = (lang: Lang) => createInitialState(lang, prefersReducedMotion());
+  const loaded = readSave(storage, () => newState(detectLang(navigator.languages)));
   const core = createGame(loaded.state, createRng(randomSeed()));
   setLang(core.state.settings.lang);
 
@@ -91,8 +105,12 @@ function createSession(storage: SaveStorage): Session {
 
   // Herramientas de desarrollo (no existen en el build de producción).
   registerDebugAction('showcase', () => replace(showcaseState(core.state.settings.lang)));
-  registerDebugAction('reset', () => replace(createInitialState(core.state.settings.lang)));
+  registerDebugAction('reset', () => replace(newState(core.state.settings.lang)));
   registerDebugAction('save', () => void save());
+  // El próximo huevo que abras sube de nivel a Mamá (para probar la celebración).
+  registerDebugAction('almostLevelUp', () => {
+    core.state.momXp = momXpToNext(core.state.momLevel) - XP_PER_EGG;
+  });
   registerDebugAction('fillBasket', () => {
     while (!core.isBarBlocked()) core.clickMom();
   });
@@ -106,6 +124,14 @@ function createSession(storage: SaveStorage): Session {
       if (core.state.settings.lang === lang) return;
       core.state.settings.lang = lang;
       setLang(lang);
+      save();
+    },
+    setReduceEffects(on) {
+      core.state.settings.reduceEffects = on;
+      save();
+    },
+    setVolume(kind, value) {
+      core.state.settings.volume[kind] = Math.min(1, Math.max(0, value));
       save();
     },
     exportCode: () => exportSave(core.state, Date.now()),

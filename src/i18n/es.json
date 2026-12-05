@@ -13,6 +13,13 @@
     "clickMom": "¡Haz click en Mamá!",
     "openEgg": "¡Abre el huevo!"
   },
+  "settings": {
+    "title": "Ajustes",
+    "lang": "Idioma",
+    "volume": "Volumen",
+    "reduceEffects": "Reducir efectos",
+    "reduceEffectsHint": "Sin destellos ni temblores"
+  },
   "rarity": {
     "common": "Común",
     "uncommon": "Poco común",
@@ -37,7 +44,7 @@
   },
   "reveal": {
     "new": "¡NUEVO!",
-    "close": "click para cerrar"
+    "close": "click para cobrar"
   },
   "save": {
     "backupLoaded": "El guardado estaba dañado: se cargó la copia de respaldo.",

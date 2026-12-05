@@ -1,0 +1,62 @@
+[
+  {
+    "id": "click_pop",
+    "description": "Click a Mamá: \"pop\" de burbuja (el juego le cambia el tono en cada click).",
+    "ms": 90
+  },
+  {
+    "id": "bar_full",
+    "description": "La barra se llena y cae un huevo: arpegio hacia arriba.",
+    "ms": 470
+  },
+  {
+    "id": "egg_drop",
+    "description": "Un huevo cae desde arriba: silbido que baja (suave, pasa seguido).",
+    "ms": 260
+  },
+  {
+    "id": "egg_bounce",
+    "description": "El huevo toca el fieltro: \"toc\" grave con un clic de madera.",
+    "ms": 105
+  },
+  {
+    "id": "egg_crack_1",
+    "description": "Primer toque a un huevo de varios toques: grieta corta.",
+    "ms": 70
+  },
+  {
+    "id": "egg_crack_2",
+    "description": "Segundo toque (Mítico y Cósmico): grieta más aguda y larga.",
+    "ms": 95
+  },
+  {
+    "id": "egg_crack_3",
+    "description": "El último toque: el huevo se abre con un \"pop\" y un destello.",
+    "ms": 230
+  },
+  {
+    "id": "reveal_common",
+    "description": "Aparece la tarjeta del gato: \"ta-dá\" de dos notas.",
+    "ms": 430
+  },
+  {
+    "id": "reveal_new",
+    "description": "El gato es ¡NUEVO! en el Catdex: arpegio brillante con vibrato al final.",
+    "ms": 710
+  },
+  {
+    "id": "coin",
+    "description": "Una moneda llega al contador (suena muchas veces: el juego varía el tono).",
+    "ms": 260
+  },
+  {
+    "id": "coins_many",
+    "description": "Lluvia de monedas al cobrar mucho dinero de golpe.",
+    "ms": 430
+  },
+  {
+    "id": "level_up",
+    "description": "Mamá sube de nivel: fanfarria corta.",
+    "ms": 920
+  }
+]

@@ -761,6 +761,336 @@
       "silhouette": null
     },
     {
+      "id": "fx_heart",
+      "group": "efectos",
+      "size": [
+        7,
+        7
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "fx_heart/default",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "fx_heart/default/0",
+              "ms": 125
+            },
+            {
+              "name": "fx_heart/default/1",
+              "ms": 125
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "fx_star",
+      "group": "efectos",
+      "size": [
+        9,
+        9
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "fx_star/default",
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            {
+              "name": "fx_star/default/0",
+              "ms": 100
+            },
+            {
+              "name": "fx_star/default/1",
+              "ms": 100
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "fx_sparkle",
+      "group": "efectos",
+      "size": [
+        5,
+        5
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "fx_sparkle/default",
+          "fps": 12,
+          "loop": true,
+          "frames": [
+            {
+              "name": "fx_sparkle/default/0",
+              "ms": 83
+            },
+            {
+              "name": "fx_sparkle/default/1",
+              "ms": 83
+            },
+            {
+              "name": "fx_sparkle/default/2",
+              "ms": 83
+            },
+            {
+              "name": "fx_sparkle/default/3",
+              "ms": 83
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "fx_puff",
+      "group": "efectos",
+      "size": [
+        12,
+        12
+      ],
+      "animations": [
+        {
+          "name": "big",
+          "key": "fx_puff/big",
+          "fps": 12,
+          "loop": false,
+          "frames": [
+            {
+              "name": "fx_puff/big/0",
+              "ms": 83
+            },
+            {
+              "name": "fx_puff/big/1",
+              "ms": 83
+            },
+            {
+              "name": "fx_puff/big/2",
+              "ms": 83
+            },
+            {
+              "name": "fx_puff/big/3",
+              "ms": 83
+            }
+          ]
+        },
+        {
+          "name": "small",
+          "key": "fx_puff/small",
+          "fps": 12,
+          "loop": false,
+          "frames": [
+            {
+              "name": "fx_puff/small/0",
+              "ms": 83
+            },
+            {
+              "name": "fx_puff/small/1",
+              "ms": 83
+            },
+            {
+              "name": "fx_puff/small/2",
+              "ms": 83
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "fx_shell",
+      "group": "efectos",
+      "size": [
+        5,
+        5
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "fx_shell/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "fx_shell/default/0",
+              "ms": 1000
+            },
+            {
+              "name": "fx_shell/default/1",
+              "ms": 1000
+            },
+            {
+              "name": "fx_shell/default/2",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "fx_confetti",
+      "group": "efectos",
+      "size": [
+        3,
+        3
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "fx_confetti/default",
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            {
+              "name": "fx_confetti/default/0",
+              "ms": 100
+            },
+            {
+              "name": "fx_confetti/default/1",
+              "ms": 100
+            },
+            {
+              "name": "fx_confetti/default/2",
+              "ms": 100
+            },
+            {
+              "name": "fx_confetti/default/3",
+              "ms": 100
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "fx_ring",
+      "group": "efectos",
+      "size": [
+        32,
+        32
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "fx_ring/default",
+          "fps": 20,
+          "loop": false,
+          "frames": [
+            {
+              "name": "fx_ring/default/0",
+              "ms": 50
+            },
+            {
+              "name": "fx_ring/default/1",
+              "ms": 50
+            },
+            {
+              "name": "fx_ring/default/2",
+              "ms": 50
+            },
+            {
+              "name": "fx_ring/default/3",
+              "ms": 50
+            },
+            {
+              "name": "fx_ring/default/4",
+              "ms": 50
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "ui_bar_shine",
+      "group": "efectos",
+      "size": [
+        8,
+        6
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "ui_bar_shine/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "ui_bar_shine/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "icon_settings",
+      "group": "interfaz",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "icon_settings/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "icon_settings/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "ui_toggle",
+      "group": "interfaz",
+      "size": [
+        18,
+        10
+      ],
+      "animations": [
+        {
+          "name": "off",
+          "key": "ui_toggle/off",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "ui_toggle/off/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "on",
+          "key": "ui_toggle/on",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "ui_toggle/on/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "bg_slot_lights",
       "group": "fondo",
       "size": [

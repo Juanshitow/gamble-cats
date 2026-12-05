@@ -15,7 +15,7 @@ import {
   writeSave,
   type SaveStorage,
 } from '../../src/core/save';
-import { createInitialState, type GameState } from '../../src/core/state';
+import { DEFAULT_VOLUME, createInitialState, type GameState } from '../../src/core/state';
 
 const NOW = 1_764_700_000_000;
 
@@ -36,7 +36,12 @@ function sampleState(): GameState {
     rey_poker: { seenGolden: false, seenHolo: false },
   };
   s.stats = { momClicks: 321, eggsDropped: 30, eggsOpened: 28, moneyEarned: new Decimal(5000.5) };
-  s.settings = { lang: 'en', notation: 'scientific' };
+  s.settings = {
+    lang: 'en',
+    notation: 'scientific',
+    reduceEffects: true,
+    volume: { master: 0.5, sfx: 0.3, music: 0 },
+  };
   return s;
 }
 
@@ -128,6 +133,7 @@ describe('migraciones', () => {
   it('un guardado viejo se migra al leerlo', () => {
     // Simula una versión 2 que renombró "dinero" → "money".
     const v1 = JSON.parse(serializeState(sampleState(), NOW));
+    v1.version = 1;
     v1.state.dinero = v1.state.money;
     delete v1.state.money;
     const migrations = {
@@ -135,6 +141,32 @@ describe('migraciones', () => {
     };
     const back = deserializeState(JSON.stringify(v1), migrations, 2);
     expect(back.money.eq(new Decimal('1.2345e300'))).toBe(true);
+  });
+
+  it('v1 → v2: un guardado del Hito 2 recibe los ajustes nuevos sin perder nada', () => {
+    const v1 = JSON.parse(serializeState(sampleState(), NOW));
+    v1.version = 1;
+    v1.state.settings = { lang: 'en', notation: 'scientific' };
+    const back = deserializeState(JSON.stringify(v1));
+    expect(back.settings).toEqual({
+      lang: 'en',
+      notation: 'scientific',
+      reduceEffects: false,
+      volume: DEFAULT_VOLUME,
+    });
+    expect(back.momLevel).toBe(3);
+    expect(back.money.eq(new Decimal('1.2345e300'))).toBe(true);
+  });
+
+  it('un ajuste raro vuelve a su valor por defecto sin invalidar la partida', () => {
+    const json = JSON.parse(serializeState(sampleState(), NOW));
+    json.state.settings.reduceEffects = 'sí';
+    json.state.settings.volume = { master: 7, sfx: 'alto', music: -1 };
+    const back = deserializeState(JSON.stringify(json));
+    expect(back.settings.reduceEffects).toBe(false);
+    expect(back.settings.volume).toEqual({ master: 1, sfx: DEFAULT_VOLUME.sfx, music: 0 });
+    delete json.state.settings.volume;
+    expect(deserializeState(JSON.stringify(json)).settings.volume).toEqual(DEFAULT_VOLUME);
   });
 
   it('si falta una migración, falla con un error claro', () => {

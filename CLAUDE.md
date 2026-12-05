@@ -45,13 +45,15 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   `lint` = ESLint + `prettier --check`; `npm run format` arregla el formato.
 - `npm run snap` — capturas con Playwright en `screenshots/`: el bucle completo a 1× y 2× (clicks,
   huevo, tarjeta; comprueba que la tarjeta espera el click), recarga (y comprueba que se guardó), partida
-  de muestra con huevos de cada rareza, canasta llena (100 huevos), inglés, guardado corrupto y `gallery.png`. Falla si hay errores en consola. Las escenas publican puntos
+  de muestra con huevos de cada rareza, canasta llena (100 huevos), inglés, guardado corrupto, el juice
+  (`juice-tira.png` y `juice-huevo.png`: tiras de fotogramas; monedas, subida de nivel, ajustes, Reducir
+  efectos) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido. Las escenas publican puntos
   clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`
   (`src/debug/snapHooks.ts`, `src/debug/showcase.ts`).
 - `npm run art` — valida el arte de `art/` y regenera atlas, animaciones, siluetas, fondos y fuentes en
   `public/assets/generated/`. Si hay errores no escribe nada. Galería: http://localhost:8080/tools/gallery.html
-  (con `npm run dev` corriendo).
-- `npm run sfx` — *(desde el Hito 3)* regenera efectos de sonido desde `tools/sfx-presets.ts`.
+  (con `npm run dev` corriendo). Arriba de todo, los sonidos con botón ▶ para escucharlos.
+- `npm run sfx` — regenera los efectos de sonido (`.wav`) desde `tools/sfx-presets.ts`. Se escuchan en la galería.
 - `npm run sim` — *(desde el Hito 5)* simulador de balance; imprime tiempos a cada hito de progreso.
 
 ## Arquitectura

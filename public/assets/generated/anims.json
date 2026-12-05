@@ -505,6 +505,226 @@
       "repeat": -1
     },
     {
+      "key": "fx_heart/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "fx_heart/default/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_heart/default/1"
+        }
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "fx_star/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "fx_star/default/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_star/default/1"
+        }
+      ],
+      "frameRate": 10,
+      "repeat": -1
+    },
+    {
+      "key": "fx_sparkle/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "fx_sparkle/default/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_sparkle/default/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_sparkle/default/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_sparkle/default/3"
+        }
+      ],
+      "frameRate": 12,
+      "repeat": -1
+    },
+    {
+      "key": "fx_puff/big",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "fx_puff/big/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_puff/big/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_puff/big/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_puff/big/3"
+        }
+      ],
+      "frameRate": 12,
+      "repeat": 0
+    },
+    {
+      "key": "fx_puff/small",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "fx_puff/small/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_puff/small/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_puff/small/2"
+        }
+      ],
+      "frameRate": 12,
+      "repeat": 0
+    },
+    {
+      "key": "fx_shell/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "fx_shell/default/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_shell/default/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_shell/default/2"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "fx_confetti/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "fx_confetti/default/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_confetti/default/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_confetti/default/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_confetti/default/3"
+        }
+      ],
+      "frameRate": 10,
+      "repeat": -1
+    },
+    {
+      "key": "fx_ring/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "fx_ring/default/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_ring/default/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_ring/default/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_ring/default/3"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_ring/default/4"
+        }
+      ],
+      "frameRate": 20,
+      "repeat": 0
+    },
+    {
+      "key": "ui_bar_shine/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "ui_bar_shine/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "icon_settings/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "icon_settings/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "ui_toggle/off",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "ui_toggle/off/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "ui_toggle/on",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "ui_toggle/on/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "bg_slot_lights/blink",
       "type": "frame",
       "frames": [

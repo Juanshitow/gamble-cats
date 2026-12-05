@@ -1,6 +1,6 @@
-import { Animations, Math as PMath, Scene } from 'phaser';
+import { Animations, Math as PMath, Scene, Scenes, TintModes } from 'phaser';
 import { ATLAS, BACKGROUNDS, animKey, frameName } from '../../art/assetKeys';
-import { paletteInt } from '../../art/palette';
+import { paletteInt, type PaletteName } from '../../art/palette';
 import {
   FRONT,
   PROGRESS_BAR,
@@ -10,21 +10,27 @@ import {
   STAGE_X,
   type Point,
 } from '../../art/backgrounds/casinoLayout';
+import { sfx } from '../audio';
+import { ClickStreak } from '../audio/sfx';
 import type { GameEvents } from '../core/events';
 import { createRng, randomSeed, type Rng } from '../core/rng';
 import type { Egg } from '../core/state';
 import { getRarity } from '../data/rarities';
-import { registerSnapPoint, removeSnapPoint } from '../debug/snapHooks';
+import { registerSnapPoint, removeSnapPoint, removeSnapPoints } from '../debug/snapHooks';
+import { FloatingTexts } from '../fx/floatingText';
+import { floatStyle } from '../fx/math';
+import { Particles } from '../fx/particles';
 import { t } from '../i18n';
 import { getSession, type Session } from '../session';
 import { pixelText } from '../ui/pixel';
 import { pickEggSpot } from './eggFloor';
+import { FX_EVENTS } from './fxEvents';
 import { listen, restartOnLangChange } from './listen';
 
 /**
  * El escenario: el casino, Mamá, su barra de progreso y los huevos en el fieltro.
- * Escucha los eventos del core y anima; el HUD y la tarjeta de revelación están en UIScene,
- * que corre encima al mismo tiempo (escena superpuesta).
+ * Escucha los eventos del core y anima (con partículas, textos y sonido); el HUD y la tarjeta de
+ * revelación están en UIScene, que corre encima al mismo tiempo (escena superpuesta).
  */
 
 const MOM_CLICK = animKey('mom', 'click');
@@ -33,13 +39,18 @@ const MOM_IDLE = animKey('mom', 'idle');
 /** Desde qué altura (px sobre su lugar) cae un huevo nuevo. */
 const EGG_DROP_HEIGHT = 150;
 const EGG_DROP_MS = 650;
-/** Máximo de textos "+1" a la vez (regla de rendimiento #9). */
-const MAX_FLOATING = 40;
 const BAR_TWEEN_MS = 120;
 const BLINK_MS = 400;
+/** Lo que tarda el brillo en recorrer la barra. */
+const SHINE_MS = 200;
+/** Con la canasta llena, cada cuánto pasa el brillo (la barra "late"). */
+const SHINE_LOOP_MS = 700;
+/** A partir de qué racha de clicks rápidos empiezan a salir estrellas además de corazones. */
+const STREAK_STARS = 5;
+const STREAK_MORE_STARS = 12;
 
 /** Capas: el escenario se ordena por su "y"; esto va por encima de todo. */
-const DEPTH = { floating: 900, hint: 950 } as const;
+const DEPTH = { particles: 850, floating: 900, hint: 950 } as const;
 
 interface EggView {
   id: number;
@@ -52,17 +63,21 @@ interface EggView {
 export class CasinoScene extends Scene {
   private session!: Session;
   private fxRng!: Rng;
+  private particles!: Particles;
+  private floats!: FloatingTexts;
+  private streak = new ClickStreak();
   private mom!: Phaser.GameObjects.Sprite;
   private barFill!: Phaser.GameObjects.Sprite;
+  private barShine!: Phaser.GameObjects.Image;
   private barText!: Phaser.GameObjects.BitmapText;
   private barShown = 0;
   private barTween: Phaser.Tweens.Tween | null = null;
   /** Cayó un huevo: la barra se ve llegar al 100% antes de vaciarse. */
   private barWrapped = false;
   private blink: Phaser.Time.TimerEvent | null = null;
+  private shineLoop: Phaser.Time.TimerEvent | null = null;
   private eggs = new Map<number, EggView>();
-  private floating = 0;
-  private lastClick = { x: STAGE_X, y: FRONT.mom.y - 98 };
+  private lastClick = { x: STAGE_X, y: FRONT.mom.y - 60 };
   private hint: Phaser.GameObjects.BitmapText | null = null;
 
   constructor() {
@@ -74,16 +89,20 @@ export class CasinoScene extends Scene {
     this.session = getSession();
     this.fxRng = createRng(randomSeed());
     this.eggs = new Map();
-    this.floating = 0;
+    this.streak = new ClickStreak();
     this.barTween = null;
     this.barWrapped = false;
     this.blink = null;
+    this.shineLoop = null;
     this.hint = null;
+    removeSnapPoints('egg');
 
     this.add.image(0, 0, BACKGROUNDS.casino.key).setOrigin(0, 0);
     this.createSlotLights();
     this.createMom();
     this.createBar();
+    this.particles = new Particles(this, this.fxRng, DEPTH.particles);
+    this.floats = new FloatingTexts(this, this.fxRng, DEPTH.floating);
     for (const egg of this.session.core.state.eggs) this.addEgg(egg, false);
     this.updateEggSnapPoint();
     this.updateHint();
@@ -96,6 +115,12 @@ export class CasinoScene extends Scene {
     listen(this, bus, 'cat:revealed', (e) => this.onCatRevealed(e));
     listen(this, bus, 'state:replaced', () => this.scene.restart());
     restartOnLangChange(this);
+    // La subida de nivel la anuncia UIScene cuando cierras la tarjeta: entonces Mamá festeja.
+    const celebrate = (): void => this.celebrateMom();
+    this.game.events.on(FX_EVENTS.momLevelUp, celebrate);
+    this.events.once(Scenes.Events.SHUTDOWN, () =>
+      this.game.events.off(FX_EVENTS.momLevelUp, celebrate),
+    );
 
     // El HUD corre encima, en paralelo. Si ya está corriendo (p. ej. al reiniciar), no se relanza.
     if (!this.scene.isActive('UI')) this.scene.launch('UI');
@@ -112,6 +137,8 @@ export class CasinoScene extends Scene {
         .play({ key: animKey('bg_slot_lights', 'blink'), startFrame: i % 2 });
     });
   }
+
+  // ---- Mamá -----------------------------------------------------------------------------------
 
   private createMom(): void {
     const { cushion, mom } = FRONT;
@@ -131,50 +158,62 @@ export class CasinoScene extends Scene {
       this.mom.play(MOM_IDLE),
     );
     this.mom.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      this.lastClick = { x: Math.round(pointer.worldX), y: FRONT.mom.y - 98 };
+      this.lastClick = { x: Math.round(pointer.worldX), y: Math.round(pointer.worldY) };
       this.squashMom();
       this.session.core.clickMom();
     });
     registerSnapPoint('mom', mom.x, mom.y - 40);
   }
 
+  /**
+   * Squash & stretch: se aplasta de golpe (80 ms), se estira hacia arriba y vuelve con un rebote.
+   * Exagerar la forma un instante hace que el click "se sienta" (GDD §9.1).
+   */
   private squashMom(): void {
     this.mom.play(MOM_CLICK);
-    // Squash & stretch: se aplasta de golpe y vuelve con un rebote.
     this.tweens.killTweensOf(this.mom);
-    this.mom.setScale(1.12, 0.86);
-    this.tweens.add({
+    this.mom.setScale(1.16, 0.82).setY(FRONT.mom.y);
+    this.tweens.chain({
       targets: this.mom,
-      scaleX: 1,
-      scaleY: 1,
-      duration: 220,
-      ease: 'Back.easeOut',
+      tweens: [
+        { scaleX: 0.94, scaleY: 1.08, duration: 80, ease: 'Quad.easeOut' },
+        { scaleX: 1, scaleY: 1, duration: 200, ease: 'Back.easeOut' },
+      ],
     });
   }
 
   private onMomClicked({ gained }: GameEvents['mom:clicked']): void {
-    if (gained > 0) this.floatText(`+${this.session.number(gained)}`, this.lastClick);
+    const streak = this.streak.hit(this.time.now);
+    sfx().play('click_pop', { pitch: ClickStreak.pitch(streak) });
+    const { x, y } = this.lastClick;
+    if (gained > 0) {
+      const power = this.session.core.clickPower();
+      this.floats.show(`+${this.session.number(gained)}`, x, y - 6, floatStyle(gained, power));
+      this.particles.burst('heart', x, y, 2);
+      if (streak >= STREAK_STARS)
+        this.particles.burst('star', x, y, streak >= STREAK_MORE_STARS ? 2 : 1);
+    } else {
+      // Canasta llena: Mamá reacciona igual, pero sin "+1".
+      this.particles.burst('heart', x, y, 1);
+    }
     this.updateHint();
   }
 
-  /** Texto que sube y se desvanece (en el Hito 3 pasa a fx/ con pool y más juice). */
-  private floatText(value: string, at: { x: number; y: number }): void {
-    if (this.floating >= MAX_FLOATING) return;
-    this.floating++;
-    const text = pixelText(this, at.x + this.fxRng.int(-6, 6), at.y, value, 'gold_3', 2)
-      .setOrigin(0.5, 1)
-      .setDepth(DEPTH.floating);
-    this.tweens.add({
-      targets: text,
-      y: text.y - 26,
-      alpha: 0,
-      duration: 650,
-      ease: 'Quad.easeOut',
-      onComplete: () => {
-        text.destroy();
-        this.floating--;
-      },
+  /** Mamá sube de nivel: salta de alegría entre estrellas. */
+  private celebrateMom(): void {
+    const { x, y } = FRONT.mom;
+    this.tweens.killTweensOf(this.mom);
+    this.mom.setScale(1);
+    this.tweens.chain({
+      targets: this.mom,
+      tweens: [
+        { scaleX: 1.12, scaleY: 0.86, duration: 80, ease: 'Quad.easeOut' },
+        { y: y - 14, scaleX: 0.92, scaleY: 1.1, duration: 160, ease: 'Quad.easeOut' },
+        { y, scaleX: 1, scaleY: 1, duration: 260, ease: 'Bounce.easeOut' },
+      ],
     });
+    this.particles.burst('star', x, y - 60, 8);
+    this.particles.burst('sparkle', x, y - 50, 10, { tint: paletteInt('gold_4') });
   }
 
   // ---- Barra de progreso ----------------------------------------------------------------------
@@ -190,6 +229,11 @@ export class CasinoScene extends Scene {
       .setOrigin(0, 0)
       .setDepth(y + 1)
       .play(animKey('ui_bar_fill', 'default'));
+    this.barShine = this.add
+      .image(x + inset, y + inset, ATLAS.key, frameName('ui_bar_shine', 'default', 0))
+      .setOrigin(0, 0)
+      .setDepth(y + 2)
+      .setVisible(false);
     this.barText = pixelText(this, STAGE_X, y + h + 1, '', 'cream')
       .setOrigin(0.5, 0)
       .setDepth(y + 1);
@@ -200,8 +244,12 @@ export class CasinoScene extends Scene {
     this.setBarText(core.state.barProgress, core.clicksRequired(), core.isBarBlocked());
   }
 
+  private fillWidth(): number {
+    return Math.round(PROGRESS_FILL.w * this.barShown);
+  }
+
   private applyBarFill(): void {
-    const w = Math.round(PROGRESS_FILL.w * this.barShown);
+    const w = this.fillWidth();
     this.barFill.setVisible(w > 0);
     if (w > 0) this.barFill.setCrop(0, 0, w, PROGRESS_FILL.h);
   }
@@ -224,15 +272,48 @@ export class CasinoScene extends Scene {
     });
   }
 
+  /** Un brillo diagonal recorre la parte llena de la barra (de izquierda a derecha). */
+  private shineBar(): void {
+    const start = PROGRESS_BAR.x + PROGRESS_BAR.inset;
+    const end = start + this.fillWidth() - this.barShine.width;
+    if (end <= start) return;
+    this.tweens.killTweensOf(this.barShine);
+    this.barShine.setX(start).setVisible(true);
+    this.tweens.add({
+      targets: this.barShine,
+      x: end,
+      duration: SHINE_MS,
+      ease: 'Quad.easeIn',
+      onUpdate: () => this.barShine.setX(Math.round(this.barShine.x)),
+      onComplete: () => this.barShine.setVisible(false),
+    });
+  }
+
+  /** La barra se llenó: el relleno destella, saltan chispas y suena el arpegio. */
+  private flashBarFull(): void {
+    const { x, y, w, h } = PROGRESS_BAR;
+    sfx().play('bar_full', { vary: false });
+    this.barFill.setTint(paletteInt('white')).setTintMode(TintModes.FILL);
+    this.time.delayedCall(90, () => this.barFill.clearTint().setTintMode(TintModes.MULTIPLY));
+    for (let i = 0; i < 4; i++) {
+      this.particles.burst('sparkle', x + 12 + (i * (w - 24)) / 3, y + h / 2, 2, {
+        tint: [paletteInt('gold_4'), paletteInt('rare_mythic'), paletteInt('white')],
+      });
+    }
+  }
+
   private onBarChanged({ progress, required, blocked }: GameEvents['bar:changed']): void {
     const target = PMath.Clamp(progress / required, 0, 1);
     if (this.barWrapped) {
       // Llega al 100% (cae el huevo) y vuelve a empezar desde 0.
       this.barWrapped = false;
       this.tweenBar(1, BAR_TWEEN_MS / 2, () => {
+        this.flashBarFull();
         this.barShown = 0;
         this.tweenBar(target, BAR_TWEEN_MS);
       });
+    } else if (target > this.barShown) {
+      this.tweenBar(target, BAR_TWEEN_MS, () => this.shineBar());
     } else {
       this.tweenBar(target, BAR_TWEEN_MS);
     }
@@ -242,15 +323,25 @@ export class CasinoScene extends Scene {
   private setBarText(progress: number, required: number, blocked: boolean): void {
     if (blocked) {
       this.barText.setText(t('bar.full')).setTint(paletteInt('gold_3'));
-      this.blink ??= this.time.addEvent({
-        delay: BLINK_MS,
-        loop: true,
-        callback: () => this.barText.setVisible(!this.barText.visible),
-      });
+      // Canasta llena: el texto parpadea y el brillo pasa una y otra vez (la barra "late").
+      if (!this.blink) {
+        this.blink = this.time.addEvent({
+          delay: BLINK_MS,
+          loop: true,
+          callback: () => this.barText.setVisible(!this.barText.visible),
+        });
+        this.shineLoop = this.time.addEvent({
+          delay: SHINE_LOOP_MS,
+          loop: true,
+          callback: () => this.shineBar(),
+        });
+      }
       return;
     }
     this.blink?.remove();
     this.blink = null;
+    this.shineLoop?.remove();
+    this.shineLoop = null;
     const n = this.session.number(Math.floor(progress));
     this.barText
       .setText(`${n}/${this.session.number(required)}`)
@@ -295,6 +386,7 @@ export class CasinoScene extends Scene {
       return;
     }
     // Cae desde arriba con rebote; la sombra crece a medida que el huevo se acerca al piso.
+    sfx().play('egg_drop', { volume: 0.8 });
     sprite.setY(spot.y - EGG_DROP_HEIGHT).setDepth(DEPTH.floating - 1);
     shadow.setScale(0.3);
     this.tweens.add({
@@ -303,15 +395,35 @@ export class CasinoScene extends Scene {
       duration: EGG_DROP_MS * 0.6,
       ease: 'Quad.easeIn',
     });
+    let landed = false;
     this.tweens.add({
       targets: sprite,
       y: spot.y,
       duration: EGG_DROP_MS,
       ease: 'Bounce.easeOut',
+      onUpdate: () => {
+        // Primer contacto con el fieltro: "toc", polvo y un aplastón del huevo.
+        if (landed || sprite.y < spot.y - 0.5) return;
+        landed = true;
+        this.landEgg(view);
+      },
       onComplete: () => {
         sprite.setDepth(spot.y);
         enable();
       },
+    });
+  }
+
+  private landEgg(view: EggView): void {
+    sfx().play('egg_bounce');
+    this.particles.burst('dust', view.spot.x, view.spot.y - 3, 4);
+    view.sprite.setScale(1.2, 0.8);
+    this.tweens.add({
+      targets: view.sprite,
+      scaleX: 1,
+      scaleY: 1,
+      duration: 180,
+      ease: 'Back.easeOut',
     });
   }
 
@@ -334,10 +446,21 @@ export class CasinoScene extends Scene {
     this.updateHint();
   }
 
+  /** Centro del huevo (para soltar partículas desde ahí). */
+  private eggCenter(view: EggView): Point {
+    return { x: view.spot.x, y: view.spot.y - 14 };
+  }
+
   private onEggCracked({ egg }: GameEvents['egg:cracked']): void {
     const view = this.eggs.get(egg.id);
     if (!view) return;
     this.showCrack(view, egg);
+    const done = getRarity(egg.rarity).taps - egg.tapsLeft;
+    sfx().play(done >= 2 ? 'egg_crack_2' : 'egg_crack_1');
+    const color = paletteInt(getRarity(egg.rarity).color);
+    const c = this.eggCenter(view);
+    this.particles.burst('shell', c.x, c.y, 3, { tint: color });
+    this.particles.burst('sparkle', c.x, c.y, 2, { tint: color });
     // Temblor: unos saltitos de lado a lado.
     const targets = [view.sprite, view.crack];
     this.tweens.killTweensOf(targets);
@@ -361,7 +484,19 @@ export class CasinoScene extends Scene {
     removeSnapPoint(`egg_${egg.id}`);
     view.sprite.disableInteractive();
     view.crack.setVisible(false);
-    // Se aplasta, se estira y desaparece (en el Hito 3: humo, partículas y sonido).
+
+    // El huevo se abre: "pop", humo, cascarón del color de su rareza, destellos y un anillo.
+    sfx().play('egg_crack_3');
+    const rarity: PaletteName = getRarity(egg.rarity).color;
+    const color = paletteInt(rarity);
+    const c = this.eggCenter(view);
+    this.particles.burst('puff', c.x, c.y, 3);
+    this.particles.burst('shell', c.x, c.y, 7, { tint: color });
+    this.particles.burst('sparkle', c.x, c.y, 5, { tint: [color, paletteInt('white')] });
+    this.particles.burst('ring', c.x, c.y, 1, { tint: color });
+
+    // Se aplasta, se estira y desaparece.
+    this.tweens.killTweensOf(view.sprite);
     this.tweens.chain({
       targets: view.sprite,
       tweens: [

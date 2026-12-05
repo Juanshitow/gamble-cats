@@ -11,6 +11,8 @@ export interface SnapHooks {
   points: Record<string, { x: number; y: number }>;
   /** Solo en `npm run dev`/`snap` (import.meta.env.DEV); vacío en producción. */
   actions: Record<string, () => void>;
+  /** Sonidos que quedaron cargados (para que `npm run snap` avise si falta alguno). */
+  audio: string[];
 }
 
 declare global {
@@ -20,7 +22,7 @@ declare global {
 }
 
 function hooks(): SnapHooks {
-  window.__gc ??= { ready: false, scene: '', points: {}, actions: {} };
+  window.__gc ??= { ready: false, scene: '', points: {}, actions: {}, audio: [] };
   return window.__gc;
 }
 
@@ -32,10 +34,21 @@ export function removeSnapPoint(name: string): void {
   delete hooks().points[name];
 }
 
+/** Quita todos los puntos cuyo nombre empieza con `prefix` (p. ej. al reconstruir una escena). */
+export function removeSnapPoints(prefix: string): void {
+  for (const name of Object.keys(hooks().points)) {
+    if (name.startsWith(prefix)) delete hooks().points[name];
+  }
+}
+
 export function markSceneReady(sceneKey: string): void {
   const h = hooks();
   h.scene = sceneKey;
   h.ready = true;
+}
+
+export function reportLoadedAudio(keys: string[]): void {
+  hooks().audio = keys;
 }
 
 /** Acción de depuración. Solo se registra en desarrollo: en producción no hace nada. */

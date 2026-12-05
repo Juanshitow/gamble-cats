@@ -5,20 +5,27 @@
  * 2. Abre el juego, espera a que la escena avise que está lista (window.__gc.ready).
  * 3. Guarda capturas en screenshots/ (1× = tamaño real, 2× = como se ve en una pantalla 720p).
  * 4. Hace clicks de prueba usando los puntos que publica la escena (registerSnapPoint).
- * Falla (código de salida 1) si la página tiene errores en consola.
+ * 5. Juice: una tira de fotogramas de una ráfaga de clicks (una foto sola no muestra movimiento),
+ *    el huevo abriéndose, las monedas volando, la subida de nivel, los ajustes y "Reducir efectos".
+ * Falla (código de salida 1) si la página tiene errores en consola o si falta algún sonido.
  */
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { createServer } from 'vite';
+import { SFX_IDS } from '../art/assetKeys.ts';
+import { blit, createImage, cropImage } from './lib/image.ts';
+import { decodePng, encodePng } from './lib/png.ts';
 
 const OUT_DIR = 'screenshots';
 const GAME = { width: 640, height: 360 };
+const GALLERY_PART_PX = 2400;
 
 interface SnapHooks {
   ready: boolean;
   scene: string;
   points: Record<string, { x: number; y: number }>;
+  audio: string[];
 }
 
 const errors: string[] = [];
@@ -63,6 +70,31 @@ async function shot(page: Page, name: string): Promise<void> {
   console.log(`  ✓ ${file}`);
 }
 
+/** Ejecuta una acción de depuración del juego (solo existen en desarrollo). */
+async function act(page: Page, name: string): Promise<void> {
+  await page.evaluate(
+    (n) =>
+      (window as unknown as { __gc: { actions: Record<string, () => void> } }).__gc.actions[n]?.(),
+    name,
+  );
+}
+
+/** Une varias capturas en una grilla (`cols` columnas) y la guarda como PNG. */
+async function saveStrip(frames: Buffer[], cols: number, name: string): Promise<void> {
+  const imgs = frames.map((f) => decodePng(f));
+  const first = imgs[0];
+  if (!first) return;
+  const gap = 4;
+  const rows = Math.ceil(imgs.length / cols);
+  const sheet = createImage(cols * (first.width + gap) - gap, rows * (first.height + gap) - gap);
+  imgs.forEach((img, i) => {
+    blit(sheet, img, (i % cols) * (first.width + gap), Math.floor(i / cols) * (first.height + gap));
+  });
+  const file = path.join(OUT_DIR, `${name}.png`);
+  await writeFile(file, encodePng(sheet));
+  console.log(`  ✓ ${file}`);
+}
+
 async function main(): Promise<void> {
   await mkdir(OUT_DIR, { recursive: true });
 
@@ -103,6 +135,12 @@ async function main(): Promise<void> {
     // 1× — exactamente la resolución base del juego, píxel por píxel.
     const page1x = await open(1);
     await shot(page1x, 'game-1x');
+    // Los 12 efectos de sonido tienen que haber cargado.
+    const audio = await page1x.evaluate(
+      () => (window as unknown as { __gc?: SnapHooks }).__gc?.audio ?? [],
+    );
+    const missing = SFX_IDS.filter((id) => !audio.includes(id));
+    if (missing.length > 0) errors.push(`[sonido] no cargaron: ${missing.join(', ')}`);
     await page1x.close();
 
     // 2× — escala entera, como se vería en una pantalla 1280×720. El bucle completo:
@@ -140,11 +178,7 @@ async function main(): Promise<void> {
     }
 
     // Partida de muestra (solo en desarrollo): un huevo de cada rareza alta, dinero grande.
-    await page.evaluate(() =>
-      (
-        window as unknown as { __gc: { actions: Record<string, () => void> } }
-      ).__gc.actions.showcase?.(),
-    );
+    await act(page, 'showcase');
     await page.waitForTimeout(400);
     await shot(page, 'game-muestra');
     await clickGamePoint(page, 'egg_4'); // legendario: 2 toques
@@ -162,20 +196,84 @@ async function main(): Promise<void> {
     await page.waitForTimeout(300);
 
     // Canasta llena (100 huevos repartidos al azar por el fieltro): "¡Abre tus huevos!".
-    await page.evaluate(() =>
-      (
-        window as unknown as { __gc: { actions: Record<string, () => void> } }
-      ).__gc.actions.fillBasket?.(),
-    );
+    await act(page, 'fillBasket');
     await page.waitForTimeout(1200);
     await shot(page, 'game-canasta-llena');
 
-    // Cambiar a inglés.
-    await clickGamePoint(page, 'lang_en');
+    // Cambiar a inglés desde el cajón de ajustes (queda abierto: se ve traducido).
+    await clickGamePoint(page, 'settings');
+    await page.waitForTimeout(400);
+    await clickGamePoint(page, 'settings_lang_en');
     await waitForScene(page);
     await page.waitForTimeout(300);
     await shot(page, 'game-en');
     await page.close();
+
+    // ---- Juice ------------------------------------------------------------------------------
+    const juice = await open(2);
+    // Ráfaga de 9 clicks rápidos: corazones, "+1", y estrellas cuando la racha sube.
+    const region = { x: 2 * 200, y: 2 * 96, width: 2 * 240, height: 2 * 196 };
+    const frames: Buffer[] = [];
+    for (let i = 0; i < 8; i++) {
+      await clickGamePoint(juice, 'mom');
+      frames.push(await juice.screenshot({ clip: region }));
+    }
+    await saveStrip(frames, 4, 'juice-tira');
+    await clickGamePoint(juice, 'mom');
+    await shot(juice, 'game-racha');
+    await clickGamePoint(juice, 'mom'); // el décimo: cae el huevo
+    await juice.waitForTimeout(900);
+    // El huevo al abrirse (humo, cascarón, destellos, anillo), fotograma a fotograma y de cerca.
+    const egg = await juice.evaluate(
+      () => (window as unknown as { __gc?: SnapHooks }).__gc?.points.egg ?? null,
+    );
+    if (!egg) throw new Error('No cayó el huevo');
+    const near = {
+      x: 2 * Math.min(Math.max(egg.x - 50, 0), GAME.width - 100),
+      y: 2 * Math.min(Math.max(egg.y - 50, 0), GAME.height - 90),
+      width: 200,
+      height: 180,
+    };
+    await clickGamePoint(juice, 'egg');
+    const eggFrames: Buffer[] = [];
+    for (let i = 0; i < 4; i++) eggFrames.push(await juice.screenshot({ clip: near }));
+    await saveStrip(eggFrames, 4, 'juice-huevo');
+    await juice.waitForTimeout(700);
+    await clickGamePoint(juice, 'card');
+    await juice.waitForTimeout(260);
+    await shot(juice, 'game-monedas'); // las monedas vuelan al contador
+    await juice.waitForTimeout(1000);
+    await shot(juice, 'game-cobrado');
+
+    // Subida de nivel: se festeja al cobrar el gato (confeti, destello, Mamá salta).
+    await act(juice, 'almostLevelUp');
+    await clicks(juice, 'mom', 10, 60);
+    await juice.waitForTimeout(900);
+    await clickGamePoint(juice, 'egg');
+    await juice.waitForTimeout(700);
+    await clickGamePoint(juice, 'card');
+    await juice.waitForTimeout(950);
+    await shot(juice, 'game-nivel');
+
+    // Ajustes, y una ráfaga con "Reducir efectos" (menos partículas, sin destellos ni temblores).
+    await juice.waitForTimeout(1200);
+    await clickGamePoint(juice, 'settings');
+    await juice.waitForTimeout(400);
+    await shot(juice, 'game-ajustes');
+    await clickGamePoint(juice, 'settings_reduce');
+    await clickGamePoint(juice, 'settings_close');
+    await juice.waitForTimeout(300);
+    await clicks(juice, 'mom', 6, 60);
+    await shot(juice, 'game-reducir-efectos');
+    const reduced = await juice.evaluate(() => {
+      const saved = localStorage.getItem('gamble-cats/save');
+      return saved
+        ? (JSON.parse(saved) as { state: { settings: { reduceEffects: boolean } } }).state.settings
+            .reduceEffects
+        : null;
+    });
+    if (reduced !== true) errors.push('[ajustes] "Reducir efectos" no quedó guardado');
+    await juice.close();
 
     // Guardado corrupto: el juego no se rompe, carga el respaldo y avisa.
     const damaged = await browser.newPage({
@@ -194,7 +292,9 @@ async function main(): Promise<void> {
     await damaged.close();
 
     // Galería de arte (tools/gallery.html): todos los sprites a 1×/4×/8×, página completa.
-    const gallery = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    // La galería se captura por partes: Chromium sin ventana no dibuja más de ~8192 px de alto en
+    // una sola captura (más abajo repite el principio de la página).
+    const gallery = await browser.newPage({ viewport: { width: 1280, height: GALLERY_PART_PX } });
     watchErrors(gallery);
     await gallery.goto(new URL('tools/gallery.html', url).href);
     await gallery.waitForFunction(
@@ -203,9 +303,25 @@ async function main(): Promise<void> {
       { timeout: 15_000 },
     );
     await gallery.waitForTimeout(200);
-    const galleryFile = path.join(OUT_DIR, 'gallery.png');
-    await gallery.screenshot({ path: galleryFile, fullPage: true });
-    console.log(`  ✓ ${galleryFile}`);
+    // Borra las partes de una corrida anterior (la galería pudo ser más larga).
+    for (const old of await readdir(OUT_DIR)) {
+      if (/^gallery(-d+)?.png$/.test(old)) await rm(path.join(OUT_DIR, old));
+    }
+    const total = await gallery.evaluate(() => document.documentElement.scrollHeight);
+    for (let part = 0, top = 0; top < total; part++, top += GALLERY_PART_PX) {
+      // Al final, el navegador no baja más allá del fondo: se recorta lo que ya salió en la anterior.
+      const scrolled = await gallery.evaluate((y) => {
+        window.scrollTo(0, y);
+        return window.scrollY;
+      }, top);
+      await gallery.waitForTimeout(100);
+      let img = decodePng(await gallery.screenshot());
+      const skip = top - scrolled;
+      if (skip > 0) img = cropImage(img, 0, skip, img.width, img.height - skip);
+      const file = path.join(OUT_DIR, `gallery-${part + 1}.png`);
+      await writeFile(file, encodePng(img));
+      console.log(`  ✓ ${file}`);
+    }
   } finally {
     await browser.close();
     await server.close();

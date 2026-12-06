@@ -3,16 +3,30 @@
  * (sprite de 48×48 y su ícono de 24×24 para el Catdex).
  */
 import type { SpriteDef } from '../dsl.ts';
+import { asDeGatos, asDeGatosIcon } from './as_de_gatos.ts';
+import { bigBang, bigBangIcon } from './big_bang.ts';
 import { bigotes, bigotesIcon } from './bigotes.ts';
 import { bolita, bolitaIcon } from './bolita.ts';
 import { calcetines, calcetinesIcon } from './calcetines.ts';
 import { crupier, crupierIcon } from './crupier.ts';
 import { dadito, daditoIcon } from './dadito.ts';
+import { djMiau, djMiauIcon } from './dj_miau.ts';
+import { fenix, fenixIcon } from './fenix.ts';
 import { fichita, fichitaIcon } from './fichita.ts';
+import { herradura, herraduraIcon } from './herradura.ts';
+import { infinito, infinitoIcon } from './infinito.ts';
+import { jackpot, jackpotIcon } from './jackpot.ts';
+import { luna, lunaIcon } from './luna.ts';
+import { magnate, magnateIcon } from './magnate.ts';
+import { maneki, manekiIcon } from './maneki.ts';
 import { michiPan, michiPanIcon } from './michi_pan.ts';
 import { ovillo, ovilloIcon } from './ovillo.ts';
 import { reyPoker, reyPokerIcon } from './rey_poker.ts';
+import { ruleta, ruletaIcon } from './ruleta.ts';
+import { schrodinger, schrodingerIcon } from './schrodinger.ts';
 import { siestas, siestasIcon } from './siestas.ts';
+import { tragamonedas, tragamonedasIcon } from './tragamonedas.ts';
+import { trebol, trebolIcon } from './trebol.ts';
 import { catUnknown } from './unknown.ts';
 
 /** En el orden del Catdex (por rareza). */
@@ -29,8 +43,25 @@ export const CAT_SPRITES: readonly SpriteDef[] = [
   ovillo,
   // Especiales
   crupier,
+  trebol,
+  maneki,
+  herradura,
+  // Épicos
+  asDeGatos,
+  tragamonedas,
+  magnate,
+  djMiau,
   // Legendarios
   reyPoker,
+  ruleta,
+  jackpot,
+  // Míticos
+  schrodinger,
+  fenix,
+  luna,
+  // Cósmicos
+  infinito,
+  bigBang,
 ];
 
 /** Silueta "?" para los gatos que todavía no tienen dibujo. */
@@ -46,5 +77,19 @@ export const CAT_ICON_SPRITES: readonly SpriteDef[] = [
   bigotesIcon,
   ovilloIcon,
   crupierIcon,
+  trebolIcon,
+  manekiIcon,
+  herraduraIcon,
+  asDeGatosIcon,
+  tragamonedasIcon,
+  magnateIcon,
+  djMiauIcon,
   reyPokerIcon,
+  ruletaIcon,
+  jackpotIcon,
+  schrodingerIcon,
+  fenixIcon,
+  lunaIcon,
+  infinitoIcon,
+  bigBangIcon,
 ];

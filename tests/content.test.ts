@@ -56,9 +56,10 @@ describe('gatos', () => {
     }
   });
 
-  it('los gatos dibujados tienen su sprite (idle) y su ícono en el atlas', () => {
+  it('todos los gatos tienen su sprite (idle) y su ícono en el atlas', () => {
     const sprites = new Map(ALL_SPRITES.map((s) => [s.id, s]));
     for (const cat of CATS) {
+      expect(cat.sprite, `${cat.id} sin dibujo`).not.toBeNull();
       if (!cat.sprite) continue;
       expect(sprites.get(cat.sprite)?.animations.idle, cat.sprite).toBeDefined();
       expect(sprites.has(`${cat.sprite}_icon`), `${cat.sprite}_icon`).toBe(true);

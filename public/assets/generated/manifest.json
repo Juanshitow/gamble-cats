@@ -120,6 +120,255 @@
       "silhouette": null
     },
     {
+      "id": "cat_bolita",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_bolita/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_bolita/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_bolita/idle/1",
+              "ms": 500
+            },
+            {
+              "name": "cat_bolita/idle/2",
+              "ms": 900
+            },
+            {
+              "name": "cat_bolita/idle/3",
+              "ms": 140
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_siestas",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_siestas/idle",
+          "fps": 2,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_siestas/idle/0",
+              "ms": 600
+            },
+            {
+              "name": "cat_siestas/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_siestas/idle/2",
+              "ms": 600
+            },
+            {
+              "name": "cat_siestas/idle/3",
+              "ms": 600
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_calcetines",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_calcetines/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_calcetines/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_calcetines/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_calcetines/idle/2",
+              "ms": 800
+            },
+            {
+              "name": "cat_calcetines/idle/3",
+              "ms": 140
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_fichita",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_fichita/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_fichita/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_fichita/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_fichita/idle/2",
+              "ms": 300
+            },
+            {
+              "name": "cat_fichita/idle/3",
+              "ms": 500
+            },
+            {
+              "name": "cat_fichita/idle/4",
+              "ms": 140
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_dadito",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_dadito/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_dadito/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_dadito/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_dadito/idle/2",
+              "ms": 800
+            },
+            {
+              "name": "cat_dadito/idle/3",
+              "ms": 140
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_bigotes",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_bigotes/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_bigotes/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_bigotes/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_bigotes/idle/2",
+              "ms": 800
+            },
+            {
+              "name": "cat_bigotes/idle/3",
+              "ms": 140
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_ovillo",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_ovillo/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_ovillo/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_ovillo/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_ovillo/idle/2",
+              "ms": 800
+            },
+            {
+              "name": "cat_ovillo/idle/3",
+              "ms": 140
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "cat_crupier",
       "group": "gatos",
       "size": [
@@ -215,6 +464,167 @@
         }
       ],
       "silhouette": "cat_michi_pan_icon/silhouette"
+    },
+    {
+      "id": "cat_bolita_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_bolita_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_bolita_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_bolita_icon/silhouette"
+    },
+    {
+      "id": "cat_siestas_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_siestas_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_siestas_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_siestas_icon/silhouette"
+    },
+    {
+      "id": "cat_calcetines_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_calcetines_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_calcetines_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_calcetines_icon/silhouette"
+    },
+    {
+      "id": "cat_fichita_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_fichita_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_fichita_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_fichita_icon/silhouette"
+    },
+    {
+      "id": "cat_dadito_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_dadito_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_dadito_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_dadito_icon/silhouette"
+    },
+    {
+      "id": "cat_bigotes_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_bigotes_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_bigotes_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_bigotes_icon/silhouette"
+    },
+    {
+      "id": "cat_ovillo_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_ovillo_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_ovillo_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_ovillo_icon/silhouette"
     },
     {
       "id": "cat_crupier_icon",

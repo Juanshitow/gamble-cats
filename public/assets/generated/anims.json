@@ -92,6 +92,207 @@
       "repeat": -1
     },
     {
+      "key": "cat_bolita/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_bolita/idle/0",
+          "duration": 800
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_bolita/idle/1",
+          "duration": 500
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_bolita/idle/2",
+          "duration": 900
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_bolita/idle/3",
+          "duration": 140
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "cat_siestas/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_siestas/idle/0",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_siestas/idle/1",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_siestas/idle/2",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_siestas/idle/3",
+          "duration": 600
+        }
+      ],
+      "frameRate": 2,
+      "repeat": -1
+    },
+    {
+      "key": "cat_calcetines/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_calcetines/idle/0",
+          "duration": 800
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_calcetines/idle/1",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_calcetines/idle/2",
+          "duration": 800
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_calcetines/idle/3",
+          "duration": 140
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "cat_fichita/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_fichita/idle/0",
+          "duration": 800
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_fichita/idle/1",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_fichita/idle/2",
+          "duration": 300
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_fichita/idle/3",
+          "duration": 500
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_fichita/idle/4",
+          "duration": 140
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "cat_dadito/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_dadito/idle/0",
+          "duration": 800
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dadito/idle/1",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dadito/idle/2",
+          "duration": 800
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dadito/idle/3",
+          "duration": 140
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "cat_bigotes/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_bigotes/idle/0",
+          "duration": 800
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_bigotes/idle/1",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_bigotes/idle/2",
+          "duration": 800
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_bigotes/idle/3",
+          "duration": 140
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "cat_ovillo/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_ovillo/idle/0",
+          "duration": 800
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ovillo/idle/1",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ovillo/idle/2",
+          "duration": 800
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ovillo/idle/3",
+          "duration": 140
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
       "key": "cat_crupier/idle",
       "type": "frame",
       "frames": [
@@ -159,6 +360,90 @@
         {
           "key": "sprites",
           "frame": "cat_michi_pan_icon/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "cat_bolita_icon/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_bolita_icon/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "cat_siestas_icon/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_siestas_icon/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "cat_calcetines_icon/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_calcetines_icon/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "cat_fichita_icon/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_fichita_icon/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "cat_dadito_icon/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_dadito_icon/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "cat_bigotes_icon/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_bigotes_icon/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "cat_ovillo_icon/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_ovillo_icon/default/0"
         }
       ],
       "frameRate": 1,

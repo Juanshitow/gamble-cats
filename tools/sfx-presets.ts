@@ -56,6 +56,10 @@ export function ms(t: number): number {
 
 /** Notas (Hz) que usan los sonidos musicales. */
 const N = {
+  G4: 392,
+  A4: 440,
+  D5: 587.33,
+  F5: 698.46,
   A5: 880,
   B5: 987.77,
   C5: 523.25,
@@ -65,7 +69,11 @@ const N = {
   D6: 1174.66,
   E6: 1318.51,
   G6: 1567.98,
+  A6: 1760,
+  B6: 1975.53,
   C7: 2093,
+  E7: 2637.02,
+  G7: 3135.96,
 } as const;
 
 export interface SfxLayer {
@@ -114,6 +122,80 @@ function coinLayer(at: number, freq: number, gain = 1): SfxLayer {
       p_env_punch: 0.45,
       p_env_decay: ms(220),
       p_lpf_freq: 0.8,
+    },
+  };
+}
+
+/** Nota larga y suave (seno) para acordes que se sostienen debajo de una melodía. */
+function pad(at: number, freq: number, hold: number, decay: number, gain = 0.5): SfxLayer {
+  return {
+    at,
+    gain,
+    params: {
+      wave_type: WAVE.sine,
+      p_base_freq: hz(freq),
+      p_env_attack: ms(30),
+      p_env_sustain: ms(hold),
+      p_env_decay: ms(decay),
+    },
+  };
+}
+
+/**
+ * Una "voz" del coro: seno con entrada lenta y vibrato, más una sierra muy filtrada que le da
+ * color de "aaah". Varias juntas forman el coro del Mítico.
+ */
+function choirVoice(at: number, freq: number, hold: number, gain = 1): SfxLayer[] {
+  const vib = { p_vib_strength: 0.12, p_vib_speed: 0.38 };
+  return [
+    {
+      at,
+      gain,
+      params: {
+        wave_type: WAVE.sine,
+        p_base_freq: hz(freq),
+        p_env_attack: ms(140),
+        p_env_sustain: ms(hold),
+        p_env_decay: ms(450),
+        ...vib,
+      },
+    },
+    {
+      at,
+      gain: gain * 0.35,
+      params: {
+        wave_type: WAVE.saw,
+        p_base_freq: hz(freq),
+        p_env_attack: ms(160),
+        p_env_sustain: ms(hold),
+        p_env_decay: ms(400),
+        p_lpf_freq: 0.22,
+        ...vib,
+      },
+    },
+  ];
+}
+
+/** Destello agudo y cortito (cascada de brillos). */
+function twinkle(at: number, freq: number, gain = 0.5): SfxLayer {
+  return { ...note(at, freq, 10, 90, { p_duty: 0.3, p_lpf_freq: 0.9 }), gain };
+}
+
+/** "Fuuush" de ruido que sube: rayos de luz que se abren. */
+function whoosh(at: number, length: number, gain = 0.5): SfxLayer {
+  return {
+    at,
+    gain,
+    params: {
+      wave_type: WAVE.noise,
+      p_base_freq: 0.25,
+      p_freq_ramp: 0.15,
+      p_env_attack: ms(length * 0.6),
+      p_env_sustain: ms(length * 0.1),
+      p_env_decay: ms(length * 0.3),
+      p_lpf_freq: 0.45,
+      p_lpf_ramp: 0.1,
+      p_hpf_freq: 0.1,
     },
   };
 }
@@ -292,6 +374,154 @@ export const SFX_PRESETS: Readonly<Record<SfxId, SfxPreset>> = {
     description: 'Aparece la tarjeta del gato: "ta-dá" de dos notas.',
     peak: 0.6,
     layers: [note(0, N.G5, 60, 200), note(90, N.C6, 80, 260)],
+  },
+
+  reveal_uncommon: {
+    description: 'Revelación Poco común: "ta-dá" de tres notas con destellos.',
+    peak: 0.65,
+    layers: [
+      note(0, N.G5, 50, 180),
+      note(80, N.C6, 50, 180),
+      note(160, N.E6, 90, 280),
+      twinkle(200, N.C7, 0.4),
+      twinkle(260, N.E7, 0.3),
+    ],
+  },
+
+  reveal_special: {
+    description: 'Revelación Especial: rayos de luz que se abren ("fuuush") y arpegio brillante.',
+    peak: 0.7,
+    layers: [
+      whoosh(0, 320, 0.6),
+      note(120, N.C6, 40, 150, { p_duty: 0.35 }),
+      note(180, N.E6, 40, 150, { p_duty: 0.35 }),
+      note(240, N.G6, 40, 150, { p_duty: 0.35 }),
+      note(300, N.C7, 120, 360, { p_duty: 0.35, p_vib_strength: 0.1, p_vib_speed: 0.5 }),
+      pad(300, N.C6, 120, 380),
+    ],
+  },
+
+  reveal_epic: {
+    description: 'Revelación Épica: fanfarria corta (ta-ta-ta-táaa) con acorde.',
+    peak: 0.8,
+    layers: [
+      note(0, N.C5, 40, 70),
+      note(100, N.C5, 40, 70),
+      note(200, N.C5, 40, 70),
+      note(300, N.G5, 280, 420, { p_vib_strength: 0.1, p_vib_speed: 0.5 }),
+      { ...note(300, N.E5, 280, 420), gain: 0.6 },
+      { ...note(300, N.C6, 280, 420, { p_vib_strength: 0.1, p_vib_speed: 0.5 }), gain: 0.5 },
+      pad(300, N.C5, 300, 450, 0.6),
+      twinkle(320, N.E7, 0.35),
+      twinkle(400, N.G7, 0.25),
+    ],
+  },
+
+  reveal_legendary: {
+    description: 'Revelación Legendaria: fanfarria grande, acorde mayor y lluvia de monedas.',
+    peak: 0.85,
+    layers: [
+      note(0, N.G4, 50, 90),
+      note(90, N.C5, 50, 90),
+      note(180, N.E5, 50, 90),
+      note(270, N.G5, 50, 90),
+      note(360, N.C6, 420, 600, { p_vib_strength: 0.12, p_vib_speed: 0.45 }),
+      { ...note(360, N.E6, 420, 600, { p_vib_strength: 0.12, p_vib_speed: 0.45 }), gain: 0.6 },
+      { ...note(360, N.G5, 420, 600), gain: 0.5 },
+      pad(360, N.C5, 450, 650, 0.7),
+      pad(360, N.G4, 450, 650, 0.5),
+      coinLayer(450, N.B5, 0.5),
+      coinLayer(520, N.D6, 0.45),
+      coinLayer(600, N.A5, 0.4),
+      coinLayer(690, N.E6, 0.4),
+      coinLayer(780, N.C6, 0.35),
+    ],
+  },
+
+  reveal_mythic: {
+    description: 'Revelación Mítica: destello y coro celestial ("aaah") en acorde que se abre.',
+    peak: 0.85,
+    layers: [
+      twinkle(0, N.C7, 0.6),
+      twinkle(50, N.G7, 0.5),
+      { ...note(0, N.E7, 30, 300, { p_duty: 0.25, p_lpf_freq: 0.7 }), gain: 0.4 },
+      ...choirVoice(60, N.A4, 650, 0.8),
+      ...choirVoice(60, N.C5, 650, 0.7),
+      ...choirVoice(60, N.E5, 650, 0.7),
+      ...choirVoice(500, N.A5, 400, 0.6),
+      ...choirVoice(500, N.D5, 400, 0.5),
+      twinkle(700, N.E7, 0.3),
+      twinkle(820, N.B6, 0.3),
+      twinkle(940, N.G7, 0.25),
+    ],
+  },
+
+  reveal_cosmic: {
+    description:
+      'Revelación Cósmica: barrido que sube al espacio, acorde enorme y lluvia de estrellas.',
+    peak: 0.9,
+    layers: [
+      {
+        at: 0,
+        gain: 0.7,
+        params: {
+          wave_type: WAVE.sine,
+          p_base_freq: hz(180),
+          p_freq_ramp: 0.12,
+          p_env_attack: ms(350),
+          p_env_sustain: ms(100),
+          p_env_decay: ms(120),
+        },
+      },
+      whoosh(0, 500, 0.5),
+      ...choirVoice(450, N.C5, 700, 0.7),
+      ...choirVoice(450, N.G5, 700, 0.6),
+      note(450, N.C6, 500, 700, { p_vib_strength: 0.15, p_vib_speed: 0.4 }),
+      { ...note(450, N.E6, 500, 700, { p_vib_strength: 0.15, p_vib_speed: 0.4 }), gain: 0.6 },
+      { ...note(450, N.G6, 500, 700, { p_vib_strength: 0.15, p_vib_speed: 0.4 }), gain: 0.5 },
+      ...[N.G7, N.E7, N.C7, N.A6, N.G6, N.E6, N.C6].map((f, i) => twinkle(520 + i * 85, f, 0.35)),
+      ...[N.C7, N.E7, N.G7].map((f, i) => twinkle(1150 + i * 90, f, 0.3)),
+    ],
+  },
+
+  heartbeat: {
+    description: 'Latido ("pum-pum") antes de una revelación Mítica o Cósmica.',
+    peak: 0.9,
+    layers: [
+      {
+        at: 0,
+        params: {
+          wave_type: WAVE.sine,
+          p_base_freq: hz(75),
+          p_freq_ramp: -0.15,
+          p_env_sustain: ms(30),
+          p_env_punch: 0.7,
+          p_env_decay: ms(130),
+        },
+      },
+      {
+        at: 150,
+        gain: 0.75,
+        params: {
+          wave_type: WAVE.sine,
+          p_base_freq: hz(62),
+          p_freq_ramp: -0.15,
+          p_env_sustain: ms(25),
+          p_env_punch: 0.6,
+          p_env_decay: ms(150),
+        },
+      },
+    ],
+  },
+
+  variant_shine: {
+    description: 'El gato salió dorado u holográfico: brillo mágico que sube.',
+    peak: 0.7,
+    layers: [
+      ...[N.E6, N.G6, N.B6, N.E7, N.G7].map((f, i) => twinkle(i * 55, f, 0.6)),
+      note(275, N.E7, 120, 380, { p_duty: 0.3, p_vib_strength: 0.2, p_vib_speed: 0.6 }),
+      pad(275, N.B6, 120, 380, 0.4),
+    ],
   },
 
   reveal_new: {

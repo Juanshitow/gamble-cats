@@ -40,9 +40,49 @@
     "ms": 430
   },
   {
+    "id": "reveal_uncommon",
+    "description": "Revelación Poco común: \"ta-dá\" de tres notas con destellos.",
+    "ms": 530
+  },
+  {
+    "id": "reveal_special",
+    "description": "Revelación Especial: rayos de luz que se abren (\"fuuush\") y arpegio brillante.",
+    "ms": 830
+  },
+  {
+    "id": "reveal_epic",
+    "description": "Revelación Épica: fanfarria corta (ta-ta-ta-táaa) con acorde.",
+    "ms": 1080
+  },
+  {
+    "id": "reveal_legendary",
+    "description": "Revelación Legendaria: fanfarria grande, acorde mayor y lluvia de monedas.",
+    "ms": 1490
+  },
+  {
+    "id": "reveal_mythic",
+    "description": "Revelación Mítica: destello y coro celestial (\"aaah\") en acorde que se abre.",
+    "ms": 1490
+  },
+  {
+    "id": "reveal_cosmic",
+    "description": "Revelación Cósmica: barrido que sube al espacio, acorde enorme y lluvia de estrellas.",
+    "ms": 1740
+  },
+  {
     "id": "reveal_new",
     "description": "El gato es ¡NUEVO! en el Catdex: arpegio brillante con vibrato al final.",
     "ms": 710
+  },
+  {
+    "id": "heartbeat",
+    "description": "Latido (\"pum-pum\") antes de una revelación Mítica o Cósmica.",
+    "ms": 325
+  },
+  {
+    "id": "variant_shine",
+    "description": "El gato salió dorado u holográfico: brillo mágico que sube.",
+    "ms": 805
   },
   {
     "id": "coin",

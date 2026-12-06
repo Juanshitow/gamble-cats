@@ -6116,6 +6116,18 @@
       "repeat": 0
     },
     {
+      "key": "ui_arrow/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "ui_arrow/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "fx_heart/default",
       "type": "frame",
       "frames": [

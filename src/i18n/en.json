@@ -51,6 +51,26 @@
     "allCorrupt": "Your save couldn't be read: starting a new game.",
     "writeFailed": "Couldn't save the game (storage full?)."
   },
+  "catdex": {
+    "title": "Catdex",
+    "progress": "{n}/{total}",
+    "tabCats": "Cats",
+    "tabOdds": "Odds",
+    "owned": "You have: {n}",
+    "unknownName": "???",
+    "undiscovered": "Not discovered yet. Keep opening eggs!",
+    "normal": "Normal",
+    "golden": "Golden",
+    "holo": "Holo",
+    "mult": "×{mult}",
+    "oddsRarity": "Rarity",
+    "oddsChance": "Chance",
+    "oddsCats": "Cats",
+    "oddsEach": "each",
+    "variantsTitle": "Variants (any cat)",
+    "lockedNote": "* Cosmic unlocks with the Telescope (VIP Shop).",
+    "oddsNote": "Real odds, with your current luck."
+  },
   "cats": {
     "michi_pan": {
       "name": "Loaf Cat",

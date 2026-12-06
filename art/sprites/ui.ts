@@ -298,6 +298,29 @@ export const stampHoloSprite = defineSprite({
   animations: { default: { fps: 1, loop: false, frames: [stampHolo] } },
 });
 
+/** Flechita dorada para desplazar listas (apunta arriba; abajo = dada vuelta). */
+export const uiArrow = defineSprite({
+  id: 'ui_arrow',
+  group: 'interfaz',
+  size: [9, 6],
+  animations: {
+    default: {
+      fps: 1,
+      loop: false,
+      frames: [
+        outline(art`
+          .........
+          ....l....
+          ...yyy...
+          ..yyyyY..
+          .........
+          .........
+        `),
+      ],
+    },
+  },
+});
+
 export const UI_SPRITES = [
   uiPanel,
   iconShop,
@@ -309,4 +332,5 @@ export const UI_SPRITES = [
   uiRibbon,
   stampGoldenSprite,
   stampHoloSprite,
+  uiArrow,
 ];

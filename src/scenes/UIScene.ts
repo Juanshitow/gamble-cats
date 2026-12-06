@@ -26,6 +26,7 @@ import { RevealSequence } from '../fx/revealSequence';
 import { RollingCounter } from '../fx/rollingCounter';
 import { t, tKey } from '../i18n';
 import { getSession, type Session } from '../session';
+import { CatdexDrawer } from '../ui/catdex';
 import { panel, pixelText } from '../ui/pixel';
 import { SettingsDrawer } from '../ui/settingsDrawer';
 import { showToast } from '../ui/toast';
@@ -33,7 +34,7 @@ import { FX_EVENTS } from './fxEvents';
 import { listen, restartOnLangChange } from './listen';
 
 /**
- * HUD superpuesto: dinero, nivel de Mamá, ajustes (⚙) y la tarjeta de revelación.
+ * HUD superpuesto: dinero, nivel de Mamá, Catdex (📖), ajustes (⚙) y la tarjeta de revelación.
  * Corre encima de CasinoScene al mismo tiempo; como está arriba, cuando la tarjeta está abierta su
  * fondo oscurecido recibe los clicks y el escenario de abajo no.
  *
@@ -114,6 +115,7 @@ export class UIScene extends Scene {
   private busy = false;
   /** Dónde estaba cada huevo recién abierto (lo avisa CasinoScene): de ahí sube al centro. */
   private eggSpots = new Map<number, { x: number; y: number }>();
+  private catdex!: CatdexDrawer;
 
   constructor() {
     super('UI');
@@ -131,6 +133,7 @@ export class UIScene extends Scene {
 
     this.createMoneyHud();
     new SettingsDrawer(this, this.session, DEPTH.drawer);
+    this.catdex = new CatdexDrawer(this, this.session, DEPTH.drawer);
     this.particles = new Particles(this, this.fxRng, DEPTH.particles);
     this.coins = new CoinFlight(this, this.fxRng, DEPTH.coins);
     this.sequence = new RevealSequence(this, this.particles, this.fxRng, DEPTH);
@@ -146,7 +149,10 @@ export class UIScene extends Scene {
     const bus = this.session.core.events;
     listen(this, bus, 'money:changed', (e) => this.onMoneyChanged(e));
     listen(this, bus, 'mom:levelUp', (e) => this.onLevelUp(e));
-    listen(this, bus, 'cat:revealed', (e) => this.onCatRevealed(e));
+    listen(this, bus, 'cat:revealed', (e) => {
+      this.onCatRevealed(e);
+      this.catdex.refresh();
+    });
     listen(this, bus, 'state:replaced', () => this.scene.restart());
     restartOnLangChange(this);
 

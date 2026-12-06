@@ -13,7 +13,7 @@ import {
   momXpToNext,
 } from './economy';
 import { EventBus, type GameEvents } from './events';
-import { DEFAULT_RARITY_OPTIONS, rollEgg } from './rarity';
+import { DEFAULT_RARITY_OPTIONS, rollEgg, type RarityOptions } from './rarity';
 import type { Rng } from './rng';
 import type { Egg, GameState } from './state';
 
@@ -29,6 +29,8 @@ export interface GameCore {
   basketCapacity(): number;
   /** Barra llena y canasta llena: hay que abrir huevos para seguir. */
   isBarBlocked(): boolean;
+  /** Opciones de la tirada de rareza (suerte, Cósmico): las usan el huevo y la tabla del Catdex. */
+  rarityOptions(): RarityOptions;
   /** Cambia la partida entera (cargar o importar un guardado). */
   replaceState(state: GameState): void;
 }
@@ -42,6 +44,7 @@ export function createGame(initial: GameState, rng: Rng): GameCore {
   const power = (): number => BASE_CLICK_POWER;
   const perBar = (): number => BASE_EGGS_PER_BAR;
   const capacity = (): number => BASE_BASKET_CAPACITY;
+  const rarityOptions = (): RarityOptions => DEFAULT_RARITY_OPTIONS;
   const freeSpace = (): number => capacity() - state.eggs.length;
   const blocked = (): boolean => state.barProgress >= required() && freeSpace() <= 0;
 
@@ -54,7 +57,7 @@ export function createGame(initial: GameState, rng: Rng): GameCore {
   };
 
   const dropEgg = (): void => {
-    const roll = rollEgg(rng, DEFAULT_RARITY_OPTIONS);
+    const roll = rollEgg(rng, rarityOptions());
     const egg: Egg = { id: state.nextEggId++, ...roll, tapsLeft: getRarity(roll.rarity).taps };
     state.eggs.push(egg);
     state.stats.eggsDropped++;
@@ -159,6 +162,7 @@ export function createGame(initial: GameState, rng: Rng): GameCore {
     eggsPerBar: perBar,
     basketCapacity: capacity,
     isBarBlocked: blocked,
+    rarityOptions,
 
     replaceState(next) {
       state = next;

@@ -51,6 +51,26 @@
     "allCorrupt": "No se pudo leer el guardado: empieza una partida nueva.",
     "writeFailed": "No se pudo guardar la partida (¿almacenamiento lleno?)."
   },
+  "catdex": {
+    "title": "Catdex",
+    "progress": "{n}/{total}",
+    "tabCats": "Gatos",
+    "tabOdds": "Probabilidades",
+    "owned": "Tienes: {n}",
+    "unknownName": "???",
+    "undiscovered": "Todavía no lo descubriste. ¡Sigue abriendo huevos!",
+    "normal": "Normal",
+    "golden": "Dorado",
+    "holo": "Holo",
+    "mult": "×{mult}",
+    "oddsRarity": "Rareza",
+    "oddsChance": "Prob.",
+    "oddsCats": "Gatos",
+    "oddsEach": "c/u",
+    "variantsTitle": "Variantes (cualquier gato)",
+    "lockedNote": "* El Cósmico se desbloquea con el Telescopio (Tienda VIP).",
+    "oddsNote": "Probabilidades reales, con tu suerte actual."
+  },
   "cats": {
     "michi_pan": {
       "name": "Michi Pan",

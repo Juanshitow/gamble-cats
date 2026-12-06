@@ -259,6 +259,31 @@ async function main(): Promise<void> {
     await clickGamePoint(page, 'card');
     await page.waitForTimeout(300);
 
+    // Catdex: grilla por rareza, desplazada hasta el final, la ficha de un gato (y la de uno sin
+    // descubrir) y la tabla de probabilidades.
+    await clickGamePoint(page, 'catdex');
+    await page.waitForTimeout(400);
+    await shot(page, 'game-catdex');
+    await clicks(page, 'catdex_scroll_down', 8, 60);
+    await page.waitForTimeout(100);
+    await shot(page, 'game-catdex-abajo');
+    await clickGamePoint(page, 'catdex_cell_luna');
+    await page.waitForTimeout(200);
+    await clickGamePoint(page, 'catdex_variant_holo');
+    await page.waitForTimeout(250);
+    await shot(page, 'game-catdex-ficha');
+    await clickGamePoint(page, 'catdex_detail_close');
+    await page.waitForTimeout(100);
+    await clickGamePoint(page, 'catdex_cell_big_bang');
+    await page.waitForTimeout(200);
+    await shot(page, 'game-catdex-ficha-oculta');
+    await clickGamePoint(page, 'catdex_tab_odds');
+    await page.waitForTimeout(200);
+    await shot(page, 'game-catdex-prob');
+    await clickGamePoint(page, 'catdex_tab_cats');
+    await clickGamePoint(page, 'catdex_close');
+    await page.waitForTimeout(300);
+
     // Canasta llena (100 huevos repartidos al azar por el fieltro): "¡Abre tus huevos!".
     await act(page, 'fillBasket');
     await page.waitForTimeout(1200);
@@ -271,6 +296,13 @@ async function main(): Promise<void> {
     await waitForScene(page);
     await page.waitForTimeout(300);
     await shot(page, 'game-en');
+    // El Catdex en inglés, en la tabla de probabilidades (la de textos más justos).
+    await clickGamePoint(page, 'settings_close');
+    await clickGamePoint(page, 'catdex');
+    await page.waitForTimeout(400);
+    await clickGamePoint(page, 'catdex_tab_odds');
+    await page.waitForTimeout(200);
+    await shot(page, 'game-en-catdex');
     await page.close();
 
     // ---- Juice ------------------------------------------------------------------------------

@@ -371,14 +371,14 @@ export class UIScene extends Scene {
       );
     }
 
-    // El gato, a 2× como "zoom" de premio. Sin dibujo todavía: la silueta "?" del color de su rareza.
+    // El gato, a 2× como "zoom" de premio. Dorado y holo son animaciones propias de cada gato
+    // (las genera `npm run art`). Sin dibujo: la silueta "?" del color de su rareza.
     const sprite = this.add.sprite(0, -20, ATLAS.key).setScale(2);
     if (cat?.sprite) {
-      sprite.play(animKey(cat.sprite, 'idle'));
+      sprite.play(animKey(cat.sprite, reveal.variant === 'normal' ? 'idle' : reveal.variant));
     } else {
       sprite.play(animKey('cat_unknown', 'idle')).setTint(paletteInt(rarity.color));
     }
-    if (reveal.variant === 'golden') sprite.setTint(paletteInt('gold_3'));
     box.add(sprite);
 
     const name = pixelText(this, 0, 30, cat ? tKey(cat.nameKey) : reveal.catId, 'cream').setOrigin(
@@ -429,18 +429,16 @@ export class UIScene extends Scene {
       this.particles.burst('sparkle', cx, cy - 20, 8, { tint: tints });
     }
 
-    // Colores que ciclan: título y marco del Cósmico, gato holográfico.
-    const cycling: (Phaser.GameObjects.BitmapText | Phaser.GameObjects.Sprite)[] = [];
-    if (rarity.rainbow) cycling.push(title);
-    if (reveal.variant === 'holo') cycling.push(sprite);
+    // Colores que ciclan: título y marco del Cósmico.
     let step = 0;
     const rainbow = this.time.addEvent({
       delay: RAINBOW_STEP_MS,
       loop: true,
       callback: () => {
+        if (!rarity.rainbow) return;
         step++;
-        for (const obj of cycling) obj.setTint(rainbowInt(step));
-        if (rarity.rainbow) border.setStrokeStyle(1, rainbowInt(step + 3));
+        title.setTint(rainbowInt(step));
+        border.setStrokeStyle(1, rainbowInt(step + 3));
       },
     });
 

@@ -247,6 +247,57 @@ export const uiRibbon = defineSprite({
   animations: { default: { fps: 1, loop: false, frames: [ribbonRows] } },
 });
 
+// ---- Sellos del Catdex: "visto en dorado" y "visto en holo" -----------------------------------
+// Medallitas de 11×11 con una estrella. Tienen silueta: la de una variante todavía no vista se
+// muestra apagada (gris) en el Catdex.
+const STAMP = 11;
+const stampStar = art`
+  ..w..
+  .lwl.
+  wllll
+  .lll.
+  .l.l.
+`;
+
+const stampGolden: Rows = (() => {
+  let c = ellipse(STAMP, STAMP, 5, 5, 4.6, 4.6, 'y');
+  c = shade(c, { side: 'right', depth: 1, from: 'y', to: 'Y' });
+  c = shade(c, { side: 'bottom', depth: 1, from: 'y', to: 'Y' });
+  c = shade(c, { side: 'top', depth: 1, from: 'y', to: 'l' });
+  c = overlay(c, recolor(stampStar, { l: 'U', w: 'U' }), 3, 3);
+  return outline(c);
+})();
+
+/** Holo: bandas diagonales de arcoíris (como la variante) y la estrella blanca. */
+const stampHolo: Rows = (() => {
+  const bands = ['t', 'x', 'y', 'v', 'n', 'e', 'm'];
+  const disc = ellipse(STAMP, STAMP, 5, 5, 4.6, 4.6, '#');
+  let c: Rows = disc.map((row, y) =>
+    [...row]
+      .map((ch, x) => (ch === '#' ? (bands[Math.floor((x + y) / 2) % 7] ?? 'w') : '.'))
+      .join(''),
+  );
+  c = overlay(c, recolor(stampStar, { l: 'w' }), 3, 3);
+  return outline(c);
+})();
+
+export const stampGoldenSprite = defineSprite({
+  id: 'stamp_golden',
+  group: 'interfaz',
+  size: [STAMP, STAMP],
+  silhouette: true,
+  animations: { default: { fps: 1, loop: false, frames: [stampGolden] } },
+});
+
+export const stampHoloSprite = defineSprite({
+  id: 'stamp_holo',
+  group: 'interfaz',
+  size: [STAMP, STAMP],
+  silhouette: true,
+  legend: { v: 'rare_uncommon', n: 'rare_special', e: 'rare_epic', m: 'rare_mythic' },
+  animations: { default: { fps: 1, loop: false, frames: [stampHolo] } },
+});
+
 export const UI_SPRITES = [
   uiPanel,
   iconShop,
@@ -256,4 +307,6 @@ export const UI_SPRITES = [
   uiBar,
   uiBarFill,
   uiRibbon,
+  stampGoldenSprite,
+  stampHoloSprite,
 ];

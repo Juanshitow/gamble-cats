@@ -1,5 +1,5 @@
 /**
- * Arcoíris que cicla: lo usan el Cósmico (título, aura del huevo, rayos) y la variante holográfica.
+ * Arcoíris que cicla: lo usa el Cósmico (título, aura del huevo, rayos).
  * Nada de mezclas de color: salta de un color de la paleta al siguiente.
  */
 import { paletteInt, type PaletteName } from '../../art/palette';

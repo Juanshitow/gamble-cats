@@ -267,15 +267,39 @@
         {
           "key": "sprites",
           "frame": "egg_epic/idle/0",
-          "duration": 800
+          "duration": 1100
         },
         {
           "key": "sprites",
-          "frame": "egg_epic/idle/1",
-          "duration": 220
+          "frame": "egg_epic/idle/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_epic/idle/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_epic/idle/3"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_epic/idle/4"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_epic/idle/5"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_epic/idle/6"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_epic/idle/7",
+          "duration": 160
         }
       ],
-      "frameRate": 3,
+      "frameRate": 12,
       "repeat": -1
     },
     {
@@ -383,6 +407,38 @@
       ],
       "frameRate": 1,
       "repeat": 0
+    },
+    {
+      "key": "egg_aura/pulse",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_aura/pulse/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_aura/pulse/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_aura/pulse/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_aura/pulse/3"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_aura/pulse/4"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_aura/pulse/5"
+        }
+      ],
+      "frameRate": 6,
+      "repeat": -1
     },
     {
       "key": "coin/spin",

@@ -1,7 +1,8 @@
 import { Animations, Math as PMath, Scene, Scenes, TintModes } from 'phaser';
-import { ATLAS, BACKGROUNDS, animKey, frameName } from '../../art/assetKeys';
+import { ATLAS, BACKGROUNDS, EGG_AURA_MARGIN, animKey, frameName } from '../../art/assetKeys';
 import { paletteInt, type PaletteName } from '../../art/palette';
 import {
+  EGG_SIZE,
   FRONT,
   PROGRESS_BAR,
   PROGRESS_FILL,
@@ -20,6 +21,7 @@ import { registerSnapPoint, removeSnapPoint, removeSnapPoints } from '../debug/s
 import { FloatingTexts } from '../fx/floatingText';
 import { floatStyle } from '../fx/math';
 import { Particles } from '../fx/particles';
+import { RAINBOW_STEP_MS, rainbowInt } from '../fx/rainbow';
 import { t } from '../i18n';
 import { getSession, type Session } from '../session';
 import { pixelText } from '../ui/pixel';
@@ -58,6 +60,8 @@ interface EggView {
   sprite: Phaser.GameObjects.Sprite;
   shadow: Phaser.GameObjects.Image;
   crack: Phaser.GameObjects.Image;
+  /** Aura que late detrás de los huevos más raros (null si su rareza no tiene). */
+  aura: Phaser.GameObjects.Sprite | null;
 }
 
 export class CasinoScene extends Scene {
@@ -79,6 +83,8 @@ export class CasinoScene extends Scene {
   private eggs = new Map<number, EggView>();
   private lastClick = { x: STAGE_X, y: FRONT.mom.y - 60 };
   private hint: Phaser.GameObjects.BitmapText | null = null;
+  /** Auras de huevos cósmicos: cambian de color todas juntas. */
+  private rainbowAuras = new Set<Phaser.GameObjects.Sprite>();
 
   constructor() {
     super('Casino');
@@ -95,6 +101,7 @@ export class CasinoScene extends Scene {
     this.blink = null;
     this.shineLoop = null;
     this.hint = null;
+    this.rainbowAuras = new Set();
     removeSnapPoints('egg');
 
     this.add.image(0, 0, BACKGROUNDS.casino.key).setOrigin(0, 0);
@@ -104,6 +111,15 @@ export class CasinoScene extends Scene {
     this.particles = new Particles(this, this.fxRng, DEPTH.particles);
     this.floats = new FloatingTexts(this, this.fxRng, DEPTH.floating);
     for (const egg of this.session.core.state.eggs) this.addEgg(egg, false);
+    let rainbowStep = 0;
+    this.time.addEvent({
+      delay: RAINBOW_STEP_MS,
+      loop: true,
+      callback: () => {
+        rainbowStep++;
+        for (const aura of this.rainbowAuras) aura.setTint(rainbowInt(rainbowStep));
+      },
+    });
     this.updateEggSnapPoint();
     this.updateHint();
 
@@ -369,7 +385,10 @@ export class CasinoScene extends Scene {
       .setOrigin(0.5, 1)
       .setDepth(spot.y + 0.5)
       .setVisible(false);
-    const view: EggView = { id: egg.id, spot, sprite, shadow, crack };
+    const aura = this.createAura(egg, spot);
+    // Mientras cae no se ve: aparece al tocar el fieltro.
+    aura?.setVisible(!animate);
+    const view: EggView = { id: egg.id, spot, sprite, shadow, crack, aura };
     this.eggs.set(egg.id, view);
     registerSnapPoint(`egg_${egg.id}`, spot.x, spot.y - 14);
     this.showCrack(view, egg);
@@ -414,7 +433,30 @@ export class CasinoScene extends Scene {
     });
   }
 
+  /** El aura va detrás del huevo, con el huevo en el mismo lugar dentro de ella. */
+  private createAura(egg: Egg, spot: Point): Phaser.GameObjects.Sprite | null {
+    const rarity = getRarity(egg.rarity);
+    if (!rarity.aura) return null;
+    const m = EGG_AURA_MARGIN;
+    const aura = this.add
+      .sprite(spot.x, spot.y, ATLAS.key)
+      .setOrigin(0.5, (EGG_SIZE.h + m) / (EGG_SIZE.h + 2 * m))
+      .setDepth(spot.y - 0.75)
+      .setTint(paletteInt(rarity.color))
+      .play({ key: animKey('egg_aura', 'pulse'), startFrame: this.fxRng.int(0, 5) });
+    if (rarity.rainbow) this.rainbowAuras.add(aura);
+    return aura;
+  }
+
+  private removeAura(view: EggView): void {
+    if (!view.aura) return;
+    this.rainbowAuras.delete(view.aura);
+    view.aura.destroy();
+    view.aura = null;
+  }
+
   private landEgg(view: EggView): void {
+    view.aura?.setVisible(true);
     sfx().play('egg_bounce');
     this.particles.burst('dust', view.spot.x, view.spot.y - 3, 4);
     view.sprite.setScale(1.2, 0.8);
@@ -484,6 +526,7 @@ export class CasinoScene extends Scene {
     removeSnapPoint(`egg_${egg.id}`);
     view.sprite.disableInteractive();
     view.crack.setVisible(false);
+    this.removeAura(view);
 
     // El huevo se abre: "pop", humo, cascarón del color de su rareza, destellos y un anillo.
     sfx().play('egg_crack_3');

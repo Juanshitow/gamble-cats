@@ -57,6 +57,9 @@ export function sfxFile(id: SfxId): string {
 /** Tamaño de las esquinas del panel 9-slice `ui_panel` (ARTE_Y_SONIDO.md §2). */
 export const PANEL_CORNER = 6;
 
+/** Margen del aura `egg_aura` alrededor del huevo: el aura mide (24 + 2m) × (30 + 2m). */
+export const EGG_AURA_MARGIN = 6;
+
 /** Nombre de un frame dentro del atlas. */
 export function frameName(spriteId: string, anim: string, index: number): string {
   return `${spriteId}/${anim}/${index}`;

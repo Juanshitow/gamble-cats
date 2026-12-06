@@ -14,6 +14,7 @@ import { CoinFlight } from '../fx/coinFlight';
 import { flash } from '../fx/effects';
 import { coinsForReveal } from '../fx/math';
 import { Particles } from '../fx/particles';
+import { RAINBOW_STEP_MS, rainbowInt } from '../fx/rainbow';
 import { RollingCounter } from '../fx/rollingCounter';
 import { t, tKey } from '../i18n';
 import { getSession, type Session } from '../session';
@@ -60,16 +61,6 @@ const REVEAL_DELAY_MS = 160;
  * la cierran: así, si venías clickeando rápido, no la cierras sin haberla visto.
  */
 const CARD_CLOSE_GUARD_MS = 350;
-/** Los colores que recorre el Cósmico y el holográfico. */
-const RAINBOW: readonly PaletteName[] = [
-  'rare_mythic',
-  'neon_orange',
-  'gold_3',
-  'rare_uncommon',
-  'rare_special',
-  'rare_epic',
-];
-const RAINBOW_STEP_MS = 120;
 
 type Reveal = GameEvents['cat:revealed'];
 
@@ -352,8 +343,7 @@ export class UIScene extends Scene {
             loop: true,
             callback: () => {
               step++;
-              for (const obj of cycling)
-                obj.setTint(paletteInt(RAINBOW[step % RAINBOW.length] as PaletteName));
+              for (const obj of cycling) obj.setTint(rainbowInt(step));
             },
           })
         : null;

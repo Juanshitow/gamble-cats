@@ -381,16 +381,40 @@
         {
           "name": "idle",
           "key": "egg_epic/idle",
-          "fps": 3,
+          "fps": 12,
           "loop": true,
           "frames": [
             {
               "name": "egg_epic/idle/0",
-              "ms": 800
+              "ms": 1100
             },
             {
               "name": "egg_epic/idle/1",
-              "ms": 220
+              "ms": 83
+            },
+            {
+              "name": "egg_epic/idle/2",
+              "ms": 83
+            },
+            {
+              "name": "egg_epic/idle/3",
+              "ms": 83
+            },
+            {
+              "name": "egg_epic/idle/4",
+              "ms": 83
+            },
+            {
+              "name": "egg_epic/idle/5",
+              "ms": 83
+            },
+            {
+              "name": "egg_epic/idle/6",
+              "ms": 83
+            },
+            {
+              "name": "egg_epic/idle/7",
+              "ms": 160
             }
           ]
         }
@@ -546,6 +570,49 @@
             {
               "name": "egg_shadow/default/0",
               "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_aura",
+      "group": "efectos",
+      "size": [
+        36,
+        42
+      ],
+      "animations": [
+        {
+          "name": "pulse",
+          "key": "egg_aura/pulse",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "egg_aura/pulse/0",
+              "ms": 167
+            },
+            {
+              "name": "egg_aura/pulse/1",
+              "ms": 167
+            },
+            {
+              "name": "egg_aura/pulse/2",
+              "ms": 167
+            },
+            {
+              "name": "egg_aura/pulse/3",
+              "ms": 167
+            },
+            {
+              "name": "egg_aura/pulse/4",
+              "ms": 167
+            },
+            {
+              "name": "egg_aura/pulse/5",
+              "ms": 167
             }
           ]
         }

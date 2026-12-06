@@ -5,4 +5,8 @@
  */
 export const FX_EVENTS = {
   momLevelUp: 'fx:momLevelUp',
+  /** CasinoScene abrió un huevo: `{ eggId, x, y }` (de ahí sube al centro en las rarezas altas). */
+  eggOpened: 'fx:eggOpened',
+  /** UIScene empezó la secuencia de ese huevo (`{ eggId }`): su copia ya sube, el original se va. */
+  eggLifted: 'fx:eggLifted',
 } as const;

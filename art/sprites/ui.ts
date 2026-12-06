@@ -213,4 +213,47 @@ export const uiBarFill = defineSprite({
   },
 });
 
-export const UI_SPRITES = [uiPanel, iconShop, iconCatdex, iconClose, uiDim, uiBar, uiBarFill];
+// ---- Cinta de terciopelo ("¡NUEVO!") ---------------------------------------------------------
+// 3-slice: las puntas en V (8 px a cada lado) no se deforman; el centro se estira a lo ancho del
+// texto. Terciopelo con luz arriba, sombra abajo y dos hilos dorados (continuos: se estiran bien).
+export const RIBBON = { w: 24, h: 16, end: 8 } as const;
+
+const ribbonRows: Rows = (() => {
+  const { w, h } = RIBBON;
+  const rows: string[] = [];
+  for (let y = 0; y < h; y++) {
+    let row = '';
+    for (let x = 0; x < w; x++) {
+      const inside = y >= 1 && y <= h - 2 && x >= 1 && x <= w - 2;
+      // Muesca en V en cada punta.
+      const notch = Math.max(0, 3.5 - Math.abs(y - (h - 1) / 2) * 0.9);
+      const cut = x - 1 < notch || w - 2 - x < notch;
+      if (!inside || cut) row += '.';
+      else if (y <= 2) row += 't';
+      else if (y >= h - 3) row += 'R';
+      else if ((y === 4 || y === h - 5) && x > 4 && x < w - 5) row += 'y';
+      else row += 'r';
+    }
+    rows.push(row);
+  }
+  return outline(rows);
+})();
+
+export const uiRibbon = defineSprite({
+  id: 'ui_ribbon',
+  group: 'interfaz',
+  size: [RIBBON.w, RIBBON.h],
+  allowOrphans: true,
+  animations: { default: { fps: 1, loop: false, frames: [ribbonRows] } },
+});
+
+export const UI_SPRITES = [
+  uiPanel,
+  iconShop,
+  iconCatdex,
+  iconClose,
+  uiDim,
+  uiBar,
+  uiBarFill,
+  uiRibbon,
+];

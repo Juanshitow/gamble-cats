@@ -21,6 +21,11 @@ export function shake(scene: Scene, px: number, ms: number): void {
   cam.shake(ms, px / cam.width, true);
 }
 
+/** Temblor de todas las escenas activas a la vez (el escenario y el HUD con la tarjeta). */
+export function shakeAll(scene: Scene, px: number, ms: number): void {
+  for (const s of scene.game.scene.getScenes(true)) shake(s, px, ms);
+}
+
 /** Destello de pantalla completa del color dado, que se desvanece en `ms`. */
 export function flash(scene: Scene, ms: number, color: PaletteName = 'white'): void {
   if (effectsReduced()) return;

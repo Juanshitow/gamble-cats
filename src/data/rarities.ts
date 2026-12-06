@@ -2,7 +2,8 @@
  * Rarezas (docs/GDD.md §3). El orden importa: el índice es el "nivel" de la rareza y lo usa la
  * fórmula de suerte (las rarezas altas suben más rápido).
  */
-import type { PaletteName } from '../../art/palette';
+// Con extensión .ts: también lo lee `npm run snap` (vía src/data/reveal.ts, Node directo).
+import type { PaletteName } from '../../art/palette.ts';
 
 export const RARITY_IDS = [
   'common',

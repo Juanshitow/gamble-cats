@@ -10,11 +10,12 @@ import {
 } from '../../art/assetKeys';
 import { initAudio } from '../audio';
 import { reportLoadedAudio } from '../debug/snapHooks';
+import { addDitheredCopies } from '../fx/dither';
 
 /**
- * Carga todo lo que genera `npm run art`: el atlas de sprites, sus animaciones, la fuente bitmap
- * el fondo y los efectos de sonido (`npm run sfx`). En Phaser, lo que se carga en `preload()` queda en cachés globales que cualquier
- * escena puede usar después.
+ * Carga todo lo que genera `npm run art`: el atlas de sprites, sus animaciones, la fuente bitmap,
+ * los fondos y los efectos de sonido (`npm run sfx`). En Phaser, lo que se carga en `preload()`
+ * queda en cachés globales que cualquier escena puede usar después.
  */
 export class PreloadScene extends Scene {
   constructor() {
@@ -32,6 +33,8 @@ export class PreloadScene extends Scene {
   }
 
   create(): void {
+    // La galaxia del Cósmico aparece en pasos tramados: sus copias se arman aquí, en memoria.
+    addDitheredCopies(this.textures, BACKGROUNDS.galaxy.key);
     initAudio(this.sound);
     reportLoadedAudio(SFX_IDS.filter((id) => this.cache.audio.exists(id)));
     this.scene.start('Casino');

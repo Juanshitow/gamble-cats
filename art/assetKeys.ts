@@ -25,6 +25,8 @@ export const FONT_SMALL = {
 export const BACKGROUNDS = {
   casino: { key: 'bg_casino', image: 'bg_casino.png' },
   casinoTop: { key: 'bg_casino_top', image: 'bg_casino_top.png' },
+  /** La galaxia de la revelación Cósmica (el juego le hace versiones tramadas al cargar). */
+  galaxy: { key: 'bg_galaxy', image: 'bg_galaxy.png' },
 } as const;
 
 /**

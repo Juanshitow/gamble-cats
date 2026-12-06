@@ -16,7 +16,7 @@ import { particleCount } from './math';
 export const MAX_PARTICLES = 200;
 
 export type ParticleKind =
-  'heart' | 'star' | 'sparkle' | 'shell' | 'puff' | 'dust' | 'confetti' | 'ring';
+  'heart' | 'star' | 'sparkle' | 'shell' | 'puff' | 'dust' | 'confetti' | 'ring' | 'coin';
 
 export interface BurstOptions {
   /** Color (o colores, uno al azar por partícula) para los que se tiñen. */
@@ -87,6 +87,14 @@ function configs(): Record<ParticleKind, Config> {
       gravityY: 320,
       scale: SHRINK_AT_END,
     },
+    // Lluvia de monedas (Legendario en adelante): caen girando desde arriba de la pantalla.
+    coin: {
+      anim: animKey('coin', 'spin'),
+      lifespan: { min: 1300, max: 1800 },
+      speed: { min: 30, max: 90 },
+      angle: { min: 70, max: 110 },
+      gravityY: 260,
+    },
     // Anillo que se expande: una sola "partícula" quieta que se anima.
     ring: {
       anim: animKey('fx_ring', 'default'),
@@ -124,6 +132,14 @@ export class Particles {
     if (!emitter || n <= 0) return;
     this.tint = opts.tint ?? 0xffffff;
     emitter.explode(n, Math.round(x), Math.round(y));
+  }
+
+  /**
+   * Velocidad del tiempo de todas las partículas (1 = normal). Con 0.3, cámara lenta: las que ya
+   * están en el aire siguen su camino, pero despacio.
+   */
+  setTimeScale(scale: number): void {
+    for (const e of this.emitters.values()) e.timeScale = scale;
   }
 
   alive(): number {

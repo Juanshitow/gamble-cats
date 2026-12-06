@@ -15,6 +15,7 @@ import { UI_SPRITES } from './sprites/ui.ts';
 import { BACKGROUND_SPRITES } from './sprites/background.ts';
 import { casinoBackground } from './backgrounds/casino.ts';
 import { casinoTopBackground } from './backgrounds/casinoTop.ts';
+import { galaxyBackground } from './backgrounds/galaxy.ts';
 
 export const ALL_SPRITES: readonly SpriteDef[] = [
   ...MOM_SPRITES,
@@ -28,6 +29,10 @@ export const ALL_SPRITES: readonly SpriteDef[] = [
   ...BACKGROUND_SPRITES,
 ];
 
-export const ALL_BACKGROUNDS: readonly BackgroundDef[] = [casinoBackground, casinoTopBackground];
+export const ALL_BACKGROUNDS: readonly BackgroundDef[] = [
+  casinoBackground,
+  casinoTopBackground,
+  galaxyBackground,
+];
 
 export const ALL_FONTS: readonly FontDef[] = [gcSmall];

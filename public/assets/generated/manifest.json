@@ -828,6 +828,29 @@
       "silhouette": null
     },
     {
+      "id": "ui_ribbon",
+      "group": "interfaz",
+      "size": [
+        24,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "ui_ribbon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "ui_ribbon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "fx_heart",
       "group": "efectos",
       "size": [
@@ -1197,6 +1220,14 @@
     {
       "id": "bg_casino_top",
       "image": "bg_casino_top.png",
+      "size": [
+        640,
+        360
+      ]
+    },
+    {
+      "id": "bg_galaxy",
+      "image": "bg_galaxy.png",
       "size": [
         640,
         360

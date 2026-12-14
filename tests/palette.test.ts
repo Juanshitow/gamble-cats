@@ -3,8 +3,8 @@ import { PALETTE, PALETTE_NAMES, paletteInt } from '../art/palette';
 
 // La paleta es la base de todo el arte: si un color se corrompe, todos los sprites cambian.
 describe('paleta oficial', () => {
-  it('tiene los 30 colores de docs/ARTE_Y_SONIDO.md', () => {
-    expect(PALETTE_NAMES).toHaveLength(30);
+  it('tiene los 33 colores de docs/ARTE_Y_SONIDO.md', () => {
+    expect(PALETTE_NAMES).toHaveLength(33);
   });
 
   it('todos los colores son hex de 6 dígitos en minúscula', () => {

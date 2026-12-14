@@ -5,6 +5,7 @@
 import type { SpriteDef } from '../dsl.ts';
 import { asDeGatos, asDeGatosIcon } from './as_de_gatos.ts';
 import { bigBang, bigBangIcon } from './big_bang.ts';
+import { basurin, basurinIcon } from './basurin.ts';
 import { bigotes, bigotesIcon } from './bigotes.ts';
 import { bolita, bolitaIcon } from './bolita.ts';
 import { calcetines, calcetinesIcon } from './calcetines.ts';
@@ -13,6 +14,9 @@ import { dadito, daditoIcon } from './dadito.ts';
 import { djMiau, djMiauIcon } from './dj_miau.ts';
 import { fenix, fenixIcon } from './fenix.ts';
 import { fichita, fichitaIcon } from './fichita.ts';
+import { gatasma, gatasmaIcon } from './gatasma.ts';
+import { gaticornio, gaticornioIcon } from './gaticornio.ts';
+import { gatoNoel, gatoNoelIcon } from './gato_noel.ts';
 import { herradura, herraduraIcon } from './herradura.ts';
 import { infinito, infinitoIcon } from './infinito.ts';
 import { jackpot, jackpotIcon } from './jackpot.ts';
@@ -21,6 +25,7 @@ import { magnate, magnateIcon } from './magnate.ts';
 import { maneki, manekiIcon } from './maneki.ts';
 import { michiPan, michiPanIcon } from './michi_pan.ts';
 import { ovillo, ovilloIcon } from './ovillo.ts';
+import { ramis, ramisIcon } from './ramis.ts';
 import { reyPoker, reyPokerIcon } from './rey_poker.ts';
 import { ruleta, ruletaIcon } from './ruleta.ts';
 import { schrodinger, schrodingerIcon } from './schrodinger.ts';
@@ -36,6 +41,7 @@ export const CAT_SPRITES: readonly SpriteDef[] = [
   bolita,
   siestas,
   calcetines,
+  basurin,
   // Poco comunes
   fichita,
   dadito,
@@ -46,6 +52,7 @@ export const CAT_SPRITES: readonly SpriteDef[] = [
   trebol,
   maneki,
   herradura,
+  gatasma,
   // Épicos
   asDeGatos,
   tragamonedas,
@@ -55,13 +62,16 @@ export const CAT_SPRITES: readonly SpriteDef[] = [
   reyPoker,
   ruleta,
   jackpot,
+  gatoNoel,
   // Míticos
   schrodinger,
   fenix,
   luna,
+  gaticornio,
   // Cósmicos
   infinito,
   bigBang,
+  ramis,
 ];
 
 /** Silueta "?" para los gatos que todavía no tienen dibujo. */
@@ -72,6 +82,7 @@ export const CAT_ICON_SPRITES: readonly SpriteDef[] = [
   bolitaIcon,
   siestasIcon,
   calcetinesIcon,
+  basurinIcon,
   fichitaIcon,
   daditoIcon,
   bigotesIcon,
@@ -80,6 +91,7 @@ export const CAT_ICON_SPRITES: readonly SpriteDef[] = [
   trebolIcon,
   manekiIcon,
   herraduraIcon,
+  gatasmaIcon,
   asDeGatosIcon,
   tragamonedasIcon,
   magnateIcon,
@@ -87,9 +99,12 @@ export const CAT_ICON_SPRITES: readonly SpriteDef[] = [
   reyPokerIcon,
   ruletaIcon,
   jackpotIcon,
+  gatoNoelIcon,
   schrodingerIcon,
   fenixIcon,
   lunaIcon,
+  gaticornioIcon,
   infinitoIcon,
   bigBangIcon,
+  ramisIcon,
 ];

@@ -88,6 +88,10 @@
       "name": "Calcetines",
       "desc": "Nunca pierde un calcetín. Los tiene puestos."
     },
+    "basurin": {
+      "name": "Basurín",
+      "desc": "Vive en el basurero del casino. Ahí encontró tres boletos premiados."
+    },
     "fichita": {
       "name": "Fichita",
       "desc": "No la suelta. Es su ficha favorita."
@@ -120,6 +124,10 @@
       "name": "Herradura",
       "desc": "Nadie sabe de dónde la sacó. Ni el caballo."
     },
+    "gatasma": {
+      "name": "Gatasma",
+      "desc": "Se apostó las siete vidas. Sigue jugando."
+    },
     "as_de_gatos": {
       "name": "As de Gatos",
       "desc": "Siempre gana la mano. Tiene cuatro."
@@ -148,6 +156,10 @@
       "name": "Jackpot",
       "desc": "Donde pisa, suena una campanita."
     },
+    "gato_noel": {
+      "name": "Gato Noel",
+      "desc": "Trae regalos a los gatos que se portaron bien. Este año, a ninguno."
+    },
     "schrodinger": {
       "name": "Gato de Schrödinger",
       "desc": "Está y no está en tu colección."
@@ -160,6 +172,10 @@
       "name": "Michi Lunar",
       "desc": "Solo sale en noches de jackpot."
     },
+    "gaticornio": {
+      "name": "Gaticornio",
+      "desc": "Concede un deseo al día. Siempre pide atún."
+    },
     "infinito": {
       "name": "El Gato Infinito",
       "desc": "Contiene todos los gatos. Incluso a ti."
@@ -167,6 +183,10 @@
     "big_bang": {
       "name": "Big Miau",
       "desc": "Así empezó todo. Con un miau."
+    },
+    "ramis": {
+      "name": "Ramis",
+      "desc": "Leyó el libro de las probabilidades. Ya sabe qué huevo sigue."
     }
   }
 }

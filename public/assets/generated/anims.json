@@ -900,6 +900,215 @@
       "repeat": -1
     },
     {
+      "key": "cat_basurin/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/idle/0",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/idle/1",
+          "duration": 500
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/idle/2",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/idle/3",
+          "duration": 160
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "cat_basurin/golden",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/golden/0",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/golden/1",
+          "duration": 500
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/golden/2",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/golden/3",
+          "duration": 160
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/golden/4",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/golden/5",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/golden/6",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/golden/7",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/golden/8",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/golden/9",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/golden/10",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/golden/11",
+          "duration": 40
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "cat_basurin/holo",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/0",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/1",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/2",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/3",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/4",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/5",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/6",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/7",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/8",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/9",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/10",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/11",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/12",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/13",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/14",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/15",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/16",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/17",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/18",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/19",
+          "duration": 89
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_basurin/holo/20",
+          "duration": 89
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
       "key": "cat_fichita/idle",
       "type": "frame",
       "frames": [
@@ -2642,6 +2851,225 @@
       "repeat": -1
     },
     {
+      "key": "cat_gatasma/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/idle/0",
+          "duration": 450
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/idle/1",
+          "duration": 450
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/idle/2",
+          "duration": 450
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/idle/3",
+          "duration": 450
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/idle/4",
+          "duration": 150
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "cat_gatasma/golden",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/0",
+          "duration": 450
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/1",
+          "duration": 450
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/2",
+          "duration": 450
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/3",
+          "duration": 450
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/4",
+          "duration": 150
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/5",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/6",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/7",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/8",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/9",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/10",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/11",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/12",
+          "duration": 40
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "cat_gatasma/holo",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/0",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/1",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/2",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/3",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/4",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/5",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/6",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/7",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/8",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/9",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/10",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/11",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/12",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/13",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/14",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/15",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/16",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/17",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/18",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/19",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/holo/20",
+          "duration": 93
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
       "key": "cat_as_de_gatos/idle",
       "type": "frame",
       "frames": [
@@ -4225,6 +4653,225 @@
       "repeat": -1
     },
     {
+      "key": "cat_gato_noel/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/idle/0",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/idle/1",
+          "duration": 500
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/idle/2",
+          "duration": 400
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/idle/3",
+          "duration": 500
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/idle/4",
+          "duration": 160
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "cat_gato_noel/golden",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/golden/0",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/golden/1",
+          "duration": 500
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/golden/2",
+          "duration": 400
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/golden/3",
+          "duration": 500
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/golden/4",
+          "duration": 160
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/golden/5",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/golden/6",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/golden/7",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/golden/8",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/golden/9",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/golden/10",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/golden/11",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/golden/12",
+          "duration": 40
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "cat_gato_noel/holo",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/0",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/1",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/2",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/3",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/4",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/5",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/6",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/7",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/8",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/9",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/10",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/11",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/12",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/13",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/14",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/15",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/16",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/17",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/18",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/19",
+          "duration": 103
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel/holo/20",
+          "duration": 103
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
       "key": "cat_schrodinger/idle",
       "type": "frame",
       "frames": [
@@ -5027,6 +5674,215 @@
       "repeat": -1
     },
     {
+      "key": "cat_gaticornio/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/idle/0",
+          "duration": 700
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/idle/1",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/idle/2",
+          "duration": 220
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/idle/3",
+          "duration": 500
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "cat_gaticornio/golden",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/golden/0",
+          "duration": 700
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/golden/1",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/golden/2",
+          "duration": 220
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/golden/3",
+          "duration": 500
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/golden/4",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/golden/5",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/golden/6",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/golden/7",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/golden/8",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/golden/9",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/golden/10",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/golden/11",
+          "duration": 40
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "cat_gaticornio/holo",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/0",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/1",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/2",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/3",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/4",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/5",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/6",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/7",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/8",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/9",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/10",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/11",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/12",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/13",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/14",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/15",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/16",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/17",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/18",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/19",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio/holo/20",
+          "duration": 96
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
       "key": "cat_infinito/idle",
       "type": "frame",
       "frames": [
@@ -5420,6 +6276,215 @@
       "repeat": -1
     },
     {
+      "key": "cat_ramis/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/idle/0",
+          "duration": 550
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/idle/1",
+          "duration": 550
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/idle/2",
+          "duration": 300
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/idle/3",
+          "duration": 550
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "cat_ramis/golden",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/golden/0",
+          "duration": 550
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/golden/1",
+          "duration": 550
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/golden/2",
+          "duration": 300
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/golden/3",
+          "duration": 550
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/golden/4",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/golden/5",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/golden/6",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/golden/7",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/golden/8",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/golden/9",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/golden/10",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/golden/11",
+          "duration": 40
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "cat_ramis/holo",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/0",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/1",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/2",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/3",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/4",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/5",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/6",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/7",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/8",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/9",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/10",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/11",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/12",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/13",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/14",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/15",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/16",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/17",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/18",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/19",
+          "duration": 93
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_ramis/holo/20",
+          "duration": 93
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
       "key": "cat_michi_pan_icon/default",
       "type": "frame",
       "frames": [
@@ -5462,6 +6527,18 @@
         {
           "key": "sprites",
           "frame": "cat_calcetines_icon/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "cat_basurin_icon/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_basurin_icon/default/0"
         }
       ],
       "frameRate": 1,
@@ -5564,6 +6641,18 @@
       "repeat": 0
     },
     {
+      "key": "cat_gatasma_icon/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma_icon/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "cat_as_de_gatos_icon/default",
       "type": "frame",
       "frames": [
@@ -5648,6 +6737,18 @@
       "repeat": 0
     },
     {
+      "key": "cat_gato_noel_icon/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_gato_noel_icon/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "cat_schrodinger_icon/default",
       "type": "frame",
       "frames": [
@@ -5684,6 +6785,18 @@
       "repeat": 0
     },
     {
+      "key": "cat_gaticornio_icon/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_gaticornio_icon/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "cat_infinito_icon/default",
       "type": "frame",
       "frames": [
@@ -5702,6 +6815,18 @@
         {
           "key": "sprites",
           "frame": "cat_big_bang_icon/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "cat_ramis_icon/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_ramis_icon/default/0"
         }
       ],
       "frameRate": 1,

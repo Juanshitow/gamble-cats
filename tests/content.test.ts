@@ -37,9 +37,9 @@ describe('i18n', () => {
 });
 
 describe('gatos', () => {
-  it('los 24 gatos del GDD §4, con ids únicos', () => {
-    expect(CATS).toHaveLength(24);
-    expect(new Set(CATS.map((c) => c.id)).size).toBe(24);
+  it('los 29 gatos del GDD §4 (24 iniciales + 5 del dueño), con ids únicos', () => {
+    expect(CATS).toHaveLength(29);
+    expect(new Set(CATS.map((c) => c.id)).size).toBe(29);
   });
 
   it('cada rareza tiene al menos un gato', () => {

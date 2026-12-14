@@ -16,8 +16,9 @@
 |---|---|---|
 | Mamá gata | 96×96 *(era 64×64; agrandada a pedido del dueño)* | idle 4, click (squash) 3, feliz 6, subir nivel 8 |
 | Cojín de Mamá | 116×30 | 1 |
-| Gato en tarjeta de revelación | 48×48 | idle 4 (respiración/parpadeo), reacción 4 |
+| Gato en tarjeta de revelación | 48×48 | idle 4–12 (respiración/parpadeo + su detalle animado); la reacción al salir es un tween (saltito), no frames; `golden` y `holo` los genera `npm run art` (§11) |
 | Gato en Catdex (ícono) | 24×24 | 1 (+ silueta generada automáticamente) |
+| Sellos de variante (`stamp_golden`, `stamp_holo`) | 11×11 | 1 (+ silueta) |
 | Huevo | 24×30 *(era 16×20)* | idle 2 (brillo), temblor 3, grieta 3 etapas, estallido 4 |
 | Grietas del huevo (`egg_crack`) | 24×30, se superpone al huevo | 2 etapas (sirven para todas las rarezas) |
 | Gato por dibujar (`cat_unknown`) | 48×48, blanco con sombras grises (se tiñe de la rareza) | idle 2 |
@@ -63,8 +64,15 @@ Ningún sprite usa colores fuera de esta paleta. Se puede ampliar, pero se docum
 | rare_legendary | `#f2c14e` | rareza legendaria |
 | rare_mythic | `#ff4fa3` | rareza mítica |
 | neon_orange | `#ff9a3c` | acentos, fuego del combo |
+| pastel_blue | `#9fd8ff` | pastel: melena del Gaticornio (Hito 4) |
+| pastel_lilac | `#c4a6ff` | pastel: melena del Gaticornio (Hito 4) |
+| pastel_mint | `#a6f0c4` | pastel: melena del Gaticornio (Hito 4) |
 
 Rareza Cósmica: ciclo animado por `rare_*` + `white`.
+
+Los tres pastel se agregaron en el Hito 4 para que el Gaticornio (pedido especial del dueño) quedara
+fiel a su boceto; el rosa y el amarillo pastel de su melena son `pink` y `gold_4`. Úsalos con
+moderación: el resto del juego es de colores saturados de casino.
 
 ## 4. Pipeline de sprites (cómo dibuja Claude Code)
 Los sprites se escriben como **texto** (cada carácter = un color de la paleta) en `art/sprites/*.ts`.
@@ -129,6 +137,9 @@ export const coin = defineSprite({
 Misma forma, distinto cascarón: Común manchas grises · Poco común lunares verdes · Especial rayas cian ·
 Épico zigzag morado con brillo · Legendario dorado con gema · Mítico rosa neón con aura pulsante ·
 Cósmico negro estrellado con colores ciclando. Más rareza = más brillo/aura animada.
+*(Hito 4, definitivos: Poco común lunares verdes, Especial rayas cian, Épico zigzag con un brillo que
+lo cruza, Cósmico franja de arcoíris ondulada sobre nebulosa. El aura de Mítico y Cósmico es un sprite
+blanco tramado que el juego tiñe del color de la rareza —arcoíris en el Cósmico— y late.)*
 
 ## 6. Tipografía
 Fuente pixel con **soporte para á é í ó ú ü ñ ¡ ¿**. Verificar con una captura de una frase de prueba:
@@ -226,7 +237,10 @@ Sprites en `art/sprites/fx.ts`; el código de cada efecto en `src/fx/`.
 - Topes (regla de rendimiento): 200 partículas vivas por escena, 40 textos flotantes y 40 monedas en vuelo,
   todos reutilizados (pools).
 
-## 10. Borradores del Hito 2 (a reemplazar en el Hito 4)
+## 10. Borradores del Hito 2 (reemplazados en el Hito 4)
+*Hito 4: los huevos de las 7 rarezas y los 29 gatos ya tienen su dibujo definitivo. `cat_unknown`
+queda solo como respaldo para un gato nuevo que todavía no tenga sprite (el test de contenido exige
+que todos lo tengan).*
 - **Huevos de las 7 rarezas**: misma forma; el cascarón toma el color de su rareza y el adorno crece con
   ella (manchas → zigzag → diamante → rubí → corazón y franjas de oro → franja de arcoíris que corre
   sobre un cielo estrellado). Los de Poco común, Especial, Épico, Mítico y Cósmico son borradores.
@@ -234,3 +248,25 @@ Sprites en `art/sprites/fx.ts`; el código de cada efecto en `src/fx/`.
   color de su rareza. Al dibujar un gato, su archivo de datos (`src/data/cats/<id>.ts`) pasa a tener `sprite`.
 - **Barra de progreso**: rosa neón con rayas diagonales que avanzan, dentro de un marco dorado; contrasta
   con el fieltro verde y el oro del escenario.
+
+## 11. Gatos, variantes y sellos (Hito 4)
+- **Piezas compartidas** (`art/sprites/cats/parts.ts`): cabeza chibi de 36×26 (`catHead` + `withFace`),
+  ojos oscuros o de color, ojo cerrado, nariz, boca y mejillas; cuerpo sentado, patitas y cola; cabeza
+  de ícono de 24×22. Un gato nuevo arranca de ahí y le suma lo suyo (accesorios, pelaje, efectos).
+- **Un archivo por gato** (`art/sprites/cats/<id>.ts`): el sprite `cat_<id>` (48×48, animación `idle`)
+  y su ícono `cat_<id>_icon` (24×24, con silueta para el Catdex). Los efectos (monedas, llamas,
+  destellos, el olor de Basurín) viven dentro del propio sprite.
+- **Variantes generadas** (`tools/lib/variants.ts`, en `npm run art`): a partir del `idle` de cada gato
+  salen dos animaciones más, sin dibujarlas a mano:
+  - `golden`: cada color pasa a la rampa dorada (`gold_1`…`gold_4`) según su **rango de luminosidad
+    dentro de ese gato** (así un gato blanco y uno negro quedan igual de dorados y con sombreado), y al
+    final de cada vuelta un brillo diagonal lo recorre.
+  - `holo`: bandas diagonales de arcoíris (7 pares de colores de la paleta) que avanzan en cada frame;
+    el largo es múltiplo de 7 frames para que el bucle no salte. Las sombras se oscurecen.
+  - La tinta (`ink` y casi negros) se conserva, y todo sale de la paleta.
+- **Sellos** `stamp_golden` (moneda con estrella) y `stamp_holo` (moneda arcoíris), 11×11: marcan en el
+  Catdex las variantes que ya viste.
+- **Bocetos del dueño**: son referencias (JPG con muchos tonos), nunca se importan. Se redibujan a 48×48
+  con la paleta. Los "pedidos especiales" (Gaticornio, Ramis) quedan lo más fieles posible al boceto;
+  un boceto realista (Ramis) se pasa a chibi conservando sus rasgos.
+- El atlas pasó a **2048 px de ancho** (caben los 29 gatos con sus variantes).

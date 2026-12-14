@@ -54,11 +54,14 @@ Marca las casillas a medida que avances (Claude Code las actualiza).
 **Terminado cuando:** clickear 30 segundos se siente adictivo (lo juzga el dueño).
 
 ## Hito 4 — Rarezas, gatos y Catdex  `v0.4.0`
-- [ ] 7 rarezas con pesos y suerte; variantes dorado/holo.
-- [ ] Los 24 gatos del GDD (sprites + textos es/en), huevos de las 7 rarezas.
-- [ ] Secuencias de revelación escaladas (GDD §9.2), banner "¡NUEVO!".
-- [ ] Catdex con siluetas, conteos, sellos de variantes, tabla de probabilidades actual.
-- [ ] Comando `/nuevo-gato` probado añadiendo un gato de prueba y luego quitándolo.
+- [x] 7 rarezas con pesos y suerte; variantes dorado/holo.
+      *(Variantes generadas por `npm run art` a partir del idle; re-balance de pesos en el Hito 5.)*
+- [x] Los 24 gatos del GDD (sprites + textos es/en), huevos de las 7 rarezas.
+      *(Más 5 gatos de bocetos del dueño: 29 en total.)*
+- [x] Secuencias de revelación escaladas (GDD §9.2), banner "¡NUEVO!".
+- [x] Catdex con siluetas, conteos, sellos de variantes, tabla de probabilidades actual.
+- [x] Comando `/nuevo-gato` probado.
+      *(Con los 5 gatos reales del dueño en vez de uno de prueba que luego se borra.)*
 **Terminado cuando:** sacar un Legendario da piel de gallina.
 
 ## Hito 5 — Tienda y economía  `v0.5.0`

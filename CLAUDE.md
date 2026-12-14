@@ -47,7 +47,8 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   huevo, tarjeta; comprueba que la tarjeta espera el click), recarga (y comprueba que se guardó), partida
   de muestra con huevos de cada rareza, canasta llena (100 huevos), inglés, guardado corrupto, el juice
   (`juice-tira.png` y `juice-huevo.png`: tiras de fotogramas; monedas, subida de nivel, ajustes, Reducir
-  efectos) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido. Las escenas publican puntos
+  efectos), las secuencias de revelación por rareza (`secuencia-*.png`), el Catdex (`game-catdex*.png`:
+  grilla, desplazada, fichas, probabilidades, inglés) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido. Las escenas publican puntos
   clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`
   (`src/debug/snapHooks.ts`, `src/debug/showcase.ts`).
 - `npm run art` — valida el arte de `art/` y regenera atlas, animaciones, siluetas, fondos y fuentes en

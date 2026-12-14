@@ -426,7 +426,7 @@ async function main(): Promise<void> {
     await gallery.waitForTimeout(200);
     // Borra las partes de una corrida anterior (la galería pudo ser más larga).
     for (const old of await readdir(OUT_DIR)) {
-      if (/^gallery(-d+)?.png$/.test(old)) await rm(path.join(OUT_DIR, old));
+      if (/^gallery(-\d+)?\.png$/.test(old)) await rm(path.join(OUT_DIR, old));
     }
     const total = await gallery.evaluate(() => document.documentElement.scrollHeight);
     for (let part = 0, top = 0; top < total; part++, top += GALLERY_PART_PX) {

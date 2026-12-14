@@ -109,7 +109,7 @@ multÁlbum  = 1 + 0.01 × especiesDescubiertasAlgunaVez
 
 ---
 
-## 4. Gatos iniciales (24)
+## 4. Gatos (29: 24 iniciales + 5 del dueño)
 Formato de datos por gato: `id`, `rarity`, `nameKey`, `descKey`, `sprite`, `animations`, `tags` (opcional).
 Estilo: chibi, cabeza grande, ojos enormes con brillo, tiernos. Temática de casino/suerte con humor.
 El dueño añadirá gatos cada vez más locos después (comando `/nuevo-gato`).
@@ -120,6 +120,7 @@ El dueño añadirá gatos cada vez más locos después (comando `/nuevo-gato`).
 | Común | bolita | Bolita | Fluffball | Esfera de pelo con ojitos. "Rueda más de lo que camina." |
 | Común | siestas | Siestas | Napper | Siempre dormido, burbuja "zzz". "Ha dormido 20 horas hoy. Récord personal." |
 | Común | calcetines | Calcetines | Socks | Negro con patitas blancas. "Nunca pierde un calcetín. Los tiene puestos." |
+| Común | basurin | Basurín | Trashy | Bola de pelo enmarañado con olor y moscas (boceto del dueño). "Vive en el basurero del casino. Ahí encontró tres boletos premiados." |
 | Poco común | fichita | Fichita | Chipper | Abraza una ficha de póker. "No la suelta. Es su ficha favorita." |
 | Poco común | dadito | Dadito | Dicey | Manchas como puntos de dado. "Hoy le salió un 6. Mañana, quién sabe." |
 | Poco común | bigotes | Don Bigotes | Sir Whiskers | Bigote gigante enrollado. "Su bigote tiene su propio seguro." |
@@ -128,6 +129,7 @@ El dueño añadirá gatos cada vez más locos después (comando `/nuevo-gato`).
 | Especial | trebol | Trébol | Clover | Trébol de 4 hojas en la cabeza. "La suerte le crece en la cabeza. Literalmente." |
 | Especial | maneki | Maneki | Maneki | Gato de la fortuna saludando con la pata. "Saluda tan rápido que genera viento." |
 | Especial | herradura | Herradura | Horseshoe | Sostiene una herradura dorada. "Nadie sabe de dónde la sacó. Ni el caballo." |
+| Especial | gatasma | Gatasma | Purrgeist | Fantasma de sábana con orejas y cola, destellos cian (boceto del dueño). "Se apostó las siete vidas. Sigue jugando." (EN: "nine lives") |
 | Épico | as_de_gatos | As de Gatos | Ace of Cats | Gato dentro de una carta de póker. "Siempre gana la mano. Tiene cuatro." |
 | Épico | tragamonedas | Tragamonedas | Slot Cat | Su cuerpo es una máquina; ojos son rodillos. "Tira de su cola para jugar." |
 | Épico | magnate | El Magnate | The Tycoon | Sombrero de copa y monóculo. "Compró el casino. Dos veces." |
@@ -135,11 +137,14 @@ El dueño añadirá gatos cada vez más locos después (comando `/nuevo-gato`).
 | Legendario | rey_poker | Rey del Póker | Poker King | Corona, capa de terciopelo, cetro-ficha. "Nunca ha perdido. Nadie se atreve a ganarle." |
 | Legendario | ruleta | Gata Ruleta | Roulette Cat | Gira como ruleta; ojos rojo/negro. "Si la acaricias, gira." |
 | Legendario | jackpot | Jackpot | Jackpot | Lluvia de monedas a su alrededor. "Donde pisa, suena una campanita." |
+| Legendario | gato_noel | Gato Noel | Santa Claws | Gorro, barba, bastón de caramelo y luces (boceto del dueño). "Trae regalos a los gatos que se portaron bien. Este año, a ninguno." |
 | Mítico | schrodinger | Gato de Schrödinger | Schrödinger's Cat | En una caja, mitad translúcido. "Está y no está en tu colección." |
 | Mítico | fenix | Fénix Gatuno | Phoenix Cat | Gato de fuego con alas. "Renace cada vez que tú renaces." |
 | Mítico | luna | Michi Lunar | Moon Cat | Gato-luna creciente flotando. "Solo sale en noches de jackpot." |
+| Mítico | gaticornio | Gaticornio | Caticorn | Cuerno dorado y melena de pétalos pastel (pedido especial, fiel al boceto). "Concede un deseo al día. Siempre pide atún." |
 | Cósmico | infinito | El Gato Infinito | The Infinite Cat | Galaxia dentro de su silueta. "Contiene todos los gatos. Incluso a ti." |
 | Cósmico | big_bang | Big Miau | Big Meow | Explosión estelar con forma de gato. "Así empezó todo. Con un miau." |
+| Cósmico | ramis | Ramis | Ramis | Maine Coon chibi con lentes y el libro de las probabilidades flotando (pedido especial, fiel al boceto). "Leyó el libro de las probabilidades. Ya sabe qué huevo sigue." |
 
 ---
 
@@ -188,6 +193,14 @@ Tienen botón grande con cooldown circular; al estar listas laten y hacen "ding"
 - Grilla de todos los gatos: siluetas "?" para no descubiertos (con pista de rareza), cantidad en el
   inventario actual, sellos de variante vista, y tabla de probabilidades actual.
 - "Descubierto alguna vez" es **permanente** (sobrevive al renacer) y da el bono de Álbum (§2.4).
+- *(Hito 4)* Botón 📖 a la izquierda (debajo de "Mamá Nv.") con el contador `descubiertos/total`;
+  abre un cajón con dos pestañas:
+  - **Gatos**: por rareza (encabezado con `n/total`), 7 por fila. Click en un gato → su ficha: el gato
+    en grande, nombre, rareza, descripción, copias y un selector para verlo en dorado u holo (solo las
+    variantes que ya viste). Sin descubrir: silueta con "?" y solo la rareza como pista.
+  - **Probabilidades**: por rareza, la probabilidad, cuántos gatos tiene y la de cada gato, con la
+    suerte actual (las mismas opciones que usa el huevo); el Cósmico figura bloqueado (—) hasta el
+    Telescopio. Debajo, las variantes: dorado 1/64 ×5, holo 1/1024 ×50.
 
 ### 7.2 Lotes → Fichas
 Las **Fichas** (Lucky Chips) son la moneda del renacimiento. Se calculan de tu inventario de gatos:
@@ -395,3 +408,11 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-05 | "Reducir efectos": sin destellos ni temblores, partículas al 30% (redondeo al azar: una ráfaga de 2 a veces da 1 y a veces 0). Arranca encendido si el sistema pide menos movimiento (`prefers-reduced-motion`) | Accesibilidad (fotosensibilidad) desde la primera partida |
 | 2026-12-05 | Los 12 sonidos del Hito 3 incluyen **`reveal_new`** (gato nuevo en el Catdex), que no estaba en la lista de ARTE §7.1; `crit` y `combo_up` esperan al Hito 5 y `reveal_*` por rareza al Hito 4 | El ¡NUEVO! es el mejor momento del bucle actual; crítico y combo todavía no existen |
 | 2026-12-05 | Guardado **v2**: volumen y Reducir efectos se guardan con la partida (migración 1→2) | Los ajustes no deben perderse al recargar |
+| 2026-12-05 | Hito 4: entran **5 gatos de bocetos del dueño** (Basurín, Gatasma, Gato Noel, Gaticornio, Ramis): 29 en total. Gaticornio y Ramis son "pedidos especiales" (fieles al boceto; Ramis pasado a chibi) | Pedido del dueño. Se agregaron con `/nuevo-gato`, que así quedó probado con gatos reales en vez de uno de prueba |
+| 2026-12-05 | Los pesos de las rarezas no cambian en el Hito 4; cada gato nuevo reparte la probabilidad de su rareza (p. ej. cada Común pasa de 15% a 12%). El re-balance, con `npm run sim`, en el Hito 5 | Sin tienda ni suerte todavía no hay con qué medir el ritmo |
+| 2026-12-05 | La reacción del gato al salir en la tarjeta es un **tween** (saltito), no 4 frames dibujados | Sirve igual para los 29 gatos y para los que vengan |
+| 2026-12-05 | Las secuencias de revelación **no se pueden saltar**; la variante **no se ve en el huevo** (sorpresa al abrirlo) | El suspenso es parte del premio; el Legendario debe "dar piel de gallina" |
+| 2026-12-05 | Variantes dorado y holo **generadas** por `npm run art` a partir del idle de cada gato (rampa dorada por luminosidad relativa; bandas de arcoíris que avanzan), no dibujadas a mano. Atlas de 2048 px de ancho | Cada gato nuevo trae sus variantes gratis (ver ARTE §11) |
+| 2026-12-05 | Paleta ampliada con 3 pastel (`pastel_blue`, `pastel_lilac`, `pastel_mint`) solo para la melena del Gaticornio | Pedido especial fiel al boceto (ARTE §3) |
+| 2026-12-06 | Catdex en un **cajón a la izquierda** (botón 📖 debajo de "Mamá Nv."), reutilizando el cajón de Ajustes (`ui/drawer.ts`) con pestañas (`ui/tabs.ts`); la lista se desplaza de a una línea (rueda o flechas) sin cortar filas | Mismo patrón de cajones del §10; nada de máscaras ni píxeles cortados |
+| 2026-12-06 | Probabilidades del Catdex **redondeadas al más cercano** con 2 cifras (1/64 → 1,6%; 1/1024 → 0,098%); el dinero sigue redondeando hacia abajo | Mostrar las probabilidades reales, sin achicarlas ni inflarlas |

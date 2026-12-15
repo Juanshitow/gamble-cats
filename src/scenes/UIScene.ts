@@ -29,8 +29,11 @@ import { getSession, type Session } from '../session';
 import { CatdexDrawer } from '../ui/catdex';
 import { panel, pixelText } from '../ui/pixel';
 import { SettingsDrawer } from '../ui/settingsDrawer';
+import { AbilityBar } from '../ui/abilityBar';
 import { ShopDrawer } from '../ui/shopDrawer';
+import { Tooltip } from '../ui/tooltip';
 import { showToast } from '../ui/toast';
+import { accessoryForLevel } from '../data/momAccessories';
 import { FX_EVENTS } from './fxEvents';
 import { listen, restartOnLangChange } from './listen';
 
@@ -121,9 +124,15 @@ export class UIScene extends Scene {
   private eggSpots = new Map<number, { x: number; y: number }>();
   private catdex!: CatdexDrawer;
   private shop!: ShopDrawer;
+  private abilities!: AbilityBar;
 
   constructor() {
     super('UI');
+  }
+
+  /** Cada frame: la espera de las habilidades y la cuenta de la Hora Feliz. */
+  override update(): void {
+    this.abilities.update();
   }
 
   create(): void {
@@ -145,6 +154,13 @@ export class UIScene extends Scene {
       onBought: (at) => this.onShopBought(at),
     });
     this.sequence = new RevealSequence(this, this.particles, this.fxRng, DEPTH);
+    this.abilities = new AbilityBar(
+      this,
+      this.session,
+      DEPTH.hud,
+      this.particles,
+      new Tooltip(this, DEPTH.hud + 1),
+    );
 
     const onEggOpened = (e: { eggId: number; x: number; y: number }): void => {
       this.eggSpots.set(e.eggId, { x: e.x, y: e.y });
@@ -162,6 +178,8 @@ export class UIScene extends Scene {
     for (const name of ['upgrade:bought', 'ability:bought', 'ability:ready'] as const) {
       listen(this, bus, name, () => this.shop.refresh());
     }
+    listen(this, bus, 'ability:bought', (e) => this.abilities.onBought(e));
+    listen(this, bus, 'ability:ready', (e) => this.abilities.onReady(e));
     listen(this, bus, 'mom:levelUp', (e) => this.onLevelUp(e));
     listen(this, bus, 'cat:revealed', (e) => {
       this.onCatRevealed(e);
@@ -238,7 +256,13 @@ export class UIScene extends Scene {
     this.particles.burst('confetti', STAGE_X, FRONT.mom.y - 90, 24, {
       tint: CONFETTI.map((c) => paletteInt(c)),
     });
-    this.game.events.emit(FX_EVENTS.momLevelUp);
+    this.game.events.emit(FX_EVENTS.momLevelUp, { level });
+    // Cada 5 niveles Mamá estrena accesorio (CasinoScene se lo pone): aquí, el aviso.
+    const accessory = accessoryForLevel(level + 1);
+    if (accessory && accessory.level === level + 1) {
+      const name = tKey(`momAccessory.${accessory.id}`);
+      showToast(this, t('fx.newAccessory', { name }), 'gold_3');
+    }
   }
 
   private pop(

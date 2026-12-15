@@ -13,6 +13,22 @@
     "clickMom": "¡Haz click en Mamá!",
     "openEgg": "¡Abre el huevo!"
   },
+  "combo": {
+    "label": "COMBO"
+  },
+  "fx": {
+    "crit": "¡CRÍTICO!",
+    "newAccessory": "¡Mamá estrena accesorio: {name}!"
+  },
+  "abilities": {
+    "ready": "¡Lista! Click para usarla",
+    "cooling": "Se recarga en {time}",
+    "minutes": "{n}m",
+    "seconds": "{n}s"
+  },
+  "buff": {
+    "happyHour": "¡HORA FELIZ! ×{mult} · {time}"
+  },
   "settings": {
     "title": "Ajustes",
     "lang": "Idioma",

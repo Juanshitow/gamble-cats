@@ -13,6 +13,22 @@
     "clickMom": "Click on Mom!",
     "openEgg": "Open the egg!"
   },
+  "combo": {
+    "label": "COMBO"
+  },
+  "fx": {
+    "crit": "CRITICAL!",
+    "newAccessory": "Mom has a new accessory: {name}!"
+  },
+  "abilities": {
+    "ready": "Ready! Click to use it",
+    "cooling": "Recharging: {time}",
+    "minutes": "{n}m",
+    "seconds": "{n}s"
+  },
+  "buff": {
+    "happyHour": "HAPPY HOUR! ×{mult} · {time}"
+  },
   "settings": {
     "title": "Settings",
     "lang": "Language",

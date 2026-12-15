@@ -12,14 +12,14 @@ import {
   type Point,
 } from '../../art/backgrounds/casinoLayout';
 import { sfx } from '../audio';
-import { ClickStreak } from '../audio/sfx';
+import { comboPitch } from '../audio/sfx';
 import type { GameEvents } from '../core/events';
 import { createRng, randomSeed, type Rng } from '../core/rng';
 import type { Egg } from '../core/state';
 import { getRarity } from '../data/rarities';
 import { revealTier } from '../data/reveal';
 import { registerSnapPoint, removeSnapPoint, removeSnapPoints } from '../debug/snapHooks';
-import { shake } from '../fx/effects';
+import { flash, shake } from '../fx/effects';
 import { FloatingTexts } from '../fx/floatingText';
 import { floatStyle } from '../fx/math';
 import { Particles } from '../fx/particles';
@@ -27,7 +27,10 @@ import { RAINBOW_STEP_MS, rainbowInt } from '../fx/rainbow';
 import { t } from '../i18n';
 import { getSession, type Session } from '../session';
 import { pixelText } from '../ui/pixel';
+import { ComboMeter } from './comboMeter';
 import { pickEggSpot } from './eggFloor';
+import { MomAccessoryView } from './momAccessory';
+import { RoboPawView } from './roboPaw';
 import { FX_EVENTS } from './fxEvents';
 import { listen, restartOnLangChange } from './listen';
 
@@ -49,9 +52,15 @@ const BLINK_MS = 400;
 const SHINE_MS = 200;
 /** Con la canasta llena, cada cuánto pasa el brillo (la barra "late"). */
 const SHINE_LOOP_MS = 700;
-/** A partir de qué racha de clicks rápidos empiezan a salir estrellas además de corazones. */
-const STREAK_STARS = 5;
-const STREAK_MORE_STARS = 12;
+/** A partir de qué combo (clicks rápidos seguidos) salen estrellas además de corazones. */
+const COMBO_STARS = 5;
+const COMBO_MORE_STARS = 12;
+/** Con muchos críticos seguidos, el cartel "¡CRÍTICO!" sale como mucho cada tanto (no se amontona). */
+const CRIT_TEXT_GAP_MS = 350;
+/** Lluvia de Huevos: cada huevo cae un poco después del anterior. */
+const RAIN_STAGGER_MS = 110;
+/** Hora Feliz: las luces de las tragamonedas corren más rápido. */
+const HAPPY_LIGHTS_SPEED = 3;
 
 /** Capas: el escenario se ordena por su "y"; esto va por encima de todo. */
 const DEPTH = { particles: 850, floating: 900, hint: 950 } as const;
@@ -71,8 +80,17 @@ export class CasinoScene extends Scene {
   private fxRng!: Rng;
   private particles!: Particles;
   private floats!: FloatingTexts;
-  private streak = new ClickStreak();
   private mom!: Phaser.GameObjects.Sprite;
+  private accessory!: MomAccessoryView;
+  private comboMeter!: ComboMeter;
+  private robo!: RoboPawView;
+  private slotLights: Phaser.GameObjects.Sprite[] = [];
+  /** Ficha de "Todo al Rojo": se ve junto a la barra hasta que cae el huevo mínimo Épico. */
+  private redChip!: Phaser.GameObjects.Image;
+  /** Lluvia de Huevos en curso (durante el mismo evento) y cuántos huevos van. */
+  private raining = false;
+  private lastCritText = -Infinity;
+  private rainIndex = 0;
   private barFill!: Phaser.GameObjects.Sprite;
   private barShine!: Phaser.GameObjects.Image;
   private barText!: Phaser.GameObjects.BitmapText;
@@ -103,6 +121,7 @@ export class CasinoScene extends Scene {
    */
   override update(_time: number, delta: number): void {
     this.session.core.tick(delta);
+    this.accessory.update();
   }
 
   create(): void {
@@ -110,7 +129,10 @@ export class CasinoScene extends Scene {
     this.session = getSession();
     this.fxRng = createRng(randomSeed());
     this.eggs = new Map();
-    this.streak = new ClickStreak();
+    this.slotLights = [];
+    this.raining = false;
+    this.rainIndex = 0;
+    this.lastCritText = -Infinity;
     this.barTween = null;
     this.barWrapped = false;
     this.blink = null;
@@ -126,6 +148,20 @@ export class CasinoScene extends Scene {
     this.createBar();
     this.particles = new Particles(this, this.fxRng, DEPTH.particles);
     this.floats = new FloatingTexts(this, this.fxRng, DEPTH.floating);
+    const state = this.session.core.state;
+    this.accessory = new MomAccessoryView(this, this.mom, this.particles);
+    this.accessory.wear(state.momLevel + 1);
+    this.comboMeter = new ComboMeter(this, this.session, this.particles, PROGRESS_BAR.y + 2);
+    this.robo = new RoboPawView(
+      this,
+      this.session,
+      this.particles,
+      this.floats,
+      FRONT.mom.y + 1,
+      () => this.nudgeMom(),
+    );
+    this.createRedChip();
+    this.setHappyLights(state.buffs.some((b) => b.stat === 'money'));
     for (const egg of this.session.core.state.eggs) this.addEgg(egg, false);
     let rainbowStep = 0;
     this.time.addEvent({
@@ -141,6 +177,12 @@ export class CasinoScene extends Scene {
 
     const bus = this.session.core.events;
     listen(this, bus, 'mom:clicked', (e) => this.onMomClicked(e));
+    listen(this, bus, 'mom:autoClicked', (e) => this.robo.onAutoClicked(e));
+    listen(this, bus, 'combo:changed', (e) => this.comboMeter.onChanged(e));
+    listen(this, bus, 'upgrade:bought', (e) => this.robo.onBought(e));
+    listen(this, bus, 'ability:used', (e) => this.onAbilityUsed(e));
+    listen(this, bus, 'buff:started', (e) => this.onBuff(e.buff, true));
+    listen(this, bus, 'buff:ended', (e) => this.onBuff(e.buff, false));
     listen(this, bus, 'bar:changed', (e) => this.onBarChanged(e));
     listen(this, bus, 'egg:dropped', (e) => this.onEggDropped(e));
     listen(this, bus, 'egg:cracked', (e) => this.onEggCracked(e));
@@ -148,7 +190,7 @@ export class CasinoScene extends Scene {
     listen(this, bus, 'state:replaced', () => this.scene.restart());
     restartOnLangChange(this);
     // La subida de nivel la anuncia UIScene cuando cierras la tarjeta: entonces Mamá festeja.
-    const celebrate = (): void => this.celebrateMom();
+    const celebrate = ({ level }: { level: number }): void => this.celebrateMom(level);
     const lift = ({ eggId }: { eggId: number }): void => this.liftEgg(eggId);
     this.game.events.on(FX_EVENTS.momLevelUp, celebrate);
     this.game.events.on(FX_EVENTS.eggLifted, lift);
@@ -165,11 +207,97 @@ export class CasinoScene extends Scene {
 
   private createSlotLights(): void {
     FRONT.slotMachines.forEach((m, i) => {
-      this.add
+      const lights = this.add
         .sprite(m.x + SLOT_LIGHTS_OFFSET.x, m.y + SLOT_LIGHTS_OFFSET.y, ATLAS.key)
         .setOrigin(0, 0)
         // Máquinas vecinas empiezan en frames distintos: las luces "corren" a lo largo de la fila.
         .play({ key: animKey('bg_slot_lights', 'blink'), startFrame: i % 2 });
+      this.slotLights.push(lights);
+    });
+  }
+
+  private setHappyLights(on: boolean): void {
+    for (const lights of this.slotLights) lights.anims.timeScale = on ? HAPPY_LIGHTS_SPEED : 1;
+  }
+
+  /** Hora Feliz: las luces corren más rápido mientras dura, y al empezar destella el casino. */
+  private onBuff(buff: GameEvents['buff:started']['buff'], started: boolean): void {
+    if (buff.stat !== 'money') return;
+    this.setHappyLights(started);
+    if (!started) return;
+    flash(this, 220, 'gold_4');
+    this.particles.burst('confetti', STAGE_X, FRONT.mom.y - 110, 24, {
+      tint: [paletteInt('gold_3'), paletteInt('rare_mythic'), paletteInt('neon_orange')],
+    });
+  }
+
+  private onAbilityUsed({ id }: GameEvents['ability:used']): void {
+    if (id === 'egg_rain') {
+      // Los huevos llegan todos en este mismo evento: se escalonan al dibujarlos.
+      this.raining = true;
+      this.rainIndex = 0;
+      this.time.delayedCall(0, () => (this.raining = false));
+      shake(this, 2, 200);
+    } else if (id === 'all_on_red') {
+      this.showRedChip(true);
+    }
+  }
+
+  // ---- Todo al Rojo -----------------------------------------------------------------------------
+
+  private createRedChip(): void {
+    const { x, y, w, h } = PROGRESS_BAR;
+    this.redChip = this.add
+      .image(x + w + 12, y + h / 2, ATLAS.key, frameName('ability_all_on_red', 'default', 0))
+      .setDepth(y + 2)
+      .setVisible(false);
+    if (this.session.core.state.nextEggMinRarity) this.showRedChip(false);
+  }
+
+  private showRedChip(animate: boolean): void {
+    const chip = this.redChip;
+    this.tweens.killTweensOf(chip);
+    chip
+      .setVisible(true)
+      .setScale(animate ? 0.2 : 1)
+      .setAlpha(1);
+    if (animate) {
+      this.particles.burst('sparkle', chip.x, chip.y, 6, { tint: paletteInt('velvet_3') });
+    }
+    this.tweens.add({
+      targets: chip,
+      scale: { from: animate ? 0.2 : 1, to: 1 },
+      duration: 240,
+      ease: 'Back.easeOut',
+      onComplete: () => {
+        this.tweens.add({
+          targets: chip,
+          scale: 1.2,
+          duration: 380,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
+      },
+    });
+  }
+
+  /** Cayó el huevo de "Todo al Rojo": la ficha salta y se va en destellos rojos. */
+  private spendRedChip(): void {
+    const chip = this.redChip;
+    if (!chip.visible) return;
+    this.tweens.killTweensOf(chip);
+    this.particles.burst('sparkle', chip.x, chip.y, 8, {
+      tint: [paletteInt('velvet_3'), paletteInt('gold_4')],
+    });
+    this.tweens.add({
+      targets: chip,
+      y: chip.y - 12,
+      scale: 1.6,
+      alpha: 0,
+      duration: 260,
+      ease: 'Quad.easeOut',
+      onComplete: () => chip.setVisible(false).setY(PROGRESS_BAR.y + PROGRESS_BAR.h / 2),
     });
   }
 
@@ -217,16 +345,16 @@ export class CasinoScene extends Scene {
     });
   }
 
-  private onMomClicked({ gained }: GameEvents['mom:clicked']): void {
-    const streak = this.streak.hit(this.time.now);
-    sfx().play('click_pop', { pitch: ClickStreak.pitch(streak) });
+  private onMomClicked({ gained, crit, combo }: GameEvents['mom:clicked']): void {
+    sfx().play('click_pop', { pitch: comboPitch(combo) });
     const { x, y } = this.lastClick;
     if (gained > 0) {
       const power = this.session.core.clickPower();
       this.floats.show(`+${this.session.number(gained)}`, x, y - 6, floatStyle(gained, power));
       this.particles.burst('heart', x, y, 2);
-      if (streak >= STREAK_STARS)
-        this.particles.burst('star', x, y, streak >= STREAK_MORE_STARS ? 2 : 1);
+      if (combo >= COMBO_STARS)
+        this.particles.burst('star', x, y, combo >= COMBO_MORE_STARS ? 2 : 1);
+      if (crit) this.critBurst(x, y);
     } else {
       // Canasta llena: Mamá reacciona igual, pero sin "+1".
       this.particles.burst('heart', x, y, 1);
@@ -234,8 +362,35 @@ export class CasinoScene extends Scene {
     this.updateHint();
   }
 
+  /** Crítico (×10): "¡CRÍTICO!", chispazo y un temblor cortito. */
+  private critBurst(x: number, y: number): void {
+    sfx().play('crit');
+    if (this.time.now - this.lastCritText >= CRIT_TEXT_GAP_MS) {
+      this.lastCritText = this.time.now;
+      this.floats.show(t('fx.crit'), x, y - 26, { color: 'gold_4', scale: 2 });
+    }
+    this.particles.burst('star', x, y, 4);
+    this.particles.burst('sparkle', x, y, 6, {
+      tint: [paletteInt('neon_orange'), paletteInt('gold_4'), paletteInt('white')],
+    });
+    shake(this, 2, 90);
+  }
+
+  /** Toquecito de la Patita Mecánica: Mamá se aplasta apenas (si no está ya animándose). */
+  private nudgeMom(): void {
+    if (this.tweens.isTweening(this.mom)) return;
+    this.mom.setScale(1.05, 0.95);
+    this.tweens.add({
+      targets: this.mom,
+      scaleX: 1,
+      scaleY: 1,
+      duration: 140,
+      ease: 'Back.easeOut',
+    });
+  }
+
   /** Mamá sube de nivel: salta de alegría entre estrellas. */
-  private celebrateMom(): void {
+  private celebrateMom(level: number): void {
     const { x, y } = FRONT.mom;
     this.tweens.killTweensOf(this.mom);
     this.mom.setScale(1);
@@ -249,6 +404,8 @@ export class CasinoScene extends Scene {
     });
     this.particles.burst('star', x, y - 60, 8);
     this.particles.burst('sparkle', x, y - 50, 10, { tint: paletteInt('gold_4') });
+    // Cada 5 niveles, un accesorio nuevo (el nivel que ve el jugador empieza en 1).
+    this.accessory.levelUp(level + 1);
   }
 
   // ---- Barra de progreso ----------------------------------------------------------------------
@@ -501,10 +658,19 @@ export class CasinoScene extends Scene {
   }
 
   private onEggDropped({ egg }: GameEvents['egg:dropped']): void {
+    if (!this.session.core.state.nextEggMinRarity) this.spendRedChip();
+    const show = (): void => {
+      this.addEgg(egg, true);
+      this.updateEggSnapPoint();
+      this.updateHint();
+    };
+    if (this.raining) {
+      // Lluvia de Huevos: la barra no se llenó; los huevos caen de a uno, escalonados.
+      this.time.delayedCall(this.rainIndex++ * RAIN_STAGGER_MS, show);
+      return;
+    }
     this.barWrapped = true;
-    this.addEgg(egg, true);
-    this.updateEggSnapPoint();
-    this.updateHint();
+    show();
   }
 
   /** Centro del huevo (para soltar partículas desde ahí). */

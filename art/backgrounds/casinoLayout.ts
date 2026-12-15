@@ -74,8 +74,42 @@ export const RAIL_H = 7;
 
 const FRONT_CUSHION_Y = 232;
 
-/** Mamá, su cojín, la barra y el texto "n/N": ningún huevo puede taparlos. */
-const FRONT_MOM_ZONE: Rect = { x: STAGE_X - 68, y: 140, w: 136, h: 156 };
+/**
+ * Medidor de combo (Hito 5): debajo del texto "n/N" de la barra. Barrita de w×h con la llamita
+ * en la punta del relleno y el multiplicador a la derecha.
+ */
+export const COMBO_METER = { x: STAGE_X - 40, y: 294, w: 80, h: 4 } as const;
+
+/** Patita Mecánica (sprite `robo_paw`, 40×40): esquina superior izquierda, junto al cojín. */
+export const ROBO_PAW = { x: 248, y: 218, w: 40, h: 40 } as const;
+
+/**
+ * Botones de las habilidades (Hito 5), abajo a la izquierda: hasta 3 botones de size×size
+ * separados por gap, desde (x, y).
+ */
+export const ABILITY_BAR = { x: 4, y: SCREEN.height - 28, size: 24, gap: 4, max: 3 } as const;
+
+/** Mamá, su cojín, la barra, el texto "n/N" y el combo: ningún huevo puede taparlos. */
+const FRONT_MOM_ZONE: Rect = { x: STAGE_X - 68, y: 140, w: 136, h: 166 };
+/**
+ * Abajo de Mamá, un poco más ancho: la palabra "COMBO", el multiplicador y la ficha de
+ * "Todo al Rojo" a la derecha de la barra.
+ */
+const FRONT_BAR_ZONE: Rect = { x: STAGE_X - 84, y: 262, w: 168, h: 44 };
+/** Los botones de las habilidades (el HUD los taparía y no se podría clickear el huevo). */
+const FRONT_ABILITY_ZONE: Rect = {
+  x: 0,
+  y: ABILITY_BAR.y - 4,
+  w: ABILITY_BAR.x + ABILITY_BAR.max * (ABILITY_BAR.size + ABILITY_BAR.gap),
+  h: SCREEN.height - ABILITY_BAR.y + 4,
+};
+/** La Patita Mecánica, a la izquierda del cojín. */
+const FRONT_ROBO_ZONE: Rect = {
+  x: ROBO_PAW.x - 4,
+  y: ROBO_PAW.y,
+  w: ROBO_PAW.w + 4,
+  h: ROBO_PAW.h + 4,
+};
 
 export const FRONT: StageLayout = {
   cushion: { x: STAGE_X, y: FRONT_CUSHION_Y },
@@ -89,7 +123,7 @@ export const FRONT: StageLayout = {
   eggFloor: {
     x: [20, SCREEN.width - 20],
     y: [RAIL_Y + 22, SCREEN.height - 8],
-    blocked: [FRONT_MOM_ZONE],
+    blocked: [FRONT_MOM_ZONE, FRONT_BAR_ZONE, FRONT_ROBO_ZONE, FRONT_ABILITY_ZONE],
   },
 };
 

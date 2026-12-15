@@ -18,7 +18,7 @@ import {
 } from './core/save';
 import { createInitialState, detectLang, type Lang, type Volume } from './core/state';
 import { registerDebugAction } from './debug/snapHooks';
-import { showcaseState } from './debug/showcase';
+import { shopDemoState, showcaseState } from './debug/showcase';
 import { setLang } from './i18n';
 
 /** Cada cuánto se guarda solo (regla de arquitectura #7). */
@@ -105,11 +105,16 @@ function createSession(storage: SaveStorage): Session {
 
   // Herramientas de desarrollo (no existen en el build de producción).
   registerDebugAction('showcase', () => replace(showcaseState(core.state.settings.lang)));
+  registerDebugAction('shopDemo', () => replace(shopDemoState(core.state.settings.lang)));
   registerDebugAction('reset', () => replace(newState(core.state.settings.lang)));
   registerDebugAction('save', () => void save());
   // El próximo huevo que abras sube de nivel a Mamá (para probar la celebración).
   registerDebugAction('almostLevelUp', () => {
     core.state.momXp = momXpToNext(core.state.momLevel) - XP_PER_EGG;
+  });
+  // Todas las habilidades compradas, listas para usar (en el próximo frame suena su "¡ding!").
+  registerDebugAction('readyAbilities', () => {
+    for (const a of Object.values(core.state.abilities)) a.cooldownMs = Math.min(a.cooldownMs, 1);
   });
   registerDebugAction('fillBasket', () => {
     while (!core.isBarBlocked()) core.clickMom();

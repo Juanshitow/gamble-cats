@@ -63,3 +63,32 @@ export function showcaseState(lang: Lang): GameState {
   s.stats.moneyEarned = new Decimal('2e15');
   return s;
 }
+
+/**
+ * La misma partida de muestra con la Tienda en uso (Hito 5): mejoras compradas (con la Patita
+ * Mecánica y el combo), las tres habilidades (una recargándose) y Mamá en el nivel 14: con
+ * `almostLevelUp()`, el próximo huevo la sube al 15 y estrena la fedora.
+ * Se carga con `window.__gc.actions.shopDemo()` (solo en desarrollo).
+ */
+export function shopDemoState(lang: Lang): GameState {
+  const s = showcaseState(lang);
+  s.momLevel = 13;
+  s.barProgress = 0;
+  s.upgrades = {
+    strong_paws: 25,
+    express_bar: 6,
+    golden_milk: 8,
+    midas_touch: 3,
+    extra_nest: 2,
+    crit_swipe: 10,
+    four_leaf: 12,
+    cat_streak: 3,
+    robo_paw: 4,
+  };
+  s.abilities = {
+    happy_hour: { cooldownMs: 0 },
+    egg_rain: { cooldownMs: 0 },
+    all_on_red: { cooldownMs: 7 * 60 * 1000 },
+  };
+  return s;
+}

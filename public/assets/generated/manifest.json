@@ -7142,6 +7142,121 @@
       "silhouette": null
     },
     {
+      "id": "ui_cooldown",
+      "group": "interfaz",
+      "size": [
+        18,
+        18
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "ui_cooldown/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "ui_cooldown/default/0",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/1",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/2",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/3",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/4",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/5",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/6",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/7",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/8",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/9",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/10",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/11",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/12",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/13",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/14",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/15",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/16",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/17",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/18",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/19",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/20",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/21",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/22",
+              "ms": 1000
+            },
+            {
+              "name": "ui_cooldown/default/23",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "upgrade_strong_paws",
       "group": "tienda",
       "size": [

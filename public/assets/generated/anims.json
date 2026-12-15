@@ -7325,6 +7325,110 @@
       "repeat": 0
     },
     {
+      "key": "ui_cooldown/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/3"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/4"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/5"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/6"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/7"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/8"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/9"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/10"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/11"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/12"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/13"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/14"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/15"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/16"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/17"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/18"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/19"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/20"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/21"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/22"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_cooldown/default/23"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "upgrade_strong_paws/default",
       "type": "frame",
       "frames": [

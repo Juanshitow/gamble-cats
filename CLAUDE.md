@@ -48,14 +48,18 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   de muestra con huevos de cada rareza, canasta llena (100 huevos), inglés, guardado corrupto, el juice
   (`juice-tira.png` y `juice-huevo.png`: tiras de fotogramas; monedas, subida de nivel, ajustes, Reducir
   efectos), las secuencias de revelación por rareza (`secuencia-*.png`), el Catdex (`game-catdex*.png`:
-  grilla, desplazada, fichas, probabilidades, inglés) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido. Las escenas publican puntos
-  clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`
+  grilla, desplazada, fichas, probabilidades, inglés), la Tienda (`game-tienda*.png`: cajón, tooltip, x10,
+  habilidades, inglés) y su juice (`game-accesorio`, `game-combo`, `game-hora-feliz`, `game-lluvia`,
+  `game-habilidades`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido. Las escenas publican puntos
+  clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`,
+  `shopDemo()` (Tienda comprada) o `readyAbilities()`
   (`src/debug/snapHooks.ts`, `src/debug/showcase.ts`).
 - `npm run art` — valida el arte de `art/` y regenera atlas, animaciones, siluetas, fondos y fuentes en
   `public/assets/generated/`. Si hay errores no escribe nada. Galería: http://localhost:8080/tools/gallery.html
   (con `npm run dev` corriendo). Arriba de todo, los sonidos con botón ▶ para escucharlos.
 - `npm run sfx` — regenera los efectos de sonido (`.wav`) desde `tools/sfx-presets.ts`. Se escuchan en la galería.
-- `npm run sim` — *(desde el Hito 5)* simulador de balance; imprime tiempos a cada hito de progreso.
+- `npm run sim` — simulador de balance: 20 partidas de jugadores simulados que compran lo que más rinde;
+  imprime la mediana (y p10–p90) de cada hito de progreso del GDD §11 y si cumple el objetivo.
 
 ## Arquitectura
 ```

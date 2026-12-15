@@ -65,9 +65,11 @@ Marca las casillas a medida que avances (Claude Code las actualiza).
 **Terminado cuando:** sacar un Legendario da piel de gallina.
 
 ## Hito 5 — Tienda y economía  `v0.5.0`
-- [ ] Las 10 mejoras + 3 habilidades del GDD, x1/x10/MAX, tooltips, mejoras pagables brillan.
-- [ ] Críticos, combo con medidor que arde, auto-patita, nivel de Mamá con celebraciones.
-- [ ] `npm run sim` (jugador simulado que compra la mejor relación costo/beneficio) y ajuste al ritmo del GDD §11.
+- [x] Las 10 mejoras + 3 habilidades del GDD, x1/x10/MAX, tooltips, mejoras pagables brillan.
+      *(9 mejoras: Toque de Midas reemplaza a Canasta Grande e Imán de Fichas pasa al Hito 6.)*
+- [x] Críticos, combo con medidor que arde, auto-patita, nivel de Mamá con celebraciones.
+      *(Con un accesorio nuevo de Mamá cada 5 niveles.)*
+- [x] `npm run sim` (jugador simulado que compra la mejor relación costo/beneficio) y ajuste al ritmo del GDD §11.
 **Terminado cuando:** el sim cumple el ritmo objetivo y el dueño quiere "una mejora más".
 
 ## Hito 6 — Eventos  `v0.6.0`

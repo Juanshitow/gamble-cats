@@ -285,6 +285,12 @@ Reglas comunes:
 - Texto flotante "+1" (tamaño/color según cuánto suma), con dispersión aleatoria.
 - Sonido "pop" con **tono aleatorio ±8%** y que sube con el combo.
 - La barra se llena con easing y un brillo que la recorre.
+- **Crítico** (×10): "¡CRÍTICO!" dorado sobre el click (como mucho uno cada 0,35 s, para que no se
+  amontonen), zarpazo `crit`, estrellas, chispas y un temblor de 2 px.
+- **Medidor de combo** debajo del "n/N" (desde el primer nivel de Racha Gatuna): barrita naranja con una
+  llamita en la punta que crece con el combo y "×1,6" a la derecha; al llegar al máximo se vuelve dorada.
+  Cada 10 de combo suena `combo_up` (más agudo en cada escalón) y la llama salta; al perderlo se vacía
+  y la llama se apaga en humo.
 
 ### 9.2 Escalado de la revelación por rareza
 | Rareza | Duración | Efectos |
@@ -305,6 +311,24 @@ Reglas comunes:
 - Botones: hover sube 1 px, press baja y hace "click"; comprar = "ka-ching" + monedas.
 - Ajuste **"Reducir efectos"**: sin flashes, sin temblores, partículas al 30%.
 
+### 9.4 Tienda, habilidades y Mamá (Hito 5)
+- Botón de la Tienda: late (y brilla dorado) mientras algo se puede pagar con el cajón cerrado. En el
+  cajón, las filas pagables tienen borde dorado y dan un saltito justo cuando te alcanza.
+- Comprar: `buy` ("¡ka-ching!"), el ícono hace pop y salen monedas del contador hacia la fila. No te
+  alcanza: `cant_afford` y la fila tiembla.
+- **Patita Mecánica** a la izquierda del cojín: aparece con un "puf" al comprarla; en cada click
+  automático estira el brazo, Mamá se aplasta apenas y sale un "+N" chiquito arriba del brazo.
+- **Botones de habilidades** abajo a la izquierda: mientras se recargan, un reloj tramado tapa la parte
+  que falta y se ve el tiempo ("12m", "42s"); listas, laten y suena `ability_ready`. Usarla:
+  `ability_use`, estrellas y chispas.
+  - Hora Feliz: cartel "¡HORA FELIZ! ×7 · 0:27" arriba con cuenta regresiva, destello dorado, confeti y
+    las luces de las tragamonedas corren 3× más rápido mientras dura.
+  - Lluvia de Huevos: los 10 huevos caen escalonados (uno cada 0,11 s) y la pantalla tiembla un poco.
+  - Todo al Rojo: una ficha roja late junto a la barra hasta que cae el huevo garantizado.
+- **Accesorio de Mamá** (cada 5 niveles): al cerrar la tarjeta que la sube de nivel, el accesorio nuevo
+  cae sobre su cabeza con rebote, estrellas y el aviso "¡Mamá estrena accesorio: …!". Sigue a la cabeza
+  en cada frame (respiración, click, squash & stretch).
+
 ---
 
 ## 10. Interfaz (640×360)
@@ -323,9 +347,11 @@ La tarjeta de revelación es una **ventana emergente** sobre el escenario (fondo
 │                         ▓▓▓▓▓▓▓▓▓▓░░░░░  34/50                           │
 │                              combo x1.4 🔥                               │
 │                      🥚   🥚   🥚   🥚   🥚   🥚                            │
-│ habilidades: [Hora Feliz ◔] [Lluvia ◑] [Todo al Rojo ●]    toasts →       │
+│[🍸][☁][●] ← habilidades              toasts                              │
 └──────────────────────────────────────────────────────────────────────────┘
    Botón [💰] → cajón de la Tienda desde la derecha (mejoras, x1/x10/MAX), sin tapar a Mamá.
+   Los botones de habilidades (uno por habilidad comprada) van abajo a la izquierda; los huevos no caen
+   ahí, ni sobre la Patita Mecánica ni sobre el combo.
 ```
 **Vista del escenario: frontal** (elegida por el dueño): Mamá frente a la pared de tragamonedas, huevos
 sobre el fieltro delante de ella. La vista *cenital* (mesa ovalada vista desde arriba, huevos en un anillo
@@ -446,3 +472,7 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-15 | El combo se cuenta siempre (también sin Racha Gatuna) pero solo multiplica hasta el combo máximo; el tono del pop lo sigue | El medidor y el sonido responden desde el primer click rápido; la mejora decide cuánto suma |
 | 2026-12-15 | Fichas: el bono de set (+25%) se aplica por rareza y se redondea hacia abajo | Que la Mesa de Canje (Hito 7) muestre enteros por rareza |
 | 2026-12-15 | `src/core` y `src/data` importan con extensión `.ts` | Node ejecuta el core directo en `npm run sim` (sin dependencias nuevas) |
+| 2026-12-15 | El **medidor de combo** aparece recién con el primer nivel de Racha Gatuna (antes el combo no multiplica nada); el tono del pop y las estrellas siguen al combo desde el primer click | Sin la mejora sería una barra que promete algo que no da; el sonido ya premia los clicks rápidos |
+| 2026-12-15 | **Botones de habilidades abajo a la izquierda** con reloj de espera **tramado** (24 frames, sin transparencias) y el tiempo en minutos o, en el último minuto, segundos | Se usan con un click sin abrir la Tienda; el tramado respeta la regla de "sin alfa" |
+| 2026-12-15 | **Lluvia de Huevos** escalona la caída de sus 10 huevos (0,11 s) y **Todo al Rojo** deja una ficha junto a la barra hasta que cae el huevo | Que se vean como un evento y que el jugador recuerde que tiene un Épico asegurado |
+| 2026-12-15 | Los **paneles de los cajones** se dibujan por encima de los botones de los cajones | El panel de Ajustes tapa el botón de la Tienda: su ✕ abría la Tienda en vez de cerrar |

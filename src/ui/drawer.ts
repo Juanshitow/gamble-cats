@@ -15,6 +15,8 @@ import { makeButton } from './button';
 import { panel } from './pixel';
 
 export const DRAWER_BUTTON = 22;
+/** Cuántas capas por encima de los botones van los paneles (y sus tooltips, una más). */
+export const DRAWER_PANEL_ABOVE = 1;
 const EDGE = 4;
 const OPEN_MS = 220;
 const CLOSE_MS = 160;
@@ -68,9 +70,11 @@ export class Drawer {
     const background = panel(scene, 0, 0, w, h);
     // Atrapa los clicks sobre el panel para que no lleguen al escenario.
     background.setInteractive();
+    // Los paneles van por encima de los botones de los cajones: el de la derecha tapa a los botones
+    // de abajo del suyo (si no, su ✕ caería sobre el botón de la Tienda y abriría la Tienda).
     this.box = scene.add
       .container(this.isOpen ? this.openX() : this.closedX(), opts.box.y, [background])
-      .setDepth(opts.depth)
+      .setDepth(opts.depth + DRAWER_PANEL_ABOVE)
       .setVisible(this.isOpen);
   }
 

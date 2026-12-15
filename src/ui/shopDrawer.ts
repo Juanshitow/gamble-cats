@@ -24,7 +24,7 @@ import { getLang, t, tKey } from '../i18n';
 import { formatPercent } from '../core/format';
 import type { Session } from '../session';
 import { makeButton } from './button';
-import { DRAWER_BUTTON, Drawer } from './drawer';
+import { DRAWER_BUTTON, DRAWER_PANEL_ABOVE, Drawer } from './drawer';
 import { pixelText } from './pixel';
 import { ScrollList, wheelScroll, type ScrollLine } from './scrollList';
 import { Tabs } from './tabs';
@@ -82,7 +82,7 @@ export class ShopDrawer {
     private readonly callbacks: ShopCallbacks,
   ) {
     removeSnapPoints('shop');
-    this.tooltip = new Tooltip(scene, depth + 1);
+    this.tooltip = new Tooltip(scene, depth + DRAWER_PANEL_ABOVE + 1);
     this.drawer = new Drawer(scene, {
       id: 'shop',
       side: 'right',

@@ -1,6 +1,7 @@
 import Decimal from 'break_eternity.js';
-import { Scene } from 'phaser';
-import { ATLAS, animKey, frameName } from '../../art/assetKeys';
+import { Scenes, Scene } from 'phaser';
+import { ATLAS, PANEL_CORNER, animKey, frameName } from '../../art/assetKeys';
+import { RIBBON } from '../../art/sprites/ui';
 import { FRONT, SCREEN, STAGE_X } from '../../art/backgrounds/casinoLayout';
 import { paletteInt, type PaletteName } from '../../art/palette';
 import { sfx } from '../audio';
@@ -8,15 +9,24 @@ import type { GameEvents } from '../core/events';
 import { createRng, randomSeed, type Rng } from '../core/rng';
 import { getCat } from '../data/cats';
 import { getRarity } from '../data/rarities';
+import { CARD_POP_MS, revealTier } from '../data/reveal';
 import { variantMoneyMult } from '../data/variants';
-import { markSceneReady, registerSnapPoint, removeSnapPoint } from '../debug/snapHooks';
+import {
+  markSceneReady,
+  registerSnapPoint,
+  removeSnapPoint,
+  setSnapClock,
+} from '../debug/snapHooks';
 import { CoinFlight } from '../fx/coinFlight';
-import { flash } from '../fx/effects';
+import { flash, shake } from '../fx/effects';
 import { coinsForReveal } from '../fx/math';
 import { Particles } from '../fx/particles';
+import { RAINBOW_STEP_MS, rainbowInt, rainbowInts } from '../fx/rainbow';
+import { RevealSequence } from '../fx/revealSequence';
 import { RollingCounter } from '../fx/rollingCounter';
 import { t, tKey } from '../i18n';
 import { getSession, type Session } from '../session';
+import { CatdexDrawer } from '../ui/catdex';
 import { panel, pixelText } from '../ui/pixel';
 import { SettingsDrawer } from '../ui/settingsDrawer';
 import { showToast } from '../ui/toast';
@@ -24,7 +34,7 @@ import { FX_EVENTS } from './fxEvents';
 import { listen, restartOnLangChange } from './listen';
 
 /**
- * HUD superpuesto: dinero, nivel de Mamá, ajustes (⚙) y la tarjeta de revelación.
+ * HUD superpuesto: dinero, nivel de Mamá, Catdex (📖), ajustes (⚙) y la tarjeta de revelación.
  * Corre encima de CasinoScene al mismo tiempo; como está arriba, cuando la tarjeta está abierta su
  * fondo oscurecido recibe los clicks y el escenario de abajo no.
  *
@@ -33,7 +43,18 @@ import { listen, restartOnLangChange } from './listen';
  * `dinero − pendiente` (lo que todavía no llegó volando). Es solo presentación.
  */
 
-const DEPTH = { hud: 100, drawer: 150, modal: 2000, particles: 2100, coins: 2200 } as const;
+const DEPTH = {
+  hud: 100,
+  drawer: 150,
+  // La revelación: fondo, rayos y el huevo que sube; encima la tarjeta y el banner.
+  backdrop: 1990,
+  rays: 1994,
+  egg: 1997,
+  modal: 2000,
+  banner: 2050,
+  particles: 2100,
+  coins: 2200,
+} as const;
 const MONEY_PANEL = { x: 4, y: 4, w: 112, h: 22 } as const;
 const CARD = { w: 184, h: 216 } as const;
 /** Dónde está el "+$X" dentro de la tarjeta (de ahí salen las monedas) y dónde llegan. */
@@ -53,25 +74,17 @@ const CONFETTI: readonly PaletteName[] = [
   'neon_orange',
   'cream',
 ];
-/** Espera antes de abrir la tarjeta, para que se vea al huevo romperse. */
-const REVEAL_DELAY_MS = 160;
 /**
  * La tarjeta se queda hasta que hagas click (decidido 2026-12-05). Durante este rato los clicks no
  * la cierran: así, si venías clickeando rápido, no la cierras sin haberla visto.
  */
 const CARD_CLOSE_GUARD_MS = 350;
-/** Los colores que recorre el Cósmico y el holográfico. */
-const RAINBOW: readonly PaletteName[] = [
-  'rare_mythic',
-  'neon_orange',
-  'gold_3',
-  'rare_uncommon',
-  'rare_special',
-  'rare_epic',
-];
-const RAINBOW_STEP_MS = 120;
 
 type Reveal = GameEvents['cat:revealed'];
+
+/** Tras el "pop" de la tarjeta, el gato da un saltito; el brillo de la variante llega después. */
+const CAT_HOP_AT_MS = 120;
+const VARIANT_SHINE_AT_MS = 300;
 
 /** Una tarjeta por mostrar; si ese gato hizo subir de nivel a Mamá, se festeja al cobrarlo. */
 interface CardItem {
@@ -97,6 +110,12 @@ export class UIScene extends Scene {
   private card: Phaser.GameObjects.GameObject[] = [];
   /** Dinero de gatos ya revelados cuyas monedas todavía no llegaron al contador. */
   private pending = new Decimal(0);
+  private sequence!: RevealSequence;
+  /** Hay una revelación en curso (secuencia o tarjeta abierta): las demás esperan en la cola. */
+  private busy = false;
+  /** Dónde estaba cada huevo recién abierto (lo avisa CasinoScene): de ahí sube al centro. */
+  private eggSpots = new Map<number, { x: number; y: number }>();
+  private catdex!: CatdexDrawer;
 
   constructor() {
     super('UI');
@@ -109,20 +128,36 @@ export class UIScene extends Scene {
     this.current = null;
     this.card = [];
     this.pending = new Decimal(0);
+    this.busy = false;
+    this.eggSpots = new Map();
 
     this.createMoneyHud();
     new SettingsDrawer(this, this.session, DEPTH.drawer);
+    this.catdex = new CatdexDrawer(this, this.session, DEPTH.drawer);
     this.particles = new Particles(this, this.fxRng, DEPTH.particles);
     this.coins = new CoinFlight(this, this.fxRng, DEPTH.coins);
+    this.sequence = new RevealSequence(this, this.particles, this.fxRng, DEPTH);
+
+    const onEggOpened = (e: { eggId: number; x: number; y: number }): void => {
+      this.eggSpots.set(e.eggId, { x: e.x, y: e.y });
+    };
+    this.game.events.on(FX_EVENTS.eggOpened, onEggOpened);
+    this.events.once(Scenes.Events.SHUTDOWN, () =>
+      this.game.events.off(FX_EVENTS.eggOpened, onEggOpened),
+    );
 
     const bus = this.session.core.events;
     listen(this, bus, 'money:changed', (e) => this.onMoneyChanged(e));
     listen(this, bus, 'mom:levelUp', (e) => this.onLevelUp(e));
-    listen(this, bus, 'cat:revealed', (e) => this.onCatRevealed(e));
+    listen(this, bus, 'cat:revealed', (e) => {
+      this.onCatRevealed(e);
+      this.catdex.refresh();
+    });
     listen(this, bus, 'state:replaced', () => this.scene.restart());
     restartOnLangChange(this);
 
     this.showStartupWarnings();
+    setSnapClock(() => this.time.now);
     markSceneReady(this.scene.key);
   }
 
@@ -232,40 +267,94 @@ export class UIScene extends Scene {
           tint: paletteInt('gold_4'),
         });
       }
+      if (revealTier(rarity).counterBlast) this.blastCounter();
       if (item.levelUp !== null) this.celebrateLevel(item.levelUp);
     });
   }
 
-  // ---- Tarjeta de revelación ------------------------------------------------------------------
+  /** Cósmico: el contador de dinero "explota" (crece mucho, brilla y suelta destellos). */
+  private blastCounter(): void {
+    const text = this.moneyText;
+    this.tweens.killTweensOf(text);
+    text.setScale(1).setTint(paletteInt('white'));
+    this.tweens.add({
+      targets: text,
+      scale: 2,
+      duration: 140,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+      onComplete: () => text.setScale(1).setTint(paletteInt('gold_3')),
+    });
+    this.particles.burst('sparkle', COIN_TARGET.x + 30, COIN_TARGET.y, 24, {
+      tint: rainbowInts(),
+    });
+    this.particles.burst('confetti', COIN_TARGET.x + 30, COIN_TARGET.y, 20, {
+      tint: rainbowInts(),
+    });
+    flash(this, 120, 'gold_4');
+    shake(this, 3, 220);
+  }
+
+  // ---- Revelación y tarjeta -------------------------------------------------------------------
 
   private onCatRevealed(reveal: Reveal): void {
     this.pending = this.pending.add(reveal.money);
     this.queue.push({ reveal, levelUp: null });
-    if (this.card.length === 0 && this.queue.length === 1) {
-      this.time.delayedCall(REVEAL_DELAY_MS, () => this.showNextCard());
-    }
+    if (this.busy) return;
+    this.busy = true;
+    // Al próximo frame: así CasinoScene ya avisó dónde estaba el huevo.
+    this.time.delayedCall(0, () => this.startNext());
   }
 
-  private showNextCard(): void {
-    if (this.card.length > 0) return;
+  /** Arranca la secuencia del próximo gato de la cola (o se queda libre si no hay). */
+  private startNext(): void {
     const item = this.queue.shift();
-    if (!item) return;
+    if (!item) {
+      this.busy = false;
+      return;
+    }
+    this.busy = true;
     this.current = item;
+    const { egg, rarity } = item.reveal;
+    const from = this.eggSpots.get(egg.id) ?? null;
+    this.eggSpots.delete(egg.id);
+    this.sequence.play(rarity, from, () => this.showCard(item));
+    this.game.events.emit(FX_EVENTS.eggLifted, { eggId: egg.id });
+  }
+
+  private showCard(item: CardItem): void {
     const { reveal } = item;
     const rarity = getRarity(reveal.rarity);
+    const tier = revealTier(reveal.rarity);
     const cat = getCat(reveal.catId);
     const cx = SCREEN.width / 2;
     const cy = SCREEN.height / 2;
     const { w, h } = CARD;
     const top = -h / 2;
 
-    const dim = this.add
-      .tileSprite(0, 0, SCREEN.width, SCREEN.height, ATLAS.key, frameName('ui_dim', 'default', 0))
-      .setOrigin(0, 0)
-      .setDepth(DEPTH.modal)
-      .setInteractive();
+    // Lo que recibe el click para cobrar: el tramado oscuro o, si la secuencia ya puso su fondo
+    // (negro, galaxia...), una capa invisible para no oscurecerlo otra vez.
+    const catcher: Phaser.GameObjects.Zone | Phaser.GameObjects.TileSprite = this.sequence
+      .hasBackdrop
+      ? this.add.zone(0, 0, SCREEN.width, SCREEN.height).setOrigin(0, 0)
+      : this.add
+          .tileSprite(
+            0,
+            0,
+            SCREEN.width,
+            SCREEN.height,
+            ATLAS.key,
+            frameName('ui_dim', 'default', 0),
+          )
+          .setOrigin(0, 0);
+    catcher.setDepth(DEPTH.modal).setInteractive();
 
     const box = this.add.container(cx, cy).setDepth(DEPTH.modal + 1);
+    // Marco interior del color de la rareza.
+    const border = this.add
+      .rectangle(-w / 2 + PANEL_CORNER - 1, top + PANEL_CORNER - 1, w - 10, h - 10)
+      .setOrigin(0, 0)
+      .setStrokeStyle(1, paletteInt(rarity.color));
     const title = pixelText(
       this,
       0,
@@ -274,7 +363,7 @@ export class UIScene extends Scene {
       rarity.color,
       2,
     ).setOrigin(0.5, 0);
-    box.add([panel(this, -w / 2, top, w, h), title]);
+    box.add([panel(this, -w / 2, top, w, h), border, title]);
 
     // Línea bajo el título: la variante (si salió dorado u holo).
     if (reveal.variant !== 'normal') {
@@ -288,14 +377,14 @@ export class UIScene extends Scene {
       );
     }
 
-    // El gato, a 2× como "zoom" de premio. Sin dibujo todavía: la silueta "?" del color de su rareza.
+    // El gato, a 2× como "zoom" de premio. Dorado y holo son animaciones propias de cada gato
+    // (las genera `npm run art`). Sin dibujo: la silueta "?" del color de su rareza.
     const sprite = this.add.sprite(0, -20, ATLAS.key).setScale(2);
     if (cat?.sprite) {
-      sprite.play(animKey(cat.sprite, 'idle'));
+      sprite.play(animKey(cat.sprite, reveal.variant === 'normal' ? 'idle' : reveal.variant));
     } else {
       sprite.play(animKey('cat_unknown', 'idle')).setTint(paletteInt(rarity.color));
     }
-    if (reveal.variant === 'golden') sprite.setTint(paletteInt('gold_3'));
     box.add(sprite);
 
     const name = pixelText(this, 0, 30, cat ? tKey(cat.nameKey) : reveal.catId, 'cream').setOrigin(
@@ -329,62 +418,103 @@ export class UIScene extends Scene {
         delay: 220,
         duration: 240,
         ease: 'Back.easeOut',
-        onStart: () =>
+        onStart: () => {
+          // En las rarezas altas la fanfarria ya sonó al romperse el huevo; aquí suma el "¡nuevo!".
+          if (tier.center) sfx().play('reveal_new', { vary: false, volume: 0.8 });
           this.particles.burst('sparkle', cx - w / 2 + 24, cy + top + 2, 6, {
             tint: [paletteInt('gold_4'), paletteInt('white')],
-          }),
+          });
+        },
       });
     }
-    sfx().play(reveal.isNew ? 'reveal_new' : 'reveal_common', { vary: false });
-    this.particles.burst('sparkle', cx, cy - 20, 8, {
-      tint: [paletteInt(rarity.color), paletteInt('white')],
+    if (!tier.center) {
+      sfx().play(reveal.isNew ? 'reveal_new' : tier.sound, { vary: false });
+      const tints = rarity.rainbow
+        ? rainbowInts()
+        : [paletteInt(rarity.color), paletteInt('white')];
+      this.particles.burst('sparkle', cx, cy - 20, 8, { tint: tints });
+    }
+
+    // Colores que ciclan: título y marco del Cósmico.
+    let step = 0;
+    const rainbow = this.time.addEvent({
+      delay: RAINBOW_STEP_MS,
+      loop: true,
+      callback: () => {
+        if (!rarity.rainbow) return;
+        step++;
+        title.setTint(rainbowInt(step));
+        border.setStrokeStyle(1, rainbowInt(step + 3));
+      },
     });
 
-    // Colores que ciclan: título del Cósmico y gato holográfico.
-    const cycling: Phaser.GameObjects.Components.Tint[] = [];
-    if (rarity.rainbow) cycling.push(title);
-    if (reveal.variant === 'holo') cycling.push(sprite);
-    let step = 0;
-    const rainbow =
-      cycling.length > 0
-        ? this.time.addEvent({
-            delay: RAINBOW_STEP_MS,
-            loop: true,
-            callback: () => {
-              step++;
-              for (const obj of cycling)
-                obj.setTint(paletteInt(RAINBOW[step % RAINBOW.length] as PaletteName));
-            },
-          })
-        : null;
+    // "Pop": la tarjeta aparece desde chica con un rebote (más grande en las rarezas altas).
+    box.setScale(tier.center ? 0.2 : 0.5);
+    this.tweens.add({
+      targets: box,
+      scale: 1,
+      duration: CARD_POP_MS,
+      ease: tier.center ? 'Back.easeOut(2.2)' : 'Back.easeOut',
+    });
+    this.time.delayedCall(CARD_POP_MS + CAT_HOP_AT_MS, () => this.hop(sprite, tier.center));
+    if (reveal.variant !== 'normal') {
+      this.time.delayedCall(VARIANT_SHINE_AT_MS, () => {
+        sfx().play('variant_shine', { vary: false });
+        const tint =
+          reveal.variant === 'golden'
+            ? [paletteInt('gold_3'), paletteInt('gold_4'), paletteInt('white')]
+            : rainbowInts();
+        this.particles.burst('sparkle', cx, cy - 20, 12, { tint });
+      });
+    }
 
-    // "Pop": la tarjeta aparece desde chica con un rebote.
-    box.setScale(0.5);
-    this.tweens.add({ targets: box, scale: 1, duration: 260, ease: 'Back.easeOut' });
-
-    this.card = [dim, box];
+    this.card = [catcher, box];
     const openedAt = this.time.now;
-    dim.on('pointerdown', () => {
+    catcher.on('pointerdown', () => {
       if (this.time.now - openedAt < CARD_CLOSE_GUARD_MS) return;
-      rainbow?.remove();
+      rainbow.remove();
       for (const obj of this.card) obj.destroy();
       this.card = [];
       this.current = null;
       removeSnapPoint('card');
       this.collect(item);
-      if (this.queue.length > 0) this.showNextCard();
+      this.sequence.finish();
+      this.startNext();
     });
     registerSnapPoint('card', cx, cy);
   }
 
-  /** Cinta de terciopelo con "¡NUEVO!" en la esquina de la tarjeta. */
+  /** El gato reacciona al aparecer: un saltito con estirón (más alto si es una rareza alta). */
+  private hop(sprite: Phaser.GameObjects.Sprite, big: boolean): void {
+    if (!sprite.active) return;
+    const y = sprite.y;
+    this.tweens.chain({
+      targets: sprite,
+      tweens: [
+        { y: y - (big ? 10 : 6), scaleX: 1.8, scaleY: 2.25, duration: 110, ease: 'Quad.easeOut' },
+        { y, scaleX: 2, scaleY: 2, duration: 220, ease: 'Bounce.easeOut' },
+      ],
+    });
+  }
+
+  /** Cinta de terciopelo con "¡NUEVO!" en la esquina de la tarjeta (se estira al texto). */
   private newRibbon(x: number, y: number): Phaser.GameObjects.Container {
-    const text = pixelText(this, 6, 3, t('reveal.new'), 'gold_4');
-    const w = Math.round(text.width) + 12;
+    const text = pixelText(this, RIBBON.end, 3, t('reveal.new'), 'gold_4');
+    const w = Math.round(text.width) + RIBBON.end * 2;
     const bg = this.add
-      .rectangle(0, 0, w, 16, paletteInt('velvet_2'))
-      .setOrigin(0, 0)
-      .setStrokeStyle(1, paletteInt('ink'));
+      .nineslice(
+        0,
+        0,
+        ATLAS.key,
+        frameName('ui_ribbon', 'default', 0),
+        w,
+        RIBBON.h,
+        RIBBON.end,
+        RIBBON.end,
+        0,
+        0,
+      )
+      .setOrigin(0, 0);
     return this.add.container(x, y, [bg, text]);
   }
 

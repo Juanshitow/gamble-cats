@@ -7,6 +7,7 @@
  * 4. Hace clicks de prueba usando los puntos que publica la escena (registerSnapPoint).
  * 5. Juice: una tira de fotogramas de una ráfaga de clicks (una foto sola no muestra movimiento),
  *    el huevo abriéndose, las monedas volando, la subida de nivel, los ajustes y "Reducir efectos".
+ * 6. Las secuencias de revelación Épico, Legendario, Mítico y Cósmico, como tiras de fotogramas.
  * Falla (código de salida 1) si la página tiene errores en consola o si falta algún sonido.
  */
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
@@ -14,6 +15,7 @@ import path from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { createServer } from 'vite';
 import { SFX_IDS } from '../art/assetKeys.ts';
+import { CARD_POP_MS, revealTier } from '../src/data/reveal.ts';
 import { blit, createImage, cropImage } from './lib/image.ts';
 import { decodePng, encodePng } from './lib/png.ts';
 
@@ -26,7 +28,16 @@ interface SnapHooks {
   scene: string;
   points: Record<string, { x: number; y: number }>;
   audio: string[];
+  clock: () => number;
 }
+
+/** Huevos de la partida de muestra (src/debug/showcase.ts) cuya secuencia se captura. */
+const SEQUENCES = [
+  { name: 'secuencia-epico', point: 'egg_3', rarity: 'epic', taps: 2 },
+  { name: 'secuencia-legendario', point: 'egg_4', rarity: 'legendary', taps: 2 },
+  { name: 'secuencia-mitico', point: 'egg_5', rarity: 'mythic', taps: 3 },
+  { name: 'secuencia-cosmico', point: 'egg_6', rarity: 'cosmic', taps: 3 },
+] as const;
 
 const errors: string[] = [];
 
@@ -68,6 +79,59 @@ async function shot(page: Page, name: string): Promise<void> {
   const file = path.join(OUT_DIR, `${name}.png`);
   await page.screenshot({ path: file });
   console.log(`  ✓ ${file}`);
+}
+
+/**
+ * Toca el primer huevo hasta abrirlo: su rareza es al azar y las altas piden 2 o 3 toques.
+ * (Al abrirse, el huevo deja de publicar su punto.)
+ */
+async function openFirstEgg(page: Page): Promise<void> {
+  const id = await page.evaluate(() => {
+    const points = (window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {};
+    const egg = points.egg;
+    return Object.keys(points).find(
+      (k) => k.startsWith('egg_') && points[k]?.x === egg?.x && points[k]?.y === egg?.y,
+    );
+  });
+  if (!id) return; // ya se abrió (o no hay)
+  for (let i = 0; i < 4; i++) {
+    const open = await page.evaluate(
+      (name) => !(name in ((window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {})),
+      id,
+    );
+    if (open) return;
+    await clickGamePoint(page, id);
+    await page.waitForTimeout(150);
+  }
+}
+
+/** Espera a que se abra la tarjeta de revelación (las rarezas altas tardan unos segundos). */
+async function waitForCard(page: Page): Promise<void> {
+  await page.waitForFunction(
+    () => 'card' in ((window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {}),
+    undefined,
+    { timeout: 20_000 },
+  );
+  await page.waitForTimeout(CARD_POP_MS + 100);
+}
+
+/**
+ * Fotogramas en momentos dados (ms del reloj del juego desde `t0`). Sin GPU el juego puede ir más
+ * lento que el reloj real: así cada foto cae en el mismo punto de la animación en cualquier máquina.
+ */
+async function framesAt(page: Page, t0: number, times: readonly number[]): Promise<Buffer[]> {
+  const frames: Buffer[] = [];
+  for (const at of times) {
+    await page.waitForFunction(
+      ([start, ms]) =>
+        (window as unknown as { __gc: SnapHooks }).__gc.clock() - (start as number) >=
+        (ms as number),
+      [t0, at],
+      { polling: 'raf', timeout: 20_000 },
+    );
+    frames.push(await page.screenshot());
+  }
+  return frames;
 }
 
 /** Ejecuta una acción de depuración del juego (solo existen en desarrollo). */
@@ -151,8 +215,8 @@ async function main(): Promise<void> {
     await clicks(page, 'mom', 7);
     await page.waitForTimeout(900);
     await shot(page, 'game-huevo'); // cayó el primer huevo
-    await clickGamePoint(page, 'egg');
-    await page.waitForTimeout(700);
+    await openFirstEgg(page);
+    await waitForCard(page);
     await shot(page, 'game-revelacion');
     // La tarjeta no se cierra sola: sigue abierta varios segundos después, hasta el click.
     await page.waitForTimeout(4500);
@@ -185,14 +249,39 @@ async function main(): Promise<void> {
     await page.waitForTimeout(150);
     await shot(page, 'game-grieta');
     await clickGamePoint(page, 'egg_4');
-    await page.waitForTimeout(700);
+    await waitForCard(page);
     await shot(page, 'game-carta-legendario');
     await clickGamePoint(page, 'card');
     await page.waitForTimeout(300);
     await clicks(page, 'egg_5', 3, 120); // mítico holográfico: 3 toques
-    await page.waitForTimeout(700);
+    await waitForCard(page);
     await shot(page, 'game-carta-mitico-holo');
     await clickGamePoint(page, 'card');
+    await page.waitForTimeout(300);
+
+    // Catdex: grilla por rareza, desplazada hasta el final, la ficha de un gato (y la de uno sin
+    // descubrir) y la tabla de probabilidades.
+    await clickGamePoint(page, 'catdex');
+    await page.waitForTimeout(400);
+    await shot(page, 'game-catdex');
+    await clicks(page, 'catdex_scroll_down', 8, 60);
+    await page.waitForTimeout(100);
+    await shot(page, 'game-catdex-abajo');
+    await clickGamePoint(page, 'catdex_cell_luna');
+    await page.waitForTimeout(200);
+    await clickGamePoint(page, 'catdex_variant_holo');
+    await page.waitForTimeout(250);
+    await shot(page, 'game-catdex-ficha');
+    await clickGamePoint(page, 'catdex_detail_close');
+    await page.waitForTimeout(100);
+    await clickGamePoint(page, 'catdex_cell_big_bang');
+    await page.waitForTimeout(200);
+    await shot(page, 'game-catdex-ficha-oculta');
+    await clickGamePoint(page, 'catdex_tab_odds');
+    await page.waitForTimeout(200);
+    await shot(page, 'game-catdex-prob');
+    await clickGamePoint(page, 'catdex_tab_cats');
+    await clickGamePoint(page, 'catdex_close');
     await page.waitForTimeout(300);
 
     // Canasta llena (100 huevos repartidos al azar por el fieltro): "¡Abre tus huevos!".
@@ -207,6 +296,13 @@ async function main(): Promise<void> {
     await waitForScene(page);
     await page.waitForTimeout(300);
     await shot(page, 'game-en');
+    // El Catdex en inglés, en la tabla de probabilidades (la de textos más justos).
+    await clickGamePoint(page, 'settings_close');
+    await clickGamePoint(page, 'catdex');
+    await page.waitForTimeout(400);
+    await clickGamePoint(page, 'catdex_tab_odds');
+    await page.waitForTimeout(200);
+    await shot(page, 'game-en-catdex');
     await page.close();
 
     // ---- Juice ------------------------------------------------------------------------------
@@ -238,7 +334,8 @@ async function main(): Promise<void> {
     const eggFrames: Buffer[] = [];
     for (let i = 0; i < 4; i++) eggFrames.push(await juice.screenshot({ clip: near }));
     await saveStrip(eggFrames, 4, 'juice-huevo');
-    await juice.waitForTimeout(700);
+    await openFirstEgg(juice); // por si salió una rareza alta, que pide más toques
+    await waitForCard(juice);
     await clickGamePoint(juice, 'card');
     await juice.waitForTimeout(260);
     await shot(juice, 'game-monedas'); // las monedas vuelan al contador
@@ -249,8 +346,8 @@ async function main(): Promise<void> {
     await act(juice, 'almostLevelUp');
     await clicks(juice, 'mom', 10, 60);
     await juice.waitForTimeout(900);
-    await clickGamePoint(juice, 'egg');
-    await juice.waitForTimeout(700);
+    await openFirstEgg(juice);
+    await waitForCard(juice);
     await clickGamePoint(juice, 'card');
     await juice.waitForTimeout(950);
     await shot(juice, 'game-nivel');
@@ -274,6 +371,30 @@ async function main(): Promise<void> {
     });
     if (reduced !== true) errors.push('[ajustes] "Reducir efectos" no quedó guardado');
     await juice.close();
+
+    // ---- Secuencias de revelación ----------------------------------------------------------
+    // A 1×, 8 fotogramas: el suspenso (4), el estallido (2) y la tarjeta (2).
+    const seq = await open(1);
+    for (const { name, point, rarity, taps } of SEQUENCES) {
+      await act(seq, 'showcase');
+      await seq.waitForTimeout(600);
+      await clicks(seq, point, taps - 1, 120);
+      await clickGamePoint(seq, point);
+      const t0 = await seq.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
+      const { burstAtMs: burst, cardAtMs: card } = revealTier(rarity);
+      const times = [
+        ...[0.08, 0.35, 0.65, 0.92].map((k) => Math.round(burst * k)),
+        burst + 60,
+        Math.round((burst + card) / 2),
+        card + CARD_POP_MS + 60,
+        card + CARD_POP_MS + 700,
+      ];
+      await saveStrip(await framesAt(seq, t0, times), 4, name);
+      await waitForCard(seq);
+      await clickGamePoint(seq, 'card');
+      await seq.waitForTimeout(500);
+    }
+    await seq.close();
 
     // Guardado corrupto: el juego no se rompe, carga el respaldo y avisa.
     const damaged = await browser.newPage({
@@ -305,7 +426,7 @@ async function main(): Promise<void> {
     await gallery.waitForTimeout(200);
     // Borra las partes de una corrida anterior (la galería pudo ser más larga).
     for (const old of await readdir(OUT_DIR)) {
-      if (/^gallery(-d+)?.png$/.test(old)) await rm(path.join(OUT_DIR, old));
+      if (/^gallery(-\d+)?\.png$/.test(old)) await rm(path.join(OUT_DIR, old));
     }
     const total = await gallery.evaluate(() => document.documentElement.scrollHeight);
     for (let part = 0, top = 0; top < total; part++, top += GALLERY_PART_PX) {
@@ -337,5 +458,7 @@ async function main(): Promise<void> {
 
 main().catch((err: unknown) => {
   console.error(err);
+  // Lo que la página haya reportado antes de fallar suele explicar el porqué.
+  for (const e of errors) console.error(`  ✗ ${e}`);
   process.exit(1);
 });

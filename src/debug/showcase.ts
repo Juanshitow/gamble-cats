@@ -32,11 +32,30 @@ export function showcaseState(lang: Lang): GameState {
     tapsLeft: getRarity(rarity).taps,
   }));
   s.nextEggId = EGGS.length + 1;
-  s.cats = { michi_pan: 14, bolita: 9, crupier: 3 };
+  // Catdex a medio llenar: sellos dorado y holo, y un gato descubierto sin copias (como después de
+  // renacer). Los gatos de los huevos (salvo Crupier) siguen sin descubrir: salen con ¡NUEVO!.
+  s.cats = {
+    michi_pan: 14,
+    bolita: 9,
+    siestas: 6,
+    calcetines: 4,
+    bigotes: 5,
+    fichita: 3,
+    ovillo: 2,
+    crupier: 3,
+    maneki: 2,
+    trebol: 1,
+    tragamonedas: 2,
+    dj_miau: 1,
+    jackpot: 1,
+  };
+  const seen = (golden: boolean, holo: boolean) => ({ seenGolden: golden, seenHolo: holo });
   s.catdex = {
-    michi_pan: { seenGolden: true, seenHolo: false },
-    bolita: { seenGolden: false, seenHolo: false },
-    crupier: { seenGolden: false, seenHolo: false },
+    ...Object.fromEntries(Object.keys(s.cats).map((id) => [id, seen(false, false)])),
+    michi_pan: seen(true, false),
+    maneki: seen(false, true),
+    dj_miau: seen(true, true),
+    fenix: seen(false, false),
   };
   s.stats.momClicks = 4321;
   s.stats.eggsDropped = 420;

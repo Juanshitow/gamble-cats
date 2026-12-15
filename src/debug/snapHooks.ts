@@ -13,6 +13,11 @@ export interface SnapHooks {
   actions: Record<string, () => void>;
   /** Sonidos que quedaron cargados (para que `npm run snap` avise si falta alguno). */
   audio: string[];
+  /**
+   * Reloj del juego en ms. Sin GPU el juego puede ir más lento que el reloj real, así que las
+   * tiras de fotogramas se sacan según este tiempo y no según el de Playwright.
+   */
+  clock: () => number;
 }
 
 declare global {
@@ -22,7 +27,14 @@ declare global {
 }
 
 function hooks(): SnapHooks {
-  window.__gc ??= { ready: false, scene: '', points: {}, actions: {}, audio: [] };
+  window.__gc ??= {
+    ready: false,
+    scene: '',
+    points: {},
+    actions: {},
+    audio: [],
+    clock: () => performance.now(),
+  };
   return window.__gc;
 }
 
@@ -49,6 +61,10 @@ export function markSceneReady(sceneKey: string): void {
 
 export function reportLoadedAudio(keys: string[]): void {
   hooks().audio = keys;
+}
+
+export function setSnapClock(clock: () => number): void {
+  hooks().clock = clock;
 }
 
 /** Acción de depuración. Solo se registra en desarrollo: en producción no hace nada. */

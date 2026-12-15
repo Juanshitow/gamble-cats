@@ -115,6 +115,1626 @@
               "ms": 140
             }
           ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_michi_pan/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_michi_pan/golden/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_michi_pan/golden/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_michi_pan/golden/2",
+              "ms": 800
+            },
+            {
+              "name": "cat_michi_pan/golden/3",
+              "ms": 140
+            },
+            {
+              "name": "cat_michi_pan/golden/4",
+              "ms": 40
+            },
+            {
+              "name": "cat_michi_pan/golden/5",
+              "ms": 40
+            },
+            {
+              "name": "cat_michi_pan/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_michi_pan/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_michi_pan/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_michi_pan/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_michi_pan/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_michi_pan/golden/11",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_michi_pan/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_michi_pan/holo/0",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/1",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/2",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/3",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/4",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/5",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/6",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/7",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/8",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/9",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/10",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/11",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/12",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/13",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/14",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/15",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/16",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/17",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/18",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/19",
+              "ms": 111
+            },
+            {
+              "name": "cat_michi_pan/holo/20",
+              "ms": 111
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_bolita",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_bolita/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_bolita/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_bolita/idle/1",
+              "ms": 500
+            },
+            {
+              "name": "cat_bolita/idle/2",
+              "ms": 900
+            },
+            {
+              "name": "cat_bolita/idle/3",
+              "ms": 140
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_bolita/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_bolita/golden/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_bolita/golden/1",
+              "ms": 500
+            },
+            {
+              "name": "cat_bolita/golden/2",
+              "ms": 900
+            },
+            {
+              "name": "cat_bolita/golden/3",
+              "ms": 140
+            },
+            {
+              "name": "cat_bolita/golden/4",
+              "ms": 40
+            },
+            {
+              "name": "cat_bolita/golden/5",
+              "ms": 40
+            },
+            {
+              "name": "cat_bolita/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_bolita/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_bolita/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_bolita/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_bolita/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_bolita/golden/11",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_bolita/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_bolita/holo/0",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/1",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/2",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/3",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/4",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/5",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/6",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/7",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/8",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/9",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/10",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/11",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/12",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/13",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/14",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/15",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/16",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/17",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/18",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/19",
+              "ms": 111
+            },
+            {
+              "name": "cat_bolita/holo/20",
+              "ms": 111
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_siestas",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_siestas/idle",
+          "fps": 2,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_siestas/idle/0",
+              "ms": 600
+            },
+            {
+              "name": "cat_siestas/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_siestas/idle/2",
+              "ms": 600
+            },
+            {
+              "name": "cat_siestas/idle/3",
+              "ms": 600
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_siestas/golden",
+          "fps": 2,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_siestas/golden/0",
+              "ms": 600
+            },
+            {
+              "name": "cat_siestas/golden/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_siestas/golden/2",
+              "ms": 600
+            },
+            {
+              "name": "cat_siestas/golden/3",
+              "ms": 600
+            },
+            {
+              "name": "cat_siestas/golden/4",
+              "ms": 40
+            },
+            {
+              "name": "cat_siestas/golden/5",
+              "ms": 40
+            },
+            {
+              "name": "cat_siestas/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_siestas/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_siestas/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_siestas/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_siestas/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_siestas/golden/11",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_siestas/holo",
+          "fps": 2,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_siestas/holo/0",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/1",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/2",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/3",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/4",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/5",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/6",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/7",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/8",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/9",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/10",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/11",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/12",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/13",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/14",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/15",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/16",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/17",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/18",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/19",
+              "ms": 114
+            },
+            {
+              "name": "cat_siestas/holo/20",
+              "ms": 114
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_calcetines",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_calcetines/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_calcetines/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_calcetines/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_calcetines/idle/2",
+              "ms": 800
+            },
+            {
+              "name": "cat_calcetines/idle/3",
+              "ms": 140
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_calcetines/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_calcetines/golden/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_calcetines/golden/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_calcetines/golden/2",
+              "ms": 800
+            },
+            {
+              "name": "cat_calcetines/golden/3",
+              "ms": 140
+            },
+            {
+              "name": "cat_calcetines/golden/4",
+              "ms": 40
+            },
+            {
+              "name": "cat_calcetines/golden/5",
+              "ms": 40
+            },
+            {
+              "name": "cat_calcetines/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_calcetines/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_calcetines/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_calcetines/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_calcetines/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_calcetines/golden/11",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_calcetines/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_calcetines/holo/0",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/1",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/2",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/3",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/4",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/5",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/6",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/7",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/8",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/9",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/10",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/11",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/12",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/13",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/14",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/15",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/16",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/17",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/18",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/19",
+              "ms": 111
+            },
+            {
+              "name": "cat_calcetines/holo/20",
+              "ms": 111
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_basurin",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_basurin/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_basurin/idle/0",
+              "ms": 600
+            },
+            {
+              "name": "cat_basurin/idle/1",
+              "ms": 500
+            },
+            {
+              "name": "cat_basurin/idle/2",
+              "ms": 600
+            },
+            {
+              "name": "cat_basurin/idle/3",
+              "ms": 160
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_basurin/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_basurin/golden/0",
+              "ms": 600
+            },
+            {
+              "name": "cat_basurin/golden/1",
+              "ms": 500
+            },
+            {
+              "name": "cat_basurin/golden/2",
+              "ms": 600
+            },
+            {
+              "name": "cat_basurin/golden/3",
+              "ms": 160
+            },
+            {
+              "name": "cat_basurin/golden/4",
+              "ms": 40
+            },
+            {
+              "name": "cat_basurin/golden/5",
+              "ms": 40
+            },
+            {
+              "name": "cat_basurin/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_basurin/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_basurin/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_basurin/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_basurin/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_basurin/golden/11",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_basurin/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_basurin/holo/0",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/1",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/2",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/3",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/4",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/5",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/6",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/7",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/8",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/9",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/10",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/11",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/12",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/13",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/14",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/15",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/16",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/17",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/18",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/19",
+              "ms": 89
+            },
+            {
+              "name": "cat_basurin/holo/20",
+              "ms": 89
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_fichita",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_fichita/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_fichita/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_fichita/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_fichita/idle/2",
+              "ms": 300
+            },
+            {
+              "name": "cat_fichita/idle/3",
+              "ms": 500
+            },
+            {
+              "name": "cat_fichita/idle/4",
+              "ms": 140
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_fichita/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_fichita/golden/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_fichita/golden/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_fichita/golden/2",
+              "ms": 300
+            },
+            {
+              "name": "cat_fichita/golden/3",
+              "ms": 500
+            },
+            {
+              "name": "cat_fichita/golden/4",
+              "ms": 140
+            },
+            {
+              "name": "cat_fichita/golden/5",
+              "ms": 40
+            },
+            {
+              "name": "cat_fichita/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_fichita/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_fichita/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_fichita/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_fichita/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_fichita/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_fichita/golden/12",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_fichita/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_fichita/holo/0",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/1",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/2",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/3",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/4",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/5",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/6",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/7",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/8",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/9",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/10",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/11",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/12",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/13",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/14",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/15",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/16",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/17",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/18",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/19",
+              "ms": 111
+            },
+            {
+              "name": "cat_fichita/holo/20",
+              "ms": 111
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_dadito",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_dadito/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_dadito/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_dadito/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_dadito/idle/2",
+              "ms": 800
+            },
+            {
+              "name": "cat_dadito/idle/3",
+              "ms": 140
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_dadito/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_dadito/golden/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_dadito/golden/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_dadito/golden/2",
+              "ms": 800
+            },
+            {
+              "name": "cat_dadito/golden/3",
+              "ms": 140
+            },
+            {
+              "name": "cat_dadito/golden/4",
+              "ms": 40
+            },
+            {
+              "name": "cat_dadito/golden/5",
+              "ms": 40
+            },
+            {
+              "name": "cat_dadito/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_dadito/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_dadito/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_dadito/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_dadito/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_dadito/golden/11",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_dadito/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_dadito/holo/0",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/1",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/2",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/3",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/4",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/5",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/6",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/7",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/8",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/9",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/10",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/11",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/12",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/13",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/14",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/15",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/16",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/17",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/18",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/19",
+              "ms": 111
+            },
+            {
+              "name": "cat_dadito/holo/20",
+              "ms": 111
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_bigotes",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_bigotes/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_bigotes/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_bigotes/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_bigotes/idle/2",
+              "ms": 800
+            },
+            {
+              "name": "cat_bigotes/idle/3",
+              "ms": 140
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_bigotes/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_bigotes/golden/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_bigotes/golden/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_bigotes/golden/2",
+              "ms": 800
+            },
+            {
+              "name": "cat_bigotes/golden/3",
+              "ms": 140
+            },
+            {
+              "name": "cat_bigotes/golden/4",
+              "ms": 40
+            },
+            {
+              "name": "cat_bigotes/golden/5",
+              "ms": 40
+            },
+            {
+              "name": "cat_bigotes/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_bigotes/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_bigotes/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_bigotes/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_bigotes/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_bigotes/golden/11",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_bigotes/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_bigotes/holo/0",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/1",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/2",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/3",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/4",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/5",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/6",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/7",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/8",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/9",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/10",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/11",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/12",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/13",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/14",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/15",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/16",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/17",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/18",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/19",
+              "ms": 111
+            },
+            {
+              "name": "cat_bigotes/holo/20",
+              "ms": 111
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_ovillo",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_ovillo/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_ovillo/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_ovillo/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_ovillo/idle/2",
+              "ms": 800
+            },
+            {
+              "name": "cat_ovillo/idle/3",
+              "ms": 140
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_ovillo/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_ovillo/golden/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_ovillo/golden/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_ovillo/golden/2",
+              "ms": 800
+            },
+            {
+              "name": "cat_ovillo/golden/3",
+              "ms": 140
+            },
+            {
+              "name": "cat_ovillo/golden/4",
+              "ms": 40
+            },
+            {
+              "name": "cat_ovillo/golden/5",
+              "ms": 40
+            },
+            {
+              "name": "cat_ovillo/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_ovillo/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_ovillo/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_ovillo/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_ovillo/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_ovillo/golden/11",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_ovillo/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_ovillo/holo/0",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/1",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/2",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/3",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/4",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/5",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/6",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/7",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/8",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/9",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/10",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/11",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/12",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/13",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/14",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/15",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/16",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/17",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/18",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/19",
+              "ms": 111
+            },
+            {
+              "name": "cat_ovillo/holo/20",
+              "ms": 111
+            }
+          ]
         }
       ],
       "silhouette": null
@@ -148,6 +1768,1750 @@
             {
               "name": "cat_crupier/idle/3",
               "ms": 140
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_crupier/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_crupier/golden/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_crupier/golden/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_crupier/golden/2",
+              "ms": 800
+            },
+            {
+              "name": "cat_crupier/golden/3",
+              "ms": 140
+            },
+            {
+              "name": "cat_crupier/golden/4",
+              "ms": 40
+            },
+            {
+              "name": "cat_crupier/golden/5",
+              "ms": 40
+            },
+            {
+              "name": "cat_crupier/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_crupier/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_crupier/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_crupier/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_crupier/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_crupier/golden/11",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_crupier/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_crupier/holo/0",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/1",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/2",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/3",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/4",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/5",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/6",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/7",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/8",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/9",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/10",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/11",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/12",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/13",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/14",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/15",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/16",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/17",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/18",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/19",
+              "ms": 111
+            },
+            {
+              "name": "cat_crupier/holo/20",
+              "ms": 111
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_trebol",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_trebol/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_trebol/idle/0",
+              "ms": 700
+            },
+            {
+              "name": "cat_trebol/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_trebol/idle/2",
+              "ms": 400
+            },
+            {
+              "name": "cat_trebol/idle/3",
+              "ms": 600
+            },
+            {
+              "name": "cat_trebol/idle/4",
+              "ms": 140
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_trebol/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_trebol/golden/0",
+              "ms": 700
+            },
+            {
+              "name": "cat_trebol/golden/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_trebol/golden/2",
+              "ms": 400
+            },
+            {
+              "name": "cat_trebol/golden/3",
+              "ms": 600
+            },
+            {
+              "name": "cat_trebol/golden/4",
+              "ms": 140
+            },
+            {
+              "name": "cat_trebol/golden/5",
+              "ms": 40
+            },
+            {
+              "name": "cat_trebol/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_trebol/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_trebol/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_trebol/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_trebol/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_trebol/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_trebol/golden/12",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_trebol/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_trebol/holo/0",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/1",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/2",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/3",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/4",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/5",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/6",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/7",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/8",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/9",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/10",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/11",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/12",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/13",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/14",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/15",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/16",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/17",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/18",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/19",
+              "ms": 116
+            },
+            {
+              "name": "cat_trebol/holo/20",
+              "ms": 116
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_maneki",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_maneki/idle",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_maneki/idle/0",
+              "ms": 100
+            },
+            {
+              "name": "cat_maneki/idle/1",
+              "ms": 100
+            },
+            {
+              "name": "cat_maneki/idle/2",
+              "ms": 100
+            },
+            {
+              "name": "cat_maneki/idle/3",
+              "ms": 100
+            },
+            {
+              "name": "cat_maneki/idle/4",
+              "ms": 100
+            },
+            {
+              "name": "cat_maneki/idle/5",
+              "ms": 100
+            },
+            {
+              "name": "cat_maneki/idle/6",
+              "ms": 700
+            },
+            {
+              "name": "cat_maneki/idle/7",
+              "ms": 600
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_maneki/golden",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_maneki/golden/0",
+              "ms": 100
+            },
+            {
+              "name": "cat_maneki/golden/1",
+              "ms": 100
+            },
+            {
+              "name": "cat_maneki/golden/2",
+              "ms": 100
+            },
+            {
+              "name": "cat_maneki/golden/3",
+              "ms": 100
+            },
+            {
+              "name": "cat_maneki/golden/4",
+              "ms": 100
+            },
+            {
+              "name": "cat_maneki/golden/5",
+              "ms": 100
+            },
+            {
+              "name": "cat_maneki/golden/6",
+              "ms": 700
+            },
+            {
+              "name": "cat_maneki/golden/7",
+              "ms": 600
+            },
+            {
+              "name": "cat_maneki/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_maneki/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_maneki/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_maneki/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_maneki/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_maneki/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_maneki/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_maneki/golden/15",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_maneki/holo",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_maneki/holo/0",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/1",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/2",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/3",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/4",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/5",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/6",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/7",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/8",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/9",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/10",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/11",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/12",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/13",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/14",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/15",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/16",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/17",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/18",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/19",
+              "ms": 90
+            },
+            {
+              "name": "cat_maneki/holo/20",
+              "ms": 90
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_herradura",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_herradura/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_herradura/idle/0",
+              "ms": 700
+            },
+            {
+              "name": "cat_herradura/idle/1",
+              "ms": 500
+            },
+            {
+              "name": "cat_herradura/idle/2",
+              "ms": 300
+            },
+            {
+              "name": "cat_herradura/idle/3",
+              "ms": 700
+            },
+            {
+              "name": "cat_herradura/idle/4",
+              "ms": 140
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_herradura/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_herradura/golden/0",
+              "ms": 700
+            },
+            {
+              "name": "cat_herradura/golden/1",
+              "ms": 500
+            },
+            {
+              "name": "cat_herradura/golden/2",
+              "ms": 300
+            },
+            {
+              "name": "cat_herradura/golden/3",
+              "ms": 700
+            },
+            {
+              "name": "cat_herradura/golden/4",
+              "ms": 140
+            },
+            {
+              "name": "cat_herradura/golden/5",
+              "ms": 40
+            },
+            {
+              "name": "cat_herradura/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_herradura/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_herradura/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_herradura/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_herradura/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_herradura/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_herradura/golden/12",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_herradura/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_herradura/holo/0",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/1",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/2",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/3",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/4",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/5",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/6",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/7",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/8",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/9",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/10",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/11",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/12",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/13",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/14",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/15",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/16",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/17",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/18",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/19",
+              "ms": 111
+            },
+            {
+              "name": "cat_herradura/holo/20",
+              "ms": 111
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_gatasma",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_gatasma/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_gatasma/idle/0",
+              "ms": 450
+            },
+            {
+              "name": "cat_gatasma/idle/1",
+              "ms": 450
+            },
+            {
+              "name": "cat_gatasma/idle/2",
+              "ms": 450
+            },
+            {
+              "name": "cat_gatasma/idle/3",
+              "ms": 450
+            },
+            {
+              "name": "cat_gatasma/idle/4",
+              "ms": 150
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_gatasma/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_gatasma/golden/0",
+              "ms": 450
+            },
+            {
+              "name": "cat_gatasma/golden/1",
+              "ms": 450
+            },
+            {
+              "name": "cat_gatasma/golden/2",
+              "ms": 450
+            },
+            {
+              "name": "cat_gatasma/golden/3",
+              "ms": 450
+            },
+            {
+              "name": "cat_gatasma/golden/4",
+              "ms": 150
+            },
+            {
+              "name": "cat_gatasma/golden/5",
+              "ms": 40
+            },
+            {
+              "name": "cat_gatasma/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_gatasma/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_gatasma/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_gatasma/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_gatasma/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_gatasma/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_gatasma/golden/12",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_gatasma/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_gatasma/holo/0",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/1",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/2",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/3",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/4",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/5",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/6",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/7",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/8",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/9",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/10",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/11",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/12",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/13",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/14",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/15",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/16",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/17",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/18",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/19",
+              "ms": 93
+            },
+            {
+              "name": "cat_gatasma/holo/20",
+              "ms": 93
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_as_de_gatos",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_as_de_gatos/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_as_de_gatos/idle/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_as_de_gatos/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_as_de_gatos/idle/2",
+              "ms": 120
+            },
+            {
+              "name": "cat_as_de_gatos/idle/3",
+              "ms": 120
+            },
+            {
+              "name": "cat_as_de_gatos/idle/4",
+              "ms": 600
+            },
+            {
+              "name": "cat_as_de_gatos/idle/5",
+              "ms": 140
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_as_de_gatos/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_as_de_gatos/golden/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_as_de_gatos/golden/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_as_de_gatos/golden/2",
+              "ms": 120
+            },
+            {
+              "name": "cat_as_de_gatos/golden/3",
+              "ms": 120
+            },
+            {
+              "name": "cat_as_de_gatos/golden/4",
+              "ms": 600
+            },
+            {
+              "name": "cat_as_de_gatos/golden/5",
+              "ms": 140
+            },
+            {
+              "name": "cat_as_de_gatos/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_as_de_gatos/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_as_de_gatos/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_as_de_gatos/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_as_de_gatos/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_as_de_gatos/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_as_de_gatos/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_as_de_gatos/golden/13",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_as_de_gatos/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_as_de_gatos/holo/0",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/1",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/2",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/3",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/4",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/5",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/6",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/7",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/8",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/9",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/10",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/11",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/12",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/13",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/14",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/15",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/16",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/17",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/18",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/19",
+              "ms": 113
+            },
+            {
+              "name": "cat_as_de_gatos/holo/20",
+              "ms": 113
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_tragamonedas",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_tragamonedas/idle",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_tragamonedas/idle/0",
+              "ms": 900
+            },
+            {
+              "name": "cat_tragamonedas/idle/1",
+              "ms": 400
+            },
+            {
+              "name": "cat_tragamonedas/idle/2",
+              "ms": 90
+            },
+            {
+              "name": "cat_tragamonedas/idle/3",
+              "ms": 90
+            },
+            {
+              "name": "cat_tragamonedas/idle/4",
+              "ms": 90
+            },
+            {
+              "name": "cat_tragamonedas/idle/5",
+              "ms": 90
+            },
+            {
+              "name": "cat_tragamonedas/idle/6",
+              "ms": 120
+            },
+            {
+              "name": "cat_tragamonedas/idle/7",
+              "ms": 300
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_tragamonedas/golden",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_tragamonedas/golden/0",
+              "ms": 900
+            },
+            {
+              "name": "cat_tragamonedas/golden/1",
+              "ms": 400
+            },
+            {
+              "name": "cat_tragamonedas/golden/2",
+              "ms": 90
+            },
+            {
+              "name": "cat_tragamonedas/golden/3",
+              "ms": 90
+            },
+            {
+              "name": "cat_tragamonedas/golden/4",
+              "ms": 90
+            },
+            {
+              "name": "cat_tragamonedas/golden/5",
+              "ms": 90
+            },
+            {
+              "name": "cat_tragamonedas/golden/6",
+              "ms": 120
+            },
+            {
+              "name": "cat_tragamonedas/golden/7",
+              "ms": 300
+            },
+            {
+              "name": "cat_tragamonedas/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_tragamonedas/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_tragamonedas/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_tragamonedas/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_tragamonedas/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_tragamonedas/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_tragamonedas/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_tragamonedas/golden/15",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_tragamonedas/holo",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_tragamonedas/holo/0",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/1",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/2",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/3",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/4",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/5",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/6",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/7",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/8",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/9",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/10",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/11",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/12",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/13",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/14",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/15",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/16",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/17",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/18",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/19",
+              "ms": 99
+            },
+            {
+              "name": "cat_tragamonedas/holo/20",
+              "ms": 99
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_magnate",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_magnate/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_magnate/idle/0",
+              "ms": 900
+            },
+            {
+              "name": "cat_magnate/idle/1",
+              "ms": 500
+            },
+            {
+              "name": "cat_magnate/idle/2",
+              "ms": 150
+            },
+            {
+              "name": "cat_magnate/idle/3",
+              "ms": 450
+            },
+            {
+              "name": "cat_magnate/idle/4",
+              "ms": 150
+            },
+            {
+              "name": "cat_magnate/idle/5",
+              "ms": 400
+            },
+            {
+              "name": "cat_magnate/idle/6",
+              "ms": 140
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_magnate/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_magnate/golden/0",
+              "ms": 900
+            },
+            {
+              "name": "cat_magnate/golden/1",
+              "ms": 500
+            },
+            {
+              "name": "cat_magnate/golden/2",
+              "ms": 150
+            },
+            {
+              "name": "cat_magnate/golden/3",
+              "ms": 450
+            },
+            {
+              "name": "cat_magnate/golden/4",
+              "ms": 150
+            },
+            {
+              "name": "cat_magnate/golden/5",
+              "ms": 400
+            },
+            {
+              "name": "cat_magnate/golden/6",
+              "ms": 140
+            },
+            {
+              "name": "cat_magnate/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_magnate/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_magnate/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_magnate/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_magnate/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_magnate/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_magnate/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_magnate/golden/14",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_magnate/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_magnate/holo/0",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/1",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/2",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/3",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/4",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/5",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/6",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/7",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/8",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/9",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/10",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/11",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/12",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/13",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/14",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/15",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/16",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/17",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/18",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/19",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/20",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/21",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/22",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/23",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/24",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/25",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/26",
+              "ms": 96
+            },
+            {
+              "name": "cat_magnate/holo/27",
+              "ms": 96
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_dj_miau",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_dj_miau/idle",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_dj_miau/idle/0",
+              "ms": 125
+            },
+            {
+              "name": "cat_dj_miau/idle/1",
+              "ms": 125
+            },
+            {
+              "name": "cat_dj_miau/idle/2",
+              "ms": 125
+            },
+            {
+              "name": "cat_dj_miau/idle/3",
+              "ms": 125
+            },
+            {
+              "name": "cat_dj_miau/idle/4",
+              "ms": 125
+            },
+            {
+              "name": "cat_dj_miau/idle/5",
+              "ms": 125
+            },
+            {
+              "name": "cat_dj_miau/idle/6",
+              "ms": 125
+            },
+            {
+              "name": "cat_dj_miau/idle/7",
+              "ms": 125
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_dj_miau/golden",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_dj_miau/golden/0",
+              "ms": 125
+            },
+            {
+              "name": "cat_dj_miau/golden/1",
+              "ms": 125
+            },
+            {
+              "name": "cat_dj_miau/golden/2",
+              "ms": 125
+            },
+            {
+              "name": "cat_dj_miau/golden/3",
+              "ms": 125
+            },
+            {
+              "name": "cat_dj_miau/golden/4",
+              "ms": 125
+            },
+            {
+              "name": "cat_dj_miau/golden/5",
+              "ms": 125
+            },
+            {
+              "name": "cat_dj_miau/golden/6",
+              "ms": 125
+            },
+            {
+              "name": "cat_dj_miau/golden/7",
+              "ms": 125
+            },
+            {
+              "name": "cat_dj_miau/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_dj_miau/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_dj_miau/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_dj_miau/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_dj_miau/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_dj_miau/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_dj_miau/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_dj_miau/golden/15",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_dj_miau/holo",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_dj_miau/holo/0",
+              "ms": 143
+            },
+            {
+              "name": "cat_dj_miau/holo/1",
+              "ms": 143
+            },
+            {
+              "name": "cat_dj_miau/holo/2",
+              "ms": 143
+            },
+            {
+              "name": "cat_dj_miau/holo/3",
+              "ms": 143
+            },
+            {
+              "name": "cat_dj_miau/holo/4",
+              "ms": 143
+            },
+            {
+              "name": "cat_dj_miau/holo/5",
+              "ms": 143
+            },
+            {
+              "name": "cat_dj_miau/holo/6",
+              "ms": 143
             }
           ]
         }
@@ -189,6 +3553,2128 @@
               "ms": 140
             }
           ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_rey_poker/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_rey_poker/golden/0",
+              "ms": 800
+            },
+            {
+              "name": "cat_rey_poker/golden/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_rey_poker/golden/2",
+              "ms": 300
+            },
+            {
+              "name": "cat_rey_poker/golden/3",
+              "ms": 500
+            },
+            {
+              "name": "cat_rey_poker/golden/4",
+              "ms": 140
+            },
+            {
+              "name": "cat_rey_poker/golden/5",
+              "ms": 40
+            },
+            {
+              "name": "cat_rey_poker/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_rey_poker/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_rey_poker/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_rey_poker/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_rey_poker/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_rey_poker/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_rey_poker/golden/12",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_rey_poker/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_rey_poker/holo/0",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/1",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/2",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/3",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/4",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/5",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/6",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/7",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/8",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/9",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/10",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/11",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/12",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/13",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/14",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/15",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/16",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/17",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/18",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/19",
+              "ms": 111
+            },
+            {
+              "name": "cat_rey_poker/holo/20",
+              "ms": 111
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_ruleta",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_ruleta/idle",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_ruleta/idle/0",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/idle/1",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/idle/2",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/idle/3",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/idle/4",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/idle/5",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/idle/6",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/idle/7",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/idle/8",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/idle/9",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/idle/10",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/idle/11",
+              "ms": 110
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_ruleta/golden",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_ruleta/golden/0",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/golden/1",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/golden/2",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/golden/3",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/golden/4",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/golden/5",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/golden/6",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/golden/7",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/golden/8",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/golden/9",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/golden/10",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/golden/11",
+              "ms": 110
+            },
+            {
+              "name": "cat_ruleta/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_ruleta/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_ruleta/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_ruleta/golden/15",
+              "ms": 40
+            },
+            {
+              "name": "cat_ruleta/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_ruleta/golden/17",
+              "ms": 40
+            },
+            {
+              "name": "cat_ruleta/golden/18",
+              "ms": 40
+            },
+            {
+              "name": "cat_ruleta/golden/19",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_ruleta/holo",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_ruleta/holo/0",
+              "ms": 94
+            },
+            {
+              "name": "cat_ruleta/holo/1",
+              "ms": 94
+            },
+            {
+              "name": "cat_ruleta/holo/2",
+              "ms": 94
+            },
+            {
+              "name": "cat_ruleta/holo/3",
+              "ms": 94
+            },
+            {
+              "name": "cat_ruleta/holo/4",
+              "ms": 94
+            },
+            {
+              "name": "cat_ruleta/holo/5",
+              "ms": 94
+            },
+            {
+              "name": "cat_ruleta/holo/6",
+              "ms": 94
+            },
+            {
+              "name": "cat_ruleta/holo/7",
+              "ms": 94
+            },
+            {
+              "name": "cat_ruleta/holo/8",
+              "ms": 94
+            },
+            {
+              "name": "cat_ruleta/holo/9",
+              "ms": 94
+            },
+            {
+              "name": "cat_ruleta/holo/10",
+              "ms": 94
+            },
+            {
+              "name": "cat_ruleta/holo/11",
+              "ms": 94
+            },
+            {
+              "name": "cat_ruleta/holo/12",
+              "ms": 94
+            },
+            {
+              "name": "cat_ruleta/holo/13",
+              "ms": 94
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_jackpot",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_jackpot/idle",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_jackpot/idle/0",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/idle/1",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/idle/2",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/idle/3",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/idle/4",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/idle/5",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/idle/6",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/idle/7",
+              "ms": 120
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_jackpot/golden",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_jackpot/golden/0",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/golden/1",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/golden/2",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/golden/3",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/golden/4",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/golden/5",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/golden/6",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/golden/7",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_jackpot/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_jackpot/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_jackpot/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_jackpot/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_jackpot/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_jackpot/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_jackpot/golden/15",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_jackpot/holo",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_jackpot/holo/0",
+              "ms": 137
+            },
+            {
+              "name": "cat_jackpot/holo/1",
+              "ms": 137
+            },
+            {
+              "name": "cat_jackpot/holo/2",
+              "ms": 137
+            },
+            {
+              "name": "cat_jackpot/holo/3",
+              "ms": 137
+            },
+            {
+              "name": "cat_jackpot/holo/4",
+              "ms": 137
+            },
+            {
+              "name": "cat_jackpot/holo/5",
+              "ms": 137
+            },
+            {
+              "name": "cat_jackpot/holo/6",
+              "ms": 137
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_gato_noel",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_gato_noel/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_gato_noel/idle/0",
+              "ms": 600
+            },
+            {
+              "name": "cat_gato_noel/idle/1",
+              "ms": 500
+            },
+            {
+              "name": "cat_gato_noel/idle/2",
+              "ms": 400
+            },
+            {
+              "name": "cat_gato_noel/idle/3",
+              "ms": 500
+            },
+            {
+              "name": "cat_gato_noel/idle/4",
+              "ms": 160
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_gato_noel/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_gato_noel/golden/0",
+              "ms": 600
+            },
+            {
+              "name": "cat_gato_noel/golden/1",
+              "ms": 500
+            },
+            {
+              "name": "cat_gato_noel/golden/2",
+              "ms": 400
+            },
+            {
+              "name": "cat_gato_noel/golden/3",
+              "ms": 500
+            },
+            {
+              "name": "cat_gato_noel/golden/4",
+              "ms": 160
+            },
+            {
+              "name": "cat_gato_noel/golden/5",
+              "ms": 40
+            },
+            {
+              "name": "cat_gato_noel/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_gato_noel/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_gato_noel/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_gato_noel/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_gato_noel/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_gato_noel/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_gato_noel/golden/12",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_gato_noel/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_gato_noel/holo/0",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/1",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/2",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/3",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/4",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/5",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/6",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/7",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/8",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/9",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/10",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/11",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/12",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/13",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/14",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/15",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/16",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/17",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/18",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/19",
+              "ms": 103
+            },
+            {
+              "name": "cat_gato_noel/holo/20",
+              "ms": 103
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_schrodinger",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_schrodinger/idle",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_schrodinger/idle/0",
+              "ms": 700
+            },
+            {
+              "name": "cat_schrodinger/idle/1",
+              "ms": 140
+            },
+            {
+              "name": "cat_schrodinger/idle/2",
+              "ms": 400
+            },
+            {
+              "name": "cat_schrodinger/idle/3",
+              "ms": 120
+            },
+            {
+              "name": "cat_schrodinger/idle/4",
+              "ms": 900
+            },
+            {
+              "name": "cat_schrodinger/idle/5",
+              "ms": 300
+            },
+            {
+              "name": "cat_schrodinger/idle/6",
+              "ms": 120
+            },
+            {
+              "name": "cat_schrodinger/idle/7",
+              "ms": 160
+            },
+            {
+              "name": "cat_schrodinger/idle/8",
+              "ms": 400
+            },
+            {
+              "name": "cat_schrodinger/idle/9",
+              "ms": 400
+            },
+            {
+              "name": "cat_schrodinger/idle/10",
+              "ms": 300
+            },
+            {
+              "name": "cat_schrodinger/idle/11",
+              "ms": 120
+            },
+            {
+              "name": "cat_schrodinger/idle/12",
+              "ms": 200
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_schrodinger/golden",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_schrodinger/golden/0",
+              "ms": 700
+            },
+            {
+              "name": "cat_schrodinger/golden/1",
+              "ms": 140
+            },
+            {
+              "name": "cat_schrodinger/golden/2",
+              "ms": 400
+            },
+            {
+              "name": "cat_schrodinger/golden/3",
+              "ms": 120
+            },
+            {
+              "name": "cat_schrodinger/golden/4",
+              "ms": 900
+            },
+            {
+              "name": "cat_schrodinger/golden/5",
+              "ms": 300
+            },
+            {
+              "name": "cat_schrodinger/golden/6",
+              "ms": 120
+            },
+            {
+              "name": "cat_schrodinger/golden/7",
+              "ms": 160
+            },
+            {
+              "name": "cat_schrodinger/golden/8",
+              "ms": 400
+            },
+            {
+              "name": "cat_schrodinger/golden/9",
+              "ms": 400
+            },
+            {
+              "name": "cat_schrodinger/golden/10",
+              "ms": 300
+            },
+            {
+              "name": "cat_schrodinger/golden/11",
+              "ms": 120
+            },
+            {
+              "name": "cat_schrodinger/golden/12",
+              "ms": 200
+            },
+            {
+              "name": "cat_schrodinger/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_schrodinger/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_schrodinger/golden/15",
+              "ms": 40
+            },
+            {
+              "name": "cat_schrodinger/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_schrodinger/golden/17",
+              "ms": 40
+            },
+            {
+              "name": "cat_schrodinger/golden/18",
+              "ms": 40
+            },
+            {
+              "name": "cat_schrodinger/golden/19",
+              "ms": 40
+            },
+            {
+              "name": "cat_schrodinger/golden/20",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_schrodinger/holo",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_schrodinger/holo/0",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/1",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/2",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/3",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/4",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/5",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/6",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/7",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/8",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/9",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/10",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/11",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/12",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/13",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/14",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/15",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/16",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/17",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/18",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/19",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/20",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/21",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/22",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/23",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/24",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/25",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/26",
+              "ms": 152
+            },
+            {
+              "name": "cat_schrodinger/holo/27",
+              "ms": 152
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_fenix",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_fenix/idle",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_fenix/idle/0",
+              "ms": 120
+            },
+            {
+              "name": "cat_fenix/idle/1",
+              "ms": 120
+            },
+            {
+              "name": "cat_fenix/idle/2",
+              "ms": 120
+            },
+            {
+              "name": "cat_fenix/idle/3",
+              "ms": 120
+            },
+            {
+              "name": "cat_fenix/idle/4",
+              "ms": 120
+            },
+            {
+              "name": "cat_fenix/idle/5",
+              "ms": 120
+            },
+            {
+              "name": "cat_fenix/idle/6",
+              "ms": 120
+            },
+            {
+              "name": "cat_fenix/idle/7",
+              "ms": 120
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_fenix/golden",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_fenix/golden/0",
+              "ms": 120
+            },
+            {
+              "name": "cat_fenix/golden/1",
+              "ms": 120
+            },
+            {
+              "name": "cat_fenix/golden/2",
+              "ms": 120
+            },
+            {
+              "name": "cat_fenix/golden/3",
+              "ms": 120
+            },
+            {
+              "name": "cat_fenix/golden/4",
+              "ms": 120
+            },
+            {
+              "name": "cat_fenix/golden/5",
+              "ms": 120
+            },
+            {
+              "name": "cat_fenix/golden/6",
+              "ms": 120
+            },
+            {
+              "name": "cat_fenix/golden/7",
+              "ms": 120
+            },
+            {
+              "name": "cat_fenix/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_fenix/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_fenix/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_fenix/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_fenix/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_fenix/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_fenix/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_fenix/golden/15",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_fenix/holo",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_fenix/holo/0",
+              "ms": 137
+            },
+            {
+              "name": "cat_fenix/holo/1",
+              "ms": 137
+            },
+            {
+              "name": "cat_fenix/holo/2",
+              "ms": 137
+            },
+            {
+              "name": "cat_fenix/holo/3",
+              "ms": 137
+            },
+            {
+              "name": "cat_fenix/holo/4",
+              "ms": 137
+            },
+            {
+              "name": "cat_fenix/holo/5",
+              "ms": 137
+            },
+            {
+              "name": "cat_fenix/holo/6",
+              "ms": 137
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_luna",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_luna/idle",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_luna/idle/0",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/idle/1",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/idle/2",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/idle/3",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/idle/4",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/idle/5",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/idle/6",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/idle/7",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/idle/8",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/idle/9",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/idle/10",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/idle/11",
+              "ms": 170
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_luna/golden",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_luna/golden/0",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/golden/1",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/golden/2",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/golden/3",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/golden/4",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/golden/5",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/golden/6",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/golden/7",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/golden/8",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/golden/9",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/golden/10",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/golden/11",
+              "ms": 170
+            },
+            {
+              "name": "cat_luna/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_luna/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_luna/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_luna/golden/15",
+              "ms": 40
+            },
+            {
+              "name": "cat_luna/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_luna/golden/17",
+              "ms": 40
+            },
+            {
+              "name": "cat_luna/golden/18",
+              "ms": 40
+            },
+            {
+              "name": "cat_luna/golden/19",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_luna/holo",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_luna/holo/0",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/1",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/2",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/3",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/4",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/5",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/6",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/7",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/8",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/9",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/10",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/11",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/12",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/13",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/14",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/15",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/16",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/17",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/18",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/19",
+              "ms": 97
+            },
+            {
+              "name": "cat_luna/holo/20",
+              "ms": 97
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_gaticornio",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_gaticornio/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_gaticornio/idle/0",
+              "ms": 700
+            },
+            {
+              "name": "cat_gaticornio/idle/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_gaticornio/idle/2",
+              "ms": 220
+            },
+            {
+              "name": "cat_gaticornio/idle/3",
+              "ms": 500
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_gaticornio/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_gaticornio/golden/0",
+              "ms": 700
+            },
+            {
+              "name": "cat_gaticornio/golden/1",
+              "ms": 600
+            },
+            {
+              "name": "cat_gaticornio/golden/2",
+              "ms": 220
+            },
+            {
+              "name": "cat_gaticornio/golden/3",
+              "ms": 500
+            },
+            {
+              "name": "cat_gaticornio/golden/4",
+              "ms": 40
+            },
+            {
+              "name": "cat_gaticornio/golden/5",
+              "ms": 40
+            },
+            {
+              "name": "cat_gaticornio/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_gaticornio/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_gaticornio/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_gaticornio/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_gaticornio/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_gaticornio/golden/11",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_gaticornio/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_gaticornio/holo/0",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/1",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/2",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/3",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/4",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/5",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/6",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/7",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/8",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/9",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/10",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/11",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/12",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/13",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/14",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/15",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/16",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/17",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/18",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/19",
+              "ms": 96
+            },
+            {
+              "name": "cat_gaticornio/holo/20",
+              "ms": 96
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_infinito",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_infinito/idle",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_infinito/idle/0",
+              "ms": 160
+            },
+            {
+              "name": "cat_infinito/idle/1",
+              "ms": 160
+            },
+            {
+              "name": "cat_infinito/idle/2",
+              "ms": 160
+            },
+            {
+              "name": "cat_infinito/idle/3",
+              "ms": 160
+            },
+            {
+              "name": "cat_infinito/idle/4",
+              "ms": 160
+            },
+            {
+              "name": "cat_infinito/idle/5",
+              "ms": 160
+            },
+            {
+              "name": "cat_infinito/idle/6",
+              "ms": 160
+            },
+            {
+              "name": "cat_infinito/idle/7",
+              "ms": 160
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_infinito/golden",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_infinito/golden/0",
+              "ms": 160
+            },
+            {
+              "name": "cat_infinito/golden/1",
+              "ms": 160
+            },
+            {
+              "name": "cat_infinito/golden/2",
+              "ms": 160
+            },
+            {
+              "name": "cat_infinito/golden/3",
+              "ms": 160
+            },
+            {
+              "name": "cat_infinito/golden/4",
+              "ms": 160
+            },
+            {
+              "name": "cat_infinito/golden/5",
+              "ms": 160
+            },
+            {
+              "name": "cat_infinito/golden/6",
+              "ms": 160
+            },
+            {
+              "name": "cat_infinito/golden/7",
+              "ms": 160
+            },
+            {
+              "name": "cat_infinito/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_infinito/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_infinito/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_infinito/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_infinito/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_infinito/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_infinito/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_infinito/golden/15",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_infinito/holo",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_infinito/holo/0",
+              "ms": 91
+            },
+            {
+              "name": "cat_infinito/holo/1",
+              "ms": 91
+            },
+            {
+              "name": "cat_infinito/holo/2",
+              "ms": 91
+            },
+            {
+              "name": "cat_infinito/holo/3",
+              "ms": 91
+            },
+            {
+              "name": "cat_infinito/holo/4",
+              "ms": 91
+            },
+            {
+              "name": "cat_infinito/holo/5",
+              "ms": 91
+            },
+            {
+              "name": "cat_infinito/holo/6",
+              "ms": 91
+            },
+            {
+              "name": "cat_infinito/holo/7",
+              "ms": 91
+            },
+            {
+              "name": "cat_infinito/holo/8",
+              "ms": 91
+            },
+            {
+              "name": "cat_infinito/holo/9",
+              "ms": 91
+            },
+            {
+              "name": "cat_infinito/holo/10",
+              "ms": 91
+            },
+            {
+              "name": "cat_infinito/holo/11",
+              "ms": 91
+            },
+            {
+              "name": "cat_infinito/holo/12",
+              "ms": 91
+            },
+            {
+              "name": "cat_infinito/holo/13",
+              "ms": 91
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_big_bang",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_big_bang/idle",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_big_bang/idle/0",
+              "ms": 110
+            },
+            {
+              "name": "cat_big_bang/idle/1",
+              "ms": 110
+            },
+            {
+              "name": "cat_big_bang/idle/2",
+              "ms": 110
+            },
+            {
+              "name": "cat_big_bang/idle/3",
+              "ms": 110
+            },
+            {
+              "name": "cat_big_bang/idle/4",
+              "ms": 110
+            },
+            {
+              "name": "cat_big_bang/idle/5",
+              "ms": 110
+            },
+            {
+              "name": "cat_big_bang/idle/6",
+              "ms": 110
+            },
+            {
+              "name": "cat_big_bang/idle/7",
+              "ms": 110
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_big_bang/golden",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_big_bang/golden/0",
+              "ms": 110
+            },
+            {
+              "name": "cat_big_bang/golden/1",
+              "ms": 110
+            },
+            {
+              "name": "cat_big_bang/golden/2",
+              "ms": 110
+            },
+            {
+              "name": "cat_big_bang/golden/3",
+              "ms": 110
+            },
+            {
+              "name": "cat_big_bang/golden/4",
+              "ms": 110
+            },
+            {
+              "name": "cat_big_bang/golden/5",
+              "ms": 110
+            },
+            {
+              "name": "cat_big_bang/golden/6",
+              "ms": 110
+            },
+            {
+              "name": "cat_big_bang/golden/7",
+              "ms": 110
+            },
+            {
+              "name": "cat_big_bang/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_big_bang/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_big_bang/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_big_bang/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_big_bang/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_big_bang/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_big_bang/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_big_bang/golden/15",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_big_bang/holo",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_big_bang/holo/0",
+              "ms": 126
+            },
+            {
+              "name": "cat_big_bang/holo/1",
+              "ms": 126
+            },
+            {
+              "name": "cat_big_bang/holo/2",
+              "ms": 126
+            },
+            {
+              "name": "cat_big_bang/holo/3",
+              "ms": 126
+            },
+            {
+              "name": "cat_big_bang/holo/4",
+              "ms": 126
+            },
+            {
+              "name": "cat_big_bang/holo/5",
+              "ms": 126
+            },
+            {
+              "name": "cat_big_bang/holo/6",
+              "ms": 126
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cat_ramis",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_ramis/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_ramis/idle/0",
+              "ms": 550
+            },
+            {
+              "name": "cat_ramis/idle/1",
+              "ms": 550
+            },
+            {
+              "name": "cat_ramis/idle/2",
+              "ms": 300
+            },
+            {
+              "name": "cat_ramis/idle/3",
+              "ms": 550
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_ramis/golden",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_ramis/golden/0",
+              "ms": 550
+            },
+            {
+              "name": "cat_ramis/golden/1",
+              "ms": 550
+            },
+            {
+              "name": "cat_ramis/golden/2",
+              "ms": 300
+            },
+            {
+              "name": "cat_ramis/golden/3",
+              "ms": 550
+            },
+            {
+              "name": "cat_ramis/golden/4",
+              "ms": 40
+            },
+            {
+              "name": "cat_ramis/golden/5",
+              "ms": 40
+            },
+            {
+              "name": "cat_ramis/golden/6",
+              "ms": 40
+            },
+            {
+              "name": "cat_ramis/golden/7",
+              "ms": 40
+            },
+            {
+              "name": "cat_ramis/golden/8",
+              "ms": 40
+            },
+            {
+              "name": "cat_ramis/golden/9",
+              "ms": 40
+            },
+            {
+              "name": "cat_ramis/golden/10",
+              "ms": 40
+            },
+            {
+              "name": "cat_ramis/golden/11",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_ramis/holo",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_ramis/holo/0",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/1",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/2",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/3",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/4",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/5",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/6",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/7",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/8",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/9",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/10",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/11",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/12",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/13",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/14",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/15",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/16",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/17",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/18",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/19",
+              "ms": 93
+            },
+            {
+              "name": "cat_ramis/holo/20",
+              "ms": 93
+            }
+          ]
         }
       ],
       "silhouette": null
@@ -217,6 +5703,190 @@
       "silhouette": "cat_michi_pan_icon/silhouette"
     },
     {
+      "id": "cat_bolita_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_bolita_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_bolita_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_bolita_icon/silhouette"
+    },
+    {
+      "id": "cat_siestas_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_siestas_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_siestas_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_siestas_icon/silhouette"
+    },
+    {
+      "id": "cat_calcetines_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_calcetines_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_calcetines_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_calcetines_icon/silhouette"
+    },
+    {
+      "id": "cat_basurin_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_basurin_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_basurin_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_basurin_icon/silhouette"
+    },
+    {
+      "id": "cat_fichita_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_fichita_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_fichita_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_fichita_icon/silhouette"
+    },
+    {
+      "id": "cat_dadito_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_dadito_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_dadito_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_dadito_icon/silhouette"
+    },
+    {
+      "id": "cat_bigotes_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_bigotes_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_bigotes_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_bigotes_icon/silhouette"
+    },
+    {
+      "id": "cat_ovillo_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_ovillo_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_ovillo_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_ovillo_icon/silhouette"
+    },
+    {
       "id": "cat_crupier_icon",
       "group": "íconos del Catdex",
       "size": [
@@ -240,6 +5910,190 @@
       "silhouette": "cat_crupier_icon/silhouette"
     },
     {
+      "id": "cat_trebol_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_trebol_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_trebol_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_trebol_icon/silhouette"
+    },
+    {
+      "id": "cat_maneki_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_maneki_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_maneki_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_maneki_icon/silhouette"
+    },
+    {
+      "id": "cat_herradura_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_herradura_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_herradura_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_herradura_icon/silhouette"
+    },
+    {
+      "id": "cat_gatasma_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_gatasma_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_gatasma_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_gatasma_icon/silhouette"
+    },
+    {
+      "id": "cat_as_de_gatos_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_as_de_gatos_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_as_de_gatos_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_as_de_gatos_icon/silhouette"
+    },
+    {
+      "id": "cat_tragamonedas_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_tragamonedas_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_tragamonedas_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_tragamonedas_icon/silhouette"
+    },
+    {
+      "id": "cat_magnate_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_magnate_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_magnate_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_magnate_icon/silhouette"
+    },
+    {
+      "id": "cat_dj_miau_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_dj_miau_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_dj_miau_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_dj_miau_icon/silhouette"
+    },
+    {
       "id": "cat_rey_poker_icon",
       "group": "íconos del Catdex",
       "size": [
@@ -261,6 +6115,236 @@
         }
       ],
       "silhouette": "cat_rey_poker_icon/silhouette"
+    },
+    {
+      "id": "cat_ruleta_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_ruleta_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_ruleta_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_ruleta_icon/silhouette"
+    },
+    {
+      "id": "cat_jackpot_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_jackpot_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_jackpot_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_jackpot_icon/silhouette"
+    },
+    {
+      "id": "cat_gato_noel_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_gato_noel_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_gato_noel_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_gato_noel_icon/silhouette"
+    },
+    {
+      "id": "cat_schrodinger_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_schrodinger_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_schrodinger_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_schrodinger_icon/silhouette"
+    },
+    {
+      "id": "cat_fenix_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_fenix_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_fenix_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_fenix_icon/silhouette"
+    },
+    {
+      "id": "cat_luna_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_luna_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_luna_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_luna_icon/silhouette"
+    },
+    {
+      "id": "cat_gaticornio_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_gaticornio_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_gaticornio_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_gaticornio_icon/silhouette"
+    },
+    {
+      "id": "cat_infinito_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_infinito_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_infinito_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_infinito_icon/silhouette"
+    },
+    {
+      "id": "cat_big_bang_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_big_bang_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_big_bang_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_big_bang_icon/silhouette"
+    },
+    {
+      "id": "cat_ramis_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_ramis_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_ramis_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_ramis_icon/silhouette"
     },
     {
       "id": "cat_unknown",
@@ -381,16 +6465,40 @@
         {
           "name": "idle",
           "key": "egg_epic/idle",
-          "fps": 3,
+          "fps": 12,
           "loop": true,
           "frames": [
             {
               "name": "egg_epic/idle/0",
-              "ms": 800
+              "ms": 1100
             },
             {
               "name": "egg_epic/idle/1",
-              "ms": 220
+              "ms": 83
+            },
+            {
+              "name": "egg_epic/idle/2",
+              "ms": 83
+            },
+            {
+              "name": "egg_epic/idle/3",
+              "ms": 83
+            },
+            {
+              "name": "egg_epic/idle/4",
+              "ms": 83
+            },
+            {
+              "name": "egg_epic/idle/5",
+              "ms": 83
+            },
+            {
+              "name": "egg_epic/idle/6",
+              "ms": 83
+            },
+            {
+              "name": "egg_epic/idle/7",
+              "ms": 160
             }
           ]
         }
@@ -546,6 +6654,49 @@
             {
               "name": "egg_shadow/default/0",
               "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_aura",
+      "group": "efectos",
+      "size": [
+        36,
+        42
+      ],
+      "animations": [
+        {
+          "name": "pulse",
+          "key": "egg_aura/pulse",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "egg_aura/pulse/0",
+              "ms": 167
+            },
+            {
+              "name": "egg_aura/pulse/1",
+              "ms": 167
+            },
+            {
+              "name": "egg_aura/pulse/2",
+              "ms": 167
+            },
+            {
+              "name": "egg_aura/pulse/3",
+              "ms": 167
+            },
+            {
+              "name": "egg_aura/pulse/4",
+              "ms": 167
+            },
+            {
+              "name": "egg_aura/pulse/5",
+              "ms": 167
             }
           ]
         }
@@ -754,6 +6905,98 @@
             {
               "name": "ui_bar_fill/default/3",
               "ms": 125
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "ui_ribbon",
+      "group": "interfaz",
+      "size": [
+        24,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "ui_ribbon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "ui_ribbon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "stamp_golden",
+      "group": "interfaz",
+      "size": [
+        11,
+        11
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "stamp_golden/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "stamp_golden/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "stamp_golden/silhouette"
+    },
+    {
+      "id": "stamp_holo",
+      "group": "interfaz",
+      "size": [
+        11,
+        11
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "stamp_holo/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "stamp_holo/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "stamp_holo/silhouette"
+    },
+    {
+      "id": "ui_arrow",
+      "group": "interfaz",
+      "size": [
+        9,
+        6
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "ui_arrow/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "ui_arrow/default/0",
+              "ms": 1000
             }
           ]
         }
@@ -1130,6 +7373,14 @@
     {
       "id": "bg_casino_top",
       "image": "bg_casino_top.png",
+      "size": [
+        640,
+        360
+      ]
+    },
+    {
+      "id": "bg_galaxy",
+      "image": "bg_galaxy.png",
       "size": [
         640,
         360

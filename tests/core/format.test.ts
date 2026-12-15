@@ -78,5 +78,10 @@ describe('formatMoney y formatPercent', () => {
     expect(formatPercent(0.0009, 'en')).toBe('0.09%');
     expect(formatPercent(0.0001, 'es')).toBe('0,01%');
     expect(formatPercent(0, 'es')).toBe('0%');
+    // Redondea al más cercano (no trunca): así la tabla del Catdex no achica las probabilidades.
+    expect(formatPercent(1 / 64, 'es')).toBe('1,6%');
+    expect(formatPercent(1 / 1024, 'en')).toBe('0.098%');
+    expect(formatPercent(0.0625, 'es')).toBe('6,3%');
+    expect(formatPercent(0.15, 'es')).toBe('15%');
   });
 });

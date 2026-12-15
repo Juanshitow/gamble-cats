@@ -5,116 +5,59 @@
  */
 import { Geom, type Scene } from 'phaser';
 import { ATLAS, frameName } from '../../art/assetKeys';
-import { SCREEN } from '../../art/backgrounds/casinoLayout';
 import { paletteInt } from '../../art/palette';
 import { sfx } from '../audio';
 import { LANGS, type Lang } from '../core/state';
-import { registerSnapPoint, removeSnapPoints } from '../debug/snapHooks';
+import { registerSnapPoint } from '../debug/snapHooks';
 import { getLang, t } from '../i18n';
 import type { Session } from '../session';
 import { makeButton } from './button';
-import { panel, pixelText } from './pixel';
+import { Drawer } from './drawer';
+import { pixelText } from './pixel';
 
-const BUTTON = { size: 22, y: 4 } as const;
+const BUTTON_Y = 4;
 const DRAWER = { w: 172, h: 98, y: 30 } as const;
 const VOLUME_STEPS = 10;
 const SEGMENT = { w: 4, h: 7, gap: 1 } as const;
 
-/** El cajón queda abierto aunque la escena se reconstruya (p. ej. al cambiar de idioma). */
-let openState = false;
-
 export class SettingsDrawer {
-  private box: Phaser.GameObjects.Container;
+  private readonly drawer: Drawer;
+  private readonly box: Phaser.GameObjects.Container;
   private segments: Phaser.GameObjects.Rectangle[] = [];
   private toggle!: Phaser.GameObjects.Sprite;
-  private gear!: Phaser.GameObjects.Image;
 
   constructor(
     private readonly scene: Scene,
     private readonly session: Session,
     depth: number,
   ) {
-    removeSnapPoints('settings');
-    this.createButton(depth);
-    this.box = scene.add.container(this.closedX(), DRAWER.y).setDepth(depth);
+    this.drawer = new Drawer(scene, {
+      id: 'settings',
+      side: 'right',
+      icon: 'icon_settings',
+      buttonY: BUTTON_Y,
+      box: DRAWER,
+      depth,
+      onToggle: (open) => {
+        this.spinGear();
+        if (open) this.registerPoints();
+      },
+    });
+    this.box = this.drawer.box;
     this.build();
-    this.box.setVisible(openState);
-    if (openState) this.box.setX(this.openX());
-    this.registerPoints();
-  }
-
-  private openX(): number {
-    return SCREEN.width - 4 - DRAWER.w;
-  }
-
-  private closedX(): number {
-    return SCREEN.width + 4;
-  }
-
-  private createButton(depth: number): void {
-    const x = SCREEN.width - 4 - BUTTON.size;
-    const { y, size } = BUTTON;
-    const button = this.scene.add.container(x, y).setDepth(depth);
-    this.gear = this.scene.add.image(
-      size / 2,
-      size / 2,
-      ATLAS.key,
-      frameName('icon_settings', 'default', 0),
-    );
-    button.add([panel(this.scene, 0, 0, size, size), this.gear]);
-    button.setSize(size, size);
-    // El contenedor tiene su origen arriba a la izquierda: el área de click va de (0,0) a (size,size).
-    button.setInteractive({
-      hitArea: new Geom.Rectangle(size / 2, size / 2, size, size),
-      hitAreaCallback: Geom.Rectangle.Contains,
-      useHandCursor: true,
-    });
-    makeButton(button, () => this.toggleOpen());
-    registerSnapPoint('settings', x + size / 2, y + size / 2);
-  }
-
-  toggleOpen(): void {
-    if (openState) this.close();
-    else this.open();
-  }
-
-  open(): void {
-    openState = true;
-    this.spinGear();
-    this.scene.tweens.killTweensOf(this.box);
-    this.box.setVisible(true);
-    this.scene.tweens.add({
-      targets: this.box,
-      x: this.openX(),
-      duration: 220,
-      ease: 'Back.easeOut',
-    });
-    this.registerPoints();
-  }
-
-  close(): void {
-    openState = false;
-    this.spinGear();
-    this.scene.tweens.killTweensOf(this.box);
-    this.scene.tweens.add({
-      targets: this.box,
-      x: this.closedX(),
-      duration: 160,
-      ease: 'Cubic.easeIn',
-      onComplete: () => this.box.setVisible(false),
-    });
-    this.registerPoints();
+    if (this.drawer.isOpen) this.registerPoints();
   }
 
   private spinGear(): void {
-    this.scene.tweens.killTweensOf(this.gear);
-    this.gear.setAngle(0);
+    const gear = this.drawer.icon;
+    this.scene.tweens.killTweensOf(gear);
+    gear.setAngle(0);
     this.scene.tweens.add({
-      targets: this.gear,
+      targets: gear,
       angle: 90,
       duration: 220,
       ease: 'Back.easeOut',
-      onComplete: () => this.gear.setAngle(0),
+      onComplete: () => gear.setAngle(0),
     });
   }
 
@@ -122,13 +65,9 @@ export class SettingsDrawer {
 
   private build(): void {
     const s = this.scene;
-    const { w, h } = DRAWER;
-    this.box.add(panel(s, 0, 0, w, h));
+    const { w } = DRAWER;
     this.box.add(pixelText(s, 8, 6, t('settings.title'), 'gold_3'));
-
-    const close = s.add.image(w - 12, 12, ATLAS.key, frameName('icon_close', 'default', 0));
-    this.box.add(close);
-    makeButton(close, () => this.close());
+    this.drawer.addCloseButton();
 
     // Idioma: el actual en dorado, el otro gris (se ilumina al pasar el mouse).
     this.box.add(pixelText(s, 8, 24, t('settings.lang'), 'cream'));
@@ -225,15 +164,16 @@ export class SettingsDrawer {
 
   /** Puntos para `npm run snap` (en coordenadas de pantalla, con el cajón abierto). */
   private registerPoints(): void {
-    removeSnapPoints('settings_');
-    if (!openState) return;
-    const x = this.openX();
-    const { y, w } = DRAWER;
-    registerSnapPoint('settings_lang_es', x + w - 42, y + 30);
-    registerSnapPoint('settings_lang_en', x + w - 20, y + 30);
-    registerSnapPoint('settings_volume_down', x + w - 20 - VOLUME_STEPS * 5 - 3 - 10, y + 47);
-    registerSnapPoint('settings_volume_up', x + w - 13, y + 47);
-    registerSnapPoint('settings_reduce', x + w - 17, y + 68);
-    registerSnapPoint('settings_close', x + w - 12, y + 12);
+    const { w } = DRAWER;
+    const point = (name: string, x: number, y: number): void => {
+      const p = this.drawer.screen(x, y);
+      registerSnapPoint(`settings_${name}`, p.x, p.y);
+    };
+    point('lang_es', w - 42, 30);
+    point('lang_en', w - 20, 30);
+    point('volume_down', w - 20 - VOLUME_STEPS * 5 - 3 - 10, 47);
+    point('volume_up', w - 13, 47);
+    point('reduce', w - 17, 68);
+    this.drawer.registerClosePoint();
   }
 }

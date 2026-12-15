@@ -213,4 +213,124 @@ export const uiBarFill = defineSprite({
   },
 });
 
-export const UI_SPRITES = [uiPanel, iconShop, iconCatdex, iconClose, uiDim, uiBar, uiBarFill];
+// ---- Cinta de terciopelo ("¡NUEVO!") ---------------------------------------------------------
+// 3-slice: las puntas en V (8 px a cada lado) no se deforman; el centro se estira a lo ancho del
+// texto. Terciopelo con luz arriba, sombra abajo y dos hilos dorados (continuos: se estiran bien).
+export const RIBBON = { w: 24, h: 16, end: 8 } as const;
+
+const ribbonRows: Rows = (() => {
+  const { w, h } = RIBBON;
+  const rows: string[] = [];
+  for (let y = 0; y < h; y++) {
+    let row = '';
+    for (let x = 0; x < w; x++) {
+      const inside = y >= 1 && y <= h - 2 && x >= 1 && x <= w - 2;
+      // Muesca en V en cada punta.
+      const notch = Math.max(0, 3.5 - Math.abs(y - (h - 1) / 2) * 0.9);
+      const cut = x - 1 < notch || w - 2 - x < notch;
+      if (!inside || cut) row += '.';
+      else if (y <= 2) row += 't';
+      else if (y >= h - 3) row += 'R';
+      else if ((y === 4 || y === h - 5) && x > 4 && x < w - 5) row += 'y';
+      else row += 'r';
+    }
+    rows.push(row);
+  }
+  return outline(rows);
+})();
+
+export const uiRibbon = defineSprite({
+  id: 'ui_ribbon',
+  group: 'interfaz',
+  size: [RIBBON.w, RIBBON.h],
+  allowOrphans: true,
+  animations: { default: { fps: 1, loop: false, frames: [ribbonRows] } },
+});
+
+// ---- Sellos del Catdex: "visto en dorado" y "visto en holo" -----------------------------------
+// Medallitas de 11×11 con una estrella. Tienen silueta: la de una variante todavía no vista se
+// muestra apagada (gris) en el Catdex.
+const STAMP = 11;
+const stampStar = art`
+  ..w..
+  .lwl.
+  wllll
+  .lll.
+  .l.l.
+`;
+
+const stampGolden: Rows = (() => {
+  let c = ellipse(STAMP, STAMP, 5, 5, 4.6, 4.6, 'y');
+  c = shade(c, { side: 'right', depth: 1, from: 'y', to: 'Y' });
+  c = shade(c, { side: 'bottom', depth: 1, from: 'y', to: 'Y' });
+  c = shade(c, { side: 'top', depth: 1, from: 'y', to: 'l' });
+  c = overlay(c, recolor(stampStar, { l: 'U', w: 'U' }), 3, 3);
+  return outline(c);
+})();
+
+/** Holo: bandas diagonales de arcoíris (como la variante) y la estrella blanca. */
+const stampHolo: Rows = (() => {
+  const bands = ['t', 'x', 'y', 'v', 'n', 'e', 'm'];
+  const disc = ellipse(STAMP, STAMP, 5, 5, 4.6, 4.6, '#');
+  let c: Rows = disc.map((row, y) =>
+    [...row]
+      .map((ch, x) => (ch === '#' ? (bands[Math.floor((x + y) / 2) % 7] ?? 'w') : '.'))
+      .join(''),
+  );
+  c = overlay(c, recolor(stampStar, { l: 'w' }), 3, 3);
+  return outline(c);
+})();
+
+export const stampGoldenSprite = defineSprite({
+  id: 'stamp_golden',
+  group: 'interfaz',
+  size: [STAMP, STAMP],
+  silhouette: true,
+  animations: { default: { fps: 1, loop: false, frames: [stampGolden] } },
+});
+
+export const stampHoloSprite = defineSprite({
+  id: 'stamp_holo',
+  group: 'interfaz',
+  size: [STAMP, STAMP],
+  silhouette: true,
+  legend: { v: 'rare_uncommon', n: 'rare_special', e: 'rare_epic', m: 'rare_mythic' },
+  animations: { default: { fps: 1, loop: false, frames: [stampHolo] } },
+});
+
+/** Flechita dorada para desplazar listas (apunta arriba; abajo = dada vuelta). */
+export const uiArrow = defineSprite({
+  id: 'ui_arrow',
+  group: 'interfaz',
+  size: [9, 6],
+  animations: {
+    default: {
+      fps: 1,
+      loop: false,
+      frames: [
+        outline(art`
+          .........
+          ....l....
+          ...yyy...
+          ..yyyyY..
+          .........
+          .........
+        `),
+      ],
+    },
+  },
+});
+
+export const UI_SPRITES = [
+  uiPanel,
+  iconShop,
+  iconCatdex,
+  iconClose,
+  uiDim,
+  uiBar,
+  uiBarFill,
+  uiRibbon,
+  stampGoldenSprite,
+  stampHoloSprite,
+  uiArrow,
+];

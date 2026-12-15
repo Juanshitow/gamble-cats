@@ -25,6 +25,8 @@ export const FONT_SMALL = {
 export const BACKGROUNDS = {
   casino: { key: 'bg_casino', image: 'bg_casino.png' },
   casinoTop: { key: 'bg_casino_top', image: 'bg_casino_top.png' },
+  /** La galaxia de la revelación Cósmica (el juego le hace versiones tramadas al cargar). */
+  galaxy: { key: 'bg_galaxy', image: 'bg_galaxy.png' },
 } as const;
 
 /**
@@ -40,7 +42,15 @@ export const SFX_IDS = [
   'egg_crack_2',
   'egg_crack_3',
   'reveal_common',
+  'reveal_uncommon',
+  'reveal_special',
+  'reveal_epic',
+  'reveal_legendary',
+  'reveal_mythic',
+  'reveal_cosmic',
   'reveal_new',
+  'heartbeat',
+  'variant_shine',
   'coin',
   'coins_many',
   'level_up',
@@ -56,6 +66,9 @@ export function sfxFile(id: SfxId): string {
 
 /** Tamaño de las esquinas del panel 9-slice `ui_panel` (ARTE_Y_SONIDO.md §2). */
 export const PANEL_CORNER = 6;
+
+/** Margen del aura `egg_aura` alrededor del huevo: el aura mide (24 + 2m) × (30 + 2m). */
+export const EGG_AURA_MARGIN = 6;
 
 /** Nombre de un frame dentro del atlas. */
 export function frameName(spriteId: string, anim: string, index: number): string {

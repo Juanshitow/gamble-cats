@@ -43,6 +43,14 @@ function fixedDown(n: number, decimals: number, lang: Lang, trimZeros: boolean):
   return s.replace('.', decimalSep(lang));
 }
 
+/** Como `fixedDown`, pero redondeando al más cercano (para probabilidades: ni inflar ni achicar). */
+function fixedNearest(n: number, decimals: number, lang: Lang): string {
+  const f = 10 ** decimals;
+  let s = (Math.round(n * f + EPSILON) / f).toFixed(decimals);
+  if (s.includes('.')) s = s.replace(/\.?0+$/, '');
+  return s.replace('.', decimalSep(lang));
+}
+
 /** Cuántos decimales para mostrar 3 cifras significativas de un número en [1, 1000). */
 function decimalsFor3Digits(m: number): number {
   if (m < 10) return 2;
@@ -88,8 +96,9 @@ export function formatMoney(value: DecimalSource, opts: FormatOptions): string {
 export function formatPercent(fraction: number, lang: Lang): string {
   const p = fraction * 100;
   if (p === 0) return '0%';
-  if (p >= 10) return `${fixedDown(p, 0, lang, true)}%`;
-  // Las probabilidades chicas necesitan más decimales para no mostrarse como 0%.
+  if (p >= 10) return `${fixedNearest(p, 0, lang)}%`;
+  // Dos cifras significativas, redondeadas: las probabilidades chicas necesitan más decimales para
+  // no mostrarse como 0% (1/64 = 1,5625% → "1,6%"; 1/1024 → "0,098%").
   const decimals = Math.min(6, Math.max(1, -Math.floor(Math.log10(p)) + 1));
-  return `${fixedDown(p, decimals, lang, true)}%`;
+  return `${fixedNearest(p, decimals, lang)}%`;
 }

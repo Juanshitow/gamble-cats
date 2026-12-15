@@ -33,6 +33,10 @@ export const PALETTE = {
   rare_legendary: '#f2c14e',
   rare_mythic: '#ff4fa3',
   neon_orange: '#ff9a3c',
+  // Pastel (melena del Gaticornio; el rosa y el amarillo pastel ya están: pink y gold_4).
+  pastel_blue: '#9fd8ff',
+  pastel_lilac: '#c4a6ff',
+  pastel_mint: '#a6f0c4',
 } as const;
 
 export type PaletteName = keyof typeof PALETTE;

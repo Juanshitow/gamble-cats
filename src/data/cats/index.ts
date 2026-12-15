@@ -9,6 +9,7 @@ import michiPan from './michi_pan';
 import bolita from './bolita';
 import siestas from './siestas';
 import calcetines from './calcetines';
+import basurin from './basurin';
 import fichita from './fichita';
 import dadito from './dadito';
 import bigotes from './bigotes';
@@ -17,6 +18,7 @@ import crupier from './crupier';
 import trebol from './trebol';
 import maneki from './maneki';
 import herradura from './herradura';
+import gatasma from './gatasma';
 import asDeGatos from './as_de_gatos';
 import tragamonedas from './tragamonedas';
 import magnate from './magnate';
@@ -24,11 +26,14 @@ import djMiau from './dj_miau';
 import reyPoker from './rey_poker';
 import ruleta from './ruleta';
 import jackpot from './jackpot';
+import gatoNoel from './gato_noel';
 import schrodinger from './schrodinger';
 import fenix from './fenix';
 import luna from './luna';
+import gaticornio from './gaticornio';
 import infinito from './infinito';
 import bigBang from './big_bang';
+import ramis from './ramis';
 
 export type { CatDef } from './defineCat';
 
@@ -37,6 +42,7 @@ export const CATS: readonly CatDef[] = [
   bolita,
   siestas,
   calcetines,
+  basurin,
   fichita,
   dadito,
   bigotes,
@@ -45,6 +51,7 @@ export const CATS: readonly CatDef[] = [
   trebol,
   maneki,
   herradura,
+  gatasma,
   asDeGatos,
   tragamonedas,
   magnate,
@@ -52,11 +59,14 @@ export const CATS: readonly CatDef[] = [
   reyPoker,
   ruleta,
   jackpot,
+  gatoNoel,
   schrodinger,
   fenix,
   luna,
+  gaticornio,
   infinito,
   bigBang,
+  ramis,
 ];
 
 const BY_ID = new Map(CATS.map((c) => [c.id, c]));

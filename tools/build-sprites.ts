@@ -4,7 +4,8 @@
  * 1. Valida todos los sprites del DSL (tamaños, caracteres, colores de la paleta) y los PNG de
  *    `art/png/` (solo colores de la paleta, sin semitransparencias). Si hay errores, no escribe nada.
  * 2. Genera en `public/assets/generated/`:
- *    - atlas.png + atlas.json  (todos los sprites + siluetas del Catdex)
+ *    - atlas.png + atlas.json  (todos los sprites + siluetas del Catdex + variantes dorada y
+ *                               holográfica de cada gato, generadas desde su `idle`)
  *    - anims.json              (animaciones listas para Phaser)
  *    - bg_*.png                (fondos)
  *    - fonts/*.png + *.xml     (fuentes bitmap)
@@ -17,17 +18,20 @@ import path from 'node:path';
 import { ANIMS, ATLAS, FONT_SMALL, MANIFEST } from '../art/assetKeys.ts';
 import { validateFont } from '../art/fonts/dsl.ts';
 import { ALL_BACKGROUNDS, ALL_FONTS, ALL_SPRITES } from '../art/index.ts';
+import { CAT_SPRITES } from '../art/sprites/cats/index.ts';
 import { PixelCanvas } from '../art/sprites/canvas.ts';
 import { findOrphans, frameRows, validateSprite } from '../art/sprites/dsl.ts';
 import { buildAtlas, spriteSourceFromDef, type SpriteSource } from './lib/atlas.ts';
 import { buildFont } from './lib/font.ts';
 import { cropImage, paletteErrors, renderCanvas } from './lib/image.ts';
 import { decodePng, encodePng } from './lib/png.ts';
+import { withVariants } from './lib/variants.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'public', 'assets', 'generated');
 const HAND_DRAWN = path.join(ROOT, 'art', 'png');
-const ATLAS_MAX_WIDTH = 512;
+/** Con las variantes de los gatos, 2048 de ancho deja el atlas en ~2048×1100 (cabe en cualquier GPU). */
+const ATLAS_MAX_WIDTH = 2048;
 const ATLAS_PADDING = 2;
 
 interface PngSidecar {
@@ -124,7 +128,11 @@ async function main(): Promise<void> {
   }
 
   // --- Generación ---------------------------------------------------------------------------
-  const atlas = buildAtlas([...ALL_SPRITES.map(spriteSourceFromDef), ...handDrawn], {
+  const catIds = new Set(CAT_SPRITES.map((def) => def.id));
+  const sources = ALL_SPRITES.map(spriteSourceFromDef).map((s) =>
+    catIds.has(s.id) ? withVariants(s) : s,
+  );
+  const atlas = buildAtlas([...sources, ...handDrawn], {
     textureKey: ATLAS.key,
     imageFile: ATLAS.image,
     maxWidth: ATLAS_MAX_WIDTH,

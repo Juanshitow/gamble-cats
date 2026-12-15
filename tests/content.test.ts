@@ -3,6 +3,7 @@ import gcSmall from '../art/fonts/gc_small';
 import { ALL_SPRITES } from '../art/index';
 import { CATS, catsOfRarity } from '../src/data/cats';
 import { RARITIES, RARITY_IDS } from '../src/data/rarities';
+import { VARIANTS } from '../src/data/variants';
 import { allKeys, allTexts, t, tKey } from '../src/i18n';
 
 // Contenido data-driven (regla de arquitectura #2): todo lo que está en src/data/ tiene que tener
@@ -36,9 +37,9 @@ describe('i18n', () => {
 });
 
 describe('gatos', () => {
-  it('los 24 gatos del GDD §4, con ids únicos', () => {
-    expect(CATS).toHaveLength(24);
-    expect(new Set(CATS.map((c) => c.id)).size).toBe(24);
+  it('los 29 gatos del GDD §4 (24 iniciales + 5 del dueño), con ids únicos', () => {
+    expect(CATS).toHaveLength(29);
+    expect(new Set(CATS.map((c) => c.id)).size).toBe(29);
   });
 
   it('cada rareza tiene al menos un gato', () => {
@@ -56,9 +57,10 @@ describe('gatos', () => {
     }
   });
 
-  it('los gatos dibujados tienen su sprite (idle) y su ícono en el atlas', () => {
+  it('todos los gatos tienen su sprite (idle) y su ícono en el atlas', () => {
     const sprites = new Map(ALL_SPRITES.map((s) => [s.id, s]));
     for (const cat of CATS) {
+      expect(cat.sprite, `${cat.id} sin dibujo`).not.toBeNull();
       if (!cat.sprite) continue;
       expect(sprites.get(cat.sprite)?.animations.idle, cat.sprite).toBeDefined();
       expect(sprites.has(`${cat.sprite}_icon`), `${cat.sprite}_icon`).toBe(true);
@@ -78,5 +80,15 @@ describe('rarezas', () => {
 
   it('los toques siguen el GDD §2.2 (1, 1, 1, 2, 2, 3, 3)', () => {
     expect(RARITIES.map((r) => r.taps)).toEqual([1, 1, 1, 2, 2, 3, 3]);
+  });
+});
+
+describe('variantes', () => {
+  it('cada variante tiene su sello del Catdex (con silueta) y sus textos', () => {
+    const sprites = new Map(ALL_SPRITES.map((s) => [s.id, s]));
+    for (const v of VARIANTS) {
+      expect(sprites.get(`stamp_${v.id}`)?.silhouette, `stamp_${v.id}`).toBe(true);
+      expect(tKey(`variant.${v.id}`)).not.toBe(`variant.${v.id}`);
+    }
   });
 });

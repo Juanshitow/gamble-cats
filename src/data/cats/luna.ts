@@ -1,4 +1,4 @@
 import { defineCat } from './defineCat';
 
 /** Michi Lunar: gato-luna creciente flotando. */
-export default defineCat({ id: 'luna', rarity: 'mythic' });
+export default defineCat({ id: 'luna', rarity: 'mythic', sprite: 'cat_luna' });

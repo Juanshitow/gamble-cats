@@ -51,6 +51,26 @@
     "allCorrupt": "Your save couldn't be read: starting a new game.",
     "writeFailed": "Couldn't save the game (storage full?)."
   },
+  "catdex": {
+    "title": "Catdex",
+    "progress": "{n}/{total}",
+    "tabCats": "Cats",
+    "tabOdds": "Odds",
+    "owned": "You have: {n}",
+    "unknownName": "???",
+    "undiscovered": "Not discovered yet. Keep opening eggs!",
+    "normal": "Normal",
+    "golden": "Golden",
+    "holo": "Holo",
+    "mult": "×{mult}",
+    "oddsRarity": "Rarity",
+    "oddsChance": "Chance",
+    "oddsCats": "Cats",
+    "oddsEach": "each",
+    "variantsTitle": "Variants (any cat)",
+    "lockedNote": "* Cosmic unlocks with the Telescope (VIP Shop).",
+    "oddsNote": "Real odds, with your current luck."
+  },
   "cats": {
     "michi_pan": {
       "name": "Loaf Cat",
@@ -67,6 +87,10 @@
     "calcetines": {
       "name": "Socks",
       "desc": "Never loses a sock. It's wearing them."
+    },
+    "basurin": {
+      "name": "Trashy",
+      "desc": "Lives in the casino trash can. Found three winning tickets there."
     },
     "fichita": {
       "name": "Chipper",
@@ -100,6 +124,10 @@
       "name": "Horseshoe",
       "desc": "Nobody knows where it got it. Not even the horse."
     },
+    "gatasma": {
+      "name": "Purrgeist",
+      "desc": "Bet all nine lives. Still playing."
+    },
     "as_de_gatos": {
       "name": "Ace of Cats",
       "desc": "Always wins the hand. It has four paws."
@@ -128,6 +156,10 @@
       "name": "Jackpot",
       "desc": "Wherever it steps, a little bell rings."
     },
+    "gato_noel": {
+      "name": "Santa Claws",
+      "desc": "Brings gifts to cats who behaved. This year: none."
+    },
     "schrodinger": {
       "name": "Schrödinger's Cat",
       "desc": "It is and isn't in your collection."
@@ -140,6 +172,10 @@
       "name": "Moon Cat",
       "desc": "Only comes out on jackpot nights."
     },
+    "gaticornio": {
+      "name": "Caticorn",
+      "desc": "Grants one wish a day. Always wishes for tuna."
+    },
     "infinito": {
       "name": "The Infinite Cat",
       "desc": "Contains every cat. Even you."
@@ -147,6 +183,10 @@
     "big_bang": {
       "name": "Big Meow",
       "desc": "That's how it all began. With a meow."
+    },
+    "ramis": {
+      "name": "Ramis",
+      "desc": "Read the book of odds. Already knows the next egg."
     }
   }
 }

@@ -9,11 +9,11 @@
  * - Exportar/importar: el mismo JSON en base64, para copiar y pegar como texto.
  */
 import Decimal from 'break_eternity.js';
-import { getAbility } from '../data/abilities';
-import { catsOfRarity, getCat } from '../data/cats';
-import { getRarity, isRarityId } from '../data/rarities';
-import { getUpgrade } from '../data/upgrades';
-import { isVariantId } from '../data/variants';
+import { getAbility } from '../data/abilities.ts';
+import { catsOfRarity, getCat } from '../data/cats/index.ts';
+import { getRarity, isRarityId } from '../data/rarities.ts';
+import { getUpgrade } from '../data/upgrades.ts';
+import { isVariantId } from '../data/variants.ts';
 import {
   DEFAULT_VOLUME,
   LANGS,
@@ -25,7 +25,7 @@ import {
   type Lang,
   type Notation,
   type Volume,
-} from './state';
+} from './state.ts';
 
 export const SAVE_VERSION = 3;
 export const SAVE_GAME_ID = 'gamble-cats';

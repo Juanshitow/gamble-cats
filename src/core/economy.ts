@@ -3,8 +3,8 @@
  * constantes con nombre (o en src/data/). Funciones puras: mismo input, mismo resultado.
  */
 import Decimal, { type DecimalSource } from 'break_eternity.js';
-import { getRarity, type RarityId } from '../data/rarities';
-import { variantMoneyMult, type VariantId } from '../data/variants';
+import { getRarity, type RarityId } from '../data/rarities.ts';
+import { variantMoneyMult, type VariantId } from '../data/variants.ts';
 
 // ---- Clicks y barra (GDD §2.1) ---------------------------------------------------------------
 export const BASE_CLICK_POWER = 1;

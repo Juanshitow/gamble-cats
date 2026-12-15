@@ -3,9 +3,9 @@
  * presentación (las escenas de Phaser) escucha y anima. La lógica nunca espera a las animaciones.
  */
 import type Decimal from 'break_eternity.js';
-import type { RarityId } from '../data/rarities';
-import type { VariantId } from '../data/variants';
-import type { Buff, Egg } from './state';
+import type { RarityId } from '../data/rarities.ts';
+import type { VariantId } from '../data/variants.ts';
+import type { Buff, Egg } from './state.ts';
 
 export interface GameEvents {
   /**

@@ -5,7 +5,7 @@
  * Añadir una habilidad = un objeto aquí + textos `ability.<id>.name` en i18n + ícono
  * `ability_<id>` en art/sprites/upgrades.ts. Un efecto de tipo nuevo necesita código en el core.
  */
-import type { RarityId } from './rarities';
+import type { RarityId } from './rarities.ts';
 
 /** Lo que un buff multiplica mientras dura. */
 export type BuffStat = 'money' | 'clickPower';

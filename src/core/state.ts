@@ -3,9 +3,9 @@
  * dinero) que solo modifican las acciones de core/game.ts.
  */
 import Decimal from 'break_eternity.js';
-import type { BuffStat } from '../data/abilities';
-import type { RarityId } from '../data/rarities';
-import type { VariantId } from '../data/variants';
+import type { BuffStat } from '../data/abilities.ts';
+import type { RarityId } from '../data/rarities.ts';
+import type { VariantId } from '../data/variants.ts';
 
 export type Lang = 'es' | 'en';
 export const LANGS: readonly Lang[] = ['es', 'en'];

@@ -1,0 +1,416 @@
+/**
+ * Simulador de balance (docs/GDD.md §11): un "jugador robot" que juega con el GameCore real (la
+ * misma lógica que el juego, sin copiarla) y anota cuándo llega a cada momento del ritmo objetivo.
+ *
+ * Cómo juega:
+ * - Hace `cps` clicks por segundo. Cada click es a Mamá o un toque a un huevo (abre los huevos en
+ *   cuanto caen, uno por uno).
+ * - Al abrir un huevo espera su revelación (data/reveal.ts) y tarda un poco en cerrar la tarjeta
+ *   (más si el gato es nuevo: se queda mirándolo).
+ * - Compra lo que "se paga más rápido": para cada mejora y habilidad estima cuánto sube el ingreso
+ *   por segundo y elige la de menor `costo / aumento + tiempo para juntar el dinero`. Si la mejor
+ *   todavía no le alcanza, ahorra para ella.
+ * - Usa cada habilidad en cuanto está lista.
+ */
+import Decimal from 'break_eternity.js';
+import { ABILITIES, getAbility } from '../../src/data/abilities.ts';
+import { RARITIES, RARITY_IDS, getRarity, type RarityId } from '../../src/data/rarities.ts';
+import { CARD_POP_MS, revealTier } from '../../src/data/reveal.ts';
+import { UPGRADES } from '../../src/data/upgrades.ts';
+import { VARIANTS } from '../../src/data/variants.ts';
+import {
+  AUTO_CLICK_CRIT_FACTOR,
+  CRIT_MULT,
+  MAX_TICK_MS,
+  albumMult,
+  clicksRequired,
+  comboMult,
+  momMoneyMult,
+} from '../../src/core/economy.ts';
+import { createGame, type GameCore } from '../../src/core/game.ts';
+import { rarityChances, variantChance, type RollOptions } from '../../src/core/rarity.ts';
+import { chipsFromInventory } from '../../src/core/rebirth.ts';
+import { createRng } from '../../src/core/rng.ts';
+import { createInitialState } from '../../src/core/state.ts';
+import { upgradeModifiers, type Modifiers } from '../../src/core/upgrades.ts';
+
+export interface SimOptions {
+  seed: number;
+  /** Clicks por segundo del jugador (Mamá o huevos). */
+  cps: number;
+  /** Cuánto juega, en minutos de juego. */
+  minutes: number;
+  /** Tiempo para cerrar la tarjeta después de que aparece (ms). */
+  closeMs: number;
+  /** Tiempo extra mirando la tarjeta de un gato nuevo (ms). */
+  newCatMs: number;
+  /** Tiempo que le lleva cada compra (abrir la Tienda, elegir, clickear) en ms. */
+  buyMs: number;
+}
+
+export const DEFAULT_SIM: Omit<SimOptions, 'seed'> = {
+  cps: 6,
+  minutes: 150,
+  closeMs: 500,
+  newCatMs: 1500,
+  buyMs: 1000,
+};
+
+/** Los momentos del ritmo objetivo (GDD §11), en segundos de juego (null = no llegó). */
+export interface Milestones {
+  firstEgg: number | null;
+  firstUpgrade: number | null;
+  firstEpic: number | null;
+  firstAbility: number | null;
+  rebirthReady: number | null;
+  firstMythic: number | null;
+}
+
+export const MILESTONE_KEYS = [
+  'firstEgg',
+  'firstUpgrade',
+  'firstEpic',
+  'firstAbility',
+  'rebirthReady',
+  'firstMythic',
+] as const satisfies readonly (keyof Milestones)[];
+
+export interface Snapshot {
+  minute: number;
+  momLevel: number;
+  money: Decimal;
+  /** Dinero ganado en el último minuto. */
+  incomePerMin: Decimal;
+  /** Niveles de mejoras comprados en total. */
+  upgradeLevels: number;
+  luck: number;
+  chips: number;
+  eggsOpened: number;
+}
+
+export interface Purchase {
+  /** Segundo de juego. */
+  t: number;
+  id: string;
+  level: number;
+}
+
+export interface SimResult {
+  milestones: Milestones;
+  snapshots: Snapshot[];
+  purchases: Purchase[];
+  /** Dinero ganado por rareza en los primeros 30 min y en total. */
+  moneyByRarity: { early: Record<RarityId, Decimal>; total: Record<RarityId, Decimal> };
+  final: GameCore;
+}
+
+const SNAPSHOT_MINUTES = [5, 10, 20, 30, 45, 60, 90, 120, 150, 180, 240];
+const EARLY_MS = 30 * 60_000;
+
+/** Lo que tarda en verse la revelación de un huevo y cerrarse su tarjeta (ms). */
+function revealWaitMs(rarity: RarityId, isNew: boolean, opts: SimOptions): number {
+  return revealTier(rarity).cardAtMs + CARD_POP_MS + opts.closeMs + (isNew ? opts.newCatMs : 0);
+}
+
+interface IncomeContext {
+  game: GameCore;
+  opts: SimOptions;
+  /** Combo promedio que viene logrando el jugador al clickear a Mamá. */
+  avgCombo: number;
+}
+
+/**
+ * Ingreso estimado por segundo con estos modificadores (y el nivel de Mamá actual): huevos por
+ * segundo × dinero por huevo. Un ciclo = clickear hasta llenar la barra + abrir los huevos.
+ */
+function incomeRate(ctx: IncomeContext, mods: Modifiers, moneyBonus = 1): number {
+  const { game, opts } = ctx;
+  const state = game.state;
+  const clickMs = 1000 / opts.cps;
+  const roll: RollOptions = {
+    ...game.rollOptions(),
+    luckLevel: mods.luck,
+    goldenMult: mods.goldenMult,
+  };
+  const chances = rarityChances(roll);
+
+  let baseEv = 0;
+  let openMs = 0;
+  for (const r of RARITIES) {
+    const p = chances[r.id];
+    baseEv += p * r.baseValue;
+    openMs += p * (r.taps * clickMs + revealWaitMs(r.id, false, opts));
+  }
+  let variantEv = 1;
+  for (const v of VARIANTS) variantEv += (v.moneyMult - 1) * variantChance(v.id, roll);
+
+  const moneyPerEgg =
+    baseEv *
+    variantEv *
+    momMoneyMult(state.momLevel).toNumber() *
+    albumMult(Object.keys(state.catdex).length) *
+    mods.moneyMult.toNumber() *
+    moneyBonus;
+
+  const required = clicksRequired(state.momLevel, mods.barMult);
+  const perClick =
+    mods.clickPower *
+    comboMult(ctx.avgCombo, mods.comboMax) *
+    (1 + (CRIT_MULT - 1) * mods.critChance);
+  const autoPerSec =
+    mods.autoClicks *
+    mods.clickPower *
+    (1 + (CRIT_MULT - 1) * mods.critChance * AUTO_CLICK_CRIT_FACTOR);
+  const manualPerSec = perClick * opts.cps;
+  const openSec = (mods.eggsPerBar * openMs) / 1000;
+  // Mientras abre huevos la Patita sigue sumando; el resto lo pone clickeando.
+  const clickSec = Math.max(0, (required - autoPerSec * openSec) / (manualPerSec + autoPerSec));
+  const cycleSec = clickSec + openSec;
+  return (mods.eggsPerBar * moneyPerEgg) / cycleSec;
+}
+
+/** Dinero esperado de un huevo con rareza mínima (Todo al Rojo) menos el de uno normal. */
+function minRarityBonus(ctx: IncomeContext, rarity: RarityId): number {
+  const roll = ctx.game.rollOptions();
+  const chances = rarityChances(roll);
+  const min = RARITY_IDS.indexOf(rarity);
+  let all = 0;
+  let top = 0;
+  let topP = 0;
+  RARITIES.forEach((r, i) => {
+    all += chances[r.id] * r.baseValue;
+    if (i >= min) {
+      top += chances[r.id] * r.baseValue;
+      topP += chances[r.id];
+    }
+  });
+  const state = ctx.game.state;
+  const mult =
+    momMoneyMult(state.momLevel).toNumber() *
+    albumMult(Object.keys(state.catdex).length) *
+    ctx.game.modifiers().moneyMult.toNumber();
+  return topP > 0 ? (top / topP - all) * mult : 0;
+}
+
+interface Option {
+  kind: 'upgrade' | 'ability';
+  id: string;
+  cost: Decimal;
+  /** Aumento del ingreso por segundo. */
+  gain: number;
+}
+
+function buyOptions(ctx: IncomeContext): Option[] {
+  const { game } = ctx;
+  const levels = game.state.upgrades;
+  const now = incomeRate(ctx, upgradeModifiers(levels));
+  const options: Option[] = [];
+  for (const def of UPGRADES) {
+    const quote = game.quoteUpgrade(def.id, 1);
+    if (quote.maxed) continue;
+    const next = upgradeModifiers({ ...levels, [def.id]: (levels[def.id] ?? 0) + 1 });
+    options.push({
+      kind: 'upgrade',
+      id: def.id,
+      cost: quote.cost,
+      gain: incomeRate(ctx, next) - now,
+    });
+  }
+  for (const def of ABILITIES) {
+    if (game.ownsAbility(def.id)) continue;
+    const cooldownSec = def.cooldownMs / 1000;
+    const effect = def.effect;
+    let gain = 0;
+    if (effect.kind === 'buff' && effect.stat === 'money') {
+      gain = (now * (effect.mult - 1) * effect.durationMs) / def.cooldownMs;
+    } else if (effect.kind === 'eggRain') {
+      // Cada huevo de la lluvia vale lo que un huevo normal.
+      gain = (effect.eggs * eggValue(ctx)) / cooldownSec;
+    } else if (effect.kind === 'minRarityNext') {
+      gain = minRarityBonus(ctx, effect.rarity) / cooldownSec;
+    }
+    options.push({ kind: 'ability', id: def.id, cost: new Decimal(def.price), gain });
+  }
+  return options;
+}
+
+/** Dinero esperado de un huevo cualquiera con lo que hay ahora. */
+function eggValue(ctx: IncomeContext): number {
+  const roll = ctx.game.rollOptions();
+  const chances = rarityChances(roll);
+  let ev = 0;
+  for (const r of RARITIES) ev += chances[r.id] * r.baseValue;
+  let variantEv = 1;
+  for (const v of VARIANTS) variantEv += (v.moneyMult - 1) * variantChance(v.id, roll);
+  const state = ctx.game.state;
+  return (
+    ev *
+    variantEv *
+    momMoneyMult(state.momLevel).toNumber() *
+    albumMult(Object.keys(state.catdex).length) *
+    ctx.game.modifiers().moneyMult.toNumber()
+  );
+}
+
+/** Elige la compra que se paga más rápido. `null` si no hay nada que valga la pena. */
+function bestOption(ctx: IncomeContext): Option | null {
+  const income = Math.max(1e-9, incomeRate(ctx, ctx.game.modifiers()));
+  const money = ctx.game.state.money;
+  let best: Option | null = null;
+  let bestScore = Infinity;
+  for (const o of buyOptions(ctx)) {
+    if (o.gain <= 0) continue;
+    const cost = o.cost.toNumber();
+    const wait = Math.max(0, (cost - money.toNumber()) / income);
+    const score = cost / o.gain + wait;
+    if (score < bestScore) {
+      best = o;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+export function simulate(options: Partial<SimOptions> & { seed: number }): SimResult {
+  const opts: SimOptions = { ...DEFAULT_SIM, ...options };
+  const game = createGame(createInitialState('es'), createRng(opts.seed));
+  const clickMs = 1000 / opts.cps;
+  const endMs = opts.minutes * 60_000;
+  let t = 0;
+
+  const milestones: Milestones = {
+    firstEgg: null,
+    firstUpgrade: null,
+    firstEpic: null,
+    firstAbility: null,
+    rebirthReady: null,
+    firstMythic: null,
+  };
+  const mark = (key: keyof Milestones): void => {
+    if (milestones[key] === null) milestones[key] = t / 1000;
+  };
+  const zero = (): Record<RarityId, Decimal> =>
+    Object.fromEntries(RARITY_IDS.map((id) => [id, new Decimal(0)])) as Record<RarityId, Decimal>;
+  const moneyByRarity = { early: zero(), total: zero() };
+  const purchases: Purchase[] = [];
+  const snapshots: Snapshot[] = [];
+
+  /** El último gato que salió (lo anota el evento; se lee después de tocar el huevo). */
+  const revealed: { last: { rarity: RarityId; isNew: boolean } | null } = { last: null };
+  const comboSamples: number[] = [];
+  const ctx: IncomeContext = { game, opts, avgCombo: 0 };
+
+  game.events.on('egg:dropped', () => mark('firstEgg'));
+  game.events.on('cat:revealed', (e) => {
+    revealed.last = { rarity: e.rarity, isNew: e.isNew };
+    moneyByRarity.total[e.rarity] = moneyByRarity.total[e.rarity].add(e.money);
+    if (t < EARLY_MS) moneyByRarity.early[e.rarity] = moneyByRarity.early[e.rarity].add(e.money);
+    const idx = RARITY_IDS.indexOf(e.rarity);
+    if (idx >= RARITY_IDS.indexOf('epic')) mark('firstEpic');
+    if (idx >= RARITY_IDS.indexOf('mythic')) mark('firstMythic');
+    if (milestones.rebirthReady === null && chipsFromInventory(game.state.cats).canRebirth) {
+      mark('rebirthReady');
+    }
+  });
+  game.events.on('mom:clicked', (e) => {
+    comboSamples.push(e.combo);
+    if (comboSamples.length > 200) comboSamples.shift();
+  });
+
+  /** Deja pasar el tiempo (el core avanza en pasos de hasta MAX_TICK_MS). */
+  const wait = (ms: number): void => {
+    let left = ms;
+    while (left > 0) {
+      const step = Math.min(MAX_TICK_MS, left);
+      game.tick(step);
+      left -= step;
+      t += step;
+      while (
+        snapshots.length < SNAPSHOT_MINUTES.length &&
+        t >= (SNAPSHOT_MINUTES[snapshots.length] as number) * 60_000
+      ) {
+        takeSnapshot(SNAPSHOT_MINUTES[snapshots.length] as number);
+      }
+    }
+  };
+
+  let earnedAtLastSnapshot = new Decimal(0);
+  const takeSnapshot = (minute: number): void => {
+    const earned = game.state.stats.moneyEarned;
+    const prevMinute =
+      snapshots.length > 0 ? (snapshots[snapshots.length - 1] as Snapshot).minute : 0;
+    const perMin = earned.sub(earnedAtLastSnapshot).div(Math.max(1, minute - prevMinute));
+    earnedAtLastSnapshot = earned;
+    snapshots.push({
+      minute,
+      momLevel: game.state.momLevel,
+      money: game.state.money,
+      incomePerMin: perMin,
+      upgradeLevels: Object.values(game.state.upgrades).reduce((a, b) => a + b, 0),
+      luck: game.modifiers().luck,
+      chips: chipsFromInventory(game.state.cats).total,
+      eggsOpened: game.state.stats.eggsOpened,
+    });
+  };
+
+  let nextShopAt = 0;
+  const shop = (): void => {
+    if (t < nextShopAt) return;
+    nextShopAt = t + 1000;
+    ctx.avgCombo =
+      comboSamples.length > 0 ? comboSamples.reduce((a, b) => a + b, 0) / comboSamples.length : 0;
+    for (let guard = 0; guard < 50; guard++) {
+      const best = bestOption(ctx);
+      if (!best || game.state.money.lt(best.cost)) return;
+      const ok = best.kind === 'upgrade' ? game.buyUpgrade(best.id, 1) : game.buyAbility(best.id);
+      if (!ok) return;
+      purchases.push({
+        t: t / 1000,
+        id: best.id,
+        level: best.kind === 'upgrade' ? game.upgradeLevel(best.id) : 1,
+      });
+      mark('firstUpgrade');
+      if (best.id === 'happy_hour') mark('firstAbility');
+      wait(opts.buyMs);
+    }
+  };
+
+  const useAbilities = (): void => {
+    for (const def of ABILITIES) {
+      if (game.abilityReady(def.id) && getAbility(def.id)) {
+        game.useAbility(def.id);
+        wait(clickMs);
+      }
+    }
+  };
+
+  while (t < endMs) {
+    shop();
+    useAbilities();
+    const egg = game.state.eggs[0];
+    if (egg) {
+      revealed.last = null;
+      game.tapEgg(egg.id);
+      wait(clickMs);
+      // El evento lo cambió dentro de tapEgg (TypeScript no lo ve: cree que sigue en null).
+      const reveal = revealed.last as { rarity: RarityId; isNew: boolean } | null;
+      if (reveal) wait(revealWaitMs(reveal.rarity, reveal.isNew, opts));
+    } else {
+      game.clickMom();
+      wait(clickMs);
+    }
+  }
+
+  return { milestones, snapshots, purchases, moneyByRarity, final: game };
+}
+
+/** Aporte esperado al ingreso de cada rareza en un huevo (sin variantes), con estas opciones. */
+export function expectedShareByRarity(roll: RollOptions): Record<RarityId, number> {
+  const chances = rarityChances(roll);
+  const ev = RARITY_IDS.map((id) => chances[id] * getRarity(id).baseValue);
+  const total = ev.reduce((a, b) => a + b, 0);
+  return Object.fromEntries(RARITY_IDS.map((id, i) => [id, (ev[i] as number) / total])) as Record<
+    RarityId,
+    number
+  >;
+}

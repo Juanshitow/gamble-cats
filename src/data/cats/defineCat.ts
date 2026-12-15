@@ -1,4 +1,4 @@
-import type { RarityId } from '../rarities';
+import type { RarityId } from '../rarities.ts';
 
 /** Un gato del juego (docs/GDD.md §4). Añadir un gato = un archivo como este + textos + sprite. */
 export interface CatDef {

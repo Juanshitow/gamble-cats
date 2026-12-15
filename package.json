@@ -19,7 +19,8 @@
     "test:watch": "vitest",
     "snap": "node tools/snap.ts",
     "art": "node tools/build-sprites.ts",
-    "sfx": "node tools/build-sfx.ts"
+    "sfx": "node tools/build-sfx.ts",
+    "sim": "node tools/sim.ts"
   },
   "dependencies": {
     "break_eternity.js": "2.2.2",

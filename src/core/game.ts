@@ -4,9 +4,9 @@
  * que la presentación anime (docs/GDD.md §2 y §5).
  */
 import Decimal from 'break_eternity.js';
-import { getAbility } from '../data/abilities';
-import { getRarity, rarityIndex, type RarityId } from '../data/rarities';
-import { getUpgrade } from '../data/upgrades';
+import { getAbility } from '../data/abilities.ts';
+import { getRarity, rarityIndex, type RarityId } from '../data/rarities.ts';
+import { getUpgrade } from '../data/upgrades.ts';
 import {
   AUTO_CLICK_CRIT_FACTOR,
   BASE_BASKET_CAPACITY,
@@ -16,11 +16,11 @@ import {
   clicksRequired,
   comboMult,
   momXpToNext,
-} from './economy';
-import { EventBus, type GameEvents } from './events';
-import { rollEgg, type RollOptions } from './rarity';
-import type { Rng } from './rng';
-import type { Buff, Egg, GameState } from './state';
+} from './economy.ts';
+import { EventBus, type GameEvents } from './events.ts';
+import { rollEgg, type RollOptions } from './rarity.ts';
+import type { Rng } from './rng.ts';
+import type { Buff, Egg, GameState } from './state.ts';
 import {
   accrueAutoClicks,
   advanceBuffs,
@@ -28,14 +28,14 @@ import {
   clampTick,
   comboAfterClick,
   comboExpired,
-} from './tick';
+} from './tick.ts';
 import {
   quoteUpgrade,
   upgradeModifiers,
   type BuyMode,
   type Modifiers,
   type UpgradeQuote,
-} from './upgrades';
+} from './upgrades.ts';
 
 export interface ComboInfo {
   /** Clicks rápidos seguidos. Sube aunque el máximo sea 0 (el tono del pop lo sigue). */

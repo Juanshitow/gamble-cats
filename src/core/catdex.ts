@@ -3,11 +3,11 @@
  * cuántas copias hay en el inventario, qué variantes se vieron y la tabla de probabilidades actual.
  * Lógica pura: la escena solo dibuja lo que esto devuelve.
  */
-import { CATS, catsOfRarity, type CatDef } from '../data/cats';
-import { RARITIES, type RarityId } from '../data/rarities';
-import { VARIANTS, type VariantId } from '../data/variants';
-import { rarityChances, variantChance, type RollOptions } from './rarity';
-import type { GameState } from './state';
+import { CATS, catsOfRarity, type CatDef } from '../data/cats/index.ts';
+import { RARITIES, type RarityId } from '../data/rarities.ts';
+import { VARIANTS, type VariantId } from '../data/variants.ts';
+import { rarityChances, variantChance, type RollOptions } from './rarity.ts';
+import type { GameState } from './state.ts';
 
 /** Variantes que dejan sello en el Catdex (todas menos la normal). */
 export type StampVariant = Exclude<VariantId, 'normal'>;

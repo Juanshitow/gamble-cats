@@ -5,8 +5,8 @@
  * "Tick": el juego avanza en pasitos. En cada frame la escena le dice al core cuánto tiempo pasó
  * (`dt`, en milisegundos) y el core actualiza todo lo que depende del tiempo.
  */
-import { COMBO_TIMEOUT_MS, COMBO_WINDOW_MS, MAX_TICK_MS } from './economy';
-import type { AbilityState, Buff } from './state';
+import { COMBO_TIMEOUT_MS, COMBO_WINDOW_MS, MAX_TICK_MS } from './economy.ts';
+import type { AbilityState, Buff } from './state.ts';
 
 /**
  * Recorta el paso: nunca negativo y nunca más de MAX_TICK_MS. Volver a una pestaña que estuvo

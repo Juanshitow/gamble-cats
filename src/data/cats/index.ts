@@ -2,40 +2,40 @@
  * Índice de todos los gatos. Un gato nuevo = su archivo en esta carpeta + añadirlo a la lista
  * (en el orden del Catdex: por rareza y luego como aparecen en docs/GDD.md §4).
  */
-import type { RarityId } from '../rarities';
-import type { CatDef } from './defineCat';
+import type { RarityId } from '../rarities.ts';
+import type { CatDef } from './defineCat.ts';
 
-import michiPan from './michi_pan';
-import bolita from './bolita';
-import siestas from './siestas';
-import calcetines from './calcetines';
-import basurin from './basurin';
-import fichita from './fichita';
-import dadito from './dadito';
-import bigotes from './bigotes';
-import ovillo from './ovillo';
-import crupier from './crupier';
-import trebol from './trebol';
-import maneki from './maneki';
-import herradura from './herradura';
-import gatasma from './gatasma';
-import asDeGatos from './as_de_gatos';
-import tragamonedas from './tragamonedas';
-import magnate from './magnate';
-import djMiau from './dj_miau';
-import reyPoker from './rey_poker';
-import ruleta from './ruleta';
-import jackpot from './jackpot';
-import gatoNoel from './gato_noel';
-import schrodinger from './schrodinger';
-import fenix from './fenix';
-import luna from './luna';
-import gaticornio from './gaticornio';
-import infinito from './infinito';
-import bigBang from './big_bang';
-import ramis from './ramis';
+import michiPan from './michi_pan.ts';
+import bolita from './bolita.ts';
+import siestas from './siestas.ts';
+import calcetines from './calcetines.ts';
+import basurin from './basurin.ts';
+import fichita from './fichita.ts';
+import dadito from './dadito.ts';
+import bigotes from './bigotes.ts';
+import ovillo from './ovillo.ts';
+import crupier from './crupier.ts';
+import trebol from './trebol.ts';
+import maneki from './maneki.ts';
+import herradura from './herradura.ts';
+import gatasma from './gatasma.ts';
+import asDeGatos from './as_de_gatos.ts';
+import tragamonedas from './tragamonedas.ts';
+import magnate from './magnate.ts';
+import djMiau from './dj_miau.ts';
+import reyPoker from './rey_poker.ts';
+import ruleta from './ruleta.ts';
+import jackpot from './jackpot.ts';
+import gatoNoel from './gato_noel.ts';
+import schrodinger from './schrodinger.ts';
+import fenix from './fenix.ts';
+import luna from './luna.ts';
+import gaticornio from './gaticornio.ts';
+import infinito from './infinito.ts';
+import bigBang from './big_bang.ts';
+import ramis from './ramis.ts';
 
-export type { CatDef } from './defineCat';
+export type { CatDef } from './defineCat.ts';
 
 export const CATS: readonly CatDef[] = [
   michiPan,

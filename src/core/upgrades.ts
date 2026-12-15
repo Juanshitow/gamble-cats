@@ -8,8 +8,13 @@ import {
   UPGRADES,
   type UpgradeDef,
   type UpgradeEffect,
-} from '../data/upgrades';
-import { BASE_CLICK_POWER, BASE_COMBO_MAX, BASE_CRIT_CHANCE, BASE_EGGS_PER_BAR } from './economy';
+} from '../data/upgrades.ts';
+import {
+  BASE_CLICK_POWER,
+  BASE_COMBO_MAX,
+  BASE_CRIT_CHANCE,
+  BASE_EGGS_PER_BAR,
+} from './economy.ts';
 
 /** Cuántos niveles compra un click en la Tienda. */
 export type BuyMode = 1 | 10 | 'max';

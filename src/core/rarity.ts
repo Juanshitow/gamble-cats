@@ -1,10 +1,10 @@
 /**
  * Tiradas de rareza, variante y gato (docs/GDD.md §3), aplicando la suerte y las mejoras.
  */
-import { catsOfRarity } from '../data/cats';
-import { RARITIES, RARITY_IDS, rarityIndex, type RarityId } from '../data/rarities';
-import { VARIANTS, type VariantId } from '../data/variants';
-import type { Rng } from './rng';
+import { catsOfRarity } from '../data/cats/index.ts';
+import { RARITIES, RARITY_IDS, rarityIndex, type RarityId } from '../data/rarities.ts';
+import { VARIANTS, type VariantId } from '../data/variants.ts';
+import type { Rng } from './rng.ts';
 
 /** Cada nivel de suerte multiplica el peso de la rareza i por (1 + LUCK_PER_LEVEL)^i. */
 export const LUCK_PER_LEVEL = 0.05;

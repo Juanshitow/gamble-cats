@@ -2,7 +2,7 @@
  * Mejoras de la Tienda (docs/GDD.md §5): se compran con dinero y se pierden al renacer.
  *
  * Añadir una mejora = añadir un objeto aquí + sus textos `upgrade.<id>.name` en i18n + su ícono
- * `upgrade_<id>` en art/sprites/upgrades.ts. El efecto se elige de la lista de `UpgradeEffect`; un
+ * `upgrade_<id>` en art/sprites/shop.ts. El efecto se elige de la lista de `UpgradeEffect`; un
  * efecto de tipo nuevo sí necesita código en src/core/upgrades.ts (con su test).
  */
 

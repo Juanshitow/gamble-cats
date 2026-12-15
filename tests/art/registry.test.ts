@@ -59,7 +59,7 @@ describe('fuente gc_small', () => {
   it('tiene todo el ASCII imprimible y el español completo', () => {
     const required = [
       ...Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i)),
-      ...'áéíóúüñÁÉÍÓÚÜÑ¡¿—·×…',
+      ...'áéíóúüñÁÉÍÓÚÜÑ¡¿—·×…→',
     ];
     const missing = required.filter((ch) => !(ch in gcSmall.glyphs));
     expect(missing).toEqual([]);

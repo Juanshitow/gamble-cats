@@ -29,12 +29,14 @@ import { getSession, type Session } from '../session';
 import { CatdexDrawer } from '../ui/catdex';
 import { panel, pixelText } from '../ui/pixel';
 import { SettingsDrawer } from '../ui/settingsDrawer';
+import { ShopDrawer } from '../ui/shopDrawer';
 import { showToast } from '../ui/toast';
 import { FX_EVENTS } from './fxEvents';
 import { listen, restartOnLangChange } from './listen';
 
 /**
- * HUD superpuesto: dinero, nivel de Mamá, Catdex (📖), ajustes (⚙) y la tarjeta de revelación.
+ * HUD superpuesto: dinero, nivel de Mamá, Catdex (📖), Tienda (💰), ajustes (⚙) y la tarjeta de
+ * revelación.
  * Corre encima de CasinoScene al mismo tiempo; como está arriba, cuando la tarjeta está abierta su
  * fondo oscurecido recibe los clicks y el escenario de abajo no.
  *
@@ -60,6 +62,8 @@ const CARD = { w: 184, h: 216 } as const;
 /** Dónde está el "+$X" dentro de la tarjeta (de ahí salen las monedas) y dónde llegan. */
 const CARD_MONEY_Y = 81;
 const COIN_TARGET = { x: MONEY_PANEL.x + 12, y: MONEY_PANEL.y + 11 } as const;
+/** Monedas que vuelan del contador a la Tienda al comprar. */
+const SHOP_COINS = 5;
 /** Desde cuántas monedas suena la "lluvia de monedas" en vez de solo los cling sueltos. */
 const COINS_MANY = 10;
 /** Cada moneda que llega suena un poco más aguda (hasta un tope). */
@@ -116,6 +120,7 @@ export class UIScene extends Scene {
   /** Dónde estaba cada huevo recién abierto (lo avisa CasinoScene): de ahí sube al centro. */
   private eggSpots = new Map<number, { x: number; y: number }>();
   private catdex!: CatdexDrawer;
+  private shop!: ShopDrawer;
 
   constructor() {
     super('UI');
@@ -136,6 +141,9 @@ export class UIScene extends Scene {
     this.catdex = new CatdexDrawer(this, this.session, DEPTH.drawer);
     this.particles = new Particles(this, this.fxRng, DEPTH.particles);
     this.coins = new CoinFlight(this, this.fxRng, DEPTH.coins);
+    this.shop = new ShopDrawer(this, this.session, DEPTH.drawer, {
+      onBought: (at) => this.onShopBought(at),
+    });
     this.sequence = new RevealSequence(this, this.particles, this.fxRng, DEPTH);
 
     const onEggOpened = (e: { eggId: number; x: number; y: number }): void => {
@@ -147,7 +155,13 @@ export class UIScene extends Scene {
     );
 
     const bus = this.session.core.events;
-    listen(this, bus, 'money:changed', (e) => this.onMoneyChanged(e));
+    listen(this, bus, 'money:changed', (e) => {
+      this.onMoneyChanged(e);
+      this.shop.refresh();
+    });
+    for (const name of ['upgrade:bought', 'ability:bought', 'ability:ready'] as const) {
+      listen(this, bus, name, () => this.shop.refresh());
+    }
     listen(this, bus, 'mom:levelUp', (e) => this.onLevelUp(e));
     listen(this, bus, 'cat:revealed', (e) => {
       this.onCatRevealed(e);
@@ -181,6 +195,17 @@ export class UIScene extends Scene {
 
     this.levelText = pixelText(this, x + 4, y + h + 3, '', 'cream').setDepth(DEPTH.hud);
     this.setLevel(state.momLevel);
+  }
+
+  /**
+   * Compra en la Tienda: unas monedas salen del contador y vuelan a la fila de lo comprado (el
+   * contador ya bajó solo, con el evento de dinero), y ahí estallan unos destellos.
+   */
+  private onShopBought(at: { x: number; y: number }): void {
+    this.coins.fly(COIN_TARGET, at, SHOP_COINS, (_i, last) => {
+      if (!last) return;
+      this.particles.burst('sparkle', at.x, at.y, 6, { tint: paletteInt('gold_4') });
+    });
   }
 
   /** En el core el nivel empieza en 0 (así lo usan las fórmulas); al jugador se le muestra desde 1. */

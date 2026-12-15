@@ -188,5 +188,94 @@
       "name": "Ramis",
       "desc": "Leyó el libro de las probabilidades. Ya sabe qué huevo sigue."
     }
+  },
+  "shop": {
+    "title": "Tienda",
+    "tabUpgrades": "Mejoras",
+    "tabAbilities": "Habilidades",
+    "mode": {
+      "1": "x1",
+      "10": "x10",
+      "max": "MAX"
+    },
+    "level": "Nv. {n}",
+    "levelOf": "Nv. {n}/{max}",
+    "maxed": "¡MÁXIMO!",
+    "count": "x{n}",
+    "owned": "¡Tuya!",
+    "cooldown": "Recarga: {min} min",
+    "abilityHint": "Se compra una sola vez. Después la usas con su botón, abajo a la izquierda.",
+    "abilityOwnedHint": "Ya es tuya: úsala con su botón, abajo a la izquierda.",
+    "stat": {
+      "clickPower": "{value} por click",
+      "barMult": "{value} clicks",
+      "moneyMult": "{value} dinero",
+      "goldenMult": "{value} dorado",
+      "eggsPerBar": "{value} huevos",
+      "critChance": "{value} crítico",
+      "luck": "suerte {value}",
+      "comboMax": "{value} combo",
+      "autoClicks": "{value} clicks/s"
+    }
+  },
+  "upgrade": {
+    "strong_paws": {
+      "name": "Patitas Fuertes",
+      "desc": "Cada click llena más la barra."
+    },
+    "express_bar": {
+      "name": "Barra Exprés",
+      "desc": "La barra pide 7% menos clicks por nivel."
+    },
+    "golden_milk": {
+      "name": "Leche de Oro",
+      "desc": "Todos los gatos dan 25% más dinero por nivel."
+    },
+    "midas_touch": {
+      "name": "Toque de Midas",
+      "desc": "Los gatos dorados (×5) salen más seguido."
+    },
+    "extra_nest": {
+      "name": "Nido Extra",
+      "desc": "Cae un huevo más cada vez que se llena la barra."
+    },
+    "crit_swipe": {
+      "name": "Zarpazo Crítico",
+      "desc": "+2% de probabilidad de que un click valga ×10."
+    },
+    "four_leaf": {
+      "name": "Trébol de 4 Hojas",
+      "desc": "Más suerte: las rarezas altas salen más seguido."
+    },
+    "cat_streak": {
+      "name": "Racha Gatuna",
+      "desc": "Clicks rápidos seguidos arman un combo: +2% cada uno, hasta 10 más por nivel."
+    },
+    "robo_paw": {
+      "name": "Patita Mecánica",
+      "desc": "Le da un toquecito a Mamá cada 4 s por nivel, mientras juegas."
+    }
+  },
+  "ability": {
+    "happy_hour": {
+      "name": "Hora Feliz",
+      "desc": "Dinero ×{mult} durante {s} s"
+    },
+    "egg_rain": {
+      "name": "Lluvia de Huevos",
+      "desc": "Caen {n} huevos de golpe"
+    },
+    "all_on_red": {
+      "name": "Todo al Rojo",
+      "desc": "El próximo huevo es mínimo {rarity}"
+    }
+  },
+  "momAccessory": {
+    "clover_pin": "trebolito de la suerte",
+    "party_hat": "gorrito de fiesta",
+    "fedora": "fedora de apostador",
+    "top_hat": "sombrero de copa",
+    "tiara": "tiara de gemas",
+    "crown": "corona del casino"
   }
 }

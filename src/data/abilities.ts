@@ -3,7 +3,7 @@
  * están listas; al usarlas empieza su espera (cooldown). Se pierden al renacer, como las mejoras.
  *
  * Añadir una habilidad = un objeto aquí + textos `ability.<id>.name` en i18n + ícono
- * `ability_<id>` en art/sprites/upgrades.ts. Un efecto de tipo nuevo necesita código en el core.
+ * `ability_<id>` en art/sprites/shop.ts. Un efecto de tipo nuevo necesita código en el core.
  */
 import type { RarityId } from './rarities.ts';
 

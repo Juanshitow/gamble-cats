@@ -4,9 +4,10 @@
  * (izquierda); después, la Tienda, Renacer y las Mesas.
  *
  * El panel atrapa los clicks: lo que está debajo (Mamá, los huevos) no los recibe. Si la escena se
- * reconstruye (p. ej. al cambiar de idioma), el cajón sigue abierto.
+ * reconstruye (p. ej. al cambiar de idioma), el cajón sigue abierto. Abrir uno cierra el que
+ * estuviera abierto del mismo lado (Ajustes y la Tienda comparten el borde derecho).
  */
-import { Geom, type Scene } from 'phaser';
+import { Geom, Scenes, type Scene } from 'phaser';
 import { ATLAS, frameName } from '../../art/assetKeys';
 import { SCREEN } from '../../art/backgrounds/casinoLayout';
 import { registerSnapPoint, removeSnapPoints } from '../debug/snapHooks';
@@ -33,6 +34,8 @@ export interface DrawerOptions {
 }
 
 const openDrawers = new Set<string>();
+/** Los cajones de las escenas vivas (para cerrar el otro del mismo lado al abrir uno). */
+const liveDrawers = new Set<Drawer>();
 
 export class Drawer {
   readonly box: Phaser.GameObjects.Container;
@@ -44,6 +47,8 @@ export class Drawer {
     private readonly opts: DrawerOptions,
   ) {
     removeSnapPoints(opts.id);
+    liveDrawers.add(this);
+    scene.events.once(Scenes.Events.SHUTDOWN, () => liveDrawers.delete(this));
     const { size, x, y } = this.buttonRect();
     this.icon = scene.add.image(size / 2, size / 2, ATLAS.key, frameName(opts.icon, 'default', 0));
     this.button = scene.add
@@ -101,6 +106,9 @@ export class Drawer {
   }
 
   open(): void {
+    for (const other of liveDrawers) {
+      if (other !== this && other.opts.side === this.opts.side && other.isOpen) other.close();
+    }
     openDrawers.add(this.opts.id);
     this.scene.tweens.killTweensOf(this.box);
     this.box.setVisible(true);

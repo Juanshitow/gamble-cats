@@ -188,5 +188,94 @@
       "name": "Ramis",
       "desc": "Read the book of odds. Already knows the next egg."
     }
+  },
+  "shop": {
+    "title": "Shop",
+    "tabUpgrades": "Upgrades",
+    "tabAbilities": "Abilities",
+    "mode": {
+      "1": "x1",
+      "10": "x10",
+      "max": "MAX"
+    },
+    "level": "Lv. {n}",
+    "levelOf": "Lv. {n}/{max}",
+    "maxed": "MAXED!",
+    "count": "x{n}",
+    "owned": "Yours!",
+    "cooldown": "Cooldown: {min} min",
+    "abilityHint": "Buy it once. Then use it with its button, bottom left.",
+    "abilityOwnedHint": "It's yours: use it with its button, bottom left.",
+    "stat": {
+      "clickPower": "{value} per click",
+      "barMult": "{value} clicks",
+      "moneyMult": "{value} money",
+      "goldenMult": "{value} golden",
+      "eggsPerBar": "{value} eggs",
+      "critChance": "{value} crit",
+      "luck": "luck {value}",
+      "comboMax": "{value} combo",
+      "autoClicks": "{value} clicks/s"
+    }
+  },
+  "upgrade": {
+    "strong_paws": {
+      "name": "Strong Paws",
+      "desc": "Each click fills the bar more."
+    },
+    "express_bar": {
+      "name": "Express Bar",
+      "desc": "The bar needs 7% fewer clicks per level."
+    },
+    "golden_milk": {
+      "name": "Golden Milk",
+      "desc": "Every cat pays 25% more per level."
+    },
+    "midas_touch": {
+      "name": "Midas Touch",
+      "desc": "Golden cats (×5) show up more often."
+    },
+    "extra_nest": {
+      "name": "Extra Nest",
+      "desc": "One more egg drops every time the bar fills."
+    },
+    "crit_swipe": {
+      "name": "Critical Swipe",
+      "desc": "+2% chance for a click to count ×10."
+    },
+    "four_leaf": {
+      "name": "Four-Leaf Clover",
+      "desc": "More luck: higher rarities show up more often."
+    },
+    "cat_streak": {
+      "name": "Cat Streak",
+      "desc": "Fast clicks in a row build a combo: +2% each, up to 10 more per level."
+    },
+    "robo_paw": {
+      "name": "Robo Paw",
+      "desc": "Taps Mom once every 4 s per level while you play."
+    }
+  },
+  "ability": {
+    "happy_hour": {
+      "name": "Happy Hour",
+      "desc": "Money ×{mult} for {s} s"
+    },
+    "egg_rain": {
+      "name": "Egg Rain",
+      "desc": "{n} eggs drop at once"
+    },
+    "all_on_red": {
+      "name": "All on Red",
+      "desc": "Your next egg is at least {rarity}"
+    }
+  },
+  "momAccessory": {
+    "clover_pin": "lucky clover",
+    "party_hat": "party hat",
+    "fedora": "gambler's fedora",
+    "top_hat": "top hat",
+    "tiara": "jeweled tiara",
+    "crown": "casino crown"
   }
 }

@@ -86,6 +86,10 @@ export interface Snapshot {
   luck: number;
   chips: number;
   eggsOpened: number;
+  /** Clicks a Mamá por huevo que cayó desde la foto anterior (¿clickear sigue importando?). */
+  clicksPerEgg: number;
+  /** Huevos abiertos por minuto desde la foto anterior. */
+  eggsPerMin: number;
 }
 
 export interface Purchase {
@@ -335,12 +339,18 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
   };
 
   let earnedAtLastSnapshot = new Decimal(0);
+  let last = { clicks: 0, dropped: 0, opened: 0 };
   const takeSnapshot = (minute: number): void => {
     const earned = game.state.stats.moneyEarned;
     const prevMinute =
       snapshots.length > 0 ? (snapshots[snapshots.length - 1] as Snapshot).minute : 0;
     const perMin = earned.sub(earnedAtLastSnapshot).div(Math.max(1, minute - prevMinute));
     earnedAtLastSnapshot = earned;
+    const stats = game.state.stats;
+    const dropped = stats.eggsDropped - last.dropped;
+    const clicksPerEgg = dropped > 0 ? (stats.momClicks - last.clicks) / dropped : 0;
+    const eggsPerMin = (stats.eggsOpened - last.opened) / Math.max(1, minute - prevMinute);
+    last = { clicks: stats.momClicks, dropped: stats.eggsDropped, opened: stats.eggsOpened };
     snapshots.push({
       minute,
       momLevel: game.state.momLevel,
@@ -350,6 +360,8 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
       luck: game.modifiers().luck,
       chips: chipsFromInventory(game.state.cats).total,
       eggsOpened: game.state.stats.eggsOpened,
+      clicksPerEgg,
+      eggsPerMin,
     });
   };
 

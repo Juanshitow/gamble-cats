@@ -88,7 +88,7 @@ console.log(`${pad('Segundo Renacer', 32)}${pad('15–20 min', 11)}(se mide en e
 // ---- Fotos a lo largo de la partida (medianas) ------------------------------------------------
 console.log(`\nA lo largo de la partida (mediana de las ${seeds}):`);
 console.log(
-  `${pad('min', 6)}${pad('Mamá', 7)}${pad('dinero', 12)}${pad('ingreso/min', 14)}${pad('niveles', 9)}${pad('suerte', 8)}${pad('huevos', 8)}fichas`,
+  `${pad('min', 6)}${pad('Mamá', 7)}${pad('dinero', 12)}${pad('ingreso/min', 14)}${pad('niveles', 9)}${pad('suerte', 8)}${pad('huevos', 8)}${pad('huevos/min', 11)}${pad('clicks/huevo', 14)}fichas`,
 );
 const snapCount = Math.min(...results.map((r) => r.snapshots.length));
 for (let i = 0; i < snapCount; i++) {
@@ -103,7 +103,7 @@ for (let i = 0; i < snapCount; i++) {
     return sorted[Math.floor(sorted.length / 2)] as Decimal;
   };
   console.log(
-    `${pad(String(snaps[0]!.minute), 6)}${pad(`Nv.${med((s) => s.momLevel) + 1}`, 7)}${pad(money(medD((s) => s.money)), 12)}${pad(money(medD((s) => s.incomePerMin)), 14)}${pad(String(med((s) => s.upgradeLevels)), 9)}${pad(String(med((s) => s.luck)), 8)}${pad(String(med((s) => s.eggsOpened)), 8)}${med((s) => s.chips)}`,
+    `${pad(String(snaps[0]!.minute), 6)}${pad(`Nv.${med((s) => s.momLevel) + 1}`, 7)}${pad(money(medD((s) => s.money)), 12)}${pad(money(medD((s) => s.incomePerMin)), 14)}${pad(String(med((s) => s.upgradeLevels)), 9)}${pad(String(med((s) => s.luck)), 8)}${pad(String(med((s) => s.eggsOpened)), 8)}${pad(med((s) => s.eggsPerMin).toFixed(0), 11)}${pad(med((s) => s.clicksPerEgg).toFixed(1), 14)}${med((s) => s.chips)}`,
   );
 }
 

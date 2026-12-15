@@ -200,6 +200,44 @@ function whoosh(at: number, length: number, gain = 0.5): SfxLayer {
   };
 }
 
+/** Campanita: seno con caída larga y un armónico cuadrado suave encima. */
+function bell(at: number, freq: number, gain = 1): SfxLayer[] {
+  return [
+    {
+      at,
+      gain,
+      params: {
+        wave_type: WAVE.sine,
+        p_base_freq: hz(freq),
+        p_env_sustain: ms(40),
+        p_env_punch: 0.4,
+        p_env_decay: ms(420),
+        p_vib_strength: 0.04,
+        p_vib_speed: 0.7,
+      },
+    },
+    { ...note(at, freq * 2, 10, 160, { p_duty: 0.3, p_lpf_freq: 0.7 }), gain: gain * 0.25 },
+  ];
+}
+
+/** Un "bonk" grave que baja de tono. */
+function bonk(at: number, freq: number, gain = 1): SfxLayer {
+  return {
+    at,
+    gain,
+    params: {
+      wave_type: WAVE.square,
+      p_duty: 0.5,
+      p_base_freq: hz(freq),
+      p_freq_ramp: -0.15,
+      p_env_sustain: ms(40),
+      p_env_punch: 0.3,
+      p_env_decay: ms(130),
+      p_lpf_freq: 0.32,
+    },
+  };
+}
+
 export const SFX_PRESETS: Readonly<Record<SfxId, SfxPreset>> = {
   click_pop: {
     description: 'Click a Mamá: "pop" de burbuja (el juego le cambia el tono en cada click).',
@@ -584,5 +622,98 @@ export const SFX_PRESETS: Readonly<Record<SfxId, SfxPreset>> = {
         },
       },
     ],
+  },
+
+  crit: {
+    description: 'Golpe crítico (×10): zarpazo de ruido y un "¡shing!" agudo.',
+    peak: 0.7,
+    layers: [
+      {
+        at: 0,
+        gain: 0.6,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.55,
+          p_freq_ramp: -0.2,
+          p_env_sustain: ms(15),
+          p_env_punch: 0.6,
+          p_env_decay: ms(90),
+          p_hpf_freq: 0.15,
+        },
+      },
+      note(20, N.E6, 20, 120, { p_duty: 0.25 }),
+      {
+        ...note(70, N.B6, 30, 220, { p_duty: 0.25, p_vib_strength: 0.08, p_vib_speed: 0.6 }),
+        gain: 0.8,
+      },
+      twinkle(110, N.E7, 0.4),
+    ],
+  },
+
+  combo_up: {
+    description: 'El combo sube un escalón (cada 10 clicks seguidos): blip que sube.',
+    peak: 0.5,
+    layers: [
+      {
+        at: 0,
+        params: {
+          wave_type: WAVE.square,
+          p_duty: 0.4,
+          p_base_freq: hz(N.G5),
+          p_freq_ramp: 0.2,
+          p_env_sustain: ms(30),
+          p_env_decay: ms(80),
+          p_lpf_freq: 0.7,
+        },
+      },
+      note(60, N.D6, 20, 110, { p_duty: 0.4 }),
+    ],
+  },
+
+  buy: {
+    description: 'Compra en la Tienda: "¡ka-ching!" de caja registradora.',
+    peak: 0.75,
+    layers: [
+      {
+        at: 0,
+        gain: 0.5,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.4,
+          p_env_sustain: ms(20),
+          p_env_punch: 0.5,
+          p_env_decay: ms(60),
+          p_lpf_freq: 0.6,
+        },
+      },
+      coinLayer(60, N.E6),
+      coinLayer(60, N.G6, 0.6),
+      ...bell(60, N.C7, 0.4),
+    ],
+  },
+
+  cant_afford: {
+    description: 'No te alcanza: "bonk-bonk" grave y corto (avisa sin retar).',
+    peak: 0.55,
+    layers: [bonk(0, 220), bonk(100, 165, 0.8)],
+  },
+
+  ability_use: {
+    description: 'Se usa una habilidad: "fuuush" y un arpegio que sube.',
+    peak: 0.75,
+    layers: [
+      whoosh(0, 260, 0.5),
+      note(120, N.G5, 30, 90),
+      note(170, N.C6, 30, 90),
+      note(220, N.E6, 30, 90),
+      note(270, N.G6, 120, 260, { p_vib_strength: 0.1, p_vib_speed: 0.5 }),
+      twinkle(300, N.C7, 0.4),
+    ],
+  },
+
+  ability_ready: {
+    description: 'Una habilidad terminó de recargarse: "¡ding-ding!" de campanita.',
+    peak: 0.6,
+    layers: [...bell(0, N.G6), ...bell(110, N.C7, 0.9)],
   },
 };

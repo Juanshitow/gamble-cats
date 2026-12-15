@@ -12,6 +12,8 @@ import { ITEM_SPRITES } from './sprites/items.ts';
 import { MOM_SPRITES } from './sprites/mom.ts';
 import { CAT_ICON_SPRITES, CAT_PLACEHOLDER, CAT_SPRITES } from './sprites/cats/index.ts';
 import { UI_SPRITES } from './sprites/ui.ts';
+import { SHOP_SPRITES } from './sprites/shop.ts';
+import { MOM_ACCESSORY_SPRITES } from './sprites/momAccessories.ts';
 import { BACKGROUND_SPRITES } from './sprites/background.ts';
 import { casinoBackground } from './backgrounds/casino.ts';
 import { casinoTopBackground } from './backgrounds/casinoTop.ts';
@@ -19,12 +21,14 @@ import { galaxyBackground } from './backgrounds/galaxy.ts';
 
 export const ALL_SPRITES: readonly SpriteDef[] = [
   ...MOM_SPRITES,
+  ...MOM_ACCESSORY_SPRITES,
   ...CAT_SPRITES,
   ...CAT_ICON_SPRITES,
   CAT_PLACEHOLDER,
   ...EGG_SPRITES,
   ...ITEM_SPRITES,
   ...UI_SPRITES,
+  ...SHOP_SPRITES,
   ...FX_SPRITES,
   ...BACKGROUND_SPRITES,
 ];

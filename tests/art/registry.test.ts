@@ -80,3 +80,30 @@ describe('fuente gc_small', () => {
     expect(measureText(gcSmall, 'A A')).toBe(5 + 1 + gcSmall.spaceWidth + 5);
   });
 });
+
+describe('arte de la Tienda (Hito 5)', () => {
+  it('cada mejora y habilidad tiene su ícono de 16×16', async () => {
+    const { UPGRADES } = await import('../../src/data/upgrades');
+    const { ABILITIES } = await import('../../src/data/abilities');
+    const byId = new Map(ALL_SPRITES.map((s) => [s.id, s]));
+    for (const u of UPGRADES) expect(byId.get(`upgrade_${u.id}`)?.size, u.id).toEqual([16, 16]);
+    for (const a of ABILITIES) expect(byId.get(`ability_${a.id}`)?.size, a.id).toEqual([16, 16]);
+  });
+
+  it('cada accesorio de Mamá tiene su sprite, del tamaño de su lugar en el layout', async () => {
+    const { MOM_ACCESSORIES } = await import('../../src/data/momAccessories');
+    const { MOM_ACCESSORY_LAYOUT } = await import('../../art/backgrounds/casinoLayout');
+    const byId = new Map(ALL_SPRITES.map((s) => [s.id, s]));
+    for (const a of MOM_ACCESSORIES) {
+      const { w, h } = MOM_ACCESSORY_LAYOUT[a.id];
+      expect(byId.get(`mom_acc_${a.id}`)?.size, a.id).toEqual([w, h]);
+    }
+  });
+
+  it('la cabeza de Mamá baja lo mismo en el dibujo y en MOM_HEAD_DY', async () => {
+    const { MOM_HEAD_DY } = await import('../../art/backgrounds/casinoLayout');
+    const mom = ALL_SPRITES.find((s) => s.id === 'mom');
+    expect(mom?.animations.idle?.frames).toHaveLength(MOM_HEAD_DY.idle.length);
+    expect(mom?.animations.click?.frames).toHaveLength(MOM_HEAD_DY.click.length);
+  });
+});

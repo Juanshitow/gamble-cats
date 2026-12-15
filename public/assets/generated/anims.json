@@ -64,6 +64,78 @@
       "repeat": 0
     },
     {
+      "key": "mom_acc_clover_pin/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "mom_acc_clover_pin/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "mom_acc_party_hat/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "mom_acc_party_hat/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "mom_acc_fedora/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "mom_acc_fedora/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "mom_acc_top_hat/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "mom_acc_top_hat/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "mom_acc_tiara/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "mom_acc_tiara/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "mom_acc_crown/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "mom_acc_crown/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "cat_michi_pan/idle",
       "type": "frame",
       "frames": [
@@ -7250,6 +7322,215 @@
         }
       ],
       "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "upgrade_strong_paws/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "upgrade_strong_paws/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "upgrade_express_bar/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "upgrade_express_bar/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "upgrade_golden_milk/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "upgrade_golden_milk/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "upgrade_midas_touch/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "upgrade_midas_touch/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "upgrade_extra_nest/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "upgrade_extra_nest/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "upgrade_crit_swipe/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "upgrade_crit_swipe/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "upgrade_four_leaf/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "upgrade_four_leaf/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "upgrade_cat_streak/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "upgrade_cat_streak/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "upgrade_robo_paw/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "upgrade_robo_paw/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "ability_happy_hour/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "ability_happy_hour/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "ability_egg_rain/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "ability_egg_rain/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "ability_all_on_red/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "ability_all_on_red/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "fx_flame/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "fx_flame/default/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_flame/default/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_flame/default/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "fx_flame/default/3"
+        }
+      ],
+      "frameRate": 10,
+      "repeat": -1
+    },
+    {
+      "key": "robo_paw/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "robo_paw/idle/0",
+          "duration": 900
+        },
+        {
+          "key": "sprites",
+          "frame": "robo_paw/idle/1",
+          "duration": 500
+        }
+      ],
+      "frameRate": 2,
+      "repeat": -1
+    },
+    {
+      "key": "robo_paw/tap",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "robo_paw/tap/0",
+          "duration": 60
+        },
+        {
+          "key": "sprites",
+          "frame": "robo_paw/tap/1",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "robo_paw/tap/2",
+          "duration": 80
+        }
+      ],
+      "frameRate": 20,
       "repeat": 0
     },
     {

@@ -23,6 +23,7 @@ import {
   symmetric,
   type Rows,
 } from './dsl.ts';
+import { MOM_HEAD_DY } from '../backgrounds/casinoLayout.ts';
 
 const SIZE = 96;
 
@@ -359,10 +360,10 @@ export const mamaCat = defineSprite({
       fps: 4,
       loop: true,
       frames: [
-        hold(mom({}), 900),
-        hold(mom({ headDy: 1 }), 700),
-        hold(mom({ tailDx: 1 }), 900),
-        hold(mom({ eyes: 'blink' }), 140),
+        hold(mom({ headDy: MOM_HEAD_DY.idle[0] }), 900),
+        hold(mom({ headDy: MOM_HEAD_DY.idle[1] }), 700),
+        hold(mom({ headDy: MOM_HEAD_DY.idle[2], tailDx: 1 }), 900),
+        hold(mom({ headDy: MOM_HEAD_DY.idle[3], eyes: 'blink' }), 140),
       ],
     },
     // Click: se aplasta feliz (^ ^), rebota hacia arriba y vuelve.
@@ -370,9 +371,9 @@ export const mamaCat = defineSprite({
       fps: 20,
       loop: false,
       frames: [
-        hold(mom({ headDy: 4, eyes: 'happy', mouth: 'open' }), 70),
-        hold(mom({ headDy: -1, mouth: 'open' }), 60),
-        hold(mom({}), 60),
+        hold(mom({ headDy: MOM_HEAD_DY.click[0], eyes: 'happy', mouth: 'open' }), 70),
+        hold(mom({ headDy: MOM_HEAD_DY.click[1], mouth: 'open' }), 60),
+        hold(mom({ headDy: MOM_HEAD_DY.click[2] }), 60),
       ],
     },
   },

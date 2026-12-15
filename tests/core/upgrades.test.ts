@@ -133,3 +133,16 @@ describe('datos de la Tienda', () => {
     }
   });
 });
+
+describe('accesorios de Mamá (GDD §2.5)', () => {
+  it('uno nuevo cada 5 niveles, y cada uno reemplaza al anterior', async () => {
+    const { accessoryForLevel, MOM_ACCESSORIES } = await import('../../src/data/momAccessories');
+    expect(accessoryForLevel(0)).toBeNull();
+    expect(accessoryForLevel(4)).toBeNull();
+    expect(accessoryForLevel(5)?.id).toBe('clover_pin');
+    expect(accessoryForLevel(14)?.id).toBe('party_hat');
+    expect(accessoryForLevel(30)?.id).toBe('crown');
+    expect(accessoryForLevel(500)?.id).toBe('crown');
+    expect(MOM_ACCESSORIES.map((a) => a.level)).toEqual([5, 10, 15, 20, 25, 30]);
+  });
+});

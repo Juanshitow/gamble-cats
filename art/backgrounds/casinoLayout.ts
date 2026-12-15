@@ -121,3 +121,27 @@ export const TOP: StageLayout = {
     blocked: [{ x: STAGE_X - 60, y: 110, w: 120, h: 140 }],
   },
 };
+
+// ---- Mamá: cabeza y accesorios -----------------------------------------------------------------
+
+/**
+ * Cuánto baja la cabeza de Mamá en cada frame de sus animaciones (art/sprites/mom.ts). Los
+ * accesorios la siguen.
+ */
+export const MOM_HEAD_DY = { idle: [0, 1, 0, 0], click: [4, -1, 0] } as const;
+
+export type MomAccessoryId = 'clover_pin' | 'party_hat' | 'fedora' | 'top_hat' | 'tiara' | 'crown';
+
+/**
+ * Accesorios de Mamá (sprite `mom_acc_<id>`, de w×h): su esquina superior izquierda va en (x, y)
+ * dentro del cuadro de Mamá (96×96; una y negativa asoma por arriba). La coronilla de Mamá es la
+ * fila 12, de x = 38 a 58, y a esa altura sus orejas llegan por dentro a x = 36 y 60.
+ */
+export const MOM_ACCESSORY_LAYOUT: Readonly<Record<MomAccessoryId, Rect>> = {
+  clover_pin: { x: 55, y: 9, w: 13, h: 13 },
+  party_hat: { x: 41, y: -5, w: 15, h: 20 },
+  fedora: { x: 34, y: 3, w: 28, h: 13 },
+  top_hat: { x: 36, y: -5, w: 24, h: 21 },
+  tiara: { x: 38, y: 7, w: 20, h: 9 },
+  crown: { x: 35, y: -1, w: 26, h: 17 },
+};

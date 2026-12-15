@@ -85,6 +85,144 @@
       "silhouette": null
     },
     {
+      "id": "mom_acc_clover_pin",
+      "group": "mamá",
+      "size": [
+        13,
+        13
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "mom_acc_clover_pin/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "mom_acc_clover_pin/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "mom_acc_party_hat",
+      "group": "mamá",
+      "size": [
+        15,
+        20
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "mom_acc_party_hat/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "mom_acc_party_hat/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "mom_acc_fedora",
+      "group": "mamá",
+      "size": [
+        28,
+        13
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "mom_acc_fedora/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "mom_acc_fedora/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "mom_acc_top_hat",
+      "group": "mamá",
+      "size": [
+        24,
+        21
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "mom_acc_top_hat/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "mom_acc_top_hat/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "mom_acc_tiara",
+      "group": "mamá",
+      "size": [
+        20,
+        9
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "mom_acc_tiara/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "mom_acc_tiara/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "mom_acc_crown",
+      "group": "mamá",
+      "size": [
+        26,
+        17
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "mom_acc_crown/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "mom_acc_crown/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "cat_michi_pan",
       "group": "gatos",
       "size": [
@@ -6997,6 +7135,364 @@
             {
               "name": "ui_arrow/default/0",
               "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "upgrade_strong_paws",
+      "group": "tienda",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "upgrade_strong_paws/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "upgrade_strong_paws/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "upgrade_express_bar",
+      "group": "tienda",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "upgrade_express_bar/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "upgrade_express_bar/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "upgrade_golden_milk",
+      "group": "tienda",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "upgrade_golden_milk/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "upgrade_golden_milk/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "upgrade_midas_touch",
+      "group": "tienda",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "upgrade_midas_touch/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "upgrade_midas_touch/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "upgrade_extra_nest",
+      "group": "tienda",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "upgrade_extra_nest/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "upgrade_extra_nest/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "upgrade_crit_swipe",
+      "group": "tienda",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "upgrade_crit_swipe/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "upgrade_crit_swipe/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "upgrade_four_leaf",
+      "group": "tienda",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "upgrade_four_leaf/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "upgrade_four_leaf/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "upgrade_cat_streak",
+      "group": "tienda",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "upgrade_cat_streak/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "upgrade_cat_streak/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "upgrade_robo_paw",
+      "group": "tienda",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "upgrade_robo_paw/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "upgrade_robo_paw/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "ability_happy_hour",
+      "group": "tienda",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "ability_happy_hour/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "ability_happy_hour/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "ability_egg_rain",
+      "group": "tienda",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "ability_egg_rain/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "ability_egg_rain/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "ability_all_on_red",
+      "group": "tienda",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "ability_all_on_red/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "ability_all_on_red/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "fx_flame",
+      "group": "tienda",
+      "size": [
+        8,
+        11
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "fx_flame/default",
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            {
+              "name": "fx_flame/default/0",
+              "ms": 100
+            },
+            {
+              "name": "fx_flame/default/1",
+              "ms": 100
+            },
+            {
+              "name": "fx_flame/default/2",
+              "ms": 100
+            },
+            {
+              "name": "fx_flame/default/3",
+              "ms": 100
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "robo_paw",
+      "group": "tienda",
+      "size": [
+        40,
+        40
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "robo_paw/idle",
+          "fps": 2,
+          "loop": true,
+          "frames": [
+            {
+              "name": "robo_paw/idle/0",
+              "ms": 900
+            },
+            {
+              "name": "robo_paw/idle/1",
+              "ms": 500
+            }
+          ]
+        },
+        {
+          "name": "tap",
+          "key": "robo_paw/tap",
+          "fps": 20,
+          "loop": false,
+          "frames": [
+            {
+              "name": "robo_paw/tap/0",
+              "ms": 60
+            },
+            {
+              "name": "robo_paw/tap/1",
+              "ms": 80
+            },
+            {
+              "name": "robo_paw/tap/2",
+              "ms": 80
             }
           ]
         }

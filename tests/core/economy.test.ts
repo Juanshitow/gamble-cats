@@ -6,13 +6,14 @@ import {
   momMoneyMult,
   momXpToNext,
 } from '../../src/core/economy';
+import { getRarity } from '../../src/data/rarities';
 
 describe('clicks requeridos (GDD §2.1)', () => {
-  it('empieza en 10 y crece 8% por nivel de Mamá', () => {
+  it('empieza en 10 y crece 30% por nivel de Mamá', () => {
     expect(clicksRequired(0)).toBe(10);
-    expect(clicksRequired(1)).toBe(11); // ceil(10.8)
-    expect(clicksRequired(5)).toBe(15); // ceil(14.69)
-    expect(clicksRequired(10)).toBe(22); // ceil(21.59)
+    expect(clicksRequired(1)).toBe(13);
+    expect(clicksRequired(5)).toBe(38); // ceil(37.13)
+    expect(clicksRequired(10)).toBe(138); // ceil(137.86)
   });
 
   it('Barra Exprés lo reduce ×0.93 por nivel, con mínimo 1', () => {
@@ -23,16 +24,16 @@ describe('clicks requeridos (GDD §2.1)', () => {
 });
 
 describe('nivel de Mamá (GDD §2.5)', () => {
-  it('subir de nivel cuesta ceil(5 × 1.4^nivel) XP', () => {
+  it('subir de nivel cuesta ceil(5 × 1.3^nivel) XP', () => {
     expect(momXpToNext(0)).toBe(5);
-    expect(momXpToNext(1)).toBe(7);
-    expect(momXpToNext(2)).toBe(10); // ceil(9.8)
-    expect(momXpToNext(10)).toBe(145); // ceil(144.6)
+    expect(momXpToNext(1)).toBe(7); // ceil(6.5)
+    expect(momXpToNext(2)).toBe(9); // ceil(8.45)
+    expect(momXpToNext(10)).toBe(69); // ceil(68.93)
   });
 
-  it('cada nivel multiplica el dinero ×1.35', () => {
+  it('cada nivel multiplica el dinero ×1.3', () => {
     expect(momMoneyMult(0).toNumber()).toBe(1);
-    expect(momMoneyMult(2).toNumber()).toBeCloseTo(1.8225, 10);
+    expect(momMoneyMult(2).toNumber()).toBeCloseTo(1.69, 10);
   });
 });
 
@@ -50,12 +51,12 @@ describe('dinero por gato (GDD §2.4)', () => {
       discoveredSpecies: 10,
       extraMult: 2,
     });
-    expect(m.toNumber()).toBeCloseTo(2500 * 5 * 1.35 * 1.1 * 2, 6);
+    expect(m.toNumber()).toBeCloseTo(getRarity('legendary').baseValue * 5 * 1.3 * 1.1 * 2, 6);
   });
 
   it('holográfico ×50', () => {
     const m = catMoney({ rarity: 'epic', variant: 'holo', momLevel: 0, discoveredSpecies: 0 });
-    expect(m.toNumber()).toBe(300 * 50);
+    expect(m.toNumber()).toBe(getRarity('epic').baseValue * 50);
   });
 
   it('bono de Álbum: +1% por especie', () => {
@@ -67,10 +68,10 @@ describe('dinero por gato (GDD §2.4)', () => {
     const m = catMoney({
       rarity: 'mythic',
       variant: 'holo',
-      momLevel: 2000,
+      momLevel: 3000,
       discoveredSpecies: 24,
     });
-    expect(m.log10().toNumber()).toBeGreaterThan(260);
+    expect(m.log10().toNumber()).toBeGreaterThan(330);
     expect(m.isFinite()).toBe(true);
   });
 });

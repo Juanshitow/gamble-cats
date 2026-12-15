@@ -6,8 +6,11 @@ import { RARITIES, RARITY_IDS, rarityIndex, type RarityId } from '../data/rariti
 import { VARIANTS, type VariantId } from '../data/variants.ts';
 import type { Rng } from './rng.ts';
 
-/** Cada nivel de suerte multiplica el peso de la rareza i por (1 + LUCK_PER_LEVEL)^i. */
-export const LUCK_PER_LEVEL = 0.05;
+/**
+ * Cada nivel de suerte multiplica el peso de la rareza i por (1 + LUCK_PER_LEVEL × nivel)^i: las
+ * rarezas altas suben más rápido. Era 0,05; con 0,03 no se invierten (balance del Hito 5).
+ */
+export const LUCK_PER_LEVEL = 0.03;
 
 /** Todo lo que cambia la tirada de un huevo. Lo usan el huevo y la tabla del Catdex. */
 export interface RollOptions {
@@ -24,7 +27,7 @@ export const DEFAULT_ROLL_OPTIONS: Readonly<RollOptions> = {
   goldenMult: 1,
 };
 
-/** Pesos actuales, en el orden de RARITY_IDS: peso'[i] = peso[i] × (1 + 0.05 × suerte)^i. */
+/** Pesos actuales, en el orden de RARITY_IDS: peso'[i] = peso[i] × (1 + 0.03 × suerte)^i. */
 export function rarityWeights(opts: RollOptions = DEFAULT_ROLL_OPTIONS): number[] {
   const luck = 1 + LUCK_PER_LEVEL * opts.luckLevel;
   return RARITIES.map((r, i) => {

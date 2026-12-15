@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { createGame, type GameCore } from '../../src/core/game';
 import type { GameEvents } from '../../src/core/events';
 import { createRng } from '../../src/core/rng';
+import { getAbility } from '../../src/data/abilities';
+import { getRarity } from '../../src/data/rarities';
+import { getUpgrade } from '../../src/data/upgrades';
 import { createInitialState, type Egg } from '../../src/core/state';
 
 function newGame(seed = 1): GameCore {
@@ -126,7 +129,7 @@ describe('abrir huevos → gato → dinero', () => {
     expect(game.state.eggs[0]?.tapsLeft).toBe(1);
     game.tapEgg(egg.id);
     expect(log).toContain('cat:revealed');
-    expect(game.state.money.toNumber()).toBe(300);
+    expect(game.state.money.toNumber()).toBe(getRarity('epic').baseValue);
   });
 
   it('variante dorada: ×5 y queda el sello en el Catdex', () => {
@@ -135,7 +138,7 @@ describe('abrir huevos → gato → dinero', () => {
     game.events.on('cat:revealed', (e) => (ev = e));
     game.tapEgg(putEgg(game, { rarity: 'special', catId: 'crupier', variant: 'golden' }).id);
     expect(ev?.isNewVariant).toBe(true);
-    expect(game.state.money.toNumber()).toBe(200);
+    expect(game.state.money.toNumber()).toBe(getRarity('special').baseValue * 5);
     expect(game.state.catdex.crupier?.seenGolden).toBe(true);
   });
 
@@ -146,7 +149,7 @@ describe('abrir huevos → gato → dinero', () => {
 });
 
 describe('nivel de Mamá', () => {
-  it('cada huevo da 1 XP; con 5 sube a nivel 1 y la barra pide 11 clicks', () => {
+  it('cada huevo da 1 XP; con 5 sube a nivel 1 y la barra pide 13 clicks', () => {
     const game = newGame();
     const levels: number[] = [];
     game.events.on('mom:levelUp', (e) => levels.push(e.level));
@@ -154,14 +157,14 @@ describe('nivel de Mamá', () => {
     expect(game.state.momLevel).toBe(1);
     expect(game.state.momXp).toBe(0);
     expect(levels).toEqual([1]);
-    expect(game.clicksRequired()).toBe(11);
+    expect(game.clicksRequired()).toBe(13);
   });
 
   it('el dinero usa el nivel que tenía Mamá al abrir el huevo', () => {
     const game = newGame();
     game.state.momLevel = 2;
     game.tapEgg(putEgg(game, { rarity: 'common', catId: 'bolita' }).id);
-    expect(game.state.money.toNumber()).toBeCloseTo(1.35 ** 2, 10);
+    expect(game.state.money.toNumber()).toBeCloseTo(1.3 ** 2, 10);
   });
 });
 
@@ -200,9 +203,10 @@ describe('Tienda: comprar mejoras (GDD §5)', () => {
     game.events.on('money:changed', (e) => deltas.push(e.delta.toNumber()));
     expect(game.buyUpgrade('strong_paws', 1)).toBe(true);
     expect(game.upgradeLevel('strong_paws')).toBe(1);
-    expect(game.state.money.toNumber()).toBeCloseTo(15, 10);
+    const price = getUpgrade('strong_paws')!.baseCost;
+    expect(game.state.money.toNumber()).toBeCloseTo(25 - price, 10);
     expect(bought).toEqual([{ id: 'strong_paws', level: 1, count: 1 }]);
-    expect(deltas).toEqual([-10]);
+    expect(deltas).toEqual([-price]);
     expect(game.clickPower()).toBe(2);
     expect(game.buyUpgrade('no_existe', 1)).toBe(false);
   });
@@ -329,10 +333,10 @@ function newGameEgg(seed: number): Egg {
 describe('Patita Mecánica', () => {
   it('hace clicks solos mientras corre el tiempo, sin tocar el combo', () => {
     const game = newGame();
-    game.state.upgrades.robo_paw = 2;
+    game.state.upgrades.robo_paw = 4; // 4 × 0,25 = 1 click por segundo
     let auto = 0;
     game.events.on('mom:autoClicked', () => auto++);
-    for (let t = 0; t < 5000; t += 50) game.tick(50);
+    for (let t = 0; t < 10_000; t += 50) game.tick(50);
     expect(auto).toBe(10);
     expect(game.state.eggs).toHaveLength(1);
     expect(game.combo().count).toBe(0);
@@ -359,21 +363,21 @@ describe('habilidades (GDD §5.1)', () => {
     expect(game.useAbility('happy_hour')).toBe(false); // no comprada
     expect(game.buyAbility('happy_hour')).toBe(true);
     expect(game.buyAbility('happy_hour')).toBe(false); // ya la tiene
-    expect(game.state.money.toNumber()).toBe(1e9 - 10_000);
+    expect(game.state.money.toNumber()).toBe(1e9 - getAbility('happy_hour')!.price);
     expect(game.abilityReady('happy_hour')).toBe(true);
 
     const ready: string[] = [];
     game.events.on('ability:ready', (e) => ready.push(e.id));
     expect(game.useAbility('happy_hour')).toBe(true);
     expect(game.useAbility('happy_hour')).toBe(false); // esperando
-    for (let t = 0; t < 5 * 60_000; t += 250) game.tick(250);
+    for (let t = 0; t < getAbility('happy_hour')!.cooldownMs; t += 250) game.tick(250);
     expect(ready).toEqual(['happy_hour']);
     expect(game.abilityReady('happy_hour')).toBe(true);
   });
 
   it('Hora Feliz: dinero ×7 durante 30 s', () => {
     const game = rich();
-    game.state.money = new Decimal(10_000);
+    game.state.money = new Decimal(getAbility('happy_hour')!.price);
     game.buyAbility('happy_hour');
     game.useAbility('happy_hour');
     expect(game.moneyMult().toNumber()).toBe(7);

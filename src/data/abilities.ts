@@ -30,19 +30,19 @@ const MINUTE = 60_000;
 export const ABILITIES: readonly AbilityDef[] = [
   {
     id: 'happy_hour',
-    price: 10_000,
+    price: 5_000,
     cooldownMs: 5 * MINUTE,
     effect: { kind: 'buff', stat: 'money', mult: 7, durationMs: 30_000 },
   },
   {
     id: 'egg_rain',
-    price: 50_000,
+    price: 25_000,
     cooldownMs: 8 * MINUTE,
     effect: { kind: 'eggRain', eggs: 10 },
   },
   {
     id: 'all_on_red',
-    price: 250_000,
+    price: 100_000,
     cooldownMs: 15 * MINUTE,
     effect: { kind: 'minRarityNext', rarity: 'epic' },
   },

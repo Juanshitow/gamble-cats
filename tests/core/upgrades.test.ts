@@ -16,14 +16,14 @@ const def = (id: string): UpgradeDef => {
   return d;
 };
 
-const paws = def('strong_paws'); // $10, ×1.15, sin tope
-const nest = def('extra_nest'); // $200, ×3, máx 9
+const paws = def('strong_paws'); // sin tope
+const nest = def('extra_nest'); // máximo 9
 
 describe('costos (GDD §5)', () => {
   it('el nivel n cuesta base × crecimiento^n', () => {
-    expect(upgradeCost(paws, 0).toNumber()).toBe(10);
-    expect(upgradeCost(paws, 1).toNumber()).toBeCloseTo(11.5, 10);
-    expect(upgradeCost(nest, 2).toNumber()).toBeCloseTo(1800, 8);
+    expect(upgradeCost(paws, 0).toNumber()).toBe(paws.baseCost);
+    expect(upgradeCost(paws, 1).toNumber()).toBeCloseTo(paws.baseCost * paws.costGrowth, 10);
+    expect(upgradeCost(nest, 2).toNumber()).toBeCloseTo(nest.baseCost * nest.costGrowth ** 2, 6);
   });
 
   it('comprar varios = la suma de cada nivel (serie geométrica)', () => {
@@ -38,9 +38,9 @@ describe('costos (GDD §5)', () => {
     const five = bulkCost(paws, 0, 5);
     expect(maxAffordable(paws, 0, five)).toBe(5);
     expect(maxAffordable(paws, 0, five.sub(0.01))).toBe(4);
-    expect(maxAffordable(paws, 0, new Decimal(9))).toBe(0);
+    expect(maxAffordable(paws, 0, new Decimal(paws.baseCost - 1))).toBe(0);
     // Con dinero gigante no rompe (y respeta el tope de las que tienen máximo).
-    expect(maxAffordable(paws, 0, new Decimal('1e300'))).toBeGreaterThan(4000);
+    expect(maxAffordable(paws, 0, new Decimal('1e300'))).toBeGreaterThan(1000);
     expect(maxAffordable(nest, 7, new Decimal('1e300'))).toBe(2);
     expect(maxAffordable(nest, 9, new Decimal('1e300'))).toBe(0);
   });
@@ -107,7 +107,7 @@ describe('efectos', () => {
     expect(m.critChance).toBeCloseTo(0.1, 12);
     expect(m.luck).toBe(3);
     expect(m.comboMax).toBe(20);
-    expect(m.autoClicks).toBe(7);
+    expect(m.autoClicks).toBeCloseTo(7 * def('robo_paw').perLevel, 12);
   });
 
   it('el dinero de Leche de Oro no se desborda con niveles enormes', () => {

@@ -48,14 +48,18 @@ export interface UpgradeDef {
   maxLevel: number;
 }
 
-/** En el orden en que aparecen en la Tienda. */
+/**
+ * En el orden en que aparecen en la Tienda. Números del balance del Hito 5 (docs/GDD.md §5): las
+ * mejoras de click encarecen rápido para que no vuelvan trivial la barra, que crece 30% por nivel
+ * de Mamá. Se ajustan con `npm run sim`.
+ */
 export const UPGRADES: readonly UpgradeDef[] = [
   {
     id: 'strong_paws',
     effect: 'clickPower',
     perLevel: 1,
-    baseCost: 10,
-    costGrowth: 1.15,
+    baseCost: 8,
+    costGrowth: 1.6,
     maxLevel: Infinity,
   },
   {
@@ -63,31 +67,31 @@ export const UPGRADES: readonly UpgradeDef[] = [
     effect: 'barMult',
     perLevel: 0.93,
     baseCost: 50,
-    costGrowth: 1.6,
-    maxLevel: 25,
+    costGrowth: 2.2,
+    maxLevel: 15,
   },
   {
     id: 'golden_milk',
     effect: 'moneyMult',
     perLevel: 1.25,
     baseCost: 100,
-    costGrowth: 1.45,
+    costGrowth: 1.9,
     maxLevel: Infinity,
   },
   {
     id: 'midas_touch',
     effect: 'goldenMult',
     perLevel: 1.15,
-    baseCost: 150,
-    costGrowth: 1.5,
+    baseCost: 500,
+    costGrowth: 2,
     maxLevel: 10,
   },
   {
     id: 'extra_nest',
     effect: 'eggsPerBar',
     perLevel: 1,
-    baseCost: 200,
-    costGrowth: 3,
+    baseCost: 5000,
+    costGrowth: 6,
     maxLevel: 9,
   },
   {
@@ -95,24 +99,31 @@ export const UPGRADES: readonly UpgradeDef[] = [
     effect: 'critChance',
     perLevel: 0.02,
     baseCost: 300,
-    costGrowth: 1.7,
+    costGrowth: 2,
     maxLevel: 25,
   },
-  { id: 'four_leaf', effect: 'luck', perLevel: 1, baseCost: 500, costGrowth: 1.8, maxLevel: 50 },
+  {
+    id: 'four_leaf',
+    effect: 'luck',
+    perLevel: 1,
+    baseCost: 500,
+    costGrowth: 1.8,
+    maxLevel: 50,
+  },
   {
     id: 'cat_streak',
     effect: 'comboMax',
     perLevel: 10,
     baseCost: 1000,
-    costGrowth: 2,
+    costGrowth: 3,
     maxLevel: 10,
   },
   {
     id: 'robo_paw',
     effect: 'autoClicks',
-    perLevel: 1,
-    baseCost: 2500,
-    costGrowth: 1.5,
+    perLevel: 0.25,
+    baseCost: 10000,
+    costGrowth: 2.6,
     maxLevel: 20,
   },
 ];

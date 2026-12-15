@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chipsFromInventory } from '../../src/core/rebirth';
 import { catsOfRarity } from '../../src/data/cats';
+import { MIN_CHIPS_TO_REBIRTH } from '../../src/data/rebirth';
 
 const chipsOf = (summary: ReturnType<typeof chipsFromInventory>, rarity: string) =>
   summary.byRarity.find((r) => r.rarity === rarity);
@@ -23,9 +24,7 @@ describe('fichas del inventario (GDD §7.2)', () => {
   });
 
   it('un Mítico solo ya vale 50 fichas', () => {
-    const s = chipsFromInventory({ luna: 1 });
-    expect(s.total).toBe(50);
-    expect(s.canRebirth).toBe(true);
+    expect(chipsFromInventory({ luna: 1 }).total).toBe(50);
   });
 
   it('bono de set: ≥1 de cada especie de la rareza → +25% (hacia abajo)', () => {
@@ -36,8 +35,11 @@ describe('fichas del inventario (GDD §7.2)', () => {
     expect(chipsOf(s, 'epic')).toMatchObject({ lots: 2, fullSet: true, chips: 20 });
   });
 
-  it('se puede renacer desde 5 fichas', () => {
-    expect(chipsFromInventory({ michi_pan: 40 }).canRebirth).toBe(false); // 4
-    expect(chipsFromInventory({ michi_pan: 50 }).canRebirth).toBe(true); // 5
+  it('se puede renacer desde 150 fichas (balance del Hito 5)', () => {
+    expect(MIN_CHIPS_TO_REBIRTH).toBe(150);
+    // 10 Michi Pan = 1 ficha (sin el set de Comunes completo).
+    const lots = (n: number) => ({ michi_pan: n * 10 });
+    expect(chipsFromInventory(lots(MIN_CHIPS_TO_REBIRTH - 1)).canRebirth).toBe(false);
+    expect(chipsFromInventory(lots(MIN_CHIPS_TO_REBIRTH)).canRebirth).toBe(true);
   });
 });

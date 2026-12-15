@@ -9,8 +9,8 @@ import { variantMoneyMult, type VariantId } from '../data/variants.ts';
 // ---- Clicks y barra (GDD §2.1) ---------------------------------------------------------------
 export const BASE_CLICK_POWER = 1;
 export const BASE_CLICKS_REQUIRED = 10;
-/** Cada nivel de Mamá, la barra pide 8% más clicks. */
-export const MOM_LEVEL_CLICK_GROWTH = 1.08;
+/** Cada nivel de Mamá, la barra pide 30% más clicks (las mejoras de click la compensan). */
+export const MOM_LEVEL_CLICK_GROWTH = 1.3;
 export const MIN_CLICKS_REQUIRED = 1;
 
 // ---- Críticos y combo (GDD §2.1) -------------------------------------------------------------
@@ -47,9 +47,9 @@ export const BASE_BASKET_CAPACITY = 100;
 // ---- Nivel de Mamá (GDD §2.5) ----------------------------------------------------------------
 export const XP_PER_EGG = 1;
 export const MOM_XP_BASE = 5;
-export const MOM_XP_GROWTH = 1.4;
+export const MOM_XP_GROWTH = 1.3;
 /** Cada nivel de Mamá multiplica el dinero por esto (acumulado). */
-export const MOM_MONEY_GROWTH = 1.35;
+export const MOM_MONEY_GROWTH = 1.3;
 
 // ---- Dinero por gato (GDD §2.4) --------------------------------------------------------------
 /** Bono de Álbum: +1% de dinero por cada especie descubierta alguna vez. */

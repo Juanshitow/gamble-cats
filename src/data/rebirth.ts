@@ -24,5 +24,8 @@ export const LOTS: Readonly<Record<RarityId, LotDef>> = {
 /** Bono de set: ≥1 de cada especie de una rareza en el inventario → +25% fichas de esa rareza. */
 export const SET_BONUS = 0.25;
 
-/** El canje tiene que dar al menos esto para poder renacer. */
-export const MIN_CHIPS_TO_REBIRTH = 5;
+/**
+ * El canje tiene que dar al menos esto para poder renacer. Era 5, pero los lotes se juntan rápido
+ * (~130 fichas a los 20 min): con 150 el primer renacer llega a los 20–25 min (balance del Hito 5).
+ */
+export const MIN_CHIPS_TO_REBIRTH = 150;

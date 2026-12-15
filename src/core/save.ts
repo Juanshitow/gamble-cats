@@ -9,12 +9,16 @@
  * - Exportar/importar: el mismo JSON en base64, para copiar y pegar como texto.
  */
 import Decimal from 'break_eternity.js';
+import { getAbility } from '../data/abilities';
 import { catsOfRarity, getCat } from '../data/cats';
 import { getRarity, isRarityId } from '../data/rarities';
+import { getUpgrade } from '../data/upgrades';
 import { isVariantId } from '../data/variants';
 import {
   DEFAULT_VOLUME,
   LANGS,
+  type AbilityState,
+  type Buff,
   type CatdexEntry,
   type Egg,
   type GameState,
@@ -23,7 +27,7 @@ import {
   type Volume,
 } from './state';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const SAVE_GAME_ID = 'gamble-cats';
 
 export const SAVE_KEY = 'gamble-cats/save';
@@ -50,6 +54,15 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
       volume: { ...DEFAULT_VOLUME },
     },
   }),
+  // v3 (Hito 5): mejoras, habilidades, buffs, "Todo al Rojo" y estadísticas de crítico y combo.
+  2: (s) => ({
+    ...s,
+    upgrades: {},
+    abilities: {},
+    buffs: [],
+    nextEggMinRarity: null,
+    stats: { ...(isObject(s.stats) ? s.stats : {}), crits: 0, maxCombo: 0 },
+  }),
 };
 
 export type SaveErrorCode =
@@ -71,6 +84,7 @@ function stateToJson(state: GameState): Json {
     ...state,
     money: state.money.toString(),
     eggs: state.eggs.map((e) => ({ ...e })),
+    buffs: state.buffs.map((b) => ({ ...b })),
     stats: { ...state.stats, moneyEarned: state.stats.moneyEarned.toString() },
   };
 }
@@ -180,6 +194,47 @@ function parseEgg(v: unknown, path: string): Egg | null {
   };
 }
 
+/** Niveles de mejoras: las que ya no existen se ignoran; un nivel de más se recorta al máximo. */
+function parseUpgrades(v: unknown): Record<string, number> {
+  const levels: Record<string, number> = {};
+  for (const [id, level] of Object.entries(obj(v, 'state.upgrades'))) {
+    const def = getUpgrade(id);
+    const n = int(level, `state.upgrades.${id}`);
+    if (def && n > 0) levels[id] = Math.min(n, def.maxLevel);
+  }
+  return levels;
+}
+
+function parseAbilities(v: unknown): Record<string, AbilityState> {
+  const abilities: Record<string, AbilityState> = {};
+  for (const [id, entry] of Object.entries(obj(v, 'state.abilities'))) {
+    const def = getAbility(id);
+    if (!def) continue;
+    const cooldown = num(
+      obj(entry, `state.abilities.${id}`).cooldownMs,
+      `state.abilities.${id}.cooldownMs`,
+    );
+    abilities[id] = { cooldownMs: Math.min(cooldown, def.cooldownMs) };
+  }
+  return abilities;
+}
+
+/** Buffs activos, con tolerancia: uno raro se descarta (perder 30 s de Hora Feliz no es grave). */
+function parseBuffs(v: unknown): Buff[] {
+  if (!Array.isArray(v)) fail('state.buffs', 'lista esperada');
+  const buffs: Buff[] = [];
+  for (const b of v) {
+    if (!isObject(b)) continue;
+    const { source, stat, mult, msLeft, durationMs } = b;
+    const finite = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
+    if (typeof source !== 'string' || (stat !== 'money' && stat !== 'clickPower')) continue;
+    if (!finite(mult) || mult <= 0 || !finite(msLeft) || !finite(durationMs)) continue;
+    if (msLeft <= 0 || durationMs <= 0) continue;
+    buffs.push({ source, stat, mult, msLeft: Math.min(msLeft, durationMs), durationMs });
+  }
+  return buffs;
+}
+
 /** Valida un estado leído de JSON (ya migrado a la versión actual) y lo convierte en GameState. */
 export function parseState(raw: unknown): GameState {
   const s = obj(raw, 'state');
@@ -221,8 +276,14 @@ export function parseState(raw: unknown): GameState {
     momXp: num(s.momXp, 'state.momXp'),
     cats,
     catdex,
+    upgrades: parseUpgrades(s.upgrades),
+    abilities: parseAbilities(s.abilities),
+    buffs: parseBuffs(s.buffs),
+    nextEggMinRarity: isRarityId(s.nextEggMinRarity) ? s.nextEggMinRarity : null,
     stats: {
       momClicks: int(stats.momClicks, 'state.stats.momClicks'),
+      crits: int(stats.crits, 'state.stats.crits'),
+      maxCombo: int(stats.maxCombo, 'state.stats.maxCombo'),
       eggsDropped: int(stats.eggsDropped, 'state.stats.eggsDropped'),
       eggsOpened: int(stats.eggsOpened, 'state.stats.eggsOpened'),
       moneyEarned: money(stats.moneyEarned, 'state.stats.moneyEarned'),

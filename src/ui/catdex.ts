@@ -371,7 +371,7 @@ export class CatdexDrawer {
 
     let y = 15;
     let anyLocked = false;
-    for (const row of oddsTable(this.session.core.rarityOptions())) {
+    for (const row of oddsTable(this.session.core.rollOptions())) {
       const rarity = getRarity(row.rarity);
       const name = t(`rarity.${row.rarity}`) + (row.locked ? '*' : '');
       anyLocked ||= row.locked;
@@ -387,7 +387,7 @@ export class CatdexDrawer {
     y += 8;
     page.add(pixelText(s, 0, y, t('catdex.variantsTitle'), 'gold_3'));
     y += 14;
-    for (const v of variantOdds()) {
+    for (const v of variantOdds(this.session.core.rollOptions())) {
       page.add([
         s.add.image(0, y - 2, ATLAS.key, frameName(`stamp_${v.id}`, 'default', 0)).setOrigin(0, 0),
         pixelText(s, 15, y, t(`catdex.${v.id}`), v.id === 'golden' ? 'gold_3' : 'rare_special'),

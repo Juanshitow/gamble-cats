@@ -5,6 +5,7 @@ import {
   rollEgg,
   rollRarity,
   rollVariant,
+  variantChance,
 } from '../../src/core/rarity';
 import { createRng } from '../../src/core/rng';
 import { getCat } from '../../src/data/cats';
@@ -22,14 +23,14 @@ describe('rarezas (GDD §3)', () => {
   });
 
   it('con el Telescopio el Cósmico sale 1 de cada 10.000', () => {
-    const p = rarityChances({ luckLevel: 0, cosmicUnlocked: true });
+    const p = rarityChances({ luckLevel: 0, cosmicUnlocked: true, goldenMult: 1 });
     expect(p.common).toBeCloseTo(0.6, 10);
     expect(p.legendary).toBeCloseTo(0.009, 10);
     expect(p.cosmic).toBeCloseTo(0.0001, 10);
   });
 
   it('suerte: peso[i] × (1 + 0.05 × nivel)^i', () => {
-    const w = rarityWeights({ luckLevel: 4, cosmicUnlocked: true });
+    const w = rarityWeights({ luckLevel: 4, cosmicUnlocked: true, goldenMult: 1 });
     expect(w[0]).toBe(6000);
     expect(w[1]).toBeCloseTo(2500 * 1.2, 9);
     expect(w[4]).toBeCloseTo(90 * 1.2 ** 4, 9);
@@ -77,8 +78,44 @@ describe('rollEgg', () => {
   it('el gato siempre es de la rareza que salió', () => {
     const rng = createRng(8);
     for (let i = 0; i < 2000; i++) {
-      const egg = rollEgg(rng, { luckLevel: 30, cosmicUnlocked: true });
+      const egg = rollEgg(rng, { luckLevel: 30, cosmicUnlocked: true, goldenMult: 1 });
       expect(getCat(egg.catId)?.rarity).toBe(egg.rarity);
     }
+  });
+});
+
+describe('opciones de la tirada (Hito 5)', () => {
+  it('Todo al Rojo: con rareza mínima nunca sale nada por debajo', () => {
+    const rng = createRng(11);
+    const min = RARITY_IDS.indexOf('epic');
+    for (let i = 0; i < 5000; i++) {
+      expect(RARITY_IDS.indexOf(rollRarity(rng, undefined, 'epic'))).toBeGreaterThanOrEqual(min);
+    }
+  });
+
+  it('Todo al Rojo respeta los pesos entre las rarezas que quedan', () => {
+    const rng = createRng(12);
+    let epic = 0;
+    const n = 100_000;
+    for (let i = 0; i < n; i++) if (rollRarity(rng, undefined, 'epic') === 'epic') epic++;
+    // Épico 400 contra Legendario 90 y Mítico 9 (Cósmico bloqueado).
+    expect(epic / n).toBeCloseTo(400 / 499, 2);
+  });
+
+  it('Toque de Midas multiplica solo la probabilidad de dorado', () => {
+    const opts = { luckLevel: 0, cosmicUnlocked: false, goldenMult: 4 };
+    expect(variantChance('golden', opts)).toBeCloseTo(4 / 64, 12);
+    expect(variantChance('holo', opts)).toBe(1 / 1024);
+    const rng = createRng(13);
+    const n = 200_000;
+    let golden = 0;
+    for (let i = 0; i < n; i++) if (rollVariant(rng, opts) === 'golden') golden++;
+    expect(golden / n).toBeCloseTo(4 / 64, 2);
+  });
+
+  it('la probabilidad de dorado nunca pasa de 1', () => {
+    expect(variantChance('golden', { luckLevel: 0, cosmicUnlocked: false, goldenMult: 1e6 })).toBe(
+      1,
+    );
   });
 });

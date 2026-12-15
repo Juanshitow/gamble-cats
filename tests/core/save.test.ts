@@ -35,7 +35,18 @@ function sampleState(): GameState {
     michi_pan: { seenGolden: true, seenHolo: false },
     rey_poker: { seenGolden: false, seenHolo: false },
   };
-  s.stats = { momClicks: 321, eggsDropped: 30, eggsOpened: 28, moneyEarned: new Decimal(5000.5) };
+  s.upgrades = { strong_paws: 12, golden_milk: 3 };
+  s.abilities = { happy_hour: { cooldownMs: 120_000 } };
+  s.buffs = [{ source: 'happy_hour', stat: 'money', mult: 7, msLeft: 12_345, durationMs: 30_000 }];
+  s.nextEggMinRarity = 'epic';
+  s.stats = {
+    momClicks: 321,
+    crits: 17,
+    maxCombo: 42,
+    eggsDropped: 30,
+    eggsOpened: 28,
+    moneyEarned: new Decimal(5000.5),
+  };
   s.settings = {
     lang: 'en',
     notation: 'scientific',
@@ -120,6 +131,35 @@ describe('serializar y leer', () => {
   });
 });
 
+describe('Tienda en el guardado (v3)', () => {
+  it('ignora mejoras y habilidades que ya no existen y recorta niveles de más', () => {
+    const json = JSON.parse(serializeState(sampleState(), NOW));
+    json.state.upgrades.mejora_borrada = 4;
+    json.state.upgrades.extra_nest = 999; // máximo 9
+    json.state.abilities.habilidad_borrada = { cooldownMs: 0 };
+    json.state.abilities.happy_hour.cooldownMs = 99_999_999; // espera de más
+    const back = deserializeState(JSON.stringify(json));
+    expect(back.upgrades).toEqual({ strong_paws: 12, golden_milk: 3, extra_nest: 9 });
+    expect(Object.keys(back.abilities)).toEqual(['happy_hour']);
+    expect(back.abilities.happy_hour?.cooldownMs).toBe(5 * 60_000);
+  });
+
+  it('un buff raro se descarta sin invalidar la partida', () => {
+    const json = JSON.parse(serializeState(sampleState(), NOW));
+    json.state.buffs.push({ source: 'x', stat: 'velocidad', mult: 2, msLeft: 5, durationMs: 9 });
+    json.state.buffs.push({ source: 'x', stat: 'money', mult: 'mucho', msLeft: 5, durationMs: 9 });
+    json.state.buffs.push(null);
+    const back = deserializeState(JSON.stringify(json));
+    expect(back.buffs).toEqual(sampleState().buffs);
+  });
+
+  it('un nivel de mejora negativo sí invalida (es un guardado roto)', () => {
+    const json = JSON.parse(serializeState(sampleState(), NOW));
+    json.state.upgrades.strong_paws = -3;
+    expect(() => deserializeState(JSON.stringify(json))).toThrow(SaveError);
+  });
+});
+
 describe('migraciones', () => {
   it('aplica cada paso en orden hasta la versión actual', () => {
     const migrations = {
@@ -140,6 +180,22 @@ describe('migraciones', () => {
       1: ({ dinero, ...rest }: Record<string, unknown>) => ({ ...rest, money: dinero }),
     };
     const back = deserializeState(JSON.stringify(v1), migrations, 2);
+    expect(back.money.eq(new Decimal('1.2345e300'))).toBe(true);
+  });
+
+  it('v2 → v3: un guardado del Hito 4 recibe la Tienda vacía sin perder nada', () => {
+    const v2 = JSON.parse(serializeState(sampleState(), NOW));
+    v2.version = 2;
+    for (const key of ['upgrades', 'abilities', 'buffs', 'nextEggMinRarity']) delete v2.state[key];
+    delete v2.state.stats.crits;
+    delete v2.state.stats.maxCombo;
+    const back = deserializeState(JSON.stringify(v2));
+    expect(back.upgrades).toEqual({});
+    expect(back.abilities).toEqual({});
+    expect(back.buffs).toEqual([]);
+    expect(back.nextEggMinRarity).toBeNull();
+    expect(back.stats).toMatchObject({ crits: 0, maxCombo: 0, momClicks: 321 });
+    expect(back.momLevel).toBe(3);
     expect(back.money.eq(new Decimal('1.2345e300'))).toBe(true);
   });
 

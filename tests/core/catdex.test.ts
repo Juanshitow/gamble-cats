@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catdexProgress, catdexSections, oddsTable, variantOdds } from '../../src/core/catdex';
 import { createGame } from '../../src/core/game';
-import { DEFAULT_RARITY_OPTIONS, rarityChances } from '../../src/core/rarity';
+import { DEFAULT_ROLL_OPTIONS, rarityChances } from '../../src/core/rarity';
 import { createRng } from '../../src/core/rng';
 import { createInitialState } from '../../src/core/state';
 import { CATS, catsOfRarity } from '../../src/data/cats';
@@ -45,9 +45,9 @@ describe('Catdex (GDD §7.1)', () => {
 
   it('la tabla usa las mismas opciones de tirada que el huevo y suma 100%', () => {
     const game = createGame(createInitialState(), createRng(1));
-    expect(game.rarityOptions()).toEqual(DEFAULT_RARITY_OPTIONS);
-    const rows = oddsTable(game.rarityOptions());
-    const chances = rarityChances(game.rarityOptions());
+    expect(game.rollOptions()).toEqual(DEFAULT_ROLL_OPTIONS);
+    const rows = oddsTable(game.rollOptions());
+    const chances = rarityChances(game.rollOptions());
     for (const row of rows) {
       expect(row.chance).toBe(chances[row.rarity]);
       expect(row.cats).toBe(catsOfRarity(row.rarity).length);
@@ -57,9 +57,9 @@ describe('Catdex (GDD §7.1)', () => {
   });
 
   it('el Cósmico aparece bloqueado hasta tener el Telescopio', () => {
-    const locked = oddsTable(DEFAULT_RARITY_OPTIONS).find((r) => r.rarity === 'cosmic');
+    const locked = oddsTable(DEFAULT_ROLL_OPTIONS).find((r) => r.rarity === 'cosmic');
     expect(locked).toMatchObject({ chance: 0, locked: true });
-    const open = oddsTable({ luckLevel: 0, cosmicUnlocked: true }).find(
+    const open = oddsTable({ luckLevel: 0, cosmicUnlocked: true, goldenMult: 1 }).find(
       (r) => r.rarity === 'cosmic',
     );
     expect(open?.locked).toBe(false);
@@ -67,9 +67,18 @@ describe('Catdex (GDD §7.1)', () => {
   });
 
   it('variantes: dorado 1/64 ×5 y holo 1/1024 ×50', () => {
-    expect(variantOdds()).toEqual([
+    expect(variantOdds(DEFAULT_ROLL_OPTIONS)).toEqual([
       { id: 'golden', chance: 1 / 64, moneyMult: 5 },
       { id: 'holo', chance: 1 / 1024, moneyMult: 50 },
     ]);
+  });
+});
+
+describe('Toque de Midas en la tabla', () => {
+  it('la probabilidad de dorado que se muestra sube con la mejora', () => {
+    const game = createGame(createInitialState(), createRng(1));
+    game.state.upgrades.midas_touch = 2;
+    const golden = variantOdds(game.rollOptions()).find((v) => v.id === 'golden');
+    expect(golden?.chance).toBeCloseTo((1 / 64) * 1.15 ** 2, 12);
   });
 });

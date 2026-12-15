@@ -97,6 +97,14 @@ export class CasinoScene extends Scene {
     super('Casino');
   }
 
+  /**
+   * El bucle del juego: Phaser llama a esto en cada frame con el tiempo que pasó (`delta`, en ms) y
+   * el core avanza su reloj (clicks automáticos, combo, buffs y esperas de las habilidades).
+   */
+  override update(_time: number, delta: number): void {
+    this.session.core.tick(delta);
+  }
+
   create(): void {
     // Al reiniciar, Phaser reutiliza esta misma instancia: hay que dejar todo como nuevo.
     this.session = getSession();

@@ -16,9 +16,9 @@ describe('clicks requeridos (GDD §2.1)', () => {
   });
 
   it('Barra Exprés lo reduce ×0.93 por nivel, con mínimo 1', () => {
-    expect(clicksRequired(0, 1)).toBe(10); // ceil(9.3)
-    expect(clicksRequired(0, 2)).toBe(9); // ceil(8.649)
-    expect(clicksRequired(0, 1000)).toBe(1);
+    expect(clicksRequired(0, 0.93)).toBe(10); // ceil(9.3)
+    expect(clicksRequired(0, 0.93 ** 2)).toBe(9); // ceil(8.649)
+    expect(clicksRequired(0, 0.93 ** 1000)).toBe(1);
   });
 });
 

@@ -1,0 +1,124 @@
+/**
+ * Mejoras de la Tienda (docs/GDD.md §5): se compran con dinero y se pierden al renacer.
+ *
+ * Añadir una mejora = añadir un objeto aquí + sus textos `upgrade.<id>.name` en i18n + su ícono
+ * `upgrade_<id>` en art/sprites/upgrades.ts. El efecto se elige de la lista de `UpgradeEffect`; un
+ * efecto de tipo nuevo sí necesita código en src/core/upgrades.ts (con su test).
+ */
+
+/**
+ * Qué cambia cada nivel. Los "aditivos" suman `perLevel` por nivel; los "multiplicativos" (marcados
+ * ×) multiplican por `perLevel` una vez por nivel.
+ */
+export type UpgradeEffect =
+  /** +perLevel progreso por click. */
+  | 'clickPower'
+  /** × clicks requeridos para llenar la barra. */
+  | 'barMult'
+  /** × dinero de cada gato. */
+  | 'moneyMult'
+  /** × probabilidad de que el gato salga dorado. */
+  | 'goldenMult'
+  /** +perLevel huevos por barra. */
+  | 'eggsPerBar'
+  /** +perLevel probabilidad de crítico (0–1). */
+  | 'critChance'
+  /** +perLevel niveles de suerte. */
+  | 'luck'
+  /** +perLevel al combo máximo. */
+  | 'comboMax'
+  /** +perLevel clicks automáticos por segundo. */
+  | 'autoClicks';
+
+export const MULTIPLICATIVE_EFFECTS: ReadonlySet<UpgradeEffect> = new Set([
+  'barMult',
+  'moneyMult',
+  'goldenMult',
+]);
+
+export interface UpgradeDef {
+  id: string;
+  effect: UpgradeEffect;
+  /** Lo que suma (efectos aditivos) o multiplica (multiplicativos) cada nivel. */
+  perLevel: number;
+  /** Costo del primer nivel. El nivel `n` (desde 0) cuesta `baseCost × costGrowth^n`. */
+  baseCost: number;
+  costGrowth: number;
+  /** Nivel máximo; `Infinity` = sin tope. */
+  maxLevel: number;
+}
+
+/** En el orden en que aparecen en la Tienda. */
+export const UPGRADES: readonly UpgradeDef[] = [
+  {
+    id: 'strong_paws',
+    effect: 'clickPower',
+    perLevel: 1,
+    baseCost: 10,
+    costGrowth: 1.15,
+    maxLevel: Infinity,
+  },
+  {
+    id: 'express_bar',
+    effect: 'barMult',
+    perLevel: 0.93,
+    baseCost: 50,
+    costGrowth: 1.6,
+    maxLevel: 25,
+  },
+  {
+    id: 'golden_milk',
+    effect: 'moneyMult',
+    perLevel: 1.25,
+    baseCost: 100,
+    costGrowth: 1.45,
+    maxLevel: Infinity,
+  },
+  {
+    id: 'midas_touch',
+    effect: 'goldenMult',
+    perLevel: 1.15,
+    baseCost: 150,
+    costGrowth: 1.5,
+    maxLevel: 10,
+  },
+  {
+    id: 'extra_nest',
+    effect: 'eggsPerBar',
+    perLevel: 1,
+    baseCost: 200,
+    costGrowth: 3,
+    maxLevel: 9,
+  },
+  {
+    id: 'crit_swipe',
+    effect: 'critChance',
+    perLevel: 0.02,
+    baseCost: 300,
+    costGrowth: 1.7,
+    maxLevel: 25,
+  },
+  { id: 'four_leaf', effect: 'luck', perLevel: 1, baseCost: 500, costGrowth: 1.8, maxLevel: 50 },
+  {
+    id: 'cat_streak',
+    effect: 'comboMax',
+    perLevel: 10,
+    baseCost: 1000,
+    costGrowth: 2,
+    maxLevel: 10,
+  },
+  {
+    id: 'robo_paw',
+    effect: 'autoClicks',
+    perLevel: 1,
+    baseCost: 2500,
+    costGrowth: 1.5,
+    maxLevel: 20,
+  },
+];
+
+const BY_ID = new Map(UPGRADES.map((u) => [u.id, u]));
+
+export function getUpgrade(id: string): UpgradeDef | undefined {
+  return BY_ID.get(id);
+}

@@ -11,9 +11,30 @@ export const BASE_CLICK_POWER = 1;
 export const BASE_CLICKS_REQUIRED = 10;
 /** Cada nivel de Mamá, la barra pide 8% más clicks. */
 export const MOM_LEVEL_CLICK_GROWTH = 1.08;
-/** Cada nivel de "Barra Exprés" multiplica los clicks requeridos por esto. */
-export const EXPRESS_BAR_FACTOR = 0.93;
 export const MIN_CLICKS_REQUIRED = 1;
+
+// ---- Críticos y combo (GDD §2.1) -------------------------------------------------------------
+/** Probabilidad base de crítico (sube con "Zarpazo Crítico"). */
+export const BASE_CRIT_CHANCE = 0;
+/** Un crítico suma esto por el progreso normal del click. */
+export const CRIT_MULT = 10;
+/** Los clicks automáticos hacen crítico con esta fracción de la probabilidad (decidido 2026-12-15). */
+export const AUTO_CLICK_CRIT_FACTOR = 0.5;
+/** Un click a menos de esto del anterior sube el combo. */
+export const COMBO_WINDOW_MS = 600;
+/** Si pasa esto sin clickear, el combo se pierde. */
+export const COMBO_TIMEOUT_MS = 1500;
+/** Cada punto de combo (hasta el máximo) suma esto al multiplicador de progreso. */
+export const COMBO_STEP = 0.02;
+/** Combo máximo base: 0 hasta comprar "Racha Gatuna". */
+export const BASE_COMBO_MAX = 0;
+
+// ---- Tiempo ----------------------------------------------------------------------------------
+/**
+ * Lo máximo que avanza el reloj del juego en un paso. Si la pestaña estuvo oculta, el primer frame
+ * llega con un salto enorme: así no se calcula nada de lo que pasó afuera (regla de arquitectura #8).
+ */
+export const MAX_TICK_MS = 250;
 
 // ---- Huevos (GDD §2.2) -----------------------------------------------------------------------
 export const BASE_EGGS_PER_BAR = 1;
@@ -34,11 +55,9 @@ export const MOM_MONEY_GROWTH = 1.35;
 /** Bono de Álbum: +1% de dinero por cada especie descubierta alguna vez. */
 export const ALBUM_BONUS_PER_SPECIES = 0.01;
 
-export function clicksRequired(momLevel: number, expressBarLevel = 0): number {
-  const raw =
-    BASE_CLICKS_REQUIRED *
-    MOM_LEVEL_CLICK_GROWTH ** momLevel *
-    EXPRESS_BAR_FACTOR ** expressBarLevel;
+/** `barMult`: lo que multiplican las mejoras (Barra Exprés: ×0.93 por nivel). */
+export function clicksRequired(momLevel: number, barMult = 1): number {
+  const raw = BASE_CLICKS_REQUIRED * MOM_LEVEL_CLICK_GROWTH ** momLevel * barMult;
   // El redondeo evita que un error de coma flotante (10.000000001) pida un click de más.
   return Math.max(MIN_CLICKS_REQUIRED, Math.ceil(Number(raw.toFixed(9))));
 }
@@ -50,6 +69,11 @@ export function momXpToNext(level: number): number {
 
 export function momMoneyMult(level: number): Decimal {
   return Decimal.pow(MOM_MONEY_GROWTH, level);
+}
+
+/** Multiplicador de progreso del combo: 1 + min(combo, máximo) × 0.02. */
+export function comboMult(combo: number, comboMax: number): number {
+  return 1 + Math.min(combo, comboMax) * COMBO_STEP;
 }
 
 export function albumMult(discoveredSpecies: number): number {

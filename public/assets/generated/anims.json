@@ -7537,6 +7537,18 @@
       "repeat": 0
     },
     {
+      "key": "upgrade_sweeping_paw/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "upgrade_sweeping_paw/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "ability_happy_hour/default",
       "type": "frame",
       "frames": [

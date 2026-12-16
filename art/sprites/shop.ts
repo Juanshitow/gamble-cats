@@ -80,6 +80,31 @@ const midasTouch = outline(
   ),
 );
 
+/**
+ * Patita Barredora: la patita pasando a toda velocidad (rayas de viento a la izquierda) y un
+ * cascarón que salta a la derecha: abre los huevos con solo pasar.
+ */
+const sweepingPaw = overlay(
+  overlay(
+    outline(recolor(PAW, { c: 'n', q: 'v' })),
+    art`
+      ww
+      ...
+      sww
+      ...
+      ww
+    `,
+    0,
+    10,
+  ),
+  art`
+    .w.
+    w.w
+  `,
+  13,
+  10,
+);
+
 /** Patita Mecánica: patita de metal con almohadillas de luz dorada y un remache. */
 const roboPaw = outline(overlay(recolor(PAW, { c: 's', q: 'S', p: 'y' }), art`w`, 2, 6));
 
@@ -366,6 +391,7 @@ export const UPGRADE_ICON_SPRITES: readonly SpriteDef[] = [
   iconSprite('upgrade_four_leaf', fourLeaf, { n: 'pastel_mint' }),
   iconSprite('upgrade_cat_streak', catStreak),
   iconSprite('upgrade_robo_paw', roboPaw),
+  iconSprite('upgrade_sweeping_paw', sweepingPaw, { n: 'pastel_blue', v: 'rare_special' }),
 ];
 
 export const ABILITY_ICON_SPRITES: readonly SpriteDef[] = [

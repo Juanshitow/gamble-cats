@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   ABILITY_BAR,
+  CAT_FEED,
   COMBO_METER,
   EGG_SIZE,
   FRONT,
+  RAIL_Y,
   ROBO_PAW,
   TOP,
   type Point,
@@ -50,6 +52,13 @@ describe('dónde caen los huevos', () => {
     const w = n * ABILITY_BAR.size + (n - 1) * ABILITY_BAR.gap;
     expect(inside({ x: ABILITY_BAR.x, y: ABILITY_BAR.y, w, h: ABILITY_BAR.size })).toBe(true);
     expect(n).toBeLessThanOrEqual(ABILITY_BAR.max);
+  });
+
+  it('la columna de últimos gatos queda sobre la pared, arriba de la baranda (no tapa huevos)', () => {
+    const bottom = CAT_FEED.y + CAT_FEED.max * (CAT_FEED.h + CAT_FEED.gap) - CAT_FEED.gap;
+    expect(bottom).toBeLessThanOrEqual(RAIL_Y);
+    // Y debajo del botón del Catdex (DRAWER_BUTTON = 22 px desde y 44, en src/ui/catdex.ts).
+    expect(CAT_FEED.y).toBeGreaterThanOrEqual(44 + 22);
   });
 
   it('caen en lugares distintos cada vez (al azar)', () => {

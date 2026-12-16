@@ -18,6 +18,7 @@ import { previewUpgrade } from '../core/shop';
 import { BUY_MODES, type BuyMode } from '../core/upgrades';
 import { registerSnapPoint, removeSnapPoints } from '../debug/snapHooks';
 import { ABILITIES, type AbilityDef } from '../data/abilities';
+import { RARITY_IDS } from '../data/rarities';
 import { UPGRADES, type UpgradeDef, type UpgradeEffect } from '../data/upgrades';
 import { effectsReduced } from '../fx/effects';
 import { getLang, t, tKey } from '../i18n';
@@ -372,6 +373,11 @@ export class ShopDrawer {
           return formatPercent(n, lang);
         case 'autoClicks':
           return this.session.number(Math.round(n * 100) / 100);
+        case 'sweepRarities': {
+          // Hasta qué rareza barre: "nada", "Común", "Poco común", "Especial".
+          const rarity = RARITY_IDS[n - 1];
+          return rarity ? t(`rarity.${rarity}`) : t('shop.sweepNone');
+        }
         default:
           return this.session.number(v);
       }

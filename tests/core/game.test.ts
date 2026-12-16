@@ -351,6 +351,46 @@ describe('Patita Mecánica', () => {
   });
 });
 
+describe('Patita Barredora (abrir pasando el mouse)', () => {
+  it('sin la mejora, pasar el mouse no abre nada', () => {
+    const game = newGame();
+    const egg = putEgg(game, { rarity: 'common', catId: 'michi_pan' });
+    expect(game.canSweep(egg.id)).toBe(false);
+    expect(game.sweepEgg(egg.id)).toBe(false);
+    expect(game.state.eggs).toHaveLength(1);
+  });
+
+  it('cada nivel suma una rareza: Común, Poco común, Especial', () => {
+    const game = newGame();
+    const common = putEgg(game, { rarity: 'common', catId: 'michi_pan' });
+    const uncommon = putEgg(game, { rarity: 'uncommon', catId: 'dadito' });
+    const special = putEgg(game, { rarity: 'special', catId: 'crupier' });
+    game.state.upgrades.sweeping_paw = 1;
+    expect([common, uncommon, special].map((e) => game.canSweep(e.id))).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    game.state.upgrades.sweeping_paw = 3;
+    expect([common, uncommon, special].map((e) => game.canSweep(e.id))).toEqual([true, true, true]);
+    let opened = 0;
+    game.events.on('cat:revealed', () => opened++);
+    for (const e of [common, uncommon, special]) expect(game.sweepEgg(e.id)).toBe(true);
+    expect(opened).toBe(3);
+    expect(game.state.eggs).toHaveLength(0);
+  });
+
+  it('del Épico en adelante siempre hace falta el click, aunque se suban niveles de más', () => {
+    const game = newGame();
+    game.state.upgrades.sweeping_paw = 99;
+    const epic = putEgg(game, { rarity: 'epic', catId: 'magnate', tapsLeft: 2 });
+    expect(game.canSweep(epic.id)).toBe(false);
+    expect(game.sweepEgg(epic.id)).toBe(false);
+    expect(game.state.eggs[0]?.tapsLeft).toBe(2);
+    expect(game.sweepEgg(12345)).toBe(false);
+  });
+});
+
 describe('habilidades (GDD §5.1)', () => {
   const rich = (seed = 1): GameCore => {
     const game = newGame(seed);

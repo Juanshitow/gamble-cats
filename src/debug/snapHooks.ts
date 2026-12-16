@@ -18,6 +18,11 @@ export interface SnapHooks {
    * tiras de fotogramas se sacan según este tiempo y no según el de Playwright.
    */
   clock: () => number;
+  /**
+   * Gatos revelados hasta ahora y si el último sacó tarjeta (revelación rápida: los repetidos no).
+   * Así `npm run snap` sabe si tiene que cobrar una tarjeta después de abrir un huevo.
+   */
+  reveals: { count: number; card: boolean };
 }
 
 declare global {
@@ -34,6 +39,7 @@ function hooks(): SnapHooks {
     actions: {},
     audio: [],
     clock: () => performance.now(),
+    reveals: { count: 0, card: false },
   };
   return window.__gc;
 }
@@ -61,6 +67,12 @@ export function markSceneReady(sceneKey: string): void {
 
 export function reportLoadedAudio(keys: string[]): void {
   hooks().audio = keys;
+}
+
+export function noteReveal(card: boolean): void {
+  const r = hooks().reveals;
+  r.count++;
+  r.card = card;
 }
 
 export function setSnapClock(clock: () => number): void {

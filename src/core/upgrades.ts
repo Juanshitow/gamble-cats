@@ -14,6 +14,7 @@ import {
   BASE_COMBO_MAX,
   BASE_CRIT_CHANCE,
   BASE_EGGS_PER_BAR,
+  SWEEP_MAX_RARITIES,
 } from './economy.ts';
 
 /** Cuántos niveles compra un click en la Tienda. */
@@ -96,6 +97,8 @@ export interface Modifiers {
   comboMax: number;
   /** Clicks automáticos por segundo (Patita Mecánica). */
   autoClicks: number;
+  /** Cuántas rarezas, desde Común, se abren pasando el mouse (Patita Barredora). */
+  sweepRarities: number;
 }
 
 /** Lo que suma (o multiplica) una mejora en este nivel. */
@@ -130,5 +133,6 @@ export function upgradeModifiers(levels: Readonly<Record<string, number>>): Modi
     luck: total(levels, 'luck'),
     comboMax: BASE_COMBO_MAX + total(levels, 'comboMax'),
     autoClicks: total(levels, 'autoClicks'),
+    sweepRarities: Math.min(SWEEP_MAX_RARITIES, total(levels, 'sweepRarities')),
   };
 }

@@ -67,6 +67,26 @@ export function validateFont(def: FontDef): string[] {
   return errors;
 }
 
+/**
+ * Cuántas líneas ocupa un texto cortado en palabras a `maxWidth` px, midiendo como Phaser: cada
+ * letra y cada espacio avanzan su ancho más el espaciado (un poco más que measureText). Para tests.
+ */
+export function wrappedLines(def: FontDef, text: string, maxWidth: number): number {
+  const advance = (ch: string): number =>
+    (def.glyphs[ch]?.[0]?.length ?? def.spaceWidth) + def.letterSpacing;
+  const width = (s: string): number => [...s].reduce((w, ch) => w + advance(ch), 0);
+  let lines = 1;
+  let line = '';
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && width(next) > maxWidth) {
+      lines++;
+      line = word;
+    } else line = next;
+  }
+  return lines;
+}
+
 /** Ancho en píxeles de un texto de una línea (útil para centrar y para tests). */
 export function measureText(def: FontDef, text: string): number {
   let w = 0;

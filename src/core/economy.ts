@@ -28,6 +28,11 @@ export const COMBO_TIMEOUT_MS = 1500;
 export const COMBO_STEP = 0.02;
 /** Combo máximo base: 0 hasta comprar "Racha Gatuna". */
 export const BASE_COMBO_MAX = 0;
+/**
+ * Patita Barredora: como mucho abre las 3 rarezas de un toque (Común, Poco común, Especial). Del
+ * Épico en adelante siempre se abren con click (decidido 2026-12-15).
+ */
+export const SWEEP_MAX_RARITIES = 3;
 
 // ---- Tiempo ----------------------------------------------------------------------------------
 /**

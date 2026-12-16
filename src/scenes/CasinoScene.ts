@@ -17,7 +17,7 @@ import type { GameEvents } from '../core/events';
 import { createRng, randomSeed, type Rng } from '../core/rng';
 import type { Egg } from '../core/state';
 import { getRarity } from '../data/rarities';
-import { revealTier } from '../data/reveal';
+import { needsCard, revealTier } from '../data/reveal';
 import { registerSnapPoint, removeSnapPoint, removeSnapPoints } from '../debug/snapHooks';
 import { flash, shake } from '../fx/effects';
 import { FloatingTexts } from '../fx/floatingText';
@@ -57,6 +57,13 @@ const COMBO_STARS = 5;
 const COMBO_MORE_STARS = 12;
 /** Con muchos críticos seguidos, el cartel "¡CRÍTICO!" sale como mucho cada tanto (no se amontona). */
 const CRIT_TEXT_GAP_MS = 350;
+/**
+ * Patita Barredora: huevos abiertos pasando el mouse a menos de esto uno del otro son una "barrida"
+ * y el pop de cada uno suena un poco más agudo (como el combo), hasta un tope.
+ */
+const SWEEP_STREAK_MS = 450;
+const SWEEP_PITCH_STEP = 0.05;
+const SWEEP_PITCH_STEPS = 12;
 /** Lluvia de Huevos: cada huevo cae un poco después del anterior. */
 const RAIN_STAGGER_MS = 110;
 /** Hora Feliz: las luces de las tragamonedas corren más rápido. */
@@ -90,6 +97,8 @@ export class CasinoScene extends Scene {
   /** Lluvia de Huevos en curso (durante el mismo evento) y cuántos huevos van. */
   private raining = false;
   private lastCritText = -Infinity;
+  /** Barrida en curso (Patita Barredora): cuántos huevos seguidos y cuál se está abriendo ahora. */
+  private sweep = { streak: 0, last: -Infinity, eggId: -1 };
   private rainIndex = 0;
   private barFill!: Phaser.GameObjects.Sprite;
   private barShine!: Phaser.GameObjects.Image;
@@ -133,6 +142,7 @@ export class CasinoScene extends Scene {
     this.raining = false;
     this.rainIndex = 0;
     this.lastCritText = -Infinity;
+    this.sweep = { streak: 0, last: -Infinity, eggId: -1 };
     this.barTween = null;
     this.barWrapped = false;
     this.blink = null;
@@ -571,7 +581,11 @@ export class CasinoScene extends Scene {
 
     const enable = (): void => {
       sprite.setInteractive({ useHandCursor: true, pixelPerfect: true });
-      sprite.on('pointerover', () => this.hoverEgg(view, true));
+      sprite.on('pointerover', () => {
+        this.hoverEgg(view, true);
+        // Patita Barredora: pasar el mouse (o arrastrar el dedo) por encima lo abre.
+        if (this.session.core.canSweep(egg.id)) this.sweepEgg(egg.id);
+      });
       sprite.on('pointerout', () => this.hoverEgg(view, false));
       sprite.on('pointerdown', () => this.session.core.tapEgg(egg.id));
     };
@@ -645,6 +659,16 @@ export class CasinoScene extends Scene {
     });
   }
 
+  private sweepEgg(eggId: number): void {
+    const now = this.time.now;
+    const s = this.sweep;
+    s.streak = now - s.last <= SWEEP_STREAK_MS ? s.streak + 1 : 0;
+    s.last = now;
+    s.eggId = eggId;
+    this.session.core.sweepEgg(eggId);
+    s.eggId = -1;
+  }
+
   private hoverEgg(view: EggView, over: boolean): void {
     const s = over ? 1.08 : 1;
     view.sprite.setScale(s);
@@ -704,7 +728,8 @@ export class CasinoScene extends Scene {
     });
   }
 
-  private onCatRevealed({ egg }: GameEvents['cat:revealed']): void {
+  private onCatRevealed(reveal: GameEvents['cat:revealed']): void {
+    const { egg } = reveal;
     const view = this.eggs.get(egg.id);
     if (!view) return;
     this.eggs.delete(egg.id);
@@ -715,7 +740,7 @@ export class CasinoScene extends Scene {
     this.updateHint();
 
     const tier = revealTier(egg.rarity);
-    if (tier.center) {
+    if (tier.center && needsCard(reveal)) {
       // Se rompe en el centro de la pantalla (UIScene): aquí espera quieto hasta que suba.
       this.waiting.set(egg.id, view);
       return;
@@ -723,8 +748,12 @@ export class CasinoScene extends Scene {
     view.crack.setVisible(false);
     this.removeAura(view);
 
-    // El huevo se abre: "pop", humo, cascarón del color de su rareza, destellos y un anillo.
-    sfx().play('egg_crack_3');
+    // El huevo se abre: "pop", humo, cascarón del color de su rareza, destellos y un anillo. Si se
+    // abrió barriendo, el pop sube de tono con cada huevo de la barrida.
+    const swept = egg.id === this.sweep.eggId;
+    const step = Math.min(this.sweep.streak, SWEEP_PITCH_STEPS);
+    sfx().play('egg_crack_3', swept ? { pitch: 1 + step * SWEEP_PITCH_STEP } : {});
+    if (swept) this.particles.burst('star', view.spot.x, view.spot.y - 20, 1);
     const color = paletteInt(getRarity(egg.rarity).color);
     const c = this.eggCenter(view);
     this.particles.burst('puff', c.x, c.y, 3);
@@ -733,6 +762,11 @@ export class CasinoScene extends Scene {
       tint: [color, paletteInt('white')],
     });
     this.particles.burst('ring', c.x, c.y, 1, { tint: color });
+    // Épico repetido (sin tarjeta): se rompe aquí mismo, con la mitad de su confeti.
+    if (tier.confetti > 0)
+      this.particles.burst('confetti', c.x, c.y, Math.round(tier.confetti / 2), {
+        tint: [color, paletteInt('white')],
+      });
     if (tier.shakePx > 0) shake(this, tier.shakePx, 150);
 
     // Se aplasta, se estira y desaparece.

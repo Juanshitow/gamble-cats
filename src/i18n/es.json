@@ -106,7 +106,7 @@
     },
     "basurin": {
       "name": "Basurín",
-      "desc": "Vive en el basurero del casino. Ahí encontró tres boletos premiados."
+      "desc": "Vive en el basurero del casino. Ahí halló tres boletos premiados."
     },
     "fichita": {
       "name": "Fichita",
@@ -202,7 +202,7 @@
     },
     "ramis": {
       "name": "Ramis",
-      "desc": "Leyó el libro de las probabilidades. Ya sabe qué huevo sigue."
+      "desc": "Leyó el libro de probabilidades. Ya sabe qué huevo sigue."
     }
   },
   "shop": {
@@ -217,6 +217,7 @@
     "level": "Nv. {n}",
     "levelOf": "Nv. {n}/{max}",
     "maxed": "¡MÁXIMO!",
+    "sweepNone": "nada",
     "count": "x{n}",
     "owned": "¡Tuya!",
     "cooldown": "Recarga: {min} min",
@@ -231,7 +232,8 @@
       "critChance": "{value} crítico",
       "luck": "suerte {value}",
       "comboMax": "{value} combo",
-      "autoClicks": "{value} clicks/s"
+      "autoClicks": "{value} clicks/s",
+      "sweepRarities": "barre: {value}"
     }
   },
   "upgrade": {
@@ -270,6 +272,10 @@
     "robo_paw": {
       "name": "Patita Mecánica",
       "desc": "Le da un toquecito a Mamá cada 4 s por nivel, mientras juegas."
+    },
+    "sweeping_paw": {
+      "name": "Patita Barredora",
+      "desc": "Pasa el mouse sobre los huevos y se abren solos: Nv. 1 los Comunes, Nv. 2 también los Poco comunes y Nv. 3 los Especiales."
     }
   },
   "ability": {

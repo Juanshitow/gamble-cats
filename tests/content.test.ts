@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { wrappedLines } from '../art/fonts/dsl';
 import gcSmall from '../art/fonts/gc_small';
 import { ALL_SPRITES } from '../art/index';
 import { CATS, catsOfRarity } from '../src/data/cats';
@@ -7,6 +8,7 @@ import { VARIANTS } from '../src/data/variants';
 import { ABILITIES } from '../src/data/abilities';
 import { MOM_ACCESSORIES } from '../src/data/momAccessories';
 import { UPGRADES } from '../src/data/upgrades';
+import { CARD_DESC } from '../src/data/reveal';
 import { BUY_MODES } from '../src/core/upgrades';
 import { allKeys, allTexts, t, tKey } from '../src/i18n';
 
@@ -57,6 +59,16 @@ describe('gatos', () => {
       for (const key of [cat.nameKey, cat.descKey]) {
         expect(es.has(key), key).toBe(true);
         expect(en.has(key), key).toBe(true);
+      }
+    }
+  });
+
+  it('la descripción de cada gato entra en la tarjeta sin pisar el dinero (es y en)', () => {
+    for (const lang of ['es', 'en'] as const) {
+      for (const cat of CATS) {
+        const desc = tKey(cat.descKey, undefined, lang);
+        const lines = wrappedLines(gcSmall, desc, CARD_DESC.width);
+        expect(lines, `${lang} ${cat.id}: "${desc}"`).toBeLessThanOrEqual(CARD_DESC.maxLines);
       }
     }
   });

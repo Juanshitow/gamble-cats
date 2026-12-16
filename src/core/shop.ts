@@ -15,6 +15,7 @@ import { upgradeModifiers, type Modifiers } from './upgrades.ts';
  * - moneyMult: multiplicador de dinero · goldenMult: probabilidad de dorado (0–1)
  * - eggsPerBar: huevos por barra · critChance: probabilidad de crítico (0–1) · luck: nivel de suerte
  * - comboMax: multiplicador con el combo al máximo · autoClicks: clicks automáticos por segundo
+ * - sweepRarities: cuántas rarezas (desde Común) se abren pasando el mouse
  */
 export function upgradeStat(
   effect: UpgradeEffect,
@@ -44,6 +45,8 @@ export function upgradeStat(
       return comboMult(mods.comboMax, mods.comboMax);
     case 'autoClicks':
       return mods.autoClicks;
+    case 'sweepRarities':
+      return mods.sweepRarities;
   }
 }
 

@@ -89,6 +89,12 @@ export const ROBO_PAW = { x: 248, y: 218, w: 40, h: 40 } as const;
  */
 export const ABILITY_BAR = { x: 4, y: SCREEN.height - 28, size: 24, gap: 4, max: 3 } as const;
 
+/**
+ * Columna de "últimos gatos" (revelación rápida, 2026-12-15): debajo del botón del Catdex, sobre la
+ * pared, hasta `max` entradas de w×h separadas por gap. Termina antes de la baranda (no tapa huevos).
+ */
+export const CAT_FEED = { x: 4, y: 72, w: 104, h: 26, gap: 2, max: 5 } as const;
+
 /** Mamá, su cojín, la barra, el texto "n/N" y el combo: ningún huevo puede taparlos. */
 const FRONT_MOM_ZONE: Rect = { x: STAGE_X - 68, y: 140, w: 136, h: 166 };
 /**

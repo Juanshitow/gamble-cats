@@ -28,7 +28,12 @@ export type UpgradeEffect =
   /** +perLevel al combo máximo. */
   | 'comboMax'
   /** +perLevel clicks automáticos por segundo. */
-  | 'autoClicks';
+  | 'autoClicks'
+  /**
+   * +perLevel rarezas (desde Común) cuyos huevos se abren con solo pasar el mouse por encima
+   * (Patita Barredora). Solo rarezas de un toque: ver SWEEP_MAX_RARITIES en core/economy.ts.
+   */
+  | 'sweepRarities';
 
 export const MULTIPLICATIVE_EFFECTS: ReadonlySet<UpgradeEffect> = new Set([
   'barMult',
@@ -125,6 +130,15 @@ export const UPGRADES: readonly UpgradeDef[] = [
     baseCost: 10000,
     costGrowth: 2.6,
     maxLevel: 20,
+  },
+  // Nv. 1: abre los Comunes al pasar el mouse; Nv. 2: también los Poco comunes; Nv. 3: los Especiales.
+  {
+    id: 'sweeping_paw',
+    effect: 'sweepRarities',
+    perLevel: 1,
+    baseCost: 20000,
+    costGrowth: 10,
+    maxLevel: 3,
   },
 ];
 

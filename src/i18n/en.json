@@ -217,6 +217,7 @@
     "level": "Lv. {n}",
     "levelOf": "Lv. {n}/{max}",
     "maxed": "MAXED!",
+    "sweepNone": "none",
     "count": "x{n}",
     "owned": "Yours!",
     "cooldown": "Cooldown: {min} min",
@@ -231,7 +232,8 @@
       "critChance": "{value} crit",
       "luck": "luck {value}",
       "comboMax": "{value} combo",
-      "autoClicks": "{value} clicks/s"
+      "autoClicks": "{value} clicks/s",
+      "sweepRarities": "sweeps: {value}"
     }
   },
   "upgrade": {
@@ -270,6 +272,10 @@
     "robo_paw": {
       "name": "Robo Paw",
       "desc": "Taps Mom once every 4 s per level while you play."
+    },
+    "sweeping_paw": {
+      "name": "Sweeping Paw",
+      "desc": "Hover over eggs and they open by themselves: Lv. 1 Commons, Lv. 2 Uncommons too, Lv. 3 Specials."
     }
   },
   "ability": {

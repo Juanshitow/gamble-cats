@@ -52,6 +52,10 @@ export interface GameCore {
   clickMom(): void;
   /** Toca un huevo: lo agrieta o, si era el último toque, lo abre. `false` si no existe. */
   tapEgg(eggId: number): boolean;
+  /** ¿Este huevo se abre con solo pasar el mouse? (Patita Barredora y su rareza). */
+  canSweep(eggId: number): boolean;
+  /** Pasar el mouse por un huevo: lo toca si la Patita Barredora alcanza su rareza. */
+  sweepEgg(eggId: number): boolean;
   /**
    * Avanza el reloj del juego `dtMs` milisegundos: clicks automáticos, combo, buffs y esperas.
    * Lo llama la escena en cada frame. Un salto grande se recorta (no hay progreso offline).
@@ -321,6 +325,15 @@ export function createGame(initial: GameState, rng: Rng): GameCore {
       dropWhileFull();
       emitBar();
       return true;
+    },
+
+    canSweep(eggId) {
+      const egg = state.eggs.find((e) => e.id === eggId);
+      return egg !== undefined && rarityIndex(egg.rarity) < mods().sweepRarities;
+    },
+
+    sweepEgg(eggId) {
+      return this.canSweep(eggId) && this.tapEgg(eggId);
     },
 
     tick,

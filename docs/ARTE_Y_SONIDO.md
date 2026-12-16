@@ -294,4 +294,12 @@ que todos lo tengan).*
 - `ui_cooldown` (18×18, 24 frames): el "reloj" de espera de las habilidades. Un círculo tramado en tinta
   (1 de cada 2 píxeles, como el fondo oscurecido) que tapa la parte que falta, en sentido horario desde
   las 12; se genera por código, sin colores fuera de la paleta ni transparencias.
-- El atlas quedó en **2048×1328** (115 sprites).
+- `upgrade_sweeping_paw` (Patita Barredora): la misma patita en celeste (`pastel_blue` con sombra
+  `rare_special`, para no confundirla con Patitas Fuertes), rayas de viento a la izquierda y un
+  pedacito de cascarón saltando a la derecha.
+- **Columna de últimos gatos** (`src/ui/catFeed.ts`, revelación rápida): sin sprites nuevos. Cada entrada
+  es un rectángulo `night_1` con borde del color de la rareza, el ícono de 24×24 del gato, su nombre del
+  color de la rareza, "+$X" en `gold_3` y, si es dorado u holo, su sello encima del ícono. Entra desde la
+  izquierda con un rebote, baja un lugar cuando llega otra y se va deslizándose; si el mismo gato repite,
+  el "×N" salta. Va sobre la pared (`CAT_FEED` en `casinoLayout.ts`), nunca sobre el fieltro.
+- El atlas quedó en **2048×1328** (116 sprites).

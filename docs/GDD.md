@@ -61,8 +61,18 @@ Tarjeta emergente con: sprite animado del gato, nombre, rareza (color + etiqueta
 corta graciosa, variante (si aplica), y **"+$X"** volando al contador. Si es **nuevo** en el Catdex:
 banner "¡NUEVO!" y sonido especial. Rarezas altas tienen secuencia de revelación más larga (ver §9).
 La tarjeta **se queda abierta hasta que haces click** (decidido 2026-12-05); los clicks de los primeros
-0,35 s no la cierran, para no cerrarla sin verla si venías clickeando rápido. Opción "revelación
-rápida" en ajustes (Hito 9): definir entonces si la cierra sola o acorta la secuencia.
+0,35 s no la cierran, para no cerrarla sin verla si venías clickeando rápido.
+
+**Revelación rápida** (decidido 2026-12-15, pedido del dueño): la tarjeta sale **solo cuando vale la pena
+mirarla**: el gato es **nuevo** en el Catdex, es la **primera vez** que sale su versión dorada u holo, o la
+rareza es **Legendario o más** (esas siempre tienen tarjeta y secuencia). Los repetidos de Común a Épico
+no paran el juego:
+- El huevo se rompe en su lugar del piso (el Épico, con su confeti y su temblor, sin subir al centro).
+- Las monedas vuelan **desde el huevo** al contador (pocas: como mucho 3).
+- El gato entra en la **columna de últimos gatos**, a la izquierda debajo del Catdex: ícono, nombre del
+  color de su rareza, sello dorado/holo y "+$X". Cada entrada dura 4 s; caben 5 (la más nueva arriba) y
+  si el mismo gato sale seguido se agrupa ("×3") y suma su dinero.
+- Se guarda en el Catdex igual que antes. Si sube Mamá de nivel y no hay tarjeta, se celebra al instante.
 
 ### 2.4 Dinero por gato
 ```
@@ -164,7 +174,13 @@ Las mejoras que puedes pagar brillan y rebotan suavemente. Tooltip con valor act
 | four_leaf | Trébol de 4 Hojas | Four-Leaf Clover | +1 nivel de suerte | $500 | 1.8 | 50 |
 | cat_streak | Racha Gatuna | Cat Streak | +10 al combo máximo | $1,000 | 3.0 | 10 |
 | robo_paw | Patita Mecánica | Robo Paw | +1 click automático cada 4 s (0,25/s) | $10,000 | 2.6 | 20 |
+| sweeping_paw | Patita Barredora | Sweeping Paw | los huevos se abren **pasando el mouse**: Nv. 1 Común, Nv. 2 + Poco común, Nv. 3 + Especial | $20,000 | 10 | 3 |
 
+- **Patita Barredora** (decidido 2026-12-15): del Épico para arriba siempre hace falta clickear. Con el dedo
+  también vale arrastrar sobre los huevos. Es de la Tienda normal (no VIP) porque el tedio de abrir huevos
+  está en la primera partida, porque la VIP ya tiene el Abrelatas (§7.4) y porque da una meta a mitad de
+  partida. En el simulador se compra el Nv. 1 a los 8,5 min, el 2 a los 11,7 y el 3 a los 16,4 (precios a
+  revisar con el rebalance de la revelación rápida).
 - **Toque de Midas** reemplaza a "Canasta Grande" (+3 capacidad), que dejó de servir con la canasta de 100
   (decidido 2026-12-15).
 - **Imán de Fichas** (`chip_magnet`: Ficha Dorada 10% más seguido, $5,000, crec. 2.2, máx 10) pasa al
@@ -291,6 +307,8 @@ Reglas comunes:
   llamita en la punta que crece con el combo y "×1,6" a la derecha; al llegar al máximo se vuelve dorada.
   Cada 10 de combo suena `combo_up` (más agudo en cada escalón) y la llama salta; al perderlo se vacía
   y la llama se apaga en humo.
+- **Barrida** (Patita Barredora): cada huevo abierto pasando el mouse a menos de 0,45 s del anterior sube
+  el tono de su "pop" (+5% por huevo, hasta +60%) y suelta una estrella: barrer una fila suena a escala.
 
 ### 9.2 Escalado de la revelación por rareza
 | Rareza | Duración | Efectos |
@@ -352,13 +370,14 @@ La tarjeta de revelación es una **ventana emergente** sobre el escenario (fondo
    Botón [💰] → cajón de la Tienda desde la derecha (mejoras, x1/x10/MAX), sin tapar a Mamá.
    Los botones de habilidades (uno por habilidad comprada) van abajo a la izquierda; los huevos no caen
    ahí, ni sobre la Patita Mecánica ni sobre el combo.
+   Debajo del Catdex, sobre la pared, la columna de últimos gatos (revelación rápida, §2.3).
 ```
 **Vista del escenario: frontal** (elegida por el dueño): Mamá frente a la pared de tragamonedas, huevos
 sobre el fieltro delante de ella. La vista *cenital* (mesa ovalada vista desde arriba, huevos en un anillo
 alrededor de Mamá) **queda guardada para usarla después** (p. ej. si la capacidad de huevos no cabe en la
 frontal, o para una mesa o modo especial): fondo en `art/backgrounds/casinoTop.ts` y layout `TOP` en
 `casinoLayout.ts`. No borrarla.
-- Ajustes: idioma, volumen música/SFX, notación (corta / científica), reducir efectos, revelación rápida,
+- Ajustes: idioma, volumen música/SFX, notación (corta / científica), reducir efectos,
   exportar/importar guardado, borrar partida (doble confirmación).
 - Primeros 60 s guiados con flechas/hints: "¡Haz click en Mamá!", "¡Abre el huevo!", "¡Compra tu primera mejora!".
 
@@ -476,3 +495,6 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-15 | **Botones de habilidades abajo a la izquierda** con reloj de espera **tramado** (24 frames, sin transparencias) y el tiempo en minutos o, en el último minuto, segundos | Se usan con un click sin abrir la Tienda; el tramado respeta la regla de "sin alfa" |
 | 2026-12-15 | **Lluvia de Huevos** escalona la caída de sus 10 huevos (0,11 s) y **Todo al Rojo** deja una ficha junto a la barra hasta que cae el huevo | Que se vean como un evento y que el jugador recuerde que tiene un Épico asegurado |
 | 2026-12-15 | Los **paneles de los cajones** se dibujan por encima de los botones de los cajones | El panel de Ajustes tapa el botón de la Tienda: su ✕ abría la Tienda en vez de cerrar |
+| 2026-12-15 | **Revelación rápida** (§2.3): tarjeta solo para gato nuevo, primera dorada/holo o Legendario+; los repetidos hasta Épico van a una **columna de últimos gatos** y sus monedas salen del huevo. Reemplaza la "revelación rápida" que estaba pensada para Ajustes (Hito 9) | Pedido del dueño: con muchos huevos, ver la tarjeta de un repetido una y otra vez aburría. Lo importante (lo nuevo y lo raro) sigue teniendo su momento |
+| 2026-12-15 | **Patita Barredora** (`sweeping_paw`, §5) en la Tienda normal: abre huevos pasando el mouse, hasta Especial; Épico+ siempre con click | Pedido del dueño (abrir huevos era tedioso con la pantalla llena). Normal y no VIP: la VIP ya tiene el Abrelatas y el tedio aparece en la primera partida |
+| 2026-12-15 | Las descripciones de los gatos ocupan **como mucho 2 líneas** en la tarjeta (un test lo comprueba); se acortaron las de Basurín y Ramis | La tercera línea pisaba el "+$X" |

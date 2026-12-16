@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RARITY_IDS } from '../src/data/rarities';
-import { CARD_POP_MS, revealTier } from '../src/data/reveal';
+import { CARD_ALWAYS_FROM, CARD_POP_MS, needsCard, revealTier } from '../src/data/reveal';
 
 // Secuencias de revelación (GDD §9.2): cuanto más rara, más larga y con más efectos.
 
@@ -39,6 +39,28 @@ describe('secuencias de revelación', () => {
       for (const flag of ['center', 'flash', 'slowMo', 'coinRain', 'banner'] as const) {
         if (prev[flag]) expect(tier[flag]).toBe(true);
       }
+    }
+  });
+});
+
+describe('qué gatos salen en tarjeta (revelación rápida)', () => {
+  const plain = { isNew: false, isNewVariant: false };
+
+  it('un repetido hasta Épico no detiene el juego: va a la columna de últimos gatos', () => {
+    for (const rarity of ['common', 'uncommon', 'special', 'epic'] as const) {
+      expect(needsCard({ rarity, ...plain }), rarity).toBe(false);
+    }
+  });
+
+  it('gato nuevo o primera vez en dorado/holo: siempre tarjeta', () => {
+    expect(needsCard({ rarity: 'common', isNew: true, isNewVariant: false })).toBe(true);
+    expect(needsCard({ rarity: 'common', isNew: false, isNewVariant: true })).toBe(true);
+  });
+
+  it('Legendario, Mítico y Cósmico: siempre tarjeta, aunque sean repetidos', () => {
+    expect(CARD_ALWAYS_FROM).toBe('legendary');
+    for (const rarity of ['legendary', 'mythic', 'cosmic'] as const) {
+      expect(needsCard({ rarity, ...plain }), rarity).toBe(true);
     }
   });
 });

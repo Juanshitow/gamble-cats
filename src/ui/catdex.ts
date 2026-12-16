@@ -6,10 +6,9 @@
  *   pista). Click en uno: su ficha (ver catdexDetail.ts).
  * - Probabilidades: la tabla real con la suerte actual (la misma que usa el huevo) y las variantes.
  *
- * La lista se desplaza de a una línea (rueda del mouse o flechas) y nunca corta una línea a la
- * mitad: así no hace falta recortar con máscaras y todo queda en la grilla de píxeles.
+ * La lista se desplaza de a una línea (rueda del mouse o flechas): ver ui/scrollList.ts.
  */
-import { Scenes, type Scene } from 'phaser';
+import type { Scene } from 'phaser';
 import { ATLAS, frameName, silhouetteName } from '../../art/assetKeys';
 import { paletteInt } from '../../art/palette';
 import { sfx } from '../audio';
@@ -25,10 +24,10 @@ import { registerSnapPoint, removeSnapPoints } from '../debug/snapHooks';
 import { getRarity } from '../data/rarities';
 import { getLang, t } from '../i18n';
 import type { Session } from '../session';
-import { makeButton } from './button';
 import { CatdexDetail } from './catdexDetail';
 import { DRAWER_BUTTON, Drawer } from './drawer';
 import { pixelText } from './pixel';
+import { ScrollList, wheelScroll, type ScrollLine } from './scrollList';
 import { Tabs } from './tabs';
 
 const BUTTON_Y = 44;
@@ -38,8 +37,6 @@ export const VIEW = { x: 8, y: 38, w: 220, h: 238 } as const;
 const CELL = { w: 30, h: 38, frame: 26 } as const;
 const COLUMNS = 7;
 const HEADER_H = 13;
-/** La barra de desplazamiento va pegada al borde derecho de la zona de contenido. */
-const SCROLLBAR = { x: VIEW.w - 5, w: 3, arrowH: 6 } as const;
 const STAMP = 11;
 /** Centro del ícono dentro del botón del cajón (de ahí "salta" al abrir). */
 const DRAWER_ICON_Y = DRAWER_BUTTON / 2;
@@ -49,9 +46,7 @@ const ODDS = { chance: 118, cats: 152, each: 212, rowH: 12 } as const;
 /** Lo que se recuerda aunque la escena se reconstruya (p. ej. al cambiar de idioma). */
 const memory = { tab: 0, offset: 0 };
 
-interface Line {
-  container: Phaser.GameObjects.Container;
-  height: number;
+interface Line extends ScrollLine {
   /** Celdas de la línea (para los puntos de `npm run snap`). */
   cells: { id: string; x: number; y: number }[];
 }
@@ -63,8 +58,7 @@ export class CatdexDrawer {
   private readonly progress: Phaser.GameObjects.BitmapText;
   private readonly tabs: Tabs;
   private page: Phaser.GameObjects.Container | null = null;
-  private lines: Line[] = [];
-  private scrollbar: Phaser.GameObjects.Container | null = null;
+  private list: ScrollList<Line> | null = null;
   private detail: CatdexDetail | null = null;
 
   constructor(
@@ -107,18 +101,11 @@ export class CatdexDrawer {
     });
     this.box.add(this.tabs.container);
 
-    const onWheel = (pointer: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => {
-      if (!this.drawer.isOpen || this.detail || memory.tab !== 0 || dy === 0) return;
-      const p = this.drawer.screen(VIEW.x, VIEW.y);
-      const inside =
-        pointer.x >= p.x &&
-        pointer.x < p.x + VIEW.w &&
-        pointer.y >= p.y &&
-        pointer.y < p.y + VIEW.h;
-      if (inside) this.scroll(Math.sign(dy));
-    };
-    scene.input.on('wheel', onWheel);
-    scene.events.once(Scenes.Events.SHUTDOWN, () => scene.input.off('wheel', onWheel));
+    wheelScroll(
+      scene,
+      () => ({ ...this.drawer.screen(VIEW.x, VIEW.y), w: VIEW.w, h: VIEW.h }),
+      () => (this.drawer.isOpen && !this.detail && memory.tab === 0 ? this.list : null),
+    );
 
     this.refresh();
   }
@@ -152,9 +139,7 @@ export class CatdexDrawer {
 
   private renderPage(): void {
     this.page?.destroy();
-    this.scrollbar = null;
-    this.scrollbarParts = null;
-    this.lines = [];
+    this.list = null;
     this.page = this.scene.add.container(VIEW.x, VIEW.y);
     this.box.add(this.page);
     if (memory.tab === 0) this.buildCatLines();
@@ -165,6 +150,8 @@ export class CatdexDrawer {
   private buildCatLines(): void {
     const page = this.page;
     if (!page) return;
+    const list = new ScrollList<Line>(this.scene, page, VIEW, memory, () => this.registerPoints());
+    this.list = list;
     const state = this.session.core.state;
     const gridW = COLUMNS * CELL.w - (CELL.w - CELL.frame);
     for (const section of catdexSections(state)) {
@@ -185,7 +172,7 @@ export class CatdexDrawer {
         .rectangle(ruleX, 6, Math.max(0, ruleW), 1, paletteInt('night_3'))
         .setOrigin(0, 0);
       header.add([name, rule, count]);
-      this.addLine({ container: header, height: HEADER_H, cells: [] });
+      list.add({ container: header, height: HEADER_H, cells: [] });
 
       for (let i = 0; i < section.cards.length; i += COLUMNS) {
         const row = this.scene.add.container(0, 0);
@@ -195,17 +182,10 @@ export class CatdexDrawer {
           row.add(this.makeCell(card, x));
           cells.push({ id: card.cat.id, x: x + CELL.frame / 2, y: CELL.frame / 2 });
         });
-        this.addLine({ container: row, height: CELL.h, cells });
+        list.add({ container: row, height: CELL.h, cells });
       }
     }
-    memory.offset = Math.min(memory.offset, this.maxOffset());
-    this.buildScrollbar();
-    this.layoutLines();
-  }
-
-  private addLine(line: Line): void {
-    this.lines.push(line);
-    this.page?.add(line.container);
+    list.finish();
   }
 
   private makeCell(card: CatdexCard, x: number): Phaser.GameObjects.Container {
@@ -265,92 +245,6 @@ export class CatdexDrawer {
     return c;
   }
 
-  // ---- Desplazamiento -------------------------------------------------------------------------
-
-  /** Cuántas líneas entran desde `offset` sin cortar ninguna. */
-  private visibleFrom(offset: number): number {
-    let used = 0;
-    let n = 0;
-    for (const line of this.lines.slice(offset)) {
-      if (used + line.height > VIEW.h) break;
-      used += line.height;
-      n++;
-    }
-    return n;
-  }
-
-  /** El desplazamiento más grande que todavía llena la vista. */
-  private maxOffset(): number {
-    for (let offset = 0; offset < this.lines.length; offset++) {
-      if (offset + this.visibleFrom(offset) >= this.lines.length) return offset;
-    }
-    return 0;
-  }
-
-  private scroll(delta: number): void {
-    const next = Math.max(0, Math.min(this.maxOffset(), memory.offset + delta));
-    if (next === memory.offset) return;
-    memory.offset = next;
-    this.layoutLines();
-    this.registerPoints();
-  }
-
-  private layoutLines(): void {
-    const visible = this.visibleFrom(memory.offset);
-    let y = 0;
-    this.lines.forEach((line, i) => {
-      const show = i >= memory.offset && i < memory.offset + visible;
-      line.container.setVisible(show);
-      if (!show) return;
-      line.container.setY(y);
-      y += line.height;
-    });
-    this.renderScrollbar();
-  }
-
-  private scrollbarParts: {
-    thumb: Phaser.GameObjects.Rectangle;
-    up: Phaser.GameObjects.Image;
-    down: Phaser.GameObjects.Image;
-  } | null = null;
-
-  private buildScrollbar(): void {
-    if (this.maxOffset() === 0 || !this.page) return;
-    const s = this.scene;
-    const x = SCROLLBAR.x;
-    const trackTop = SCROLLBAR.arrowH + 2;
-    const trackH = VIEW.h - 2 * trackTop;
-    const track = s.add
-      .rectangle(x, trackTop, SCROLLBAR.w, trackH, paletteInt('night_1'))
-      .setOrigin(0, 0);
-    const thumb = s.add
-      .rectangle(x, trackTop, SCROLLBAR.w, 4, paletteInt('gold_2'))
-      .setOrigin(0, 0);
-    const arrow = frameName('ui_arrow', 'default', 0);
-    const up = s.add.image(x + 1, 3, ATLAS.key, arrow);
-    const down = s.add.image(x + 1, VIEW.h - 3, ATLAS.key, arrow).setFlipY(true);
-    makeButton(up, () => this.scroll(-1));
-    makeButton(down, () => this.scroll(1));
-    this.scrollbar = s.add.container(0, 0, [track, thumb, up, down]);
-    this.page.add(this.scrollbar);
-    this.scrollbarParts = { thumb, up, down };
-  }
-
-  private renderScrollbar(): void {
-    const parts = this.scrollbarParts;
-    if (!parts || !this.scrollbar?.active) return;
-    const trackTop = SCROLLBAR.arrowH + 2;
-    const trackH = VIEW.h - 2 * trackTop;
-    const total = this.lines.length;
-    const visible = this.visibleFrom(memory.offset);
-    const h = Math.max(4, Math.round((trackH * visible) / total));
-    const max = this.maxOffset();
-    const y = trackTop + (max > 0 ? Math.round(((trackH - h) * memory.offset) / max) : 0);
-    parts.thumb.setPosition(SCROLLBAR.x, y).setSize(SCROLLBAR.w, h);
-    parts.up.setAlpha(memory.offset > 0 ? 1 : 0.4);
-    parts.down.setAlpha(memory.offset < max ? 1 : 0.4);
-  }
-
   // ---- Probabilidades -------------------------------------------------------------------------
 
   private buildOdds(): void {
@@ -371,7 +265,7 @@ export class CatdexDrawer {
 
     let y = 15;
     let anyLocked = false;
-    for (const row of oddsTable(this.session.core.rarityOptions())) {
+    for (const row of oddsTable(this.session.core.rollOptions())) {
       const rarity = getRarity(row.rarity);
       const name = t(`rarity.${row.rarity}`) + (row.locked ? '*' : '');
       anyLocked ||= row.locked;
@@ -387,7 +281,7 @@ export class CatdexDrawer {
     y += 8;
     page.add(pixelText(s, 0, y, t('catdex.variantsTitle'), 'gold_3'));
     y += 14;
-    for (const v of variantOdds()) {
+    for (const v of variantOdds(this.session.core.rollOptions())) {
       page.add([
         s.add.image(0, y - 2, ATLAS.key, frameName(`stamp_${v.id}`, 'default', 0)).setOrigin(0, 0),
         pixelText(s, 15, y, t(`catdex.${v.id}`), v.id === 'golden' ? 'gold_3' : 'rare_special'),
@@ -441,15 +335,16 @@ export class CatdexDrawer {
       return;
     }
     if (memory.tab !== 0) return;
-    for (const line of this.lines) {
+    for (const line of this.list?.lines ?? []) {
       if (!line.container.visible) continue;
       for (const cell of line.cells) {
         point(`cell_${cell.id}`, VIEW.x + cell.x, VIEW.y + line.container.y + cell.y);
       }
     }
-    if (this.scrollbarParts) {
-      point('scroll_up', VIEW.x + SCROLLBAR.x + 1, VIEW.y + 3);
-      point('scroll_down', VIEW.x + SCROLLBAR.x + 1, VIEW.y + VIEW.h - 3);
+    const arrows = this.list?.arrows();
+    if (arrows) {
+      point('scroll_up', VIEW.x + arrows.up.x, VIEW.y + arrows.up.y);
+      point('scroll_down', VIEW.x + arrows.down.x, VIEW.y + arrows.down.y);
     }
   }
 }

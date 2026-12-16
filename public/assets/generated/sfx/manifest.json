@@ -98,5 +98,35 @@
     "id": "level_up",
     "description": "Mamá sube de nivel: fanfarria corta.",
     "ms": 920
+  },
+  {
+    "id": "crit",
+    "description": "Golpe crítico (×10): zarpazo de ruido y un \"¡shing!\" agudo.",
+    "ms": 320
+  },
+  {
+    "id": "combo_up",
+    "description": "El combo sube un escalón (cada 10 clicks seguidos): blip que sube.",
+    "ms": 190
+  },
+  {
+    "id": "buy",
+    "description": "Compra en la Tienda: \"¡ka-ching!\" de caja registradora.",
+    "ms": 520
+  },
+  {
+    "id": "cant_afford",
+    "description": "No te alcanza: \"bonk-bonk\" grave y corto (avisa sin retar).",
+    "ms": 270
+  },
+  {
+    "id": "ability_use",
+    "description": "Se usa una habilidad: \"fuuush\" y un arpegio que sube.",
+    "ms": 650
+  },
+  {
+    "id": "ability_ready",
+    "description": "Una habilidad terminó de recargarse: \"¡ding-ding!\" de campanita.",
+    "ms": 570
   }
 ]

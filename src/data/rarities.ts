@@ -47,8 +47,8 @@ export const RARITIES: readonly RarityDef[] = [
   },
   {
     id: 'uncommon',
-    weight: 2500,
-    baseValue: 6,
+    weight: 2800,
+    baseValue: 2,
     color: 'rare_uncommon',
     rainbow: false,
     aura: false,
@@ -58,7 +58,7 @@ export const RARITIES: readonly RarityDef[] = [
   {
     id: 'special',
     weight: 1000,
-    baseValue: 40,
+    baseValue: 5,
     color: 'rare_special',
     rainbow: false,
     aura: false,
@@ -67,8 +67,8 @@ export const RARITIES: readonly RarityDef[] = [
   },
   {
     id: 'epic',
-    weight: 400,
-    baseValue: 300,
+    weight: 80,
+    baseValue: 50,
     color: 'rare_epic',
     rainbow: false,
     aura: false,
@@ -77,8 +77,8 @@ export const RARITIES: readonly RarityDef[] = [
   },
   {
     id: 'legendary',
-    weight: 90,
-    baseValue: 2500,
+    weight: 8,
+    baseValue: 400,
     color: 'rare_legendary',
     rainbow: false,
     aura: false,
@@ -87,8 +87,8 @@ export const RARITIES: readonly RarityDef[] = [
   },
   {
     id: 'mythic',
-    weight: 9,
-    baseValue: 40000,
+    weight: 0.5,
+    baseValue: 5000,
     color: 'rare_mythic',
     rainbow: false,
     aura: true,
@@ -97,8 +97,8 @@ export const RARITIES: readonly RarityDef[] = [
   },
   {
     id: 'cosmic',
-    weight: 1,
-    baseValue: 1000000,
+    weight: 0.03,
+    baseValue: 50000,
     color: 'white',
     rainbow: true,
     aura: true,

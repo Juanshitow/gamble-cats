@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ClickStreak,
   PITCH_VARIANCE,
-  STREAK_MAX,
-  STREAK_WINDOW_MS,
+  COMBO_PITCH_MAX,
+  comboPitch,
   SfxPlayer,
   VOICES_PER_SOUND,
   type VoiceLike,
@@ -89,18 +88,10 @@ describe('SfxPlayer', () => {
   });
 });
 
-describe('ClickStreak (el pop sube de tono con clicks rápidos)', () => {
-  it('sube con clicks seguidos y vuelve a 0 si pasa la ventana', () => {
-    const s = new ClickStreak();
-    expect(s.hit(0)).toBe(0);
-    expect(s.hit(200)).toBe(1);
-    expect(s.hit(200 + STREAK_WINDOW_MS)).toBe(2);
-    expect(s.hit(200 + 2 * STREAK_WINDOW_MS + 1)).toBe(0);
-  });
-
-  it('el tono sube hasta un tope', () => {
-    expect(ClickStreak.pitch(0)).toBe(1);
-    expect(ClickStreak.pitch(STREAK_MAX)).toBeCloseTo(1.5);
-    expect(ClickStreak.pitch(STREAK_MAX * 3)).toBe(ClickStreak.pitch(STREAK_MAX));
+describe('comboPitch (el pop sube de tono con el combo)', () => {
+  it('sube con el combo y se detiene en el tope', () => {
+    expect(comboPitch(0)).toBe(1);
+    expect(comboPitch(COMBO_PITCH_MAX)).toBeCloseTo(1.5);
+    expect(comboPitch(COMBO_PITCH_MAX * 3)).toBe(comboPitch(COMBO_PITCH_MAX));
   });
 });

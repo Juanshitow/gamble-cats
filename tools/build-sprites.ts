@@ -30,7 +30,7 @@ import { withVariants } from './lib/variants.ts';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'public', 'assets', 'generated');
 const HAND_DRAWN = path.join(ROOT, 'art', 'png');
-/** Con las variantes de los gatos, 2048 de ancho deja el atlas en ~2048×1100 (cabe en cualquier GPU). */
+/** Con las variantes de los gatos, 2048 de ancho deja el atlas en ~2048×1320 (cabe en cualquier GPU). */
 const ATLAS_MAX_WIDTH = 2048;
 const ATLAS_PADDING = 2;
 

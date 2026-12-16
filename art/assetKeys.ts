@@ -54,6 +54,12 @@ export const SFX_IDS = [
   'coin',
   'coins_many',
   'level_up',
+  'crit',
+  'combo_up',
+  'buy',
+  'cant_afford',
+  'ability_use',
+  'ability_ready',
 ] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 

@@ -3,8 +3,9 @@
  * dinero) que solo modifican las acciones de core/game.ts.
  */
 import Decimal from 'break_eternity.js';
-import type { RarityId } from '../data/rarities';
-import type { VariantId } from '../data/variants';
+import type { BuffStat } from '../data/abilities.ts';
+import type { RarityId } from '../data/rarities.ts';
+import type { VariantId } from '../data/variants.ts';
 
 export type Lang = 'es' | 'en';
 export const LANGS: readonly Lang[] = ['es', 'en'];
@@ -27,8 +28,29 @@ export interface CatdexEntry {
   seenHolo: boolean;
 }
 
+/** Un efecto temporal activo (Hora Feliz; en el Hito 6, Frenesí y Clic Furioso). */
+export interface Buff {
+  /** De dónde viene (id de la habilidad o del evento). */
+  source: string;
+  stat: BuffStat;
+  mult: number;
+  /** Lo que le queda. El tiempo solo corre con el juego abierto (no hay progreso offline). */
+  msLeft: number;
+  durationMs: number;
+}
+
+/** Una habilidad comprada. */
+export interface AbilityState {
+  /** Espera que le queda para volver a usarse (0 = lista). */
+  cooldownMs: number;
+}
+
 export interface Stats {
   momClicks: number;
+  /** Clicks a Mamá que fueron crítico (manuales y automáticos). */
+  crits: number;
+  /** Combo más alto alcanzado. */
+  maxCombo: number;
   eggsDropped: number;
   eggsOpened: number;
   /** Dinero ganado en total (para logros y para estimar ingresos). */
@@ -64,6 +86,13 @@ export interface GameState {
   /** Inventario de la partida actual: copias de cada gato (se pierde al renacer). */
   cats: Record<string, number>;
   catdex: Record<string, CatdexEntry>;
+  /** Nivel de cada mejora comprada (las que no están, nivel 0). */
+  upgrades: Record<string, number>;
+  /** Habilidades compradas (las que no están, sin comprar). */
+  abilities: Record<string, AbilityState>;
+  buffs: Buff[];
+  /** "Todo al Rojo": el próximo huevo que caiga es como mínimo de esta rareza. */
+  nextEggMinRarity: RarityId | null;
   stats: Stats;
   settings: Settings;
 }
@@ -92,7 +121,18 @@ export function createInitialState(lang: Lang = 'es', reduceEffects = false): Ga
     momXp: 0,
     cats: {},
     catdex: {},
-    stats: { momClicks: 0, eggsDropped: 0, eggsOpened: 0, moneyEarned: new Decimal(0) },
+    upgrades: {},
+    abilities: {},
+    buffs: [],
+    nextEggMinRarity: null,
+    stats: {
+      momClicks: 0,
+      crits: 0,
+      maxCombo: 0,
+      eggsDropped: 0,
+      eggsOpened: 0,
+      moneyEarned: new Decimal(0),
+    },
     settings: { lang, notation: 'short', reduceEffects, volume: { ...DEFAULT_VOLUME } },
   };
 }

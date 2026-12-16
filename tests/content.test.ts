@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { wrappedLines } from '../art/fonts/dsl';
 import gcSmall from '../art/fonts/gc_small';
 import { ALL_SPRITES } from '../art/index';
 import { CATS, catsOfRarity } from '../src/data/cats';
 import { RARITIES, RARITY_IDS } from '../src/data/rarities';
 import { VARIANTS } from '../src/data/variants';
+import { ABILITIES } from '../src/data/abilities';
+import { MOM_ACCESSORIES } from '../src/data/momAccessories';
+import { UPGRADES } from '../src/data/upgrades';
+import { CARD_DESC } from '../src/data/reveal';
+import { BUY_MODES } from '../src/core/upgrades';
 import { allKeys, allTexts, t, tKey } from '../src/i18n';
 
 // Contenido data-driven (regla de arquitectura #2): todo lo que está en src/data/ tiene que tener
@@ -57,6 +63,16 @@ describe('gatos', () => {
     }
   });
 
+  it('la descripción de cada gato entra en la tarjeta sin pisar el dinero (es y en)', () => {
+    for (const lang of ['es', 'en'] as const) {
+      for (const cat of CATS) {
+        const desc = tKey(cat.descKey, undefined, lang);
+        const lines = wrappedLines(gcSmall, desc, CARD_DESC.width);
+        expect(lines, `${lang} ${cat.id}: "${desc}"`).toBeLessThanOrEqual(CARD_DESC.maxLines);
+      }
+    }
+  });
+
   it('todos los gatos tienen su sprite (idle) y su ícono en el atlas', () => {
     const sprites = new Map(ALL_SPRITES.map((s) => [s.id, s]));
     for (const cat of CATS) {
@@ -89,6 +105,39 @@ describe('variantes', () => {
     for (const v of VARIANTS) {
       expect(sprites.get(`stamp_${v.id}`)?.silhouette, `stamp_${v.id}`).toBe(true);
       expect(tKey(`variant.${v.id}`)).not.toBe(`variant.${v.id}`);
+    }
+  });
+});
+
+describe('Tienda (Hito 5)', () => {
+  const has = (key: string, lang: 'es' | 'en') => allKeys(lang).includes(key);
+
+  it('cada mejora tiene nombre, descripción y texto de su efecto en ambos idiomas', () => {
+    for (const lang of ['es', 'en'] as const) {
+      for (const u of UPGRADES) {
+        expect(has(`upgrade.${u.id}.name`, lang), `${lang} ${u.id}`).toBe(true);
+        expect(has(`upgrade.${u.id}.desc`, lang), `${lang} ${u.id}`).toBe(true);
+        expect(has(`shop.stat.${u.effect}`, lang), `${lang} ${u.effect}`).toBe(true);
+      }
+    }
+  });
+
+  it('cada habilidad tiene nombre y descripción en ambos idiomas', () => {
+    for (const lang of ['es', 'en'] as const) {
+      for (const a of ABILITIES) {
+        expect(has(`ability.${a.id}.name`, lang), `${lang} ${a.id}`).toBe(true);
+        expect(has(`ability.${a.id}.desc`, lang), `${lang} ${a.id}`).toBe(true);
+      }
+    }
+  });
+
+  it('los modos de compra x1 / x10 / MAX tienen su texto', () => {
+    for (const mode of BUY_MODES) expect(tKey(`shop.mode.${mode}`)).not.toBe(`shop.mode.${mode}`);
+  });
+
+  it('cada accesorio de Mamá tiene su nombre', () => {
+    for (const a of MOM_ACCESSORIES) {
+      expect(tKey(`momAccessory.${a.id}`)).not.toBe(`momAccessory.${a.id}`);
     }
   });
 });

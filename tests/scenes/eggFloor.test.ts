@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { EGG_SIZE, FRONT, TOP, type Point } from '../../art/backgrounds/casinoLayout';
+import {
+  ABILITY_BAR,
+  CAT_FEED,
+  COMBO_METER,
+  EGG_SIZE,
+  FRONT,
+  RAIL_Y,
+  ROBO_PAW,
+  TOP,
+  type Point,
+  type Rect,
+} from '../../art/backgrounds/casinoLayout';
 import { BASE_BASKET_CAPACITY } from '../../src/core/economy';
 import { createRng } from '../../src/core/rng';
+import { ABILITIES } from '../../src/data/abilities';
 import { MIN_EGG_GAP, eggSpacing, isOnFloor, pickEggSpot } from '../../src/scenes/eggFloor';
 
 function fill(seed: number, count: number, floor = FRONT.eggFloor): Point[] {
@@ -26,6 +38,27 @@ describe('dónde caen los huevos', () => {
         expect(separate, `${p.x},${p.y}`).toBe(true);
       }
     }
+  });
+
+  it('tampoco tapan el combo, la Patita Mecánica ni los botones de habilidades (Hito 5)', () => {
+    const inside = (r: Rect): boolean =>
+      FRONT.eggFloor.blocked.some(
+        (z) => r.x >= z.x && r.y >= z.y && r.x + r.w <= z.x + z.w && r.y + r.h <= z.y + z.h,
+      );
+    // El combo con su palabra a la izquierda y el multiplicador a la derecha (unos 30 px cada uno).
+    expect(inside({ ...COMBO_METER, x: COMBO_METER.x - 32, w: COMBO_METER.w + 64 })).toBe(true);
+    expect(inside(ROBO_PAW)).toBe(true);
+    const n = ABILITIES.length;
+    const w = n * ABILITY_BAR.size + (n - 1) * ABILITY_BAR.gap;
+    expect(inside({ x: ABILITY_BAR.x, y: ABILITY_BAR.y, w, h: ABILITY_BAR.size })).toBe(true);
+    expect(n).toBeLessThanOrEqual(ABILITY_BAR.max);
+  });
+
+  it('la columna de últimos gatos queda sobre la pared, arriba de la baranda (no tapa huevos)', () => {
+    const bottom = CAT_FEED.y + CAT_FEED.max * (CAT_FEED.h + CAT_FEED.gap) - CAT_FEED.gap;
+    expect(bottom).toBeLessThanOrEqual(RAIL_Y);
+    // Y debajo del botón del Catdex (DRAWER_BUTTON = 22 px desde y 44, en src/ui/catdex.ts).
+    expect(CAT_FEED.y).toBeGreaterThanOrEqual(44 + 22);
   });
 
   it('caen en lugares distintos cada vez (al azar)', () => {

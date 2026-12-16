@@ -3,11 +3,11 @@
  * cuántas copias hay en el inventario, qué variantes se vieron y la tabla de probabilidades actual.
  * Lógica pura: la escena solo dibuja lo que esto devuelve.
  */
-import { CATS, catsOfRarity, type CatDef } from '../data/cats';
-import { RARITIES, type RarityId } from '../data/rarities';
-import { VARIANTS, type VariantId } from '../data/variants';
-import { rarityChances, type RarityOptions } from './rarity';
-import type { GameState } from './state';
+import { CATS, catsOfRarity, type CatDef } from '../data/cats/index.ts';
+import { RARITIES, type RarityId } from '../data/rarities.ts';
+import { VARIANTS, type VariantId } from '../data/variants.ts';
+import { rarityChances, variantChance, type RollOptions } from './rarity.ts';
+import type { GameState } from './state.ts';
 
 /** Variantes que dejan sello en el Catdex (todas menos la normal). */
 export type StampVariant = Exclude<VariantId, 'normal'>;
@@ -66,7 +66,7 @@ export interface OddsRow {
 }
 
 /** Tabla de probabilidades con las opciones de tirada actuales (las mismas que usa el huevo). */
-export function oddsTable(opts: RarityOptions): OddsRow[] {
+export function oddsTable(opts: RollOptions): OddsRow[] {
   const chances = rarityChances(opts);
   return RARITIES.map((r) => {
     const chance = chances[r.id];
@@ -87,9 +87,9 @@ export interface VariantOdds {
   moneyMult: number;
 }
 
-/** Probabilidad y premio de cada variante (se tiran aparte: valen para cualquier gato). */
-export function variantOdds(): VariantOdds[] {
+/** Probabilidad actual y premio de cada variante (se tiran aparte: valen para cualquier gato). */
+export function variantOdds(opts: RollOptions): VariantOdds[] {
   return VARIANTS.filter((v): v is typeof v & { id: StampVariant } => v.id !== 'normal').map(
-    (v) => ({ id: v.id, chance: v.chance, moneyMult: v.moneyMult }),
+    (v) => ({ id: v.id, chance: variantChance(v.id, opts), moneyMult: v.moneyMult }),
   );
 }

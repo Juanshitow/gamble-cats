@@ -4,6 +4,7 @@
  * Viajan por `game.events`, que comparten todas las escenas.
  */
 export const FX_EVENTS = {
+  /** UIScene anunció que Mamá subió de nivel: `{ level }` (el del core; el que se ve es level + 1). */
   momLevelUp: 'fx:momLevelUp',
   /** CasinoScene abrió un huevo: `{ eggId, x, y }` (de ahí sube al centro en las rarezas altas). */
   eggOpened: 'fx:eggOpened',

@@ -88,30 +88,14 @@ export class SfxPlayer {
   }
 }
 
-/** Ventana del "combo" de sonido: un click a menos de esto del anterior sube la racha (GDD §2.1). */
-export const STREAK_WINDOW_MS = 600;
-/** Cuánto sube el tono por click de racha, y hasta cuántos clicks. */
-export const STREAK_PITCH_STEP = 0.025;
-export const STREAK_MAX = 20;
+/** Cuánto sube el tono del "pop" por cada click de combo, y hasta cuántos clicks. */
+export const COMBO_PITCH_STEP = 0.025;
+export const COMBO_PITCH_MAX = 20;
 
 /**
- * Racha de clicks rápidos, solo para el sonido y los efectos: el "pop" sube de tono mientras
- * clickeas rápido y vuelve a su tono si paras. No da ningún bonus: el combo de verdad (con
- * multiplicador) llega en el Hito 5 y reemplaza a esto.
+ * Tono del "pop" al clickear a Mamá: sube con el combo (clicks rápidos seguidos, core/tick.ts)
+ * y vuelve a su tono si paras. Multiplicador de 1 a 1,5.
  */
-export class ClickStreak {
-  private count = 0;
-  private last = -Infinity;
-
-  /** Registra un click y devuelve la racha actual (0 = click suelto). */
-  hit(now: number): number {
-    this.count = now - this.last <= STREAK_WINDOW_MS ? this.count + 1 : 0;
-    this.last = now;
-    return this.count;
-  }
-
-  /** Multiplicador de tono del pop para una racha (1 → 1,5). */
-  static pitch(streak: number): number {
-    return 1 + Math.min(streak, STREAK_MAX) * STREAK_PITCH_STEP;
-  }
+export function comboPitch(combo: number): number {
+  return 1 + Math.min(combo, COMBO_PITCH_MAX) * COMBO_PITCH_STEP;
 }

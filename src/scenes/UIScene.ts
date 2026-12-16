@@ -9,13 +9,14 @@ import type { GameEvents } from '../core/events';
 import { createRng, randomSeed, type Rng } from '../core/rng';
 import { getCat } from '../data/cats';
 import { getRarity } from '../data/rarities';
-import { CARD_POP_MS, revealTier } from '../data/reveal';
+import { CARD_DESC, CARD_POP_MS, needsCard, revealTier } from '../data/reveal';
 import { variantMoneyMult } from '../data/variants';
 import {
   markSceneReady,
   registerSnapPoint,
   removeSnapPoint,
   setSnapClock,
+  noteReveal,
 } from '../debug/snapHooks';
 import { CoinFlight } from '../fx/coinFlight';
 import { flash, shake } from '../fx/effects';
@@ -29,12 +30,18 @@ import { getSession, type Session } from '../session';
 import { CatdexDrawer } from '../ui/catdex';
 import { panel, pixelText } from '../ui/pixel';
 import { SettingsDrawer } from '../ui/settingsDrawer';
+import { AbilityBar } from '../ui/abilityBar';
+import { CatFeed } from '../ui/catFeed';
+import { ShopDrawer } from '../ui/shopDrawer';
+import { Tooltip } from '../ui/tooltip';
 import { showToast } from '../ui/toast';
+import { accessoryForLevel } from '../data/momAccessories';
 import { FX_EVENTS } from './fxEvents';
 import { listen, restartOnLangChange } from './listen';
 
 /**
- * HUD superpuesto: dinero, nivel de Mamá, Catdex (📖), ajustes (⚙) y la tarjeta de revelación.
+ * HUD superpuesto: dinero, nivel de Mamá, Catdex (📖), Tienda (💰), ajustes (⚙) y la tarjeta de
+ * revelación.
  * Corre encima de CasinoScene al mismo tiempo; como está arriba, cuando la tarjeta está abierta su
  * fondo oscurecido recibe los clicks y el escenario de abajo no.
  *
@@ -60,6 +67,10 @@ const CARD = { w: 184, h: 216 } as const;
 /** Dónde está el "+$X" dentro de la tarjeta (de ahí salen las monedas) y dónde llegan. */
 const CARD_MONEY_Y = 81;
 const COIN_TARGET = { x: MONEY_PANEL.x + 12, y: MONEY_PANEL.y + 11 } as const;
+/** Gatos repetidos (sin tarjeta): pocas monedas, que si barres 20 huevos no tapen la pantalla. */
+const QUICK_COINS = 3;
+/** Monedas que vuelan del contador a la Tienda al comprar. */
+const SHOP_COINS = 5;
 /** Desde cuántas monedas suena la "lluvia de monedas" en vez de solo los cling sueltos. */
 const COINS_MANY = 10;
 /** Cada moneda que llega suena un poco más aguda (hasta un tope). */
@@ -116,9 +127,17 @@ export class UIScene extends Scene {
   /** Dónde estaba cada huevo recién abierto (lo avisa CasinoScene): de ahí sube al centro. */
   private eggSpots = new Map<number, { x: number; y: number }>();
   private catdex!: CatdexDrawer;
+  private shop!: ShopDrawer;
+  private abilities!: AbilityBar;
+  private feed!: CatFeed;
 
   constructor() {
     super('UI');
+  }
+
+  /** Cada frame: la espera de las habilidades y la cuenta de la Hora Feliz. */
+  override update(): void {
+    this.abilities.update();
   }
 
   create(): void {
@@ -136,7 +155,18 @@ export class UIScene extends Scene {
     this.catdex = new CatdexDrawer(this, this.session, DEPTH.drawer);
     this.particles = new Particles(this, this.fxRng, DEPTH.particles);
     this.coins = new CoinFlight(this, this.fxRng, DEPTH.coins);
+    this.shop = new ShopDrawer(this, this.session, DEPTH.drawer, {
+      onBought: (at) => this.onShopBought(at),
+    });
     this.sequence = new RevealSequence(this, this.particles, this.fxRng, DEPTH);
+    this.feed = new CatFeed(this, this.session, DEPTH.hud, this.particles);
+    this.abilities = new AbilityBar(
+      this,
+      this.session,
+      DEPTH.hud,
+      this.particles,
+      new Tooltip(this, DEPTH.hud + 1),
+    );
 
     const onEggOpened = (e: { eggId: number; x: number; y: number }): void => {
       this.eggSpots.set(e.eggId, { x: e.x, y: e.y });
@@ -147,7 +177,15 @@ export class UIScene extends Scene {
     );
 
     const bus = this.session.core.events;
-    listen(this, bus, 'money:changed', (e) => this.onMoneyChanged(e));
+    listen(this, bus, 'money:changed', (e) => {
+      this.onMoneyChanged(e);
+      this.shop.refresh();
+    });
+    for (const name of ['upgrade:bought', 'ability:bought', 'ability:ready'] as const) {
+      listen(this, bus, name, () => this.shop.refresh());
+    }
+    listen(this, bus, 'ability:bought', (e) => this.abilities.onBought(e));
+    listen(this, bus, 'ability:ready', (e) => this.abilities.onReady(e));
     listen(this, bus, 'mom:levelUp', (e) => this.onLevelUp(e));
     listen(this, bus, 'cat:revealed', (e) => {
       this.onCatRevealed(e);
@@ -183,6 +221,17 @@ export class UIScene extends Scene {
     this.setLevel(state.momLevel);
   }
 
+  /**
+   * Compra en la Tienda: unas monedas salen del contador y vuelan a la fila de lo comprado (el
+   * contador ya bajó solo, con el evento de dinero), y ahí estallan unos destellos.
+   */
+  private onShopBought(at: { x: number; y: number }): void {
+    this.coins.fly(COIN_TARGET, at, SHOP_COINS, (_i, last) => {
+      if (!last) return;
+      this.particles.burst('sparkle', at.x, at.y, 6, { tint: paletteInt('gold_4') });
+    });
+  }
+
   /** En el core el nivel empieza en 0 (así lo usan las fórmulas); al jugador se le muestra desde 1. */
   private setLevel(level: number): void {
     this.levelText.setText(t('hud.momLevel', { level: this.session.number(level + 1) }));
@@ -213,7 +262,13 @@ export class UIScene extends Scene {
     this.particles.burst('confetti', STAGE_X, FRONT.mom.y - 90, 24, {
       tint: CONFETTI.map((c) => paletteInt(c)),
     });
-    this.game.events.emit(FX_EVENTS.momLevelUp);
+    this.game.events.emit(FX_EVENTS.momLevelUp, { level });
+    // Cada 5 niveles Mamá estrena accesorio (CasinoScene se lo pone): aquí, el aviso.
+    const accessory = accessoryForLevel(level + 1);
+    if (accessory && accessory.level === level + 1) {
+      const name = tKey(`momAccessory.${accessory.id}`);
+      showToast(this, t('fx.newAccessory', { name }), 'gold_3');
+    }
   }
 
   private pop(
@@ -236,18 +291,25 @@ export class UIScene extends Scene {
     });
   }
 
-  /**
-   * Cobrar: las monedas vuelan de la tarjeta al contador. Cada una suma su parte y suena "cling"
-   * (un poco más agudo cada vez); la última suma lo que falte.
-   */
+  /** Cobrar la tarjeta: las monedas salen del "+$X" de la tarjeta. */
   private collect(item: CardItem): void {
-    const { money, rarity, variant } = item.reveal;
+    const { rarity, variant } = item.reveal;
+    const from = { x: SCREEN.width / 2, y: SCREEN.height / 2 + CARD_MONEY_Y };
+    this.payOut(item.reveal, from, coinsForReveal(rarity, variant), () => {
+      if (item.levelUp !== null) this.celebrateLevel(item.levelUp);
+    });
+  }
+
+  /**
+   * Las monedas vuelan de `from` al contador. Cada una suma su parte y suena "cling" (un poco más
+   * agudo cada vez); la última suma lo que falte.
+   */
+  private payOut(reveal: Reveal, from: { x: number; y: number }, n: number, then?: () => void) {
+    const { money, rarity } = reveal;
     const before = this.shownMoney();
-    const n = coinsForReveal(rarity, variant);
     const share = money.div(n);
     let released = new Decimal(0);
     if (n >= COINS_MANY) sfx().play('coins_many');
-    const from = { x: SCREEN.width / 2, y: SCREEN.height / 2 + CARD_MONEY_Y };
     this.coins.fly(from, COIN_TARGET, n, (i, last) => {
       const part = last ? money.sub(released) : share;
       released = released.add(part);
@@ -268,7 +330,7 @@ export class UIScene extends Scene {
         });
       }
       if (revealTier(rarity).counterBlast) this.blastCounter();
-      if (item.levelUp !== null) this.celebrateLevel(item.levelUp);
+      then?.();
     });
   }
 
@@ -299,11 +361,29 @@ export class UIScene extends Scene {
 
   private onCatRevealed(reveal: Reveal): void {
     this.pending = this.pending.add(reveal.money);
+    noteReveal(needsCard(reveal));
+    if (!needsCard(reveal)) {
+      // Repetido: sin tarjeta, a la columna de últimos gatos (al próximo frame, cuando CasinoScene
+      // ya avisó dónde estaba el huevo).
+      this.time.delayedCall(0, () => this.quickReveal(reveal));
+      return;
+    }
     this.queue.push({ reveal, levelUp: null });
     if (this.busy) return;
     this.busy = true;
     // Al próximo frame: así CasinoScene ya avisó dónde estaba el huevo.
     this.time.delayedCall(0, () => this.startNext());
+  }
+
+  /** Gato repetido: entra en la columna y las monedas vuelan desde el huevo, sin parar el juego. */
+  private quickReveal(reveal: Reveal): void {
+    const from = this.eggSpots.get(reveal.egg.id) ?? { x: STAGE_X, y: FRONT.mom.y };
+    this.eggSpots.delete(reveal.egg.id);
+    this.feed.add(reveal);
+    // El Común ya suena con el "pop" del huevo; de ahí para arriba, su sonido, más bajito.
+    if (reveal.rarity !== 'common') sfx().play(revealTier(reveal.rarity).sound, { volume: 0.6 });
+    const n = Math.min(QUICK_COINS, coinsForReveal(reveal.rarity, reveal.variant));
+    this.payOut(reveal, { x: from.x, y: from.y - 14 }, n);
   }
 
   /** Arranca la secuencia del próximo gato de la cola (o se queda libre si no hay). */
@@ -392,7 +472,7 @@ export class UIScene extends Scene {
       0,
     );
     const desc = pixelText(this, 0, 45, cat ? tKey(cat.descKey) : '', 'grey_2')
-      .setMaxWidth(w - 24)
+      .setMaxWidth(CARD_DESC.width)
       .setCenterAlign()
       .setOrigin(0.5, 0);
     box.add([name, desc]);

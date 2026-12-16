@@ -3,13 +3,20 @@
  * presentación (las escenas de Phaser) escucha y anima. La lógica nunca espera a las animaciones.
  */
 import type Decimal from 'break_eternity.js';
-import type { RarityId } from '../data/rarities';
-import type { VariantId } from '../data/variants';
-import type { Egg } from './state';
+import type { RarityId } from '../data/rarities.ts';
+import type { VariantId } from '../data/variants.ts';
+import type { Buff, Egg } from './state.ts';
 
 export interface GameEvents {
-  /** Click a Mamá. `gained` = progreso sumado a la barra (0 si la canasta está llena). */
-  'mom:clicked': { gained: number };
+  /**
+   * Click a Mamá. `gained` = progreso sumado a la barra (0 si la canasta está llena), con el
+   * combo y el crítico ya aplicados. `combo` = combo después del click.
+   */
+  'mom:clicked': { gained: number; crit: boolean; combo: number };
+  /** Click de la Patita Mecánica (no usa ni mueve el combo). */
+  'mom:autoClicked': { gained: number; crit: boolean };
+  /** El combo subió, se perdió (`lost`) o cambió su máximo (al comprar Racha Gatuna). */
+  'combo:changed': { count: number; mult: number; max: number; lost: boolean };
   'bar:changed': { progress: number; required: number; blocked: boolean };
   'egg:dropped': { egg: Egg };
   'egg:cracked': { egg: Egg };
@@ -26,6 +33,14 @@ export interface GameEvents {
   };
   'money:changed': { money: Decimal; delta: Decimal };
   'mom:levelUp': { level: number };
+  /** Se compraron `count` niveles de una mejora; `level` es el nivel nuevo. */
+  'upgrade:bought': { id: string; level: number; count: number };
+  'ability:bought': { id: string };
+  'ability:used': { id: string };
+  /** Terminó la espera de una habilidad: se puede volver a usar. */
+  'ability:ready': { id: string };
+  'buff:started': { buff: Buff };
+  'buff:ended': { buff: Buff };
   /** Se cargó o importó otra partida: la presentación debe reconstruirse desde el estado. */
   'state:replaced': Record<string, never>;
 }

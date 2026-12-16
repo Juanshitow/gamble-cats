@@ -9,10 +9,39 @@
  */
 // Con extensión .ts: este archivo también lo lee `npm run snap` (tools/, Node directo).
 import type { SfxId } from '../../art/assetKeys.ts';
-import type { RarityId } from './rarities.ts';
+import { rarityIndex, type RarityId } from './rarities.ts';
 
 /** Lo que tarda la tarjeta en aparecer (de chica a su tamaño, con rebote). */
 export const CARD_POP_MS = 260;
+
+/**
+ * La descripción del gato en la tarjeta: ancho en px y líneas que caben sin pisar el "+$X".
+ * Un test comprueba que todas las descripciones (es y en) entren.
+ */
+export const CARD_DESC = { width: 160, maxLines: 2 } as const;
+
+/**
+ * Desde esta rareza, la tarjeta (con su secuencia) sale siempre, aunque el gato sea repetido: son
+ * rarísimos y son el momento de "piel de gallina".
+ */
+export const CARD_ALWAYS_FROM: RarityId = 'legendary';
+
+/**
+ * ¿Este gato se muestra en la tarjeta? Solo si es nuevo en el Catdex, si es la primera vez que
+ * sale en esa variante (dorado u holo) o si es Legendario o más. Los repetidos van a la columna de
+ * "últimos gatos" sin detener el juego (decidido 2026-12-15).
+ */
+export function needsCard(reveal: {
+  rarity: RarityId;
+  isNew: boolean;
+  isNewVariant: boolean;
+}): boolean {
+  return (
+    reveal.isNew ||
+    reveal.isNewVariant ||
+    rarityIndex(reveal.rarity) >= rarityIndex(CARD_ALWAYS_FROM)
+  );
+}
 
 /** Qué hay detrás mientras se revela: nada, tramado oscuro, negro total o la galaxia. */
 export type Backdrop = 'none' | 'dim' | 'black' | 'galaxy';

@@ -8,6 +8,8 @@
  * 5. Juice: una tira de fotogramas de una ráfaga de clicks (una foto sola no muestra movimiento),
  *    el huevo abriéndose, las monedas volando, la subida de nivel, los ajustes y "Reducir efectos".
  * 6. Las secuencias de revelación Épico, Legendario, Mítico y Cósmico, como tiras de fotogramas.
+ * 7. La Tienda (Hito 5): cajón, tooltip, x1/x10/MAX, habilidades, combo con crítico, Patita
+ *    Mecánica, Hora Feliz, Lluvia de Huevos y el accesorio nuevo de Mamá.
  * Falla (código de salida 1) si la página tiene errores en consola o si falta algún sonido.
  */
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
@@ -29,6 +31,7 @@ interface SnapHooks {
   points: Record<string, { x: number; y: number }>;
   audio: string[];
   clock: () => number;
+  reveals: { count: number; card: boolean };
 }
 
 /** Huevos de la partida de muestra (src/debug/showcase.ts) cuya secuencia se captura. */
@@ -59,7 +62,7 @@ async function waitForScene(page: Page): Promise<void> {
 }
 
 /** Convierte coordenadas del juego (640×360) a coordenadas de la página, según el escalado. */
-async function clickGamePoint(page: Page, pointName: string): Promise<void> {
+async function pagePoint(page: Page, pointName: string): Promise<{ x: number; y: number }> {
   const target = await page.evaluate((name) => {
     const hooks = (window as unknown as { __gc?: SnapHooks }).__gc;
     const point = hooks?.points[name];
@@ -72,7 +75,18 @@ async function clickGamePoint(page: Page, pointName: string): Promise<void> {
     };
   }, pointName);
   if (!target) throw new Error(`No existe el punto de snap "${pointName}"`);
-  await page.mouse.click(target.x, target.y);
+  return target;
+}
+
+async function clickGamePoint(page: Page, pointName: string): Promise<void> {
+  const { x, y } = await pagePoint(page, pointName);
+  await page.mouse.click(x, y);
+}
+
+/** Pasa el mouse por encima (para los tooltips). */
+async function hoverGamePoint(page: Page, pointName: string): Promise<void> {
+  const { x, y } = await pagePoint(page, pointName);
+  await page.mouse.move(x, y, { steps: 2 });
 }
 
 async function shot(page: Page, name: string): Promise<void> {
@@ -113,6 +127,25 @@ async function waitForCard(page: Page): Promise<void> {
     { timeout: 20_000 },
   );
   await page.waitForTimeout(CARD_POP_MS + 100);
+}
+
+/**
+ * Abre el primer huevo y, si el gato sacó tarjeta (nuevo, primera dorada/holo o Legendario+), la
+ * cobra. Los repetidos no tienen tarjeta: van a la columna de últimos gatos (revelación rápida).
+ */
+async function openAndCollect(page: Page): Promise<void> {
+  const reveals = (): Promise<{ count: number; card: boolean }> =>
+    page.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.reveals);
+  const before = (await reveals()).count;
+  await openFirstEgg(page);
+  await page.waitForFunction(
+    (n) => (window as unknown as { __gc: SnapHooks }).__gc.reveals.count > n,
+    before,
+    { timeout: 5000 },
+  );
+  if (!(await reveals()).card) return;
+  await waitForCard(page);
+  await clickGamePoint(page, 'card');
 }
 
 /**
@@ -303,7 +336,72 @@ async function main(): Promise<void> {
     await clickGamePoint(page, 'catdex_tab_odds');
     await page.waitForTimeout(200);
     await shot(page, 'game-en-catdex');
+    // La Tienda en inglés (los textos más largos), en modo MAX.
+    await clickGamePoint(page, 'catdex_close');
+    await page.waitForTimeout(300);
+    await clickGamePoint(page, 'shop');
+    await page.waitForTimeout(400);
+    await clickGamePoint(page, 'shop_mode_max');
+    await page.waitForTimeout(200);
+    await shot(page, 'game-en-tienda');
     await page.close();
+
+    // ---- Tienda (Hito 5) --------------------------------------------------------------------
+    // Partida con mejoras compradas: Patita Mecánica, combo, botones de habilidades y gorro.
+    const shop = await open(2);
+    await act(shop, 'shopDemo');
+    await shop.waitForTimeout(1200);
+    await shot(shop, 'game-tienda-escenario');
+    await clickGamePoint(shop, 'shop');
+    await shop.waitForTimeout(400);
+    await shot(shop, 'game-tienda');
+    await hoverGamePoint(shop, 'shop_row_robo_paw');
+    await shop.waitForTimeout(250);
+    await shot(shop, 'game-tienda-tooltip');
+    await clickGamePoint(shop, 'shop_mode_10');
+    await shop.waitForTimeout(200);
+    await shot(shop, 'game-tienda-x10');
+    await clickGamePoint(shop, 'shop_mode_1');
+    await clickGamePoint(shop, 'shop_tab_abilities');
+    await shop.waitForTimeout(250);
+    await shot(shop, 'game-tienda-habilidades');
+    await clickGamePoint(shop, 'shop_close');
+    await shop.waitForTimeout(300);
+    // Mamá sube al nivel 15 con el próximo huevo (repetido: sin tarjeta, se festeja al instante):
+    // estrena la fedora, que cae con estrellas y aviso.
+    await act(shop, 'almostLevelUp');
+    await openAndCollect(shop);
+    await shop.waitForTimeout(900);
+    await shot(shop, 'game-accesorio');
+    // Ráfaga de clicks (unos 8 por segundo): el combo se llena (llama y ×) y salen críticos.
+    await clicks(shop, 'mom', 32, 110);
+    await shot(shop, 'game-combo');
+    await shop.waitForTimeout(2600); // el combo se pierde: la barrita se vacía
+    // Hora Feliz (cartel con cuenta regresiva) y Lluvia de Huevos (caen escalonados).
+    await clickGamePoint(shop, 'ability_happy_hour');
+    await shop.waitForTimeout(500);
+    await shot(shop, 'game-hora-feliz');
+    await clickGamePoint(shop, 'ability_egg_rain');
+    await shop.waitForTimeout(350);
+    await shot(shop, 'game-lluvia');
+    // Patita Barredora: pasar el mouse en zigzag por el fieltro abre los Comunes sin clickear; los
+    // repetidos entran en la columna de últimos gatos y sus monedas salen del huevo.
+    await shop.waitForTimeout(1500);
+    const sweepRows = [262, 290, 318, 346];
+    for (const [i, y] of sweepRows.entries()) {
+      const [from, to] = i % 2 === 0 ? [16, 624] : [624, 16];
+      await shop.mouse.move(2 * from, 2 * y);
+      await shop.mouse.move(2 * to, 2 * y, { steps: 30 });
+      if (i === 1) await shot(shop, 'game-barrido');
+    }
+    await shop.waitForTimeout(250);
+    await shot(shop, 'game-columna');
+    // Los tres botones esperando (reloj tramado) y el tooltip del que se recarga.
+    await shop.waitForTimeout(1500);
+    await hoverGamePoint(shop, 'ability_all_on_red');
+    await shop.waitForTimeout(250);
+    await shot(shop, 'game-habilidades');
+    await shop.close();
 
     // ---- Juice ------------------------------------------------------------------------------
     const juice = await open(2);
@@ -342,13 +440,12 @@ async function main(): Promise<void> {
     await juice.waitForTimeout(1000);
     await shot(juice, 'game-cobrado');
 
-    // Subida de nivel: se festeja al cobrar el gato (confeti, destello, Mamá salta).
+    // Subida de nivel: se festeja al cobrar el gato (o al abrirlo, si es repetido y no tiene
+    // tarjeta): confeti, destello, Mamá salta.
     await act(juice, 'almostLevelUp');
     await clicks(juice, 'mom', 10, 60);
     await juice.waitForTimeout(900);
-    await openFirstEgg(juice);
-    await waitForCard(juice);
-    await clickGamePoint(juice, 'card');
+    await openAndCollect(juice);
     await juice.waitForTimeout(950);
     await shot(juice, 'game-nivel');
 

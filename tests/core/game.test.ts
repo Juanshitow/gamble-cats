@@ -1,7 +1,11 @@
+import Decimal from 'break_eternity.js';
 import { describe, expect, it } from 'vitest';
 import { createGame, type GameCore } from '../../src/core/game';
 import type { GameEvents } from '../../src/core/events';
 import { createRng } from '../../src/core/rng';
+import { getAbility } from '../../src/data/abilities';
+import { getRarity } from '../../src/data/rarities';
+import { getUpgrade } from '../../src/data/upgrades';
 import { createInitialState, type Egg } from '../../src/core/state';
 
 function newGame(seed = 1): GameCore {
@@ -125,7 +129,7 @@ describe('abrir huevos → gato → dinero', () => {
     expect(game.state.eggs[0]?.tapsLeft).toBe(1);
     game.tapEgg(egg.id);
     expect(log).toContain('cat:revealed');
-    expect(game.state.money.toNumber()).toBe(300);
+    expect(game.state.money.toNumber()).toBe(getRarity('epic').baseValue);
   });
 
   it('variante dorada: ×5 y queda el sello en el Catdex', () => {
@@ -134,7 +138,7 @@ describe('abrir huevos → gato → dinero', () => {
     game.events.on('cat:revealed', (e) => (ev = e));
     game.tapEgg(putEgg(game, { rarity: 'special', catId: 'crupier', variant: 'golden' }).id);
     expect(ev?.isNewVariant).toBe(true);
-    expect(game.state.money.toNumber()).toBe(200);
+    expect(game.state.money.toNumber()).toBe(getRarity('special').baseValue * 5);
     expect(game.state.catdex.crupier?.seenGolden).toBe(true);
   });
 
@@ -145,7 +149,7 @@ describe('abrir huevos → gato → dinero', () => {
 });
 
 describe('nivel de Mamá', () => {
-  it('cada huevo da 1 XP; con 5 sube a nivel 1 y la barra pide 11 clicks', () => {
+  it('cada huevo da 1 XP; con 5 sube a nivel 1 y la barra pide 14 clicks', () => {
     const game = newGame();
     const levels: number[] = [];
     game.events.on('mom:levelUp', (e) => levels.push(e.level));
@@ -153,14 +157,14 @@ describe('nivel de Mamá', () => {
     expect(game.state.momLevel).toBe(1);
     expect(game.state.momXp).toBe(0);
     expect(levels).toEqual([1]);
-    expect(game.clicksRequired()).toBe(11);
+    expect(game.clicksRequired()).toBe(14);
   });
 
   it('el dinero usa el nivel que tenía Mamá al abrir el huevo', () => {
     const game = newGame();
     game.state.momLevel = 2;
     game.tapEgg(putEgg(game, { rarity: 'common', catId: 'bolita' }).id);
-    expect(game.state.money.toNumber()).toBeCloseTo(1.35 ** 2, 10);
+    expect(game.state.money.toNumber()).toBeCloseTo(1.2 ** 2, 10);
   });
 });
 
@@ -185,5 +189,265 @@ describe('partida completa con semilla', () => {
     game.replaceState(other);
     expect(game.state).toBe(other);
     expect(log).toEqual(['state:replaced']);
+  });
+});
+
+describe('Tienda: comprar mejoras (GDD §5)', () => {
+  it('comprar cobra, sube el nivel y avisa; sin dinero no hace nada', () => {
+    const game = newGame();
+    expect(game.buyUpgrade('strong_paws', 1)).toBe(false);
+    game.state.money = new Decimal(25);
+    const bought: GameEvents['upgrade:bought'][] = [];
+    const deltas: number[] = [];
+    game.events.on('upgrade:bought', (e) => bought.push(e));
+    game.events.on('money:changed', (e) => deltas.push(e.delta.toNumber()));
+    expect(game.buyUpgrade('strong_paws', 1)).toBe(true);
+    expect(game.upgradeLevel('strong_paws')).toBe(1);
+    const price = getUpgrade('strong_paws')!.baseCost;
+    expect(game.state.money.toNumber()).toBeCloseTo(25 - price, 10);
+    expect(bought).toEqual([{ id: 'strong_paws', level: 1, count: 1 }]);
+    expect(deltas).toEqual([-price]);
+    expect(game.clickPower()).toBe(2);
+    expect(game.buyUpgrade('no_existe', 1)).toBe(false);
+  });
+
+  it('MAX compra todo lo que alcanza', () => {
+    const game = newGame();
+    game.state.money = new Decimal(1000);
+    const quote = game.quoteUpgrade('strong_paws', 'max');
+    expect(game.buyUpgrade('strong_paws', 'max')).toBe(true);
+    expect(game.upgradeLevel('strong_paws')).toBe(quote.count);
+    expect(game.quoteUpgrade('strong_paws', 1).affordable).toBe(false);
+  });
+
+  it('Patitas Fuertes: cada click suma más a la barra', () => {
+    const game = newGame();
+    game.state.upgrades.strong_paws = 4;
+    game.clickMom();
+    expect(game.state.barProgress).toBe(5);
+  });
+
+  it('Barra Exprés que deja la barra llena hace caer el huevo al comprarla', () => {
+    const game = newGame();
+    for (let i = 0; i < 9; i++) game.clickMom();
+    game.state.money = new Decimal(1e6);
+    game.state.upgrades.express_bar = 1;
+    expect(game.clicksRequired()).toBe(10); // ceil(9.3)
+    game.buyUpgrade('express_bar', 1); // nivel 2: ceil(8.649) = 9 ≤ 9 de progreso
+    expect(game.state.eggs).toHaveLength(1);
+    expect(game.state.barProgress).toBe(0);
+  });
+
+  it('Leche de Oro multiplica el dinero de cada gato', () => {
+    const game = newGame();
+    game.state.upgrades.golden_milk = 2;
+    game.tapEgg(putEgg(game, { rarity: 'common', catId: 'michi_pan' }).id);
+    expect(game.state.money.toNumber()).toBeCloseTo(1.25 ** 2, 10);
+  });
+
+  it('Nido Extra: caen varios huevos por barra', () => {
+    const game = newGame();
+    game.state.upgrades.extra_nest = 2;
+    for (let i = 0; i < 10; i++) game.clickMom();
+    expect(game.state.eggs).toHaveLength(3);
+  });
+
+  it('Trébol y Midas llegan a la tirada (y a la tabla del Catdex)', () => {
+    const game = newGame();
+    game.state.upgrades.four_leaf = 3;
+    game.state.upgrades.midas_touch = 1;
+    expect(game.rollOptions()).toEqual({ luckLevel: 3, cosmicUnlocked: false, goldenMult: 1.15 });
+  });
+});
+
+describe('combo y críticos (GDD §2.1)', () => {
+  it('clicks rápidos suben el combo; el multiplicador solo cuenta hasta Racha Gatuna', () => {
+    const game = newGame();
+    for (let i = 0; i < 5; i++) {
+      game.clickMom();
+      game.tick(100);
+    }
+    expect(game.combo()).toEqual({ count: 4, mult: 1, max: 0 });
+    expect(game.state.barProgress).toBe(5); // sin Racha Gatuna el combo no suma
+    game.state.upgrades.cat_streak = 1; // máximo 10
+    game.clickMom();
+    expect(game.combo()).toMatchObject({ count: 5, max: 10 });
+    expect(game.combo().mult).toBeCloseTo(1.1, 12);
+    expect(game.state.barProgress).toBeCloseTo(6.1, 12);
+  });
+
+  it('el combo se pierde tras 1,5 s sin clickear y avisa', () => {
+    const game = newGame();
+    for (let i = 0; i < 4; i++) {
+      game.clickMom();
+      game.tick(100);
+    }
+    const changes: GameEvents['combo:changed'][] = [];
+    game.events.on('combo:changed', (e) => changes.push(e));
+    for (let i = 0; i < 8; i++) game.tick(200);
+    expect(game.combo().count).toBe(0);
+    expect(changes).toEqual([{ count: 0, mult: 1, max: 0, lost: true }]);
+    expect(game.state.stats.maxCombo).toBe(3);
+  });
+
+  it('crítico: suma ×10 y cuenta en las estadísticas', () => {
+    const game = newGame(4);
+    game.state.upgrades.crit_swipe = 25; // 50%
+    let crits = 0;
+    let normal = 0;
+    game.events.on('mom:clicked', (e) => {
+      if (e.crit) {
+        crits++;
+        expect(e.gained).toBe(10);
+      } else {
+        normal++;
+        expect(e.gained).toBe(1);
+      }
+    });
+    for (let i = 0; i < 400; i++) {
+      game.clickMom();
+      game.tick(1000); // lento: sin combo
+      game.state.eggs.length = 0; // que la canasta no se llene
+    }
+    expect(crits + normal).toBe(400);
+    expect(crits / 400).toBeGreaterThan(0.4);
+    expect(crits / 400).toBeLessThan(0.6);
+    expect(game.state.stats.crits).toBe(crits);
+  });
+
+  it('sin Zarpazo Crítico no se gasta azar en el click (partidas con semilla iguales)', () => {
+    // Con 30 clicks caen 3 huevos; el primero es el mismo que con solo 10 clicks.
+    const game = newGame(9);
+    for (let i = 0; i < 30; i++) game.clickMom();
+    expect(game.state.eggs[0]).toEqual(newGameEgg(9));
+  });
+});
+
+/** El primer huevo de una partida con esta semilla (10 clicks sin mejoras). */
+function newGameEgg(seed: number): Egg {
+  const game = newGame(seed);
+  for (let i = 0; i < 10; i++) game.clickMom();
+  return game.state.eggs[0]!;
+}
+
+describe('Patita Mecánica', () => {
+  it('hace clicks solos mientras corre el tiempo, sin tocar el combo', () => {
+    const game = newGame();
+    game.state.upgrades.robo_paw = 4; // 4 × 0,25 = 1 click por segundo
+    let auto = 0;
+    game.events.on('mom:autoClicked', () => auto++);
+    for (let t = 0; t < 10_000; t += 50) game.tick(50);
+    expect(auto).toBe(10);
+    expect(game.state.eggs).toHaveLength(1);
+    expect(game.combo().count).toBe(0);
+    expect(game.state.stats.momClicks).toBe(0);
+  });
+
+  it('un salto de una hora (pestaña oculta) no da una hora de clicks', () => {
+    const game = newGame();
+    game.state.upgrades.robo_paw = 20;
+    game.tick(3_600_000);
+    expect(game.state.barProgress + game.state.eggs.length * 10).toBeLessThanOrEqual(5);
+  });
+});
+
+describe('Patita Barredora (abrir pasando el mouse)', () => {
+  it('sin la mejora, pasar el mouse no abre nada', () => {
+    const game = newGame();
+    const egg = putEgg(game, { rarity: 'common', catId: 'michi_pan' });
+    expect(game.canSweep(egg.id)).toBe(false);
+    expect(game.sweepEgg(egg.id)).toBe(false);
+    expect(game.state.eggs).toHaveLength(1);
+  });
+
+  it('cada nivel suma una rareza: Común, Poco común, Especial', () => {
+    const game = newGame();
+    const common = putEgg(game, { rarity: 'common', catId: 'michi_pan' });
+    const uncommon = putEgg(game, { rarity: 'uncommon', catId: 'dadito' });
+    const special = putEgg(game, { rarity: 'special', catId: 'crupier' });
+    game.state.upgrades.sweeping_paw = 1;
+    expect([common, uncommon, special].map((e) => game.canSweep(e.id))).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    game.state.upgrades.sweeping_paw = 3;
+    expect([common, uncommon, special].map((e) => game.canSweep(e.id))).toEqual([true, true, true]);
+    let opened = 0;
+    game.events.on('cat:revealed', () => opened++);
+    for (const e of [common, uncommon, special]) expect(game.sweepEgg(e.id)).toBe(true);
+    expect(opened).toBe(3);
+    expect(game.state.eggs).toHaveLength(0);
+  });
+
+  it('del Épico en adelante siempre hace falta el click, aunque se suban niveles de más', () => {
+    const game = newGame();
+    game.state.upgrades.sweeping_paw = 99;
+    const epic = putEgg(game, { rarity: 'epic', catId: 'magnate', tapsLeft: 2 });
+    expect(game.canSweep(epic.id)).toBe(false);
+    expect(game.sweepEgg(epic.id)).toBe(false);
+    expect(game.state.eggs[0]?.tapsLeft).toBe(2);
+    expect(game.sweepEgg(12345)).toBe(false);
+  });
+});
+
+describe('habilidades (GDD §5.1)', () => {
+  const rich = (seed = 1): GameCore => {
+    const game = newGame(seed);
+    game.state.money = new Decimal(1e9);
+    return game;
+  };
+
+  it('se compran una vez; usarlas arranca la espera y al terminar avisan', () => {
+    const game = rich();
+    expect(game.useAbility('happy_hour')).toBe(false); // no comprada
+    expect(game.buyAbility('happy_hour')).toBe(true);
+    expect(game.buyAbility('happy_hour')).toBe(false); // ya la tiene
+    expect(game.state.money.toNumber()).toBe(1e9 - getAbility('happy_hour')!.price);
+    expect(game.abilityReady('happy_hour')).toBe(true);
+
+    const ready: string[] = [];
+    game.events.on('ability:ready', (e) => ready.push(e.id));
+    expect(game.useAbility('happy_hour')).toBe(true);
+    expect(game.useAbility('happy_hour')).toBe(false); // esperando
+    for (let t = 0; t < getAbility('happy_hour')!.cooldownMs; t += 250) game.tick(250);
+    expect(ready).toEqual(['happy_hour']);
+    expect(game.abilityReady('happy_hour')).toBe(true);
+  });
+
+  it('Hora Feliz: dinero ×7 durante 30 s', () => {
+    const game = rich();
+    game.state.money = new Decimal(getAbility('happy_hour')!.price);
+    game.buyAbility('happy_hour');
+    game.useAbility('happy_hour');
+    expect(game.moneyMult().toNumber()).toBe(7);
+    game.tapEgg(putEgg(game, { rarity: 'common', catId: 'michi_pan' }).id);
+    expect(game.state.money.toNumber()).toBe(7);
+    const ended: string[] = [];
+    game.events.on('buff:ended', (e) => ended.push(e.buff.source));
+    for (let t = 0; t < 30_000; t += 250) game.tick(250);
+    expect(ended).toEqual(['happy_hour']);
+    expect(game.moneyMult().toNumber()).toBe(1);
+  });
+
+  it('Lluvia de Huevos: caen 10 aunque la canasta esté llena', () => {
+    const game = rich();
+    game.buyAbility('egg_rain');
+    while (!game.isBarBlocked()) game.clickMom();
+    const before = game.state.eggs.length;
+    game.useAbility('egg_rain');
+    expect(game.state.eggs.length).toBe(before + 10);
+  });
+
+  it('Todo al Rojo: el próximo huevo es como mínimo Épico (y solo ese)', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const game = rich(seed);
+      game.buyAbility('all_on_red');
+      game.useAbility('all_on_red');
+      for (let i = 0; i < 10; i++) game.clickMom();
+      const egg = game.state.eggs[0]!;
+      expect(['epic', 'legendary', 'mythic']).toContain(egg.rarity);
+      expect(game.state.nextEggMinRarity).toBeNull();
+    }
   });
 });

@@ -37,12 +37,12 @@ CLICK a Mamá ──► barra de progreso +X ──► barra llena ──► cae
 
 ### 2.1 Clicks y barra
 - Cada click a Mamá suma `poderDeClick` (base **1**) a la barra.
-- `clicksRequeridos = ceil(10 × 1.08^nivelMamá × 0.93^nivelBarraExpres)`, mínimo **1**.
+- `clicksRequeridos = ceil(10 × 1.4^nivelMamá × 0.93^nivelBarraExpres)`, mínimo **1**. (Era 1.08 y después 1.3; con la revelación rápida la barra es lo que marca el ritmo y subió a 1.4: clickear a Mamá sigue importando toda la partida. Balance del Hito 5.)
 - **Click crítico**: probabilidad `critChance` (base 0%) → suma ×10 y efecto especial "¡CRÍTICO!".
 - **Racha (combo)**: cada click en < 0.6 s del anterior sube el combo (+1). Multiplicador de combo
   `1 + min(combo, comboMax) × 0.02` aplicado al progreso. Se pierde si pasan 1.5 s sin clickear.
   `comboMax` base 0 (se desbloquea con la mejora "Racha Gatuna"). El medidor de combo se ve y "arde" cuando está alto.
-- **Auto-patita**: clicks automáticos por segundo (mejora). No disparan combo ni crítico (o con la mitad de probabilidad — decidir en balance).
+- **Auto-patita**: clicks automáticos (mejora "Patita Mecánica"). Hacen crítico con la **mitad** de la probabilidad y no usan ni mueven el combo (decidido 2026-12-15). Solo corren con la pestaña abierta: el reloj del juego avanza de a pasos de hasta 0,25 s, así que volver a la pestaña no calcula nada de lo que pasó afuera.
 
 ### 2.2 Huevos
 - Al llenarse la barra caen `huevosPorBarra` (base **1**) huevos desde arriba con rebote al piso, cada
@@ -61,20 +61,31 @@ Tarjeta emergente con: sprite animado del gato, nombre, rareza (color + etiqueta
 corta graciosa, variante (si aplica), y **"+$X"** volando al contador. Si es **nuevo** en el Catdex:
 banner "¡NUEVO!" y sonido especial. Rarezas altas tienen secuencia de revelación más larga (ver §9).
 La tarjeta **se queda abierta hasta que haces click** (decidido 2026-12-05); los clicks de los primeros
-0,35 s no la cierran, para no cerrarla sin verla si venías clickeando rápido. Opción "revelación
-rápida" en ajustes (Hito 9): definir entonces si la cierra sola o acorta la secuencia.
+0,35 s no la cierran, para no cerrarla sin verla si venías clickeando rápido.
+
+**Revelación rápida** (decidido 2026-12-15, pedido del dueño): la tarjeta sale **solo cuando vale la pena
+mirarla**: el gato es **nuevo** en el Catdex, es la **primera vez** que sale su versión dorada u holo, o la
+rareza es **Legendario o más** (esas siempre tienen tarjeta y secuencia). Los repetidos de Común a Épico
+no paran el juego:
+- El huevo se rompe en su lugar del piso (el Épico, con su confeti y su temblor, sin subir al centro).
+- Las monedas vuelan **desde el huevo** al contador (pocas: como mucho 3).
+- El gato entra en la **columna de últimos gatos**, a la izquierda debajo del Catdex: ícono, nombre del
+  color de su rareza, sello dorado/holo y "+$X". Cada entrada dura 4 s; caben 5 (la más nueva arriba) y
+  si el mismo gato sale seguido se agrupa ("×3") y suma su dinero.
+- Se guarda en el Catdex igual que antes. Si sube Mamá de nivel y no hay tarjeta, se celebra al instante.
 
 ### 2.4 Dinero por gato
 ```
 dinero = valorBase[rareza] × multVariante × multMamá × multDinero × multÁlbum × multVIP × multEventos
-multMamá   = 1.35^nivelMamá
+multMamá   = 1.2^nivelMamá
 multÁlbum  = 1 + 0.01 × especiesDescubiertasAlgunaVez
 ```
 
 ### 2.5 Nivel de Mamá (el motor de los números locos)
-- Cada huevo abierto da 1 XP. Subir de nivel cuesta `ceil(5 × 1.4^nivel)` XP.
-- Al subir: dinero ×1.35 (multiplicativo, acumulado) y la barra pide 8% más clicks.
-- Celebración: Mamá se pone una corona/accesorio nuevo cada 5 niveles, fanfarria, confeti.
+- Cada huevo abierto da 1 XP. Subir de nivel cuesta `ceil(5 × 1.3^nivel)` XP (era 1.4: ahora Mamá sube más seguido).
+- Al subir: dinero ×1.2 (multiplicativo, acumulado) y la barra pide 40% más clicks.
+- Celebración: Mamá se pone un accesorio nuevo cada 5 niveles (Nv. 5 flor de trébol → 10 gorrito de fiesta →
+  15 fedora → 20 sombrero de copa → 25 tiara → 30 corona; cada uno reemplaza al anterior), fanfarria, confeti.
 - En las fórmulas el nivel empieza en **0**; al jugador se le muestra desde **1** ("Mamá Nv. 1").
 
 ---
@@ -83,23 +94,23 @@ multÁlbum  = 1 + 0.01 × especiesDescubiertasAlgunaVez
 
 | # | id | ES | EN | Peso | Prob. | Valor base | Color (paleta) | Toques |
 |---|----|----|----|-----:|------:|-----------:|----------------|:-----:|
-| 0 | common | Común | Common | 6000 | 60% | $1 | `rare_common` gris perla | 1 |
-| 1 | uncommon | Poco común | Uncommon | 2500 | 25% | $6 | `rare_uncommon` verde neón | 1 |
-| 2 | special | Especial | Special | 1000 | 10% | $40 | `rare_special` cian | 1 |
-| 3 | epic | Épico | Epic | 400 | 4% | $300 | `rare_epic` morado | 2 |
-| 4 | legendary | Legendario | Legendary | 90 | 0.9% | $2,500 | `rare_legendary` oro | 2 |
-| 5 | mythic | Mítico | Mythic | 9 | 0.09% | $40,000 | `rare_mythic` rosa neón | 3 |
-| 6 | cosmic | Cósmico | Cosmic | 1 | 0.01% | $1,000,000 | arcoíris animado | 3 |
+| 0 | common | Común | Common | 6000 | 60.7% | $1 | `rare_common` gris perla | 1 |
+| 1 | uncommon | Poco común | Uncommon | 2800 | 28.3% | $2 | `rare_uncommon` verde neón | 1 |
+| 2 | special | Especial | Special | 1000 | 10.1% | $5 | `rare_special` cian | 1 |
+| 3 | epic | Épico | Epic | 80 | 0.81% (1 de 124) | $50 | `rare_epic` morado | 2 |
+| 4 | legendary | Legendario | Legendary | 8 | 0.081% (1 de 1.236) | $400 | `rare_legendary` oro | 2 |
+| 5 | mythic | Mítico | Mythic | 0.5 | 0.005% (1 de 19.777) | $5,000 | `rare_mythic` rosa neón | 3 |
+| 6 | cosmic | Cósmico | Cosmic | 0.03 | 0.0003% (1 de 329.618) | $50,000 | arcoíris animado | 3 |
 
 - **Cósmico** está bloqueado hasta comprar "Telescopio" en la Tienda VIP (su peso es 0 antes).
-- **Suerte**: `peso'[i] = peso[i] × (1 + 0.05 × nivelSuerte)^i`. Las rarezas altas suben más rápido.
+- **Suerte**: `peso'[i] = peso[i] × (1 + 0.03 × nivelSuerte)^i` (era 0.05). Las rarezas altas suben más rápido.
   Mostrar en el Catdex la tabla de probabilidades **actual** (con la suerte aplicada).
-> ⚠️ **Re-balance pendiente (decidido 2026-11-29, se aplica en Hitos 4–5 con `npm run sim`).** Con la tabla
-> actual el ingreso esperado lo domina el Mítico (~47% del valor esperado por huevo) y la fórmula de suerte
-> invierte las rarezas sin control. Dirección acordada con el dueño: **conservar la sensación de lotería**
-> (los raros son premios gordos y emocionantes) pero que al inicio cada rareza aporte menos ingreso esperado
-> que la anterior; la suerte sube de forma controlada y **en el late game, con mucha inversión, los Míticos
-> salen seguido y las mejoras se notan de verdad** ("que sea una locura"). Ver Registro de decisiones.
+> **Re-balance aplicado (Hito 5, 2026-12-15, con `npm run sim`).** Dirección acordada el 2026-11-29:
+> conservar la sensación de lotería pero que **sin suerte cada rareza aporte menos dinero esperado que la
+> anterior** (Común 22,8% · Poco común 21,3% · Especial 19,0% · Épico 15,2% · Legendario 12,2% · Mítico 9,5%;
+> un test lo vigila). Los raros siguen siendo premios gordos: un Mítico vale lo que ~2.000 huevos promedio.
+> La suerte sube de a poco con el Trébol (y en el Hito 7 con el VIP); en el late game el Mítico pasa a ser
+> la rareza que más dinero da. Antes el Mítico era el 78% del dinero de los primeros 30 min.
 
 - **Variantes** (se tiran aparte, cualquier rareza):
   - Normal.
@@ -154,23 +165,36 @@ Las mejoras que puedes pagar brillan y rebotan suavemente. Tooltip con valor act
 
 | id | ES | EN | Efecto por nivel | Base | Crec. | Máx |
 |---|---|---|---|---:|---:|---:|
-| strong_paws | Patitas Fuertes | Strong Paws | +1 progreso por click | $10 | 1.15 | ∞ |
-| express_bar | Barra Exprés | Express Bar | clicks requeridos ×0.93 | $50 | 1.6 | 25 |
-| golden_milk | Leche de Oro | Golden Milk | dinero ×1.25 | $100 | 1.45 | ∞ |
-| big_basket | Canasta Grande | Big Basket | +3 capacidad de huevos ⚠️ *repensar: la canasta ya aguanta 100 (ver §14)* | $150 | 1.5 | 10 |
-| extra_nest | Nido Extra | Extra Nest | +1 huevo por barra | $200 | 3.0 | 9 |
-| crit_swipe | Zarpazo Crítico | Critical Swipe | +2% prob. crítico (×10) | $300 | 1.7 | 25 |
+| strong_paws | Patitas Fuertes | Strong Paws | +1 progreso por click | $8 | 1.6 | ∞ |
+| express_bar | Barra Exprés | Express Bar | clicks requeridos ×0.93 | $50 | 2.2 | 15 |
+| golden_milk | Leche de Oro | Golden Milk | dinero ×1.25 | $100 | 1.9 | ∞ |
+| midas_touch | Toque de Midas | Midas Touch | prob. de dorado ×1.15 (1/64 → ~1/16 al máximo) | $500 | 2.0 | 10 |
+| extra_nest | Nido Extra | Extra Nest | +1 huevo por barra | $5,000 | 6.0 | 9 |
+| crit_swipe | Zarpazo Crítico | Critical Swipe | +2% prob. crítico (×10) | $300 | 2.0 | 25 |
 | four_leaf | Trébol de 4 Hojas | Four-Leaf Clover | +1 nivel de suerte | $500 | 1.8 | 50 |
-| cat_streak | Racha Gatuna | Cat Streak | +10 al combo máximo | $1,000 | 2.0 | 10 |
-| robo_paw | Patita Mecánica | Robo Paw | +1 click automático/seg | $2,500 | 1.5 | 20 |
-| chip_magnet | Imán de Fichas | Chip Magnet | Ficha Dorada aparece 10% más seguido | $5,000 | 2.2 | 10 |
+| cat_streak | Racha Gatuna | Cat Streak | +10 al combo máximo | $1,000 | 3.0 | 10 |
+| robo_paw | Patita Mecánica | Robo Paw | +1 click automático cada 4 s (0,25/s) | $10,000 | 2.6 | 20 |
+| sweeping_paw | Patita Barredora | Sweeping Paw | los huevos se abren **pasando el mouse**: Nv. 1 Común, Nv. 2 + Poco común, Nv. 3 + Especial | $1,000 | 10 | 3 |
+
+- **Patita Barredora** (decidido 2026-12-15): del Épico para arriba siempre hace falta clickear. Con el dedo
+  también vale arrastrar sobre los huevos. Es de la Tienda normal (no VIP) porque el tedio de abrir huevos
+  está en la primera partida, porque la VIP ya tiene el Abrelatas (§7.4) y porque da una meta a mitad de
+  partida. $1K, $10K y $100K: con el ritmo del sim se pueden pagar hacia los minutos 12, 25 y 40. El
+  jugador simulado (que solo mira cuánto rinde) los compra a los 19, 30 y 48 min.
+- **Toque de Midas** reemplaza a "Canasta Grande" (+3 capacidad), que dejó de servir con la canasta de 100
+  (decidido 2026-12-15).
+- **Imán de Fichas** (`chip_magnet`: Ficha Dorada 10% más seguido, $5,000, crec. 2.2, máx 10) pasa al
+  **Hito 6**, junto con la Ficha Dorada: sin ella no hace nada.
+- Balance del Hito 5: las mejoras de click (Patitas, Barra Exprés, Zarpazo, Racha, Nido, Patita Mecánica)
+  encarecen rápido para que no vuelvan trivial la barra; la Leche de Oro crece ×1.9 (con ×1.45 amplificaba
+  todos los demás multiplicadores y el dinero explotaba).
 
 ### 5.1 Habilidades activas (se compran una vez, luego se usan con cooldown)
 | id | ES | EN | Efecto | Precio | Cooldown |
 |---|---|---|---|---:|---:|
-| happy_hour | Hora Feliz | Happy Hour | Dinero ×7 por 30 s | $10K | 5 min |
-| egg_rain | Lluvia de Huevos | Egg Rain | Caen 10 huevos ya mismo (ignora capacidad) | $50K | 8 min |
-| all_on_red | Todo al Rojo | All on Red | El próximo huevo es mínimo Épico | $250K | 15 min |
+| happy_hour | Hora Feliz | Happy Hour | Dinero ×7 por 30 s | $1,5K | 5 min |
+| egg_rain | Lluvia de Huevos | Egg Rain | Caen 10 huevos ya mismo (ignora capacidad) | $25K | 8 min |
+| all_on_red | Todo al Rojo | All on Red | El próximo huevo es mínimo Épico | $100K | 15 min |
 
 Tienen botón grande con cooldown circular; al estar listas laten y hacen "ding".
 
@@ -200,7 +224,7 @@ Tienen botón grande con cooldown circular; al estar listas laten y hacen "ding"
     variantes que ya viste). Sin descubrir: silueta con "?" y solo la rareza como pista.
   - **Probabilidades**: por rareza, la probabilidad, cuántos gatos tiene y la de cada gato, con la
     suerte actual (las mismas opciones que usa el huevo); el Cósmico figura bloqueado (—) hasta el
-    Telescopio. Debajo, las variantes: dorado 1/64 ×5, holo 1/1024 ×50.
+    Telescopio. Debajo, las variantes: dorado 1/64 ×5 (sube con Toque de Midas), holo 1/1024 ×50.
 
 ### 7.2 Lotes → Fichas
 Las **Fichas** (Lucky Chips) son la moneda del renacimiento. Se calculan de tu inventario de gatos:
@@ -221,7 +245,9 @@ cada `N` copias de **una misma especie** forman un **lote**.
   con barras de "faltan 3 para el próximo lote". Esto hace que coleccionar tenga objetivo constante.
 
 ### 7.3 Renacer
-- Requisito: que el canje dé **≥ 5 fichas**. El botón "RENACER" brilla cuando se puede.
+- Requisito: que el canje dé **≥ 150 fichas** (era 5: con ~25 huevos por minuto los lotes se juntan rápido y a los
+  20 min ya hay ~130 fichas; balance del Hito 5). El botón "RENACER" brilla cuando se puede.
+  ⚠️ En el Hito 7, los precios de la Tienda VIP (§7.4) se re-balancean para esta escala de fichas.
 - Confirmación con resumen: "Perderás: dinero, mejoras, nivel de Mamá, inventario de gatos. Conservas:
   fichas, Tienda VIP, Catdex, logros, estadísticas."
 - Animación de renacimiento: la pantalla se funde en oro, Mamá brilla, fichas caen en cascada al contador.
@@ -275,6 +301,14 @@ Reglas comunes:
 - Texto flotante "+1" (tamaño/color según cuánto suma), con dispersión aleatoria.
 - Sonido "pop" con **tono aleatorio ±8%** y que sube con el combo.
 - La barra se llena con easing y un brillo que la recorre.
+- **Crítico** (×10): "¡CRÍTICO!" dorado sobre el click (como mucho uno cada 0,35 s, para que no se
+  amontonen), zarpazo `crit`, estrellas, chispas y un temblor de 2 px.
+- **Medidor de combo** debajo del "n/N" (desde el primer nivel de Racha Gatuna): barrita naranja con una
+  llamita en la punta que crece con el combo y "×1,6" a la derecha; al llegar al máximo se vuelve dorada.
+  Cada 10 de combo suena `combo_up` (más agudo en cada escalón) y la llama salta; al perderlo se vacía
+  y la llama se apaga en humo.
+- **Barrida** (Patita Barredora): cada huevo abierto pasando el mouse a menos de 0,45 s del anterior sube
+  el tono de su "pop" (+5% por huevo, hasta +60%) y suelta una estrella: barrer una fila suena a escala.
 
 ### 9.2 Escalado de la revelación por rareza
 | Rareza | Duración | Efectos |
@@ -295,6 +329,24 @@ Reglas comunes:
 - Botones: hover sube 1 px, press baja y hace "click"; comprar = "ka-ching" + monedas.
 - Ajuste **"Reducir efectos"**: sin flashes, sin temblores, partículas al 30%.
 
+### 9.4 Tienda, habilidades y Mamá (Hito 5)
+- Botón de la Tienda: late (y brilla dorado) mientras algo se puede pagar con el cajón cerrado. En el
+  cajón, las filas pagables tienen borde dorado y dan un saltito justo cuando te alcanza.
+- Comprar: `buy` ("¡ka-ching!"), el ícono hace pop y salen monedas del contador hacia la fila. No te
+  alcanza: `cant_afford` y la fila tiembla.
+- **Patita Mecánica** a la izquierda del cojín: aparece con un "puf" al comprarla; en cada click
+  automático estira el brazo, Mamá se aplasta apenas y sale un "+N" chiquito arriba del brazo.
+- **Botones de habilidades** abajo a la izquierda: mientras se recargan, un reloj tramado tapa la parte
+  que falta y se ve el tiempo ("12m", "42s"); listas, laten y suena `ability_ready`. Usarla:
+  `ability_use`, estrellas y chispas.
+  - Hora Feliz: cartel "¡HORA FELIZ! ×7 · 0:27" arriba con cuenta regresiva, destello dorado, confeti y
+    las luces de las tragamonedas corren 3× más rápido mientras dura.
+  - Lluvia de Huevos: los 10 huevos caen escalonados (uno cada 0,11 s) y la pantalla tiembla un poco.
+  - Todo al Rojo: una ficha roja late junto a la barra hasta que cae el huevo garantizado.
+- **Accesorio de Mamá** (cada 5 niveles): al cerrar la tarjeta que la sube de nivel, el accesorio nuevo
+  cae sobre su cabeza con rebote, estrellas y el aviso "¡Mamá estrena accesorio: …!". Sigue a la cabeza
+  en cada frame (respiración, click, squash & stretch).
+
 ---
 
 ## 10. Interfaz (640×360)
@@ -313,31 +365,43 @@ La tarjeta de revelación es una **ventana emergente** sobre el escenario (fondo
 │                         ▓▓▓▓▓▓▓▓▓▓░░░░░  34/50                           │
 │                              combo x1.4 🔥                               │
 │                      🥚   🥚   🥚   🥚   🥚   🥚                            │
-│ habilidades: [Hora Feliz ◔] [Lluvia ◑] [Todo al Rojo ●]    toasts →       │
+│[🍸][☁][●] ← habilidades              toasts                              │
 └──────────────────────────────────────────────────────────────────────────┘
    Botón [💰] → cajón de la Tienda desde la derecha (mejoras, x1/x10/MAX), sin tapar a Mamá.
+   Los botones de habilidades (uno por habilidad comprada) van abajo a la izquierda; los huevos no caen
+   ahí, ni sobre la Patita Mecánica ni sobre el combo.
+   Debajo del Catdex, sobre la pared, la columna de últimos gatos (revelación rápida, §2.3).
 ```
 **Vista del escenario: frontal** (elegida por el dueño): Mamá frente a la pared de tragamonedas, huevos
 sobre el fieltro delante de ella. La vista *cenital* (mesa ovalada vista desde arriba, huevos en un anillo
 alrededor de Mamá) **queda guardada para usarla después** (p. ej. si la capacidad de huevos no cabe en la
 frontal, o para una mesa o modo especial): fondo en `art/backgrounds/casinoTop.ts` y layout `TOP` en
 `casinoLayout.ts`. No borrarla.
-- Ajustes: idioma, volumen música/SFX, notación (corta / científica), reducir efectos, revelación rápida,
+- Ajustes: idioma, volumen música/SFX, notación (corta / científica), reducir efectos,
   exportar/importar guardado, borrar partida (doble confirmación).
 - Primeros 60 s guiados con flechas/hints: "¡Haz click en Mamá!", "¡Abre el huevo!", "¡Compra tu primera mejora!".
 
 ---
 
 ## 11. Ritmo objetivo (validar con `npm run sim`)
-| Momento | Objetivo |
-|---|---|
-| Primer huevo | < 10 s |
-| Primera mejora | < 30 s |
-| Primer Épico | 3–6 min |
-| Primera habilidad (Hora Feliz) | 8–12 min |
-| Primer Renacer disponible | 20–30 min |
-| Segundo Renacer | 15–20 min después del primero |
-| Primer Mítico | ~1–2 h |
+| Momento | Objetivo | Sim (Hito 5, con revelación rápida) |
+|---|---|---|
+| Primer huevo | < 10 s | 1,5 s |
+| Primera mejora | < 30 s | 22 s |
+| Primer Épico | 3–6 min | 4,6 min |
+| Primera habilidad (Hora Feliz) | 8–12 min | 10,7 min |
+| Primer Renacer disponible | 20–30 min | 23,6 min |
+| Segundo Renacer | 15–20 min después del primero | se mide en el Hito 7 |
+| Primer Mítico | ~1–2 h | 1,1 h |
+
+El simulador (`tools/lib/sim.ts`) juega con el core real: 6 clicks/s, abre cada huevo en cuanto cae (o lo
+barre, 0,08 s, si la Patita Barredora alcanza su rareza), espera la revelación solo si tiene tarjeta (y tarda
+0,5 s en cerrarla, 2 s si el gato es nuevo), compra lo que "se paga más rápido" y usa las habilidades apenas
+están listas. Mediana de 20 partidas con semilla. Como ahora el freno es clickear, con 4 clicks/s el ritmo es
+bastante más lento (Hora Feliz ~16 min, Renacer ~37 min, Mítico ~1,9 h); la Patita Mecánica lo compensa en
+parte. Además mide **clicks por huevo**: clickear a Mamá es lo que marca el ritmo (10–17 clicks/huevo
+hasta los 20 min, ~6 a los 30 y ~3 desde la hora), y los huevos por minuto pasan de ~25 al principio a
+~100 desde la hora de juego.
 
 ---
 
@@ -356,11 +420,8 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 
 ## 14. Decisiones abiertas (preguntar al dueño cuando se llegue ahí)
 - Nombre propio de la Mamá gata (propuesta: "Mamá Lucky").
-- ¿El auto-click puede generar críticos? (propuesta: sí, con la mitad de probabilidad).
 - ¿Música original procedural o licenciada? (ver ARTE_Y_SONIDO.md).
 - ¿Segundo nivel de prestigio (p. ej. "Dueño del Casino") más adelante?
-- **Hito 5:** con la canasta de 100, "Canasta Grande" (+3 capacidad) ya no sirve. ¿Reemplazarla por otra
-  mejora o quitarla? (Las 10 mejoras de §5 se revisan juntas al empezar el Hito 5.)
 
 ## 15. Registro de decisiones
 | Fecha | Decisión | Motivo |
@@ -416,3 +477,18 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-05 | Paleta ampliada con 3 pastel (`pastel_blue`, `pastel_lilac`, `pastel_mint`) solo para la melena del Gaticornio | Pedido especial fiel al boceto (ARTE §3) |
 | 2026-12-06 | Catdex en un **cajón a la izquierda** (botón 📖 debajo de "Mamá Nv."), reutilizando el cajón de Ajustes (`ui/drawer.ts`) con pestañas (`ui/tabs.ts`); la lista se desplaza de a una línea (rueda o flechas) sin cortar filas | Mismo patrón de cajones del §10; nada de máscaras ni píxeles cortados |
 | 2026-12-06 | Probabilidades del Catdex **redondeadas al más cercano** con 2 cifras (1/64 → 1,6%; 1/1024 → 0,098%); el dinero sigue redondeando hacia abajo | Mostrar las probabilidades reales, sin achicarlas ni inflarlas |
+| 2026-12-15 | Hito 5: **Toque de Midas** (prob. de dorado ×1.15 por nivel) reemplaza a "Canasta Grande"; **Imán de Fichas** pasa al Hito 6 | La canasta de 100 dejó sin sentido a Canasta Grande; el Imán no hace nada sin Ficha Dorada. Decisión del dueño |
+| 2026-12-15 | Los clicks automáticos hacen crítico con la **mitad** de probabilidad y no usan ni mueven el combo | Cerraba la decisión abierta de §14. Decisión del dueño |
+| 2026-12-15 | Accesorios de Mamá cada 5 niveles: flor de trébol, gorrito de fiesta, fedora, sombrero de copa, tiara, corona (reemplazan al anterior) | Decisión del dueño (puede mandar bocetos para cambiarlos) |
+| 2026-12-15 | **Balance del Hito 5** con `npm run sim`: rarezas (§3), suerte 0,03, Mamá (barra ×1.3, XP ×1.3, dinero ×1.3), costos de la Tienda (§5), habilidades más baratas (§5.1) y renacer desde 150 fichas (§7.3) | Con los números iniciales el dinero explotaba (40T a los 30 min), el Mítico daba el 78% del dinero y desde el minuto 10 no hacía falta clickear a Mamá. Aprobado por el dueño |
+| 2026-12-15 | El combo se cuenta siempre (también sin Racha Gatuna) pero solo multiplica hasta el combo máximo; el tono del pop lo sigue | El medidor y el sonido responden desde el primer click rápido; la mejora decide cuánto suma |
+| 2026-12-15 | Fichas: el bono de set (+25%) se aplica por rareza y se redondea hacia abajo | Que la Mesa de Canje (Hito 7) muestre enteros por rareza |
+| 2026-12-15 | `src/core` y `src/data` importan con extensión `.ts` | Node ejecuta el core directo en `npm run sim` (sin dependencias nuevas) |
+| 2026-12-15 | El **medidor de combo** aparece recién con el primer nivel de Racha Gatuna (antes el combo no multiplica nada); el tono del pop y las estrellas siguen al combo desde el primer click | Sin la mejora sería una barra que promete algo que no da; el sonido ya premia los clicks rápidos |
+| 2026-12-15 | **Botones de habilidades abajo a la izquierda** con reloj de espera **tramado** (24 frames, sin transparencias) y el tiempo en minutos o, en el último minuto, segundos | Se usan con un click sin abrir la Tienda; el tramado respeta la regla de "sin alfa" |
+| 2026-12-15 | **Lluvia de Huevos** escalona la caída de sus 10 huevos (0,11 s) y **Todo al Rojo** deja una ficha junto a la barra hasta que cae el huevo | Que se vean como un evento y que el jugador recuerde que tiene un Épico asegurado |
+| 2026-12-15 | Los **paneles de los cajones** se dibujan por encima de los botones de los cajones | El panel de Ajustes tapa el botón de la Tienda: su ✕ abría la Tienda en vez de cerrar |
+| 2026-12-15 | **Revelación rápida** (§2.3): tarjeta solo para gato nuevo, primera dorada/holo o Legendario+; los repetidos hasta Épico van a una **columna de últimos gatos** y sus monedas salen del huevo. Reemplaza la "revelación rápida" que estaba pensada para Ajustes (Hito 9) | Pedido del dueño: con muchos huevos, ver la tarjeta de un repetido una y otra vez aburría. Lo importante (lo nuevo y lo raro) sigue teniendo su momento |
+| 2026-12-15 | **Patita Barredora** (`sweeping_paw`, §5) en la Tienda normal: abre huevos pasando el mouse, hasta Especial; Épico+ siempre con click | Pedido del dueño (abrir huevos era tedioso con la pantalla llena). Normal y no VIP: la VIP ya tiene el Abrelatas y el tedio aparece en la primera partida |
+| 2026-12-15 | **Rebalance por la revelación rápida** (aprobado por el dueño): barra ×1.4 por nivel de Mamá (era 1.3), dinero de Mamá ×1.2 (era 1.3), Hora Feliz $1,5K (era $5K), Patita Barredora desde $1K. Los 6 objetivos del §11 vuelven a cumplirse | Sin la espera de la tarjeta el juego iba más del doble de rápido (Renacer a los 9,6 min, Mítico a los 21). Ahora el freno es clickear a Mamá, no esperar tarjetas. Las rarezas no se tocaron |
+| 2026-12-15 | Las descripciones de los gatos ocupan **como mucho 2 líneas** en la tarjeta (un test lo comprueba); se acortaron las de Basurín y Ramis | La tercera línea pisaba el "+$X" |

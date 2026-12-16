@@ -177,10 +177,15 @@ También escribe `sfx/manifest.json` (id, descripción, duración) para la galer
 Los 12 del Hito 3: `click_pop`, `bar_full`, `egg_drop`, `egg_bounce`, `egg_crack_1..3`, `reveal_common`,
 `reveal_new` (gato nuevo en el Catdex: arpegio brillante con vibrato), `coin`, `coins_many`, `level_up`.
 
-En el juego (`src/audio/sfx.ts`): volumen = maestro × SFX × el de cada uso; el tono del pop sube con la
-racha de clicks (+2,5% por click, hasta +50%) hasta que llegue el combo del Hito 5; las monedas al llegar
+En el juego (`src/audio/sfx.ts`): volumen = maestro × SFX × el de cada uso; el tono del pop sube con el
+combo (+2,5% por click de combo, hasta +50%: `comboPitch`); las monedas al llegar
 al contador suben de tono una tras otra. El navegador no deja sonar nada antes del primer click: Phaser
 desbloquea el audio solo en ese click.
+
+Los 6 del Hito 5: `crit` (zarpazo de ruido + "¡shing!"), `combo_up` (blip que sube; cada escalón de
+10 suena más agudo), `buy` ("¡ka-ching!"), `cant_afford` ("bonk-bonk" grave que avisa sin retar),
+`ability_use` ("fuuush" + arpegio) y `ability_ready` ("¡ding-ding!" de campanita). Los críticos de la
+Patita Mecánica suenan a la mitad de volumen.
 
 ### 7.2 Música
 Opción A (por defecto para arrancar): loop chiptune lounge/jazz generado por código con Web Audio
@@ -270,3 +275,31 @@ que todos lo tengan).*
   con la paleta. Los "pedidos especiales" (Gaticornio, Ramis) quedan lo más fieles posible al boceto;
   un boceto realista (Ramis) se pasa a chibi conservando sus rasgos.
 - El atlas pasó a **2048 px de ancho** (caben los 29 gatos con sus variantes).
+
+## 12. Tienda, Patita Mecánica y accesorios (Hito 5)
+- **Íconos de la Tienda** (`art/sprites/shop.ts`, 16×16): `upgrade_<id>` y `ability_<id>`. La patita de
+  Patitas Fuertes (`PAW`) está dibujada a mano con 1 px de hueco entre dedos, así el contorno los
+  separa; Toque de Midas y la mano de la Patita Mecánica son la misma patita recoloreada. Las piezas
+  que se tocan (hojas del trébol, huevos del nido) se contornean **por separado** y después se juntan:
+  queda una línea de tinta entre ellas en vez de una mancha.
+- `fx_flame` (8×11, 4 frames en bucle): la llamita del medidor de combo; crece con el combo (escala de
+  juice, permitida).
+- `robo_paw` (40×40): pedestal dorado, brazo gris y la patita al final; `idle` parpadea un LED y `tap`
+  estira el brazo (3 frames, 220 ms). Va a la izquierda del cojín (`ROBO_PAW` en `casinoLayout.ts`).
+- **Accesorios de Mamá** (`art/sprites/momAccessories.ts`, `mom_acc_<id>`): sprites aparte, no frames
+  de Mamá. `MOM_ACCESSORY_LAYOUT` dice dónde va cada uno dentro del cuadro de 96×96 y `MOM_HEAD_DY`
+  cuánto baja la cabeza en cada frame de `idle` y `click` (lo usan el dibujo de Mamá y el juego). En el
+  juego (`src/scenes/momAccessory.ts`) el accesorio copia en cada frame la posición, la escala y la
+  bajada de cabeza de Mamá, así acompaña el squash & stretch.
+- `ui_cooldown` (18×18, 24 frames): el "reloj" de espera de las habilidades. Un círculo tramado en tinta
+  (1 de cada 2 píxeles, como el fondo oscurecido) que tapa la parte que falta, en sentido horario desde
+  las 12; se genera por código, sin colores fuera de la paleta ni transparencias.
+- `upgrade_sweeping_paw` (Patita Barredora): la misma patita en celeste (`pastel_blue` con sombra
+  `rare_special`, para no confundirla con Patitas Fuertes), rayas de viento a la izquierda y un
+  pedacito de cascarón saltando a la derecha.
+- **Columna de últimos gatos** (`src/ui/catFeed.ts`, revelación rápida): sin sprites nuevos. Cada entrada
+  es un rectángulo `night_1` con borde del color de la rareza, el ícono de 24×24 del gato, su nombre del
+  color de la rareza, "+$X" en `gold_3` y, si es dorado u holo, su sello encima del ícono. Entra desde la
+  izquierda con un rebote, baja un lugar cuando llega otra y se va deslizándose; si el mismo gato repite,
+  el "×N" salta. Va sobre la pared (`CAT_FEED` en `casinoLayout.ts`), nunca sobre el fieltro.
+- El atlas quedó en **2048×1328** (116 sprites).

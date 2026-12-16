@@ -321,6 +321,44 @@ export const uiArrow = defineSprite({
   },
 });
 
+// ---- Espera de una habilidad (18×18, 24 frames) ---------------------------------------------
+// Un círculo tramado (1 de cada 2 píxeles en tinta, como ui_dim) que tapa la parte de la espera
+// que falta: el frame i deja ver i/24 de la vuelta, en sentido horario desde arriba. Así el
+// "reloj" queda en la grilla de píxeles y sin colores fuera de la paleta.
+export const COOLDOWN = { size: 18, frames: 24 } as const;
+
+function cooldownFrame(i: number): Rows {
+  const { size, frames } = COOLDOWN;
+  const r = size / 2;
+  const revealed = (i / frames) * Math.PI * 2;
+  return Array.from({ length: size }, (_, y) => {
+    let row = '';
+    for (let x = 0; x < size; x++) {
+      const dx = x + 0.5 - r;
+      const dy = y + 0.5 - r;
+      // Ángulo desde las 12 en punto, en sentido horario (0 → 2π).
+      const a = (Math.atan2(dx, -dy) + Math.PI * 2) % (Math.PI * 2);
+      const dark = dx * dx + dy * dy <= r * r && a >= revealed && (x + y) % 2 === 0;
+      row += dark ? 'k' : '.';
+    }
+    return row;
+  });
+}
+
+export const uiCooldown = defineSprite({
+  id: 'ui_cooldown',
+  group: 'interfaz',
+  size: [COOLDOWN.size, COOLDOWN.size],
+  allowOrphans: true,
+  animations: {
+    default: {
+      fps: 1,
+      loop: false,
+      frames: Array.from({ length: COOLDOWN.frames }, (_, i) => cooldownFrame(i)),
+    },
+  },
+});
+
 export const UI_SPRITES = [
   uiPanel,
   iconShop,
@@ -333,4 +371,5 @@ export const UI_SPRITES = [
   stampGoldenSprite,
   stampHoloSprite,
   uiArrow,
+  uiCooldown,
 ];

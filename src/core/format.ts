@@ -9,7 +9,7 @@
  * El separador decimal depende del idioma: coma en español, punto en inglés.
  */
 import Decimal, { type DecimalSource } from 'break_eternity.js';
-import type { Lang, Notation } from './state';
+import type { Lang, Notation } from './state.ts';
 
 export interface FormatOptions {
   lang: Lang;

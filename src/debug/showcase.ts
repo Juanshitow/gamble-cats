@@ -6,6 +6,7 @@
 import Decimal from 'break_eternity.js';
 import { clicksRequired } from '../core/economy';
 import { createInitialState, type Egg, type GameState, type Lang } from '../core/state';
+import { catsOfRarity } from '../data/cats';
 import { getRarity, type RarityId } from '../data/rarities';
 import type { VariantId } from '../data/variants';
 
@@ -66,8 +67,10 @@ export function showcaseState(lang: Lang): GameState {
 
 /**
  * La misma partida de muestra con la Tienda en uso (Hito 5): mejoras compradas (con la Patita
- * Mecánica y el combo), las tres habilidades (una recargándose) y Mamá en el nivel 14: con
- * `almostLevelUp()`, el próximo huevo la sube al 15 y estrena la fedora.
+ * Mecánica, el combo y la Patita Barredora de nivel 1, que barre los Comunes), las tres habilidades
+ * (una recargándose) y Mamá en el nivel 14: con `almostLevelUp()`, el próximo huevo la sube al 15 y
+ * estrena la fedora. Los Comunes, Poco comunes y Especiales ya están todos descubiertos (con sus
+ * sellos): lo que sale de esas rarezas es repetido y va a la columna de últimos gatos, sin tarjeta.
  * Se carga con `window.__gc.actions.shopDemo()` (solo en desarrollo).
  */
 export function shopDemoState(lang: Lang): GameState {
@@ -84,7 +87,14 @@ export function shopDemoState(lang: Lang): GameState {
     four_leaf: 12,
     cat_streak: 3,
     robo_paw: 4,
+    sweeping_paw: 1,
   };
+  for (const rarity of ['common', 'uncommon', 'special'] as const) {
+    for (const cat of catsOfRarity(rarity)) {
+      s.cats[cat.id] ??= 1;
+      s.catdex[cat.id] = { seenGolden: true, seenHolo: true };
+    }
+  }
   s.abilities = {
     happy_hour: { cooldownMs: 0 },
     egg_rain: { cooldownMs: 0 },

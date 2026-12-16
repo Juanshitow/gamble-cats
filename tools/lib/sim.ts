@@ -15,7 +15,7 @@
 import Decimal from 'break_eternity.js';
 import { ABILITIES, getAbility } from '../../src/data/abilities.ts';
 import { RARITIES, RARITY_IDS, getRarity, type RarityId } from '../../src/data/rarities.ts';
-import { CARD_POP_MS, revealTier } from '../../src/data/reveal.ts';
+import { CARD_POP_MS, needsCard, revealTier } from '../../src/data/reveal.ts';
 import { UPGRADES } from '../../src/data/upgrades.ts';
 import { VARIANTS } from '../../src/data/variants.ts';
 import {
@@ -46,6 +46,11 @@ export interface SimOptions {
   newCatMs: number;
   /** Tiempo que le lleva cada compra (abrir la Tienda, elegir, clickear) en ms. */
   buyMs: number;
+  /**
+   * Patita Barredora: lo que tarda en pasar el mouse de un huevo al siguiente (ms). Barrer 20
+   * huevos en zigzag lleva un segundo y medio, más o menos.
+   */
+  sweepMs: number;
 }
 
 export const DEFAULT_SIM: Omit<SimOptions, 'seed'> = {
@@ -54,6 +59,7 @@ export const DEFAULT_SIM: Omit<SimOptions, 'seed'> = {
   closeMs: 500,
   newCatMs: 1500,
   buyMs: 1000,
+  sweepMs: 80,
 };
 
 /** Los momentos del ritmo objetivo (GDD §11), en segundos de juego (null = no llegó). */
@@ -111,9 +117,25 @@ export interface SimResult {
 const SNAPSHOT_MINUTES = [5, 10, 20, 30, 45, 60, 90, 120, 150, 180, 240];
 const EARLY_MS = 30 * 60_000;
 
-/** Lo que tarda en verse la revelación de un huevo y cerrarse su tarjeta (ms). */
-function revealWaitMs(rarity: RarityId, isNew: boolean, opts: SimOptions): number {
-  return revealTier(rarity).cardAtMs + CARD_POP_MS + opts.closeMs + (isNew ? opts.newCatMs : 0);
+/**
+ * Lo que tarda en verse la revelación de un huevo y cerrarse su tarjeta (ms). Los repetidos de
+ * Épico para abajo no tienen tarjeta (revelación rápida): van a la columna y no hacen esperar.
+ */
+function revealWaitMs(
+  reveal: { rarity: RarityId; isNew: boolean; isNewVariant: boolean },
+  opts: SimOptions,
+): number {
+  if (!needsCard(reveal)) return 0;
+  const tier = revealTier(reveal.rarity);
+  return tier.cardAtMs + CARD_POP_MS + opts.closeMs + (reveal.isNew ? opts.newCatMs : 0);
+}
+
+/** Lo que cuesta abrir un huevo: barrerlo si la Patita Barredora alcanza, si no clickearlo. */
+function openTapMs(rarity: RarityId, mods: Modifiers, opts: SimOptions): number {
+  const r = getRarity(rarity);
+  return RARITY_IDS.indexOf(rarity) < mods.sweepRarities
+    ? opts.sweepMs
+    : r.taps * (1000 / opts.cps);
 }
 
 interface IncomeContext {
@@ -130,7 +152,6 @@ interface IncomeContext {
 function incomeRate(ctx: IncomeContext, mods: Modifiers, moneyBonus = 1): number {
   const { game, opts } = ctx;
   const state = game.state;
-  const clickMs = 1000 / opts.cps;
   const roll: RollOptions = {
     ...game.rollOptions(),
     luckLevel: mods.luck,
@@ -143,7 +164,8 @@ function incomeRate(ctx: IncomeContext, mods: Modifiers, moneyBonus = 1): number
   for (const r of RARITIES) {
     const p = chances[r.id];
     baseEv += p * r.baseValue;
-    openMs += p * (r.taps * clickMs + revealWaitMs(r.id, false, opts));
+    const reveal = { rarity: r.id, isNew: false, isNewVariant: false };
+    openMs += p * (openTapMs(r.id, mods, opts) + revealWaitMs(reveal, opts));
   }
   let variantEv = 1;
   for (const v of VARIANTS) variantEv += (v.moneyMult - 1) * variantChance(v.id, roll);
@@ -300,13 +322,14 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
   const snapshots: Snapshot[] = [];
 
   /** El último gato que salió (lo anota el evento; se lee después de tocar el huevo). */
-  const revealed: { last: { rarity: RarityId; isNew: boolean } | null } = { last: null };
+  type Revealed = { rarity: RarityId; isNew: boolean; isNewVariant: boolean };
+  const revealed: { last: Revealed | null } = { last: null };
   const comboSamples: number[] = [];
   const ctx: IncomeContext = { game, opts, avgCombo: 0 };
 
   game.events.on('egg:dropped', () => mark('firstEgg'));
   game.events.on('cat:revealed', (e) => {
-    revealed.last = { rarity: e.rarity, isNew: e.isNew };
+    revealed.last = { rarity: e.rarity, isNew: e.isNew, isNewVariant: e.isNewVariant };
     moneyByRarity.total[e.rarity] = moneyByRarity.total[e.rarity].add(e.money);
     if (t < EARLY_MS) moneyByRarity.early[e.rarity] = moneyByRarity.early[e.rarity].add(e.money);
     const idx = RARITY_IDS.indexOf(e.rarity);
@@ -402,11 +425,15 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
     const egg = game.state.eggs[0];
     if (egg) {
       revealed.last = null;
-      game.tapEgg(egg.id);
-      wait(clickMs);
+      // Con la Patita Barredora los huevos que alcanza se abren pasando el mouse (más rápido).
+      if (game.sweepEgg(egg.id)) wait(opts.sweepMs);
+      else {
+        game.tapEgg(egg.id);
+        wait(clickMs);
+      }
       // El evento lo cambió dentro de tapEgg (TypeScript no lo ve: cree que sigue en null).
-      const reveal = revealed.last as { rarity: RarityId; isNew: boolean } | null;
-      if (reveal) wait(revealWaitMs(reveal.rarity, reveal.isNew, opts));
+      const reveal = revealed.last as Revealed | null;
+      if (reveal) wait(revealWaitMs(reveal, opts));
     } else {
       game.clickMom();
       wait(clickMs);

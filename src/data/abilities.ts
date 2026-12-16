@@ -30,7 +30,7 @@ const MINUTE = 60_000;
 export const ABILITIES: readonly AbilityDef[] = [
   {
     id: 'happy_hour',
-    price: 5_000,
+    price: 1_500,
     cooldownMs: 5 * MINUTE,
     effect: { kind: 'buff', stat: 'money', mult: 7, durationMs: 30_000 },
   },

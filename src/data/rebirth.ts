@@ -26,6 +26,6 @@ export const SET_BONUS = 0.25;
 
 /**
  * El canje tiene que dar al menos esto para poder renacer. Era 5, pero los lotes se juntan rápido
- * (~130 fichas a los 20 min): con 150 el primer renacer llega a los 20–25 min (balance del Hito 5).
+ * (~120 fichas a los 20 min): con 150 el primer renacer llega a los 20–25 min (balance del Hito 5).
  */
 export const MIN_CHIPS_TO_REBIRTH = 150;

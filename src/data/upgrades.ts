@@ -55,7 +55,7 @@ export interface UpgradeDef {
 
 /**
  * En el orden en que aparecen en la Tienda. Números del balance del Hito 5 (docs/GDD.md §5): las
- * mejoras de click encarecen rápido para que no vuelvan trivial la barra, que crece 30% por nivel
+ * mejoras de click encarecen rápido para que no vuelvan trivial la barra, que crece 40% por nivel
  * de Mamá. Se ajustan con `npm run sim`.
  */
 export const UPGRADES: readonly UpgradeDef[] = [
@@ -132,11 +132,12 @@ export const UPGRADES: readonly UpgradeDef[] = [
     maxLevel: 20,
   },
   // Nv. 1: abre los Comunes al pasar el mouse; Nv. 2: también los Poco comunes; Nv. 3: los Especiales.
+  // $1K, $10K y $100K: con el ritmo del sim se alcanzan hacia los minutos 12, 25 y 40.
   {
     id: 'sweeping_paw',
     effect: 'sweepRarities',
     perLevel: 1,
-    baseCost: 20000,
+    baseCost: 1000,
     costGrowth: 10,
     maxLevel: 3,
   },

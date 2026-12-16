@@ -18,12 +18,17 @@ describe('rng', () => {
     const rng = createRng(7);
     const buckets = new Array(10).fill(0);
     const n = 100_000;
+    // Sin expect dentro del bucle: 200.000 expect tardaban más de 5 s con la máquina ocupada.
+    let min = Infinity;
+    let max = -Infinity;
     for (let i = 0; i < n; i++) {
       const x = rng.next();
-      expect(x).toBeGreaterThanOrEqual(0);
-      expect(x).toBeLessThan(1);
+      min = Math.min(min, x);
+      max = Math.max(max, x);
       buckets[Math.floor(x * 10)]++;
     }
+    expect(min).toBeGreaterThanOrEqual(0);
+    expect(max).toBeLessThan(1);
     for (const count of buckets) expect(Math.abs(count - n / 10)).toBeLessThan(n / 100);
   });
 

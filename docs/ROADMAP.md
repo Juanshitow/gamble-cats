@@ -71,7 +71,7 @@ Marca las casillas a medida que avances (Claude Code las actualiza).
 - [x] Críticos, combo con medidor que arde, auto-patita, nivel de Mamá con celebraciones.
       *(Con un accesorio nuevo de Mamá cada 5 niveles.)*
 - [x] `npm run sim` (jugador simulado que compra la mejor relación costo/beneficio) y ajuste al ritmo del GDD §11.
-      *(Pendiente: con la revelación rápida el ritmo se aceleró; hay que rebalancear antes de cerrar.)*
+      *(Rebalanceado después de la revelación rápida: barra ×1.4, dinero de Mamá ×1.2, Hora Feliz $1,5K.)*
 **Terminado cuando:** el sim cumple el ritmo objetivo y el dueño quiere "una mejora más".
 
 ## Hito 6 — Eventos  `v0.6.0`

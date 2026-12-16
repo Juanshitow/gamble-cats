@@ -37,7 +37,7 @@ CLICK a Mamá ──► barra de progreso +X ──► barra llena ──► cae
 
 ### 2.1 Clicks y barra
 - Cada click a Mamá suma `poderDeClick` (base **1**) a la barra.
-- `clicksRequeridos = ceil(10 × 1.3^nivelMamá × 0.93^nivelBarraExpres)`, mínimo **1**. (Era 1.08; con 1.3 la barra sigue el ritmo de las mejoras de click y clickear sigue importando. Balance del Hito 5.)
+- `clicksRequeridos = ceil(10 × 1.4^nivelMamá × 0.93^nivelBarraExpres)`, mínimo **1**. (Era 1.08 y después 1.3; con la revelación rápida la barra es lo que marca el ritmo y subió a 1.4: clickear a Mamá sigue importando toda la partida. Balance del Hito 5.)
 - **Click crítico**: probabilidad `critChance` (base 0%) → suma ×10 y efecto especial "¡CRÍTICO!".
 - **Racha (combo)**: cada click en < 0.6 s del anterior sube el combo (+1). Multiplicador de combo
   `1 + min(combo, comboMax) × 0.02` aplicado al progreso. Se pierde si pasan 1.5 s sin clickear.
@@ -77,13 +77,13 @@ no paran el juego:
 ### 2.4 Dinero por gato
 ```
 dinero = valorBase[rareza] × multVariante × multMamá × multDinero × multÁlbum × multVIP × multEventos
-multMamá   = 1.3^nivelMamá
+multMamá   = 1.2^nivelMamá
 multÁlbum  = 1 + 0.01 × especiesDescubiertasAlgunaVez
 ```
 
 ### 2.5 Nivel de Mamá (el motor de los números locos)
 - Cada huevo abierto da 1 XP. Subir de nivel cuesta `ceil(5 × 1.3^nivel)` XP (era 1.4: ahora Mamá sube más seguido).
-- Al subir: dinero ×1.3 (multiplicativo, acumulado) y la barra pide 30% más clicks.
+- Al subir: dinero ×1.2 (multiplicativo, acumulado) y la barra pide 40% más clicks.
 - Celebración: Mamá se pone un accesorio nuevo cada 5 niveles (Nv. 5 flor de trébol → 10 gorrito de fiesta →
   15 fedora → 20 sombrero de copa → 25 tiara → 30 corona; cada uno reemplaza al anterior), fanfarria, confeti.
 - En las fórmulas el nivel empieza en **0**; al jugador se le muestra desde **1** ("Mamá Nv. 1").
@@ -174,13 +174,13 @@ Las mejoras que puedes pagar brillan y rebotan suavemente. Tooltip con valor act
 | four_leaf | Trébol de 4 Hojas | Four-Leaf Clover | +1 nivel de suerte | $500 | 1.8 | 50 |
 | cat_streak | Racha Gatuna | Cat Streak | +10 al combo máximo | $1,000 | 3.0 | 10 |
 | robo_paw | Patita Mecánica | Robo Paw | +1 click automático cada 4 s (0,25/s) | $10,000 | 2.6 | 20 |
-| sweeping_paw | Patita Barredora | Sweeping Paw | los huevos se abren **pasando el mouse**: Nv. 1 Común, Nv. 2 + Poco común, Nv. 3 + Especial | $20,000 | 10 | 3 |
+| sweeping_paw | Patita Barredora | Sweeping Paw | los huevos se abren **pasando el mouse**: Nv. 1 Común, Nv. 2 + Poco común, Nv. 3 + Especial | $1,000 | 10 | 3 |
 
 - **Patita Barredora** (decidido 2026-12-15): del Épico para arriba siempre hace falta clickear. Con el dedo
   también vale arrastrar sobre los huevos. Es de la Tienda normal (no VIP) porque el tedio de abrir huevos
   está en la primera partida, porque la VIP ya tiene el Abrelatas (§7.4) y porque da una meta a mitad de
-  partida. En el simulador se compra el Nv. 1 a los 8,5 min, el 2 a los 11,7 y el 3 a los 16,4 (precios a
-  revisar con el rebalance de la revelación rápida).
+  partida. $1K, $10K y $100K: con el ritmo del sim se pueden pagar hacia los minutos 12, 25 y 40. El
+  jugador simulado (que solo mira cuánto rinde) los compra a los 19, 30 y 48 min.
 - **Toque de Midas** reemplaza a "Canasta Grande" (+3 capacidad), que dejó de servir con la canasta de 100
   (decidido 2026-12-15).
 - **Imán de Fichas** (`chip_magnet`: Ficha Dorada 10% más seguido, $5,000, crec. 2.2, máx 10) pasa al
@@ -192,7 +192,7 @@ Las mejoras que puedes pagar brillan y rebotan suavemente. Tooltip con valor act
 ### 5.1 Habilidades activas (se compran una vez, luego se usan con cooldown)
 | id | ES | EN | Efecto | Precio | Cooldown |
 |---|---|---|---|---:|---:|
-| happy_hour | Hora Feliz | Happy Hour | Dinero ×7 por 30 s | $5K | 5 min |
+| happy_hour | Hora Feliz | Happy Hour | Dinero ×7 por 30 s | $1,5K | 5 min |
 | egg_rain | Lluvia de Huevos | Egg Rain | Caen 10 huevos ya mismo (ignora capacidad) | $25K | 8 min |
 | all_on_red | Todo al Rojo | All on Red | El próximo huevo es mínimo Épico | $100K | 15 min |
 
@@ -384,31 +384,24 @@ frontal, o para una mesa o modo especial): fondo en `art/backgrounds/casinoTop.t
 ---
 
 ## 11. Ritmo objetivo (validar con `npm run sim`)
-| Momento | Objetivo | Sim (Hito 5) |
+| Momento | Objetivo | Sim (Hito 5, con revelación rápida) |
 |---|---|---|
 | Primer huevo | < 10 s | 1,5 s |
 | Primera mejora | < 30 s | 22 s |
-| Primer Épico | 3–6 min | 5,2 min |
-| Primera habilidad (Hora Feliz) | 8–12 min | 10,8 min |
-| Primer Renacer disponible | 20–30 min | 21,3 min |
+| Primer Épico | 3–6 min | 4,6 min |
+| Primera habilidad (Hora Feliz) | 8–12 min | 10,7 min |
+| Primer Renacer disponible | 20–30 min | 23,6 min |
 | Segundo Renacer | 15–20 min después del primero | se mide en el Hito 7 |
-| Primer Mítico | ~1–2 h | 1,5 h |
+| Primer Mítico | ~1–2 h | 1,1 h |
 
-El simulador (`tools/lib/sim.ts`) juega con el core real: 6 clicks/s, abre cada huevo en cuanto cae, espera
-su revelación y tarda 0,5 s en cerrar la tarjeta (2 s si el gato es nuevo), compra lo que "se paga más
-rápido" y usa las habilidades apenas están listas. Mediana de 20 partidas con semilla. Con 4 clicks/s el
-ritmo es algo más lento (Hora Feliz ~15 min, Renacer ~25 min). Además mide **clicks por huevo**: con el
-balance del Hito 5 clickear a Mamá importa hasta los ~30 min (7 clicks/huevo a los 10 min, ~3 a los 20);
-desde los ~40 min los huevos llegan más rápido de lo que se abren, y para entonces ya conviene renacer.
-
----|---|
-| Primer huevo | < 10 s |
-| Primera mejora | < 30 s |
-| Primer Épico | 3–6 min |
-| Primera habilidad (Hora Feliz) | 8–12 min |
-| Primer Renacer disponible | 20–30 min |
-| Segundo Renacer | 15–20 min después del primero |
-| Primer Mítico | ~1–2 h |
+El simulador (`tools/lib/sim.ts`) juega con el core real: 6 clicks/s, abre cada huevo en cuanto cae (o lo
+barre, 0,08 s, si la Patita Barredora alcanza su rareza), espera la revelación solo si tiene tarjeta (y tarda
+0,5 s en cerrarla, 2 s si el gato es nuevo), compra lo que "se paga más rápido" y usa las habilidades apenas
+están listas. Mediana de 20 partidas con semilla. Como ahora el freno es clickear, con 4 clicks/s el ritmo es
+bastante más lento (Hora Feliz ~16 min, Renacer ~37 min, Mítico ~1,9 h); la Patita Mecánica lo compensa en
+parte. Además mide **clicks por huevo**: clickear a Mamá es lo que marca el ritmo (10–17 clicks/huevo
+hasta los 20 min, ~6 a los 30 y ~3 desde la hora), y los huevos por minuto pasan de ~25 al principio a
+~100 desde la hora de juego.
 
 ---
 
@@ -497,4 +490,5 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-15 | Los **paneles de los cajones** se dibujan por encima de los botones de los cajones | El panel de Ajustes tapa el botón de la Tienda: su ✕ abría la Tienda en vez de cerrar |
 | 2026-12-15 | **Revelación rápida** (§2.3): tarjeta solo para gato nuevo, primera dorada/holo o Legendario+; los repetidos hasta Épico van a una **columna de últimos gatos** y sus monedas salen del huevo. Reemplaza la "revelación rápida" que estaba pensada para Ajustes (Hito 9) | Pedido del dueño: con muchos huevos, ver la tarjeta de un repetido una y otra vez aburría. Lo importante (lo nuevo y lo raro) sigue teniendo su momento |
 | 2026-12-15 | **Patita Barredora** (`sweeping_paw`, §5) en la Tienda normal: abre huevos pasando el mouse, hasta Especial; Épico+ siempre con click | Pedido del dueño (abrir huevos era tedioso con la pantalla llena). Normal y no VIP: la VIP ya tiene el Abrelatas y el tedio aparece en la primera partida |
+| 2026-12-15 | **Rebalance por la revelación rápida** (aprobado por el dueño): barra ×1.4 por nivel de Mamá (era 1.3), dinero de Mamá ×1.2 (era 1.3), Hora Feliz $1,5K (era $5K), Patita Barredora desde $1K. Los 6 objetivos del §11 vuelven a cumplirse | Sin la espera de la tarjeta el juego iba más del doble de rápido (Renacer a los 9,6 min, Mítico a los 21). Ahora el freno es clickear a Mamá, no esperar tarjetas. Las rarezas no se tocaron |
 | 2026-12-15 | Las descripciones de los gatos ocupan **como mucho 2 líneas** en la tarjeta (un test lo comprueba); se acortaron las de Basurín y Ramis | La tercera línea pisaba el "+$X" |

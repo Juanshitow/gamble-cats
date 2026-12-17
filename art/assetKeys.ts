@@ -27,6 +27,8 @@ export const BACKGROUNDS = {
   casinoTop: { key: 'bg_casino_top', image: 'bg_casino_top.png' },
   /** La galaxia de la revelación Cósmica (el juego le hace versiones tramadas al cargar). */
   galaxy: { key: 'bg_galaxy', image: 'bg_galaxy.png' },
+  /** La Rueda de la Fortuna (164×164, art/backgrounds/wheel.ts). */
+  wheel: { key: 'bg_wheel', image: 'bg_wheel.png' },
 } as const;
 
 /**
@@ -60,6 +62,12 @@ export const SFX_IDS = [
   'cant_afford',
   'ability_use',
   'ability_ready',
+  'chip_appear',
+  'chip_collect',
+  'wheel_tick',
+  'wheel_win',
+  'achievement',
+  'dealer_arrive',
 ] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 

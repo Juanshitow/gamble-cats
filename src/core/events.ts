@@ -5,6 +5,7 @@
 import type Decimal from 'break_eternity.js';
 import type { RarityId } from '../data/rarities.ts';
 import type { VariantId } from '../data/variants.ts';
+import type { RewardOutcome } from './rewards.ts';
 import type { Buff, Egg } from './state.ts';
 
 export interface GameEvents {
@@ -39,8 +40,27 @@ export interface GameEvents {
   'ability:used': { id: string };
   /** Terminó la espera de una habilidad: se puede volver a usar. */
   'ability:ready': { id: string };
-  'buff:started': { buff: Buff };
+  /** Empezó un buff. `refreshed`: ya había uno de la misma fuente y se reinició su duración. */
+  'buff:started': { buff: Buff; refreshed: boolean };
   'buff:ended': { buff: Buff };
+  /** Apareció una Ficha Dorada: hay que clickearla antes de `lifetimeMs`. */
+  'chip:spawned': { id: number; lifetimeMs: number };
+  /** La Ficha se fue sin que la clickearan. */
+  'chip:expired': { id: number };
+  /** Se clickeó la Ficha: `prize` es el id del premio (CHIP_PRIZES) y `outcome`, lo que dio. */
+  'chip:collected': { id: number; prize: string; outcome: RewardOutcome };
+  /** El crupier empieza a cruzar el escenario: se lo puede clickear durante `visitMs`. */
+  'dealer:arrived': { id: number; visitMs: number };
+  /** El crupier se fue: `accepted` si se aceptó su giro gratis. */
+  'dealer:left': { id: number; accepted: boolean };
+  /** Se ganó un giro gratis de la Rueda. */
+  'wheel:spinGranted': { freeSpins: number };
+  /** Se tiró la Rueda: salió la casilla `slice` (todavía sin cobrar: la rueda está girando). */
+  'wheel:spun': { slice: number };
+  /** Se cobró el premio de la casilla. */
+  'wheel:claimed': { slice: number; prize: string; outcome: RewardOutcome };
+  /** Logro nuevo. */
+  'achievement:unlocked': { id: string };
   /** Se cargó o importó otra partida: la presentación debe reconstruirse desde el estado. */
   'state:replaced': Record<string, never>;
 }

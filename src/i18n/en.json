@@ -233,7 +233,8 @@
       "luck": "luck {value}",
       "comboMax": "{value} combo",
       "autoClicks": "{value} clicks/s",
-      "sweepRarities": "sweeps: {value}"
+      "sweepRarities": "sweeps: {value}",
+      "chipFrequency": "chip every ~{value} s"
     }
   },
   "upgrade": {
@@ -252,6 +253,10 @@
     "midas_touch": {
       "name": "Midas Touch",
       "desc": "Golden cats (×5) show up more often."
+    },
+    "chip_magnet": {
+      "name": "Chip Magnet",
+      "desc": "The Golden Chip shows up 10% more often per level."
     },
     "extra_nest": {
       "name": "Extra Nest",

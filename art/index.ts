@@ -7,6 +7,7 @@ import gcSmall from './fonts/gc_small.ts';
 import type { BackgroundDef } from './sprites/canvas.ts';
 import type { SpriteDef } from './sprites/dsl.ts';
 import { EGG_SPRITES } from './sprites/eggs.ts';
+import { EVENT_SPRITES } from './sprites/events.ts';
 import { FX_SPRITES } from './sprites/fx.ts';
 import { ITEM_SPRITES } from './sprites/items.ts';
 import { MOM_SPRITES } from './sprites/mom.ts';
@@ -18,6 +19,7 @@ import { BACKGROUND_SPRITES } from './sprites/background.ts';
 import { casinoBackground } from './backgrounds/casino.ts';
 import { casinoTopBackground } from './backgrounds/casinoTop.ts';
 import { galaxyBackground } from './backgrounds/galaxy.ts';
+import { wheelBackground } from './backgrounds/wheel.ts';
 
 export const ALL_SPRITES: readonly SpriteDef[] = [
   ...MOM_SPRITES,
@@ -29,6 +31,7 @@ export const ALL_SPRITES: readonly SpriteDef[] = [
   ...ITEM_SPRITES,
   ...UI_SPRITES,
   ...SHOP_SPRITES,
+  ...EVENT_SPRITES,
   ...FX_SPRITES,
   ...BACKGROUND_SPRITES,
 ];
@@ -37,6 +40,7 @@ export const ALL_BACKGROUNDS: readonly BackgroundDef[] = [
   casinoBackground,
   casinoTopBackground,
   galaxyBackground,
+  wheelBackground,
 ];
 
 export const ALL_FONTS: readonly FontDef[] = [gcSmall];

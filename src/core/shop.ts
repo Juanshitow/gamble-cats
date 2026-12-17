@@ -3,6 +3,7 @@
  * queda si compras. Funciones puras; la presentación solo les da formato.
  */
 import type Decimal from 'break_eternity.js';
+import { GOLDEN_CHIP } from '../data/events.ts';
 import { getUpgrade, type UpgradeEffect } from '../data/upgrades.ts';
 import { clicksRequired, comboMult } from './economy.ts';
 import { variantChance } from './rarity.ts';
@@ -16,6 +17,7 @@ import { upgradeModifiers, type Modifiers } from './upgrades.ts';
  * - eggsPerBar: huevos por barra · critChance: probabilidad de crítico (0–1) · luck: nivel de suerte
  * - comboMax: multiplicador con el combo al máximo · autoClicks: clicks automáticos por segundo
  * - sweepRarities: cuántas rarezas (desde Común) se abren pasando el mouse
+ * - chipFrequency: cada cuántos segundos sale la Ficha Dorada, en promedio
  */
 export function upgradeStat(
   effect: UpgradeEffect,
@@ -47,6 +49,10 @@ export function upgradeStat(
       return mods.autoClicks;
     case 'sweepRarities':
       return mods.sweepRarities;
+    case 'chipFrequency':
+      return Math.round(
+        (GOLDEN_CHIP.minIntervalMs + GOLDEN_CHIP.maxIntervalMs) / 2 / 1000 / mods.chipFrequency,
+      );
   }
 }
 

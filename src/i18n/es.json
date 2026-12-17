@@ -233,7 +233,8 @@
       "luck": "suerte {value}",
       "comboMax": "{value} combo",
       "autoClicks": "{value} clicks/s",
-      "sweepRarities": "barre: {value}"
+      "sweepRarities": "barre: {value}",
+      "chipFrequency": "ficha cada ~{value} s"
     }
   },
   "upgrade": {
@@ -252,6 +253,10 @@
     "midas_touch": {
       "name": "Toque de Midas",
       "desc": "Los gatos dorados (×5) salen más seguido."
+    },
+    "chip_magnet": {
+      "name": "Imán de Fichas",
+      "desc": "La Ficha Dorada aparece 10% más seguido por nivel."
     },
     "extra_nest": {
       "name": "Nido Extra",

@@ -33,12 +33,15 @@ export type UpgradeEffect =
    * +perLevel rarezas (desde Común) cuyos huevos se abren con solo pasar el mouse por encima
    * (Patita Barredora). Solo rarezas de un toque: ver SWEEP_MAX_RARITIES en core/economy.ts.
    */
-  | 'sweepRarities';
+  | 'sweepRarities'
+  /** × frecuencia de la Ficha Dorada (la espera entre fichas se divide por esto). */
+  | 'chipFrequency';
 
 export const MULTIPLICATIVE_EFFECTS: ReadonlySet<UpgradeEffect> = new Set([
   'barMult',
   'moneyMult',
   'goldenMult',
+  'chipFrequency',
 ]);
 
 export interface UpgradeDef {
@@ -89,6 +92,15 @@ export const UPGRADES: readonly UpgradeDef[] = [
     perLevel: 1.15,
     baseCost: 500,
     costGrowth: 2,
+    maxLevel: 10,
+  },
+  // Imán de Fichas (Hito 6): la Ficha Dorada sale 10% más seguido por nivel (×2,6 al máximo).
+  {
+    id: 'chip_magnet',
+    effect: 'chipFrequency',
+    perLevel: 1.1,
+    baseCost: 5000,
+    costGrowth: 2.2,
     maxLevel: 10,
   },
   {

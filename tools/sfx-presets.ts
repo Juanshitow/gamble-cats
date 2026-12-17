@@ -716,4 +716,100 @@ export const SFX_PRESETS: Readonly<Record<SfxId, SfxPreset>> = {
     peak: 0.6,
     layers: [...bell(0, N.G6), ...bell(110, N.C7, 0.9)],
   },
+
+  chip_appear: {
+    description: 'Aparece la Ficha Dorada: brillito que sube y un "tlin" (¡búscala!).',
+    peak: 0.55,
+    layers: [
+      twinkle(0, N.E6, 0.4),
+      note(40, N.G6, 20, 70),
+      note(100, N.C7, 20, 70),
+      twinkle(140, N.G7, 0.5),
+      ...bell(180, N.E7, 0.5),
+    ],
+  },
+
+  chip_collect: {
+    description: 'Se agarra la Ficha Dorada: "¡ka-ching!" brillante con lluvia de monedas.',
+    peak: 0.8,
+    layers: [
+      coinLayer(0, N.B5),
+      coinLayer(70, N.E6),
+      coinLayer(140, N.G6, 0.8),
+      note(200, N.C6, 60, 220),
+      note(200, N.E6, 60, 220),
+      note(200, N.G6, 60, 220),
+      twinkle(240, N.C7, 0.5),
+      twinkle(320, N.E7, 0.4),
+    ],
+  },
+
+  wheel_tick: {
+    description: 'La luz de la Rueda pasa al foco siguiente: "tic" seco y corto.',
+    peak: 0.45,
+    layers: [
+      note(0, N.A5, 5, 30, { p_duty: 0.5, p_hpf_freq: 0.15 }),
+      { ...note(0, N.E6, 3, 20), gain: 0.4 },
+    ],
+  },
+
+  wheel_win: {
+    description: 'La Rueda frena en un premio: redoble corto y acorde de "¡ganaste!".',
+    peak: 0.8,
+    layers: [
+      note(0, N.G5, 30, 60),
+      note(70, N.G5, 30, 60),
+      note(140, N.C6, 30, 60),
+      note(240, N.C6, 200, 400, { p_vib_strength: 0.12, p_vib_speed: 0.5 }),
+      note(240, N.E6, 200, 400, { p_vib_strength: 0.12, p_vib_speed: 0.5 }),
+      note(240, N.G6, 200, 400, { p_vib_strength: 0.12, p_vib_speed: 0.5 }),
+      twinkle(300, N.C7, 0.5),
+      twinkle(420, N.G7, 0.4),
+    ],
+  },
+
+  achievement: {
+    description: 'Logro conseguido: trompetita "ta-ta-taaan" con campanitas.',
+    peak: 0.8,
+    layers: [
+      note(0, N.G5, 40, 80),
+      note(90, N.G5, 40, 80),
+      note(180, N.E6, 300, 400, { p_vib_strength: 0.1, p_vib_speed: 0.45 }),
+      { ...note(180, N.C6, 300, 400), gain: 0.6 },
+      pad(180, N.G5, 300, 400, 0.4),
+      ...bell(260, N.G6, 0.6),
+      ...bell(380, N.C7, 0.5),
+    ],
+  },
+
+  dealer_arrive: {
+    description: 'Llega el crupier: silbidito simpático de dos notas.',
+    peak: 0.6,
+    layers: [
+      {
+        at: 0,
+        params: {
+          wave_type: WAVE.sine,
+          p_base_freq: hz(N.E6),
+          p_freq_ramp: 0.12,
+          p_env_sustain: ms(70),
+          p_env_decay: ms(60),
+          p_vib_strength: 0.15,
+          p_vib_speed: 0.6,
+        },
+      },
+      {
+        at: 170,
+        params: {
+          wave_type: WAVE.sine,
+          p_base_freq: hz(N.B5),
+          p_freq_ramp: 0.08,
+          p_env_sustain: ms(140),
+          p_env_decay: ms(140),
+          p_vib_strength: 0.15,
+          p_vib_speed: 0.6,
+        },
+      },
+    ],
+  },
 };

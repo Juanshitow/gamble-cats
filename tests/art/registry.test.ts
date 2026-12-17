@@ -37,7 +37,7 @@ describe('arte registrado', () => {
     }
   });
 
-  it.each(ALL_BACKGROUNDS.map((b) => [b.id, b] as const))(
+  it.each(ALL_BACKGROUNDS.filter((b) => !b.transparent).map((b) => [b.id, b] as const))(
     'el fondo %s se dibuja sin huecos',
     (_id, bg) => {
       const canvas = new PixelCanvas(bg.size[0], bg.size[1]);

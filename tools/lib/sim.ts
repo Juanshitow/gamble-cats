@@ -51,6 +51,14 @@ export interface SimOptions {
    * huevos en zigzag lleva un segundo y medio, más o menos.
    */
   sweepMs: number;
+  /** Si el jugador atiende los eventos (Hito 6). `false` = como antes del Hito 6. */
+  events: boolean;
+  /** Probabilidad de ver y clickear cada Ficha Dorada a tiempo. */
+  chipChance: number;
+  /** Lo que tarda en reaccionar a una Ficha o al Crupier (ms). */
+  reactMs: number;
+  /** Girar la Rueda y cobrar: el giro dura unos 4 s, más el click de cobrar (ms). */
+  wheelMs: number;
 }
 
 export const DEFAULT_SIM: Omit<SimOptions, 'seed'> = {
@@ -60,6 +68,10 @@ export const DEFAULT_SIM: Omit<SimOptions, 'seed'> = {
   newCatMs: 1500,
   buyMs: 1000,
   sweepMs: 80,
+  events: true,
+  chipChance: 0.9,
+  reactMs: 1500,
+  wheelMs: 5500,
 };
 
 /** Los momentos del ritmo objetivo (GDD §11), en segundos de juego (null = no llegó). */
@@ -299,7 +311,12 @@ function bestOption(ctx: IncomeContext): Option | null {
 
 export function simulate(options: Partial<SimOptions> & { seed: number }): SimResult {
   const opts: SimOptions = { ...DEFAULT_SIM, ...options };
-  const game = createGame(createInitialState('es'), createRng(opts.seed));
+  // Los eventos usan su propia semilla (como en el juego: no cambian qué huevos salen).
+  const game = createGame(createInitialState('es'), createRng(opts.seed), {
+    eventRng: createRng(opts.seed ^ 0x5eed),
+  });
+  /** Las decisiones del jugador simulado (¿vio la Ficha a tiempo?). */
+  const player = createRng(opts.seed ^ 0xca7);
   const clickMs = 1000 / opts.cps;
   const endMs = opts.minutes * 60_000;
   let t = 0;
@@ -419,7 +436,31 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
     }
   };
 
+  // Eventos: clickea casi todas las Fichas, siempre acepta al Crupier y gira la Rueda.
+  let seenChip = -1;
+  const events = (): void => {
+    if (!opts.events) return;
+    const chip = game.activeChip();
+    if (chip && chip.id !== seenChip) {
+      seenChip = chip.id;
+      if (player.next() < opts.chipChance) {
+        wait(opts.reactMs);
+        game.collectChip(chip.id);
+      }
+    }
+    const dealer = game.activeDealer();
+    if (dealer) {
+      wait(opts.reactMs);
+      game.acceptDealer(dealer.id);
+    }
+    if (game.state.freeSpins > 0 && game.spinWheel() !== null) {
+      wait(opts.wheelMs);
+      game.claimWheel();
+    }
+  };
+
   while (t < endMs) {
+    events();
     shop();
     useAbilities();
     const egg = game.state.eggs[0];

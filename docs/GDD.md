@@ -169,6 +169,7 @@ Las mejoras que puedes pagar brillan y rebotan suavemente. Tooltip con valor act
 | express_bar | Barra Exprés | Express Bar | clicks requeridos ×0.93 | $50 | 2.2 | 15 |
 | golden_milk | Leche de Oro | Golden Milk | dinero ×1.25 | $100 | 1.9 | ∞ |
 | midas_touch | Toque de Midas | Midas Touch | prob. de dorado ×1.15 (1/64 → ~1/16 al máximo) | $500 | 2.0 | 10 |
+| chip_magnet | Imán de Fichas | Chip Magnet | Fichas Doradas ×1.1 más seguido (cada ~120 s → ~46 s al máximo) | $5K | 2.2 | 10 |
 | extra_nest | Nido Extra | Extra Nest | +1 huevo por barra | $5,000 | 6.0 | 9 |
 | crit_swipe | Zarpazo Crítico | Critical Swipe | +2% prob. crítico (×10) | $300 | 2.0 | 25 |
 | four_leaf | Trébol de 4 Hojas | Four-Leaf Clover | +1 nivel de suerte | $500 | 1.8 | 50 |
@@ -208,6 +209,31 @@ Tienen botón grande con cooldown circular; al estar listas laten y hacen "ding"
   buffs, un huevo Legendario garantizado en la casilla más pequeña). Es el primer contacto con el casino.
 - **Visita del Crupier** (cada 5–8 min): un gato crupier cruza el escenario y ofrece una jugada **gratis**
   en un minijuego aleatorio ya desbloqueado (o en la Rueda si no hay ninguno).
+
+*(Hito 6, números concretos — viven en `src/data/events.ts`)*
+- **Buffs**: Frenesí (dinero ×7, 30 s), Clic Furioso (clicks ×77, 10 s) y Hora Feliz **se multiplican
+  entre sí** (Hora Feliz + Frenesí = ×49). Si sale el mismo buff otra vez, vuelve a empezar su tiempo.
+  Cada uno tiene su cartel con cuenta regresiva arriba del escenario.
+- **Botín**: el ingreso estimado = lo ganado en los últimos 5 min de juego (mínimo 1 min medido),
+  llevado a los minutos del premio; nunca menos de $50.
+- **Rueda de la Fortuna**: cada casilla ocupa en la rueda **lo mismo que su probabilidad** (lo que ves es
+  lo que hay), y la tabla está al lado.
+
+  | Casilla | Premio | Prob. |
+  |---|---|---:|
+  | Botín chico | 5 min de ingresos | 22% |
+  | 3 huevos | caen 3 huevos | 18% |
+  | Frenesí | dinero ×7, 30 s | 14% |
+  | Huevo Épico | un huevo Épico o mejor | 10% |
+  | Botín grande | 15 min de ingresos | 12% |
+  | Clic Furioso | clicks ×77, 10 s | 10% |
+  | 10 huevos | caen 10 huevos | 10% |
+  | Huevo Legendario | un huevo Legendario o mejor | 4% |
+
+  No se cierra sin girar (es gratis, no hay nada que perder). Lo que salió se guarda antes de la
+  animación: recargar la página a mitad del giro no cambia el premio.
+- **Crupier**: cruza por la baranda detrás de Mamá en 12 s con un globo "¡Giro gratis!"; clickearlo da un
+  giro en la Rueda (hasta que haya minijuegos, Hito 8).
 
 ---
 
@@ -411,6 +437,11 @@ holográfico · Catdex 50% / 100% · $1M · $1B · $1T · Combo 50 · Primer ren
 tragamonedas · Blackjack natural · Ganar 5 dobles seguidos en dados · Número exacto en la ruleta.
 Cada logro: +2% dinero permanente.
 
+*(Hito 6)* Los +2% se **suman** (10 logros = ×1,20). Se ven en la pestaña **Logros** del Catdex: los
+conseguidos con su trofeo y los que faltan en silueta con la condición; los de renacer y minijuegos dicen
+"Próximamente" hasta su hito. Al conseguir uno baja un cartel arriba; si se juntan más de 3 esperando, se
+muestran juntos en un solo cartel ("¡10 logros nuevos!"). Mamá también avisa cada 10 niveles (cartel de hito).
+
 ---
 
 ## 13. Fuera de alcance (por ahora)
@@ -491,4 +522,9 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-15 | **Revelación rápida** (§2.3): tarjeta solo para gato nuevo, primera dorada/holo o Legendario+; los repetidos hasta Épico van a una **columna de últimos gatos** y sus monedas salen del huevo. Reemplaza la "revelación rápida" que estaba pensada para Ajustes (Hito 9) | Pedido del dueño: con muchos huevos, ver la tarjeta de un repetido una y otra vez aburría. Lo importante (lo nuevo y lo raro) sigue teniendo su momento |
 | 2026-12-15 | **Patita Barredora** (`sweeping_paw`, §5) en la Tienda normal: abre huevos pasando el mouse, hasta Especial; Épico+ siempre con click | Pedido del dueño (abrir huevos era tedioso con la pantalla llena). Normal y no VIP: la VIP ya tiene el Abrelatas y el tedio aparece en la primera partida |
 | 2026-12-15 | **Rebalance por la revelación rápida** (aprobado por el dueño): barra ×1.4 por nivel de Mamá (era 1.3), dinero de Mamá ×1.2 (era 1.3), Hora Feliz $1,5K (era $5K), Patita Barredora desde $1K. Los 6 objetivos del §11 vuelven a cumplirse | Sin la espera de la tarjeta el juego iba más del doble de rápido (Renacer a los 9,6 min, Mítico a los 21). Ahora el freno es clickear a Mamá, no esperar tarjetas. Las rarezas no se tocaron |
+| 2026-12-16 | Hito 6: la **Rueda no gira**: una luz recorre los 50 focos del borde (uno cada 2%) y frena en la casilla que eligió el core | Rotar pixel art rompe los píxeles (regla del proyecto). Las luces de casino además se leen mejor |
+| 2026-12-16 | Hito 6 (aprobado por el dueño): 8 casillas de la Rueda (tabla en §6), Botín = 5 min de ganancias ×3 (mín. $50), buffs que se multiplican y reinician, +2% por logro sumado, logros sin hito todavía como "Próximamente" | Propuesta del plan del Hito 6 |
+| 2026-12-16 | El **Crupier** no tiene fotogramas de caminar: es el gato Crupier del Catdex que cruza a saltitos | Basta para que se lea como visita; caminar se puede dibujar más adelante |
+| 2026-12-16 | Los eventos usan **su propia semilla** (`eventRng`) | Así los huevos que salen no cambian por cuándo apareció una Ficha (tests con semilla estables) |
+| 2026-12-16 | Ficha Dorada al **doble de tamaño** (32×32) | A 16 px se perdía entre las luces del casino |
 | 2026-12-15 | Las descripciones de los gatos ocupan **como mucho 2 líneas** en la tarjeta (un test lo comprueba); se acortaron las de Basurín y Ramis | La tercera línea pisaba el "+$X" |

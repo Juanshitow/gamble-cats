@@ -53,6 +53,8 @@ export interface GameEvents {
   'dealer:arrived': { id: number; visitMs: number };
   /** El crupier se fue: `accepted` si se aceptó su giro gratis. */
   'dealer:left': { id: number; accepted: boolean };
+  /** Van a caer `count` huevos de premio de golpe (la presentación los escalona). */
+  'eggs:incoming': { count: number };
   /** Se ganó un giro gratis de la Rueda. */
   'wheel:spinGranted': { freeSpins: number };
   /** Se tiró la Rueda: salió la casilla `slice` (todavía sin cobrar: la rueda está girando). */

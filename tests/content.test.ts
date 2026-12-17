@@ -10,6 +10,8 @@ import { MOM_ACCESSORIES } from '../src/data/momAccessories';
 import { UPGRADES } from '../src/data/upgrades';
 import { CARD_DESC } from '../src/data/reveal';
 import { BUY_MODES } from '../src/core/upgrades';
+import { ACHIEVEMENTS } from '../src/data/achievements';
+import { CHIP_PRIZES, WHEEL_SLICES } from '../src/data/events';
 import { allKeys, allTexts, t, tKey } from '../src/i18n';
 
 // Contenido data-driven (regla de arquitectura #2): todo lo que está en src/data/ tiene que tener
@@ -138,6 +140,25 @@ describe('Tienda (Hito 5)', () => {
   it('cada accesorio de Mamá tiene su nombre', () => {
     for (const a of MOM_ACCESSORIES) {
       expect(tKey(`momAccessory.${a.id}`)).not.toBe(`momAccessory.${a.id}`);
+    }
+  });
+
+  it('cada logro tiene nombre y descripción en ambos idiomas (Hito 6)', () => {
+    for (const lang of ['es', 'en'] as const) {
+      for (const a of ACHIEVEMENTS) {
+        expect(has(`achievement.${a.id}.name`, lang), `${lang} ${a.id}`).toBe(true);
+        expect(has(`achievement.${a.id}.desc`, lang), `${lang} ${a.id}`).toBe(true);
+      }
+    }
+  });
+
+  it('cada premio de la Ficha y de la Rueda tiene nombre e ícono', () => {
+    const sprites = new Set(ALL_SPRITES.map((s) => s.id));
+    for (const p of [...CHIP_PRIZES, ...WHEEL_SLICES]) {
+      for (const lang of ['es', 'en'] as const) {
+        expect(has(`reward.${p.id}`, lang), `${lang} ${p.id}`).toBe(true);
+      }
+      expect(sprites.has(p.icon), p.icon).toBe(true);
     }
   });
 });

@@ -112,6 +112,8 @@ export interface GameCore {
   acceptDealer(id: number): boolean;
   /** Hace llegar al crupier ya mismo (depuración y tests). */
   summonDealer(): void;
+  /** Suma un giro gratis a la Rueda (lo usa el crupier; también la depuración). */
+  grantFreeSpin(): void;
   /**
    * Tira la Rueda con un giro gratis: devuelve la casilla (índice en WHEEL_SLICES) o `null` si no
    * hay giros. El premio se cobra con `claimWheel` cuando la rueda termina de girar; si se vuelve a
@@ -315,6 +317,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
       }
       case 'eggs':
         // Como la Lluvia de Huevos: caen todos aunque la canasta esté llena.
+        events.emit('eggs:incoming', { count: reward.count });
         for (let i = 0; i < reward.count; i++) dropEgg(reward.minRarity);
         emitBar();
         return { kind: 'eggs', count: reward.count, minRarity: reward.minRarity ?? null };
@@ -537,6 +540,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
       return true;
     },
     summonDealer,
+    grantFreeSpin: grantSpin,
 
     spinWheel() {
       if (state.freeSpins <= 0) return null;

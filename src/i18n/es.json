@@ -27,7 +27,9 @@
     "seconds": "{n}s"
   },
   "buff": {
-    "happyHour": "¡HORA FELIZ! ×{mult} · {time}"
+    "happyHour": "¡HORA FELIZ! ×{mult} · {time}",
+    "frenzy": "¡FRENESÍ! ×{mult} · {time}",
+    "clickFrenzy": "¡CLIC FURIOSO! ×{mult} · {time}"
   },
   "settings": {
     "title": "Ajustes",
@@ -85,7 +87,8 @@
     "oddsEach": "c/u",
     "variantsTitle": "Variantes (cualquier gato)",
     "lockedNote": "* El Cósmico se desbloquea con el Telescopio (Tienda VIP).",
-    "oddsNote": "Probabilidades reales, con tu suerte actual."
+    "oddsNote": "Probabilidades reales, con tu suerte actual.",
+    "tabAchievements": "Logros"
   },
   "cats": {
     "michi_pan": {
@@ -295,6 +298,139 @@
     "all_on_red": {
       "name": "Todo al Rojo",
       "desc": "El próximo huevo es mínimo {rarity}"
+    }
+  },
+  "reward": {
+    "frenzy": "Frenesí",
+    "loot": "Botín",
+    "click_frenzy": "Clic Furioso",
+    "egg_shower": "Lluvia de huevos",
+    "free_spin": "Giro gratis",
+    "loot_small": "Botín chico",
+    "loot_big": "Botín grande",
+    "eggs_3": "3 huevos",
+    "eggs_10": "10 huevos",
+    "epic_egg": "Huevo Épico",
+    "legendary_egg": "Huevo Legendario"
+  },
+  "rewardDetail": {
+    "money": "Dinero ×{mult} por {s} s",
+    "clicks": "Clicks ×{mult} por {s} s",
+    "lootPromise": "{min} min de ganancias",
+    "rareEgg": "Huevo {rarity} o mejor",
+    "eggs": "Caen {n} huevos",
+    "freeSpin": "Un giro en la Rueda"
+  },
+  "wheel": {
+    "title": "RUEDA DE LA FORTUNA",
+    "prize": "Premio",
+    "chance": "Prob.",
+    "spin": "¡GIRAR!",
+    "claim": "¡COBRAR!",
+    "won": "¡{prize}!",
+    "note": "Es gratis. Cada casilla ocupa lo mismo que su probabilidad."
+  },
+  "dealer": {
+    "offer": "¡Giro gratis!",
+    "thanks": "¡Suerte!"
+  },
+  "achievements": {
+    "unlocked": "¡LOGRO!",
+    "bonus": "+2% de dinero · total +{pct}%",
+    "many": "¡{n} logros nuevos!",
+    "bonusTotal": "Tus logros suman +{pct}% de dinero",
+    "progress": "{n}/{total} · dinero +{pct}%",
+    "comingSoon": "Próximamente"
+  },
+  "milestone": {
+    "title": "¡HITO!",
+    "momLevel": "¡Nivel de Mamá {level}!",
+    "momLevelDetail": "Mamá está imparable"
+  },
+  "achievement": {
+    "first_egg": {
+      "name": "Primer huevo",
+      "desc": "Abre tu primer huevo."
+    },
+    "eggs_100": {
+      "name": "Cien huevos",
+      "desc": "Abre 100 huevos."
+    },
+    "eggs_10k": {
+      "name": "Montaña de huevos",
+      "desc": "Abre 10.000 huevos."
+    },
+    "first_epic": {
+      "name": "¡Primer Épico!",
+      "desc": "Descubre un gato Épico."
+    },
+    "first_legendary": {
+      "name": "¡Primer Legendario!",
+      "desc": "Descubre un gato Legendario."
+    },
+    "first_mythic": {
+      "name": "¡Primer Mítico!",
+      "desc": "Descubre un gato Mítico."
+    },
+    "first_cosmic": {
+      "name": "¡Primer Cósmico!",
+      "desc": "Descubre un gato Cósmico."
+    },
+    "first_golden": {
+      "name": "Toque dorado",
+      "desc": "Encuentra un gato dorado."
+    },
+    "first_holo": {
+      "name": "Brillo holográfico",
+      "desc": "Encuentra un gato holográfico."
+    },
+    "catdex_half": {
+      "name": "Medio Catdex",
+      "desc": "Descubre la mitad de los gatos."
+    },
+    "catdex_full": {
+      "name": "Catdex completo",
+      "desc": "Descubre todos los gatos."
+    },
+    "money_1m": {
+      "name": "¡$1 Millón!",
+      "desc": "Gana un millón en total."
+    },
+    "money_1b": {
+      "name": "¡Mil millones!",
+      "desc": "Gana mil millones en total."
+    },
+    "money_1t": {
+      "name": "¡Un billón!",
+      "desc": "Gana un billón en total."
+    },
+    "combo_50": {
+      "name": "Combo 50",
+      "desc": "Llega a un combo de 50."
+    },
+    "first_rebirth": {
+      "name": "Renacer",
+      "desc": "Renace por primera vez."
+    },
+    "rebirths_10": {
+      "name": "Diez vidas",
+      "desc": "Renace 10 veces."
+    },
+    "slots_jackpot": {
+      "name": "¡Jackpot!",
+      "desc": "Saca el jackpot en la tragamonedas."
+    },
+    "blackjack_natural": {
+      "name": "Blackjack natural",
+      "desc": "Saca 21 con dos cartas."
+    },
+    "dice_doubles_5": {
+      "name": "Dobles de racha",
+      "desc": "Gana 5 dobles seguidos en dados."
+    },
+    "roulette_exact": {
+      "name": "Pleno",
+      "desc": "Acierta el número en la ruleta."
     }
   },
   "momAccessory": {

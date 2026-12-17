@@ -31,6 +31,14 @@ import { CatdexDrawer } from '../ui/catdex';
 import { panel, pixelText } from '../ui/pixel';
 import { SettingsDrawer } from '../ui/settingsDrawer';
 import { AbilityBar } from '../ui/abilityBar';
+import { AchievementPopups } from '../ui/achievementPopup';
+import { BuffBanner } from '../ui/buffBanner';
+import { GoldenChipView } from '../ui/goldenChip';
+import { showPrize } from '../ui/prizePopup';
+import { rewardName, rewardResult } from '../ui/rewardText';
+import { WheelModal, type WheelClaim } from '../minigames/wheelModal';
+import { CHIP_PRIZES, WHEEL_SLICES } from '../data/events';
+import type { RewardOutcome } from '../core/rewards';
 import { CatFeed } from '../ui/catFeed';
 import { ShopDrawer } from '../ui/shopDrawer';
 import { Tooltip } from '../ui/tooltip';
@@ -52,7 +60,9 @@ import { listen, restartOnLangChange } from './listen';
 
 const DEPTH = {
   hud: 100,
+  chip: 110,
   drawer: 150,
+  prize: 160,
   // La revelación: fondo, rayos y el huevo que sube; encima la tarjeta y el banner.
   backdrop: 1990,
   rays: 1994,
@@ -61,6 +71,7 @@ const DEPTH = {
   banner: 2050,
   particles: 2100,
   coins: 2200,
+  notice: 2300,
 } as const;
 const MONEY_PANEL = { x: 4, y: 4, w: 112, h: 22 } as const;
 const CARD = { w: 184, h: 216 } as const;
@@ -93,6 +104,8 @@ const CARD_CLOSE_GUARD_MS = 350;
 
 type Reveal = GameEvents['cat:revealed'];
 
+const WHEEL_SLICE_ICONS = WHEEL_SLICES.map((s) => s.icon);
+
 /** Tras el "pop" de la tarjeta, el gato da un saltito; el brillo de la variante llega después. */
 const CAT_HOP_AT_MS = 120;
 const VARIANT_SHINE_AT_MS = 300;
@@ -102,6 +115,13 @@ interface CardItem {
   reveal: Reveal;
   levelUp: number | null;
 }
+
+/** Monedas que vuelan de un Botín al contador. */
+const LOOT_COINS = 12;
+/** Pausa antes de abrir la Rueda tras ganar un giro (para ver el estallido de la ficha). */
+const WHEEL_OPEN_DELAY_MS = 650;
+/** Cada cuántos niveles (los que ve el jugador) hay cartel de hito de Mamá. */
+const MOM_MILESTONE_EVERY = 10;
 
 /** Avisos que se muestran una sola vez por sesión, aunque la escena se reinicie. */
 let loadProblemShown = false;
@@ -130,14 +150,20 @@ export class UIScene extends Scene {
   private shop!: ShopDrawer;
   private abilities!: AbilityBar;
   private feed!: CatFeed;
+  private buffBanner!: BuffBanner;
+  private chip!: GoldenChipView;
+  private wheel!: WheelModal;
+  private notices!: AchievementPopups;
+  private wheelTimer: Phaser.Time.TimerEvent | null = null;
 
   constructor() {
     super('UI');
   }
 
-  /** Cada frame: la espera de las habilidades y la cuenta de la Hora Feliz. */
+  /** Cada frame: la espera de las habilidades y la cuenta de los buffs. */
   override update(): void {
     this.abilities.update();
+    this.buffBanner.update();
   }
 
   create(): void {
@@ -149,6 +175,7 @@ export class UIScene extends Scene {
     this.pending = new Decimal(0);
     this.busy = false;
     this.eggSpots = new Map();
+    this.wheelTimer = null;
 
     this.createMoneyHud();
     new SettingsDrawer(this, this.session, DEPTH.drawer);
@@ -167,6 +194,17 @@ export class UIScene extends Scene {
       this.particles,
       new Tooltip(this, DEPTH.hud + 1),
     );
+    this.buffBanner = new BuffBanner(this, this.session, DEPTH.hud);
+    this.chip = new GoldenChipView(this, this.session, DEPTH.chip, this.particles, this.fxRng);
+    this.wheel = new WheelModal(this, this.session, DEPTH.modal, this.particles, this.fxRng, (c) =>
+      this.onWheelClaimed(c),
+    );
+    this.notices = new AchievementPopups(this, DEPTH.notice, this.particles, (count) => ({
+      icon: 'icon_trophy',
+      title: t('achievements.unlocked'),
+      name: t('achievements.many', { n: count }),
+      detail: t('achievements.bonusTotal', { pct: this.achievementPct() }),
+    }));
 
     const onEggOpened = (e: { eggId: number; x: number; y: number }): void => {
       this.eggSpots.set(e.eggId, { x: e.x, y: e.y });
@@ -191,10 +229,20 @@ export class UIScene extends Scene {
       this.onCatRevealed(e);
       this.catdex.refresh();
     });
+    listen(this, bus, 'chip:spawned', (e) => this.chip.onSpawned(e));
+    listen(this, bus, 'chip:expired', (e) => this.chip.onExpired(e));
+    listen(this, bus, 'chip:collected', (e) => this.onChipCollected(e));
+    listen(this, bus, 'wheel:spinGranted', () => this.openWheelSoon(WHEEL_OPEN_DELAY_MS));
+    listen(this, bus, 'buff:started', (e) => {
+      if (e.refreshed) this.buffBanner.bump(e.buff.source);
+    });
+    listen(this, bus, 'achievement:unlocked', (e) => this.onAchievement(e));
     listen(this, bus, 'state:replaced', () => this.scene.restart());
     restartOnLangChange(this);
 
     this.showStartupWarnings();
+    // Un giro sin usar de antes de recargar: la Rueda vuelve a abrirse.
+    this.openWheelSoon(900);
     setSnapClock(() => this.time.now);
     markSceneReady(this.scene.key);
   }
@@ -263,6 +311,15 @@ export class UIScene extends Scene {
       tint: CONFETTI.map((c) => paletteInt(c)),
     });
     this.game.events.emit(FX_EVENTS.momLevelUp, { level });
+    // Hito: "¡Nivel de Mamá 10!" (y 20, 30...).
+    if ((level + 1) % MOM_MILESTONE_EVERY === 0) {
+      this.notices.push({
+        icon: 'reward_frenzy',
+        title: t('milestone.title'),
+        name: t('milestone.momLevel', { level: this.session.number(level + 1) }),
+        detail: t('milestone.momLevelDetail'),
+      });
+    }
     // Cada 5 niveles Mamá estrena accesorio (CasinoScene se lo pone): aquí, el aviso.
     const accessory = accessoryForLevel(level + 1);
     if (accessory && accessory.level === level + 1) {
@@ -293,9 +350,10 @@ export class UIScene extends Scene {
 
   /** Cobrar la tarjeta: las monedas salen del "+$X" de la tarjeta. */
   private collect(item: CardItem): void {
-    const { rarity, variant } = item.reveal;
+    const { rarity, variant, money } = item.reveal;
     const from = { x: SCREEN.width / 2, y: SCREEN.height / 2 + CARD_MONEY_Y };
-    this.payOut(item.reveal, from, coinsForReveal(rarity, variant), () => {
+    const blast = revealTier(rarity).counterBlast;
+    this.payOut(money, from, coinsForReveal(rarity, variant), blast, () => {
       if (item.levelUp !== null) this.celebrateLevel(item.levelUp);
     });
   }
@@ -304,8 +362,13 @@ export class UIScene extends Scene {
    * Las monedas vuelan de `from` al contador. Cada una suma su parte y suena "cling" (un poco más
    * agudo cada vez); la última suma lo que falte.
    */
-  private payOut(reveal: Reveal, from: { x: number; y: number }, n: number, then?: () => void) {
-    const { money, rarity } = reveal;
+  private payOut(
+    money: Decimal,
+    from: { x: number; y: number },
+    n: number,
+    blast = false,
+    then?: () => void,
+  ) {
     const before = this.shownMoney();
     const share = money.div(n);
     let released = new Decimal(0);
@@ -329,7 +392,7 @@ export class UIScene extends Scene {
           tint: paletteInt('gold_4'),
         });
       }
-      if (revealTier(rarity).counterBlast) this.blastCounter();
+      if (blast) this.blastCounter();
       then?.();
     });
   }
@@ -383,7 +446,7 @@ export class UIScene extends Scene {
     // El Común ya suena con el "pop" del huevo; de ahí para arriba, su sonido, más bajito.
     if (reveal.rarity !== 'common') sfx().play(revealTier(reveal.rarity).sound, { volume: 0.6 });
     const n = Math.min(QUICK_COINS, coinsForReveal(reveal.rarity, reveal.variant));
-    this.payOut(reveal, { x: from.x, y: from.y - 14 }, n);
+    this.payOut(reveal.money, { x: from.x, y: from.y - 14 }, n);
   }
 
   /** Arranca la secuencia del próximo gato de la cola (o se queda libre si no hay). */
@@ -391,6 +454,8 @@ export class UIScene extends Scene {
     const item = this.queue.shift();
     if (!item) {
       this.busy = false;
+      // Si se ganó un giro mientras había tarjetas, la Rueda se abre ahora.
+      this.openWheelSoon(300);
       return;
     }
     this.busy = true;
@@ -596,6 +661,67 @@ export class UIScene extends Scene {
       )
       .setOrigin(0, 0);
     return this.add.container(x, y, [bg, text]);
+  }
+
+  // ---- Eventos: Ficha Dorada, Rueda y logros --------------------------------------------------
+
+  private onChipCollected(e: GameEvents['chip:collected']): void {
+    const at = this.chip.position ?? { x: SCREEN.width / 2, y: 120 };
+    this.chip.onCollected(e);
+    const icon = CHIP_PRIZES.find((p) => p.id === e.prize)?.icon ?? 'reward_loot';
+    this.giveReward(e.prize, icon, e.outcome, at);
+  }
+
+  private onWheelClaimed(c: WheelClaim): void {
+    this.giveReward(c.prize, this.wheelIcon(c.slice), c.outcome, c.at);
+    // ¿Quedan giros? La Rueda vuelve.
+    this.openWheelSoon(WHEEL_OPEN_DELAY_MS);
+  }
+
+  private wheelIcon(slice: number): string {
+    return WHEEL_SLICE_ICONS[slice] ?? 'reward_loot';
+  }
+
+  /** El cartel del premio y, si es un Botín, las monedas que vuelan al contador. */
+  private giveReward(
+    prize: string,
+    icon: string,
+    outcome: RewardOutcome,
+    at: { x: number; y: number },
+  ) {
+    if (outcome.kind === 'freeSpin') return; // la Rueda que se abre ya es el aviso
+    showPrize(this, at, icon, rewardName(prize), rewardResult(outcome, this.session), DEPTH.prize);
+    if (outcome.kind === 'loot') {
+      // El core ya sumó el dinero: el contador lo muestra a medida que llegan las monedas.
+      this.pending = this.pending.add(outcome.money);
+      this.counter.setValue(this.shownMoney());
+      this.payOut(outcome.money, at, LOOT_COINS);
+    }
+  }
+
+  /** Abre la Rueda si hay giros y nada más en pantalla (una tarjeta espera su turno). */
+  private openWheelSoon(delayMs: number): void {
+    this.wheelTimer?.remove();
+    this.wheelTimer = this.time.delayedCall(delayMs, () => {
+      this.wheelTimer = null;
+      if (this.session.core.state.freeSpins <= 0 || this.wheel.isOpen || this.busy) return;
+      this.wheel.open();
+    });
+  }
+
+  private onAchievement({ id }: GameEvents['achievement:unlocked']): void {
+    this.notices.push({
+      icon: 'icon_trophy',
+      title: t('achievements.unlocked'),
+      name: tKey(`achievement.${id}.name`),
+      detail: t('achievements.bonus', { pct: this.achievementPct() }),
+    });
+    this.catdex.refresh();
+  }
+
+  /** Lo que suman los logros al dinero, en % ("+24"). */
+  private achievementPct(): string {
+    return this.session.number(Math.round((this.session.core.achievementMult() - 1) * 100));
   }
 
   // ---- Avisos ---------------------------------------------------------------------------------

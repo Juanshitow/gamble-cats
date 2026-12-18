@@ -2,7 +2,8 @@
  * `npm run sim`: corre el simulador de balance (tools/lib/sim.ts) con varias semillas y compara
  * con el ritmo objetivo del GDD §11.
  *
- * Opciones: --seeds=20 --cps=6 --minutes=150 --rebirths=3 --detail (compras de una partida).
+ * Opciones: --seeds=20 --cps=6 --minutes=150 --rebirths=3 --detail (compras de una partida)
+ * --casino=0.25 (juega al Rasca y Gana apostando el 25% de su dinero; sin esto no juega).
  * Ejemplo: npm run sim -- --cps=4 --seeds=40
  */
 import Decimal, { type DecimalSource } from 'break_eternity.js';
@@ -13,10 +14,10 @@ import {
   DEFAULT_SIM,
   MILESTONE_KEYS,
   expectedShareByRarity,
-  simulate,
   type Milestones,
   type SimResult,
 } from './lib/sim.ts';
+import { simulateAll } from './lib/sim-worker.ts';
 
 function arg(name: string, fallback: number): number {
   const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
@@ -31,6 +32,9 @@ const minutes = arg('minutes', DEFAULT_SIM.minutes);
 const detail = process.argv.includes('--detail');
 // --rebirths=0: nunca renace (como antes del Hito 7).
 const rebirths = process.argv.includes('--rebirths=0') ? 0 : arg('rebirths', DEFAULT_SIM.rebirths);
+
+// Sin la opción, el simulado no pisa el casino.
+const casino = process.argv.some((a) => a.startsWith('--casino=')) ? arg('casino', 0) : 0;
 
 /** Objetivos del GDD §11 en segundos: [mínimo, máximo]. */
 const TARGETS: Record<keyof Milestones, { label: string; min: number; max: number; text: string }> =
@@ -69,8 +73,9 @@ function pad(text: string, width: number): string {
 }
 
 const started = performance.now();
-const results: SimResult[] = [];
-for (let seed = 1; seed <= seeds; seed++) results.push(simulate({ seed, cps, minutes, rebirths }));
+const results = await simulateAll(
+  Array.from({ length: seeds }, (_, i) => ({ seed: i + 1, cps, minutes, rebirths, casino })),
+);
 const elapsed = ((performance.now() - started) / 1000).toFixed(1);
 
 console.log(
@@ -115,6 +120,22 @@ if (rebirths > 0) {
       `${pad(String(i + 1), 10)}${pad(time(med((x) => x.seconds)), 11)}${pad(String(med((x) => x.chips)), 9)}${pad(String(med((x) => x.eggsOpened)), 9)}${vip || '—'}  (${done.length}/${seeds})`,
     );
   }
+}
+
+// ---- Casino ------------------------------------------------------------------------------------
+if (casino > 0) {
+  const sum = (f: (r: SimResult) => Decimal): Decimal =>
+    results.reduce((a, r) => a.add(f(r)), new Decimal(0));
+  const plays = results.map((r) => r.casino.plays).sort((a, b) => a - b);
+  const share = results
+    .map((r) => r.casino.paid.sub(r.casino.staked).div(r.final.state.stats.moneyEarned).toNumber())
+    .sort((a, b) => a - b);
+  console.log(
+    `\nCasino (apuesta ${casino * 100}% cada vez): ${quantile(plays, 0.5)} jugadas por partida (mediana) · ` +
+      `pagó ${money(sum((r) => r.casino.paid))} de ${money(sum((r) => r.casino.staked))} apostados · ` +
+      `ganancia neta / dinero total: ${(quantile(share, 0.5) * 100).toFixed(1)}% ` +
+      `(p10 ${(quantile(share, 0.1) * 100).toFixed(1)}%, p90 ${(quantile(share, 0.9) * 100).toFixed(1)}%)`,
+  );
 }
 
 // ---- Fotos a lo largo de la partida (medianas) ------------------------------------------------

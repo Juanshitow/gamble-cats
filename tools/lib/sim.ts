@@ -14,13 +14,22 @@
  * - Renace apenas el canje llega al mínimo (hasta `rebirths` veces) y gasta las fichas en la
  *   Tienda VIP: compra la mejora que más rinde por ficha (si no le alcanza, ahorra para ella).
  * - Con el Abrelatas no toca los huevos hasta Épico: sigue clickeando a Mamá y se abren solos.
+ * - Con `casino` > 0 compra primero el Rasca y Gana (y lo que lo desbloquea) y apuesta esa parte
+ *   de su dinero cada vez que la mesa está lista.
  */
 import Decimal from 'break_eternity.js';
 import { ABILITIES, getAbility } from '../../src/data/abilities.ts';
 import { RARITIES, RARITY_IDS, getRarity, type RarityId } from '../../src/data/rarities.ts';
 import { CARD_POP_MS, needsCard, revealTier } from '../../src/data/reveal.ts';
 import { UPGRADES } from '../../src/data/upgrades.ts';
-import { AUTO_OPEN_MAX_RARITY, VIP_UPGRADES, getVip, type VipDef } from '../../src/data/vip.ts';
+import { getTable } from '../../src/data/minigames.ts';
+import {
+  AUTO_OPEN_MAX_RARITY,
+  VIP_UPGRADES,
+  getVip,
+  vipParent,
+  type VipDef,
+} from '../../src/data/vip.ts';
 import { VARIANTS } from '../../src/data/variants.ts';
 import {
   AUTO_CLICK_CRIT_FACTOR,
@@ -68,6 +77,12 @@ export interface SimOptions {
   rebirths: number;
   /** Lo que tarda en renacer: confirmar, la animación y comprar en la Tienda VIP (ms). */
   rebirthMs: number;
+  /** Qué parte del dinero apuesta cada vez que la mesa está lista (0 = no juega en el casino). */
+  casino: number;
+  /** Solo se acerca a la mesa si la apuesta vale al menos estos minutos de ganancias (o es gratis). */
+  casinoMinMinutes: number;
+  /** Lo que tarda una jugada: abrir la mesa, apostar, "raspar todo" y cerrar (ms). */
+  casinoMs: number;
 }
 
 export const DEFAULT_SIM: Omit<SimOptions, 'seed'> = {
@@ -83,6 +98,9 @@ export const DEFAULT_SIM: Omit<SimOptions, 'seed'> = {
   wheelMs: 5500,
   rebirths: 3,
   rebirthMs: 15_000,
+  casino: 0,
+  casinoMinMinutes: 1,
+  casinoMs: 5000,
 };
 
 /**
@@ -163,9 +181,11 @@ export interface SimResult {
   snapshots: Snapshot[];
   purchases: Purchase[];
   runs: RunResult[];
+  /** Jugadas en el casino: cuántas, cuánto apostó (con su dinero) y cuánto le pagaron en total. */
+  casino: { plays: number; staked: Decimal; paid: Decimal };
   /** Dinero ganado por rareza en los primeros 30 min y en total. */
   moneyByRarity: { early: Record<RarityId, Decimal>; total: Record<RarityId, Decimal> };
-  final: GameCore;
+  final: Pick<GameCore, 'state'>;
 }
 
 const SNAPSHOT_MINUTES = [5, 10, 20, 30, 45, 60, 90, 120, 150, 180, 240];
@@ -390,6 +410,17 @@ function vipGain(ctx: IncomeContext, def: VipDef, lastCats: Record<string, numbe
   }
 }
 
+/** Los nodos que hay que comprar para jugar al Rasca y Gana, de la raíz a la mesa. */
+function tablePath(): string[] {
+  const path: string[] = [];
+  let id: string | undefined = getTable('scratch').vip;
+  while (id !== undefined) {
+    path.unshift(id);
+    id = vipParent(id);
+  }
+  return path;
+}
+
 /**
  * Gasta las fichas: la mejora VIP que más rinde por ficha; si no le alcanza, ahorra. Un nodo
  * bloqueado cuenta como "padre + él": si el camino rinde, compra primero el padre.
@@ -400,6 +431,14 @@ function spendChips(
   onBuy: (id: string) => void,
 ): void {
   const { game } = ctx;
+  if (ctx.opts.casino > 0) {
+    // El que quiere jugar va derecho a la mesa; si no le alcanza, ahorra para ella.
+    for (const id of tablePath()) {
+      if (game.vipLevel(id) > 0) continue;
+      if (!game.buyVip(id)) return;
+      onBuy(id);
+    }
+  }
   for (let guard = 0; guard < 100; guard++) {
     let best: VipDef | null = null;
     let bestScore = 0;
@@ -601,6 +640,25 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
     }
   };
 
+  // Casino: apuesta cada vez que la mesa está lista (y usa las jugadas gratis del Crupier).
+  const casino = { plays: 0, staked: new Decimal(0), paid: new Decimal(0) };
+  const gamble = (): void => {
+    if (opts.casino <= 0) return;
+    const status = game.tableStatus('scratch');
+    if (!status.unlocked) return;
+    const free = status.freePlays > 0;
+    if (!free && status.waitMs > 0) return;
+    const worth = game.state.incomePerMin.mul(opts.casinoMinMinutes);
+    if (!free && game.quoteBet(opts.casino).bet.lt(worth)) return;
+    const card = game.playScratch(free ? 'free' : opts.casino);
+    if (!card) return;
+    wait(opts.casinoMs);
+    const result = game.claimScratch();
+    casino.plays++;
+    if (!free) casino.staked = casino.staked.add(card.stake);
+    if (result) casino.paid = casino.paid.add(result.payout);
+  };
+
   /** Renace, anota la partida y gasta las fichas en la Tienda VIP. */
   const rebirth = (): void => {
     const lastCats = { ...game.state.cats };
@@ -635,6 +693,7 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
     events();
     shop();
     useAbilities();
+    gamble();
     const egg = game.state.eggs.find((e) => !opensItself(e.rarity));
     if (egg) {
       // Con la Patita Barredora los huevos que alcanza se abren pasando el mouse (más rápido).
@@ -653,7 +712,7 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
     }
   }
 
-  return { milestones, snapshots, purchases, runs, moneyByRarity, final: game };
+  return { milestones, snapshots, purchases, runs, casino, moneyByRarity, final: game };
 }
 
 /** Aporte esperado al ingreso de cada rareza en un huevo (sin variantes), con estas opciones. */

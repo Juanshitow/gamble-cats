@@ -19,7 +19,7 @@ import {
   noteReveal,
 } from '../debug/snapHooks';
 import { CoinFlight } from '../fx/coinFlight';
-import { flash, shake } from '../fx/effects';
+import { effectsReduced, flash, shake } from '../fx/effects';
 import { coinsForReveal } from '../fx/math';
 import { Particles } from '../fx/particles';
 import { RAINBOW_STEP_MS, rainbowInt, rainbowInts } from '../fx/rainbow';
@@ -41,10 +41,14 @@ import { CHIP_PRIZES, WHEEL_SLICES } from '../data/events';
 import type { RewardOutcome } from '../core/rewards';
 import { CatFeed } from '../ui/catFeed';
 import { ShopDrawer } from '../ui/shopDrawer';
+import { ChipHud } from '../ui/chipHud';
+import { RebirthConfirm } from '../ui/rebirthConfirm';
+import { RebirthDrawer } from '../ui/rebirthDrawer';
 import { Tooltip } from '../ui/tooltip';
 import { showToast } from '../ui/toast';
 import { accessoryForLevel } from '../data/momAccessories';
 import { FX_EVENTS } from './fxEvents';
+import { endRebirthCelebration, pendingRebirthChips } from './rebirthCelebration';
 import { listen, restartOnLangChange } from './listen';
 
 /**
@@ -80,6 +84,14 @@ const CARD_MONEY_Y = 81;
 const COIN_TARGET = { x: MONEY_PANEL.x + 12, y: MONEY_PANEL.y + 11 } as const;
 /** Gatos repetidos (sin tarjeta): pocas monedas, que si barres 20 huevos no tapen la pantalla. */
 const QUICK_COINS = 3;
+/** Fichas que vuelan de Mamá al contador al renacer: una cada ~10 fichas, entre 1 y 30. */
+const REBIRTH_CHIPS = {
+  perSprite: 10,
+  max: 30,
+  reduced: 10,
+  fromAboveMom: 92,
+  vipDelayMs: 450,
+} as const;
 /** Monedas que vuelan del contador a la Tienda al comprar. */
 const SHOP_COINS = 5;
 /** Desde cuántas monedas suena la "lluvia de monedas" en vez de solo los cling sueltos. */
@@ -155,6 +167,10 @@ export class UIScene extends Scene {
   private wheel!: WheelModal;
   private notices!: AchievementPopups;
   private wheelTimer: Phaser.Time.TimerEvent | null = null;
+  private rebirth!: RebirthDrawer;
+  private confirm!: RebirthConfirm;
+  private chipHud!: ChipHud;
+  private chipFlight!: CoinFlight;
 
   constructor() {
     super('UI');
@@ -185,6 +201,14 @@ export class UIScene extends Scene {
     this.shop = new ShopDrawer(this, this.session, DEPTH.drawer, {
       onBought: (at) => this.onShopBought(at),
     });
+    this.chipHud = new ChipHud(this, this.session, DEPTH.hud, pendingRebirthChips());
+    this.chipFlight = new CoinFlight(this, this.fxRng, DEPTH.coins, animKey('lucky_chip', 'spin'));
+    this.confirm = new RebirthConfirm(this, DEPTH.modal, () => this.startRebirth());
+    this.rebirth = new RebirthDrawer(this, this.session, DEPTH.drawer, {
+      onRebirth: (summary) =>
+        this.confirm.show(this.session.number(summary.total), this.session.core.state.eggs.length),
+      onVipBought: (at) => this.onVipBought(at),
+    });
     this.sequence = new RevealSequence(this, this.particles, this.fxRng, DEPTH);
     this.feed = new CatFeed(this, this.session, DEPTH.hud, this.particles);
     this.abilities = new AbilityBar(
@@ -209,10 +233,13 @@ export class UIScene extends Scene {
     const onEggOpened = (e: { eggId: number; x: number; y: number }): void => {
       this.eggSpots.set(e.eggId, { x: e.x, y: e.y });
     };
+    const onRebirthRevealed = (e: { chips: number }): void => this.onRebirthRevealed(e.chips);
     this.game.events.on(FX_EVENTS.eggOpened, onEggOpened);
-    this.events.once(Scenes.Events.SHUTDOWN, () =>
-      this.game.events.off(FX_EVENTS.eggOpened, onEggOpened),
-    );
+    this.game.events.on(FX_EVENTS.rebirthRevealed, onRebirthRevealed);
+    this.events.once(Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off(FX_EVENTS.eggOpened, onEggOpened);
+      this.game.events.off(FX_EVENTS.rebirthRevealed, onRebirthRevealed);
+    });
 
     const bus = this.session.core.events;
     listen(this, bus, 'money:changed', (e) => {
@@ -228,6 +255,12 @@ export class UIScene extends Scene {
     listen(this, bus, 'cat:revealed', (e) => {
       this.onCatRevealed(e);
       this.catdex.refresh();
+      this.rebirth.refresh();
+    });
+    listen(this, bus, 'vip:bought', () => {
+      this.rebirth.refresh();
+      this.chipHud.refresh();
+      this.shop.refresh();
     });
     listen(this, bus, 'chip:spawned', (e) => this.chip.onSpawned(e));
     listen(this, bus, 'chip:expired', (e) => this.chip.onExpired(e));
@@ -241,8 +274,8 @@ export class UIScene extends Scene {
     restartOnLangChange(this);
 
     this.showStartupWarnings();
-    // Un giro sin usar de antes de recargar: la Rueda vuelve a abrirse.
-    this.openWheelSoon(900);
+    // Un giro sin usar de antes de recargar: la Rueda vuelve a abrirse (no en medio del renacer).
+    if (pendingRebirthChips() === 0) this.openWheelSoon(900);
     setSnapClock(() => this.time.now);
     markSceneReady(this.scene.key);
   }
@@ -277,6 +310,49 @@ export class UIScene extends Scene {
     this.coins.fly(COIN_TARGET, at, SHOP_COINS, (_i, last) => {
       if (!last) return;
       this.particles.burst('sparkle', at.x, at.y, 6, { tint: paletteInt('gold_4') });
+    });
+  }
+
+  // ---- Renacer -------------------------------------------------------------------------------
+
+  /** Confirmado: se cierra el menú y empieza la animación (RebirthScene renace con la pantalla dorada). */
+  private startRebirth(): void {
+    this.rebirth.close();
+    this.scene.launch('Rebirth');
+  }
+
+  /** Compra en la Tienda VIP: unas fichas salen del contador y vuelan a la fila. */
+  private onVipBought(at: { x: number; y: number }): void {
+    this.chipFlight.fly(this.chipHud.target, at, SHOP_COINS, (_i, last) => {
+      if (last) this.particles.burst('sparkle', at.x, at.y, 6, { tint: paletteInt('gold_4') });
+    });
+  }
+
+  /**
+   * El oro se retiró: las fichas del canje vuelan de Mamá al contador (cada una suma y hace
+   * "clac", cada vez más agudo) y después se abre la Tienda VIP.
+   */
+  private onRebirthRevealed(chips: number): void {
+    const from = { x: FRONT.mom.x, y: FRONT.mom.y - REBIRTH_CHIPS.fromAboveMom };
+    const max = effectsReduced() ? REBIRTH_CHIPS.reduced : REBIRTH_CHIPS.max;
+    const count = Math.max(1, Math.min(max, Math.round(chips / REBIRTH_CHIPS.perSprite)));
+    const per = chips / count;
+    let landed = 0;
+    this.chipFlight.fly(from, this.chipHud.target, count, (_i, last) => {
+      landed++;
+      sfx().play('chip_drop', {
+        pitch: 1 + Math.min(landed, COIN_PITCH_STEPS) * COIN_PITCH_STEP,
+        vary: false,
+      });
+      if (!last) {
+        this.chipHud.land(Math.floor(per * landed) - Math.floor(per * (landed - 1)));
+        return;
+      }
+      endRebirthCelebration();
+      this.chipHud.settle();
+      const at = this.chipHud.target;
+      this.particles.burst('sparkle', at.x, at.y, 8, { tint: paletteInt('gold_4') });
+      this.time.delayedCall(REBIRTH_CHIPS.vipDelayMs, () => this.rebirth.openVip());
     });
   }
 

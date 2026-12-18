@@ -339,6 +339,67 @@
     "offer": "Free spin!",
     "thanks": "Good luck!"
   },
+  "rebirth": {
+    "title": "Rebirth",
+    "tabExchange": "Exchange",
+    "tabVip": "VIP Shop",
+    "ifNow": "If you rebirth: {n} chips",
+    "minimum": "min. {n}",
+    "yourChips": "Your chips: {n}",
+    "action": "REBIRTH! +{n} chips",
+    "missing": "{n} more chips to rebirth",
+    "species": "{n}/{total}",
+    "setBonus": "set +25%!",
+    "chips": "{n} chips",
+    "toNextLot": "{n} to go",
+    "stat": {
+      "moneyMult": "{value} money",
+      "luck": "luck {value}",
+      "seedMoney": "start {value}",
+      "barMult": "{value} clicks",
+      "lotDiscount": "lots {value}"
+    },
+    "confirmTitle": "Rebirth?",
+    "confirmGain": "You will get {n} chips for the VIP Shop.",
+    "confirmLose": "You lose: money, upgrades, abilities, Mom's level and the cats in your inventory.",
+    "confirmKeep": "You keep: chips, VIP Shop, Catdex, achievements and stats.",
+    "confirmEggsOne": "You have an unopened egg! It doesn't count for the exchange: open it first.",
+    "confirmEggs": "You have {n} unopened eggs! They don't count for the exchange: open them first.",
+    "confirmYes": "Rebirth!",
+    "confirmNo": "Not yet",
+    "celebrate": "REBORN!",
+    "gained": "+{n} chips"
+  },
+  "vip": {
+    "feline_legacy": {
+      "name": "Feline Legacy",
+      "desc": "All money ×1.5 per level. Forever."
+    },
+    "born_lucky": {
+      "name": "Born Lucky",
+      "desc": "+2 luck levels per level: more rare cats. Forever."
+    },
+    "seed_money": {
+      "name": "Seed Money",
+      "desc": "Every run starts with money: $1K, $10K, $100K… Buy it now and you get it right away."
+    },
+    "veteran_mom": {
+      "name": "Veteran Mom",
+      "desc": "Mom knows the ropes: the bar needs 10% fewer clicks per level. Forever."
+    },
+    "better_rate": {
+      "name": "Better Rate",
+      "desc": "Each exchange lot needs one copy fewer (minimum 1)."
+    },
+    "auto_opener": {
+      "name": "Can Opener",
+      "desc": "Eggs up to Epic open by themselves after 3 s. Legendary or better wait for your click."
+    },
+    "telescope": {
+      "name": "Telescope",
+      "desc": "Look beyond the stars: unlocks the Cosmic rarity."
+    }
+  },
   "achievements": {
     "unlocked": "ACHIEVEMENT!",
     "bonus": "+2% money · total +{pct}%",

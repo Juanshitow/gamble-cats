@@ -16,6 +16,8 @@ import { RAINBOW_STEP_MS, rainbowInt } from './rainbow';
  */
 const SHORT_COLOR: Partial<Record<PaletteName, PaletteName>> = {
   gold_3: 'gold_2',
+  // Sobre el fondo dorado del renacer: claros y un tono más oscuro, sin violeta.
+  gold_4: 'gold_2',
   rare_legendary: 'gold_2',
   rare_mythic: 'velvet_3',
 };

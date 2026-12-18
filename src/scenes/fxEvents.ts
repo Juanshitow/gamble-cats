@@ -10,4 +10,9 @@ export const FX_EVENTS = {
   eggOpened: 'fx:eggOpened',
   /** UIScene empezó la secuencia de ese huevo (`{ eggId }`): su copia ya sube, el original se va. */
   eggLifted: 'fx:eggLifted',
+  /**
+   * RebirthScene retiró el oro: la partida nueva ya se ve (`{ chips }`). UIScene hace volar las
+   * fichas al contador y abre la Tienda VIP; Mamá festeja.
+   */
+  rebirthRevealed: 'fx:rebirthRevealed',
 } as const;

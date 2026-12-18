@@ -339,6 +339,67 @@
     "offer": "¡Giro gratis!",
     "thanks": "¡Suerte!"
   },
+  "rebirth": {
+    "title": "Renacer",
+    "tabExchange": "Canje",
+    "tabVip": "Tienda VIP",
+    "ifNow": "Si renaces: {n} fichas",
+    "minimum": "mín. {n}",
+    "yourChips": "Tus fichas: {n}",
+    "action": "¡RENACER! +{n} fichas",
+    "missing": "Faltan {n} fichas para renacer",
+    "species": "{n}/{total}",
+    "setBonus": "¡set +25%!",
+    "chips": "{n} fichas",
+    "toNextLot": "faltan {n}",
+    "stat": {
+      "moneyMult": "{value} dinero",
+      "luck": "suerte {value}",
+      "seedMoney": "inicio {value}",
+      "barMult": "{value} clicks",
+      "lotDiscount": "lotes {value}"
+    },
+    "confirmTitle": "¿Renacer?",
+    "confirmGain": "Ganarás {n} fichas para la Tienda VIP.",
+    "confirmLose": "Pierdes: dinero, mejoras, habilidades, nivel de Mamá y los gatos del inventario.",
+    "confirmKeep": "Conservas: fichas, Tienda VIP, Catdex, logros y estadísticas.",
+    "confirmEggsOne": "¡Tienes un huevo sin abrir! No cuenta para el canje: ábrelo antes.",
+    "confirmEggs": "¡Tienes {n} huevos sin abrir! No cuentan para el canje: ábrelos antes.",
+    "confirmYes": "¡Renacer!",
+    "confirmNo": "Todavía no",
+    "celebrate": "¡RENACISTE!",
+    "gained": "+{n} fichas"
+  },
+  "vip": {
+    "feline_legacy": {
+      "name": "Herencia Felina",
+      "desc": "Todo el dinero ×1,5 por nivel. Para siempre."
+    },
+    "born_lucky": {
+      "name": "Suerte de Nacimiento",
+      "desc": "+2 niveles de suerte por nivel: más gatos raros. Para siempre."
+    },
+    "seed_money": {
+      "name": "Capital Inicial",
+      "desc": "Cada partida empieza con dinero: $1K, $10K, $100K… Si lo compras ahora, te llega ya."
+    },
+    "veteran_mom": {
+      "name": "Mamá Veterana",
+      "desc": "Mamá tiene experiencia: la barra pide 10% menos clicks por nivel. Para siempre."
+    },
+    "better_rate": {
+      "name": "Mejor Tasa",
+      "desc": "Cada lote del canje pide una copia menos (mínimo 1)."
+    },
+    "auto_opener": {
+      "name": "Abrelatas",
+      "desc": "Los huevos hasta Épico se abren solos a los 3 s. Los Legendarios o más esperan tu click."
+    },
+    "telescope": {
+      "name": "Telescopio",
+      "desc": "Mira más allá de las estrellas: desbloquea la rareza Cósmica."
+    }
+  },
   "achievements": {
     "unlocked": "¡LOGRO!",
     "bonus": "+2% de dinero · total +{pct}%",

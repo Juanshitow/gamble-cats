@@ -7638,6 +7638,241 @@
       "silhouette": null
     },
     {
+      "id": "lucky_chip",
+      "group": "renacer",
+      "size": [
+        12,
+        12
+      ],
+      "animations": [
+        {
+          "name": "spin",
+          "key": "lucky_chip/spin",
+          "fps": 12,
+          "loop": true,
+          "frames": [
+            {
+              "name": "lucky_chip/spin/0",
+              "ms": 83
+            },
+            {
+              "name": "lucky_chip/spin/1",
+              "ms": 83
+            },
+            {
+              "name": "lucky_chip/spin/2",
+              "ms": 83
+            },
+            {
+              "name": "lucky_chip/spin/3",
+              "ms": 83
+            },
+            {
+              "name": "lucky_chip/spin/4",
+              "ms": 83
+            },
+            {
+              "name": "lucky_chip/spin/5",
+              "ms": 83
+            },
+            {
+              "name": "lucky_chip/spin/6",
+              "ms": 83
+            },
+            {
+              "name": "lucky_chip/spin/7",
+              "ms": 83
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "icon_rebirth",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "icon_rebirth/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "icon_rebirth/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_feline_legacy",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_feline_legacy/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_feline_legacy/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_born_lucky",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_born_lucky/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_born_lucky/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_seed_money",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_seed_money/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_seed_money/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_veteran_mom",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_veteran_mom/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_veteran_mom/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_better_rate",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_better_rate/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_better_rate/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_auto_opener",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_auto_opener/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_auto_opener/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_telescope",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_telescope/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_telescope/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "golden_chip",
       "group": "eventos",
       "size": [

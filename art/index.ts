@@ -14,6 +14,7 @@ import { MOM_SPRITES } from './sprites/mom.ts';
 import { CAT_ICON_SPRITES, CAT_PLACEHOLDER, CAT_SPRITES } from './sprites/cats/index.ts';
 import { UI_SPRITES } from './sprites/ui.ts';
 import { SHOP_SPRITES } from './sprites/shop.ts';
+import { VIP_SPRITES } from './sprites/vip.ts';
 import { MOM_ACCESSORY_SPRITES } from './sprites/momAccessories.ts';
 import { BACKGROUND_SPRITES } from './sprites/background.ts';
 import { casinoBackground } from './backgrounds/casino.ts';
@@ -31,6 +32,7 @@ export const ALL_SPRITES: readonly SpriteDef[] = [
   ...ITEM_SPRITES,
   ...UI_SPRITES,
   ...SHOP_SPRITES,
+  ...VIP_SPRITES,
   ...EVENT_SPRITES,
   ...FX_SPRITES,
   ...BACKGROUND_SPRITES,

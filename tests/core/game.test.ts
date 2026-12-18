@@ -453,3 +453,93 @@ describe('habilidades (GDD §5.1)', () => {
     }
   });
 });
+
+describe('renacer y Tienda VIP (Hito 7)', () => {
+  it('rebirth(): sin el mínimo no hace nada; con él da fichas, reinicia y avisa', () => {
+    const game = newGame();
+    expect(game.rebirth()).toBeNull();
+    game.state.cats = { luna: 3 };
+    game.state.money = new Decimal(1e6);
+    const events: string[] = [];
+    game.events.on('rebirth:done', (e) => events.push(`rebirth:${e.chips}:${e.rebirths}`));
+    game.events.on('state:replaced', () => events.push('replaced'));
+    expect(game.chips().total).toBe(150);
+    expect(game.rebirth()).toBe(150);
+    expect(events).toEqual(['rebirth:150:1', 'replaced']);
+    expect(game.state.chips).toBe(150);
+    expect(game.state.money.eq(0)).toBe(true);
+    expect(game.state.cats).toEqual({});
+  });
+
+  it('el logro "Primer renacer" salta en el tick siguiente (con las escenas ya nuevas)', () => {
+    const game = newGame();
+    game.state.cats = { luna: 3 };
+    const unlocked: string[] = [];
+    game.events.on('achievement:unlocked', (e) => unlocked.push(e.id));
+    game.rebirth();
+    expect(unlocked).toEqual([]);
+    game.tick(16);
+    expect(unlocked).toContain('first_rebirth');
+  });
+
+  it('buyVip: cobra fichas, sube el nivel y respeta el máximo', () => {
+    const game = newGame();
+    game.state.chips = 1000;
+    const cost = game.quoteVip('telescope').cost;
+    expect(game.buyVip('telescope')).toBe(true);
+    expect(game.state.chips).toBe(1000 - cost);
+    expect(game.vipLevel('telescope')).toBe(1);
+    expect(game.buyVip('telescope')).toBe(false);
+    expect(game.buyVip('no_existe')).toBe(false);
+    game.state.chips = 0;
+    expect(game.buyVip('feline_legacy')).toBe(false);
+  });
+
+  it('Herencia Felina multiplica el dinero; Suerte de Nacimiento suma suerte a la tirada', () => {
+    const game = newGame();
+    const before = game.moneyMult();
+    game.state.vip = { feline_legacy: 2, born_lucky: 1 };
+    expect(game.moneyMult().div(before).toNumber()).toBeCloseTo(2.25);
+    expect(game.rollOptions().luckLevel).toBe(2);
+  });
+
+  it('Telescopio: desbloquea el Cósmico en la tirada', () => {
+    const game = newGame();
+    expect(game.rollOptions().cosmicUnlocked).toBe(false);
+    game.state.vip = { telescope: 1 };
+    expect(game.rollOptions().cosmicUnlocked).toBe(true);
+  });
+
+  it('Mamá Veterana: la barra pide menos clicks', () => {
+    const game = newGame();
+    expect(game.clicksRequired()).toBe(10);
+    game.state.vip = { veteran_mom: 2 };
+    expect(game.clicksRequired()).toBe(9); // 10 × 0.81 = 8,1 → 9
+  });
+
+  it('Capital Inicial comprado a mitad de partida da la diferencia ya mismo', () => {
+    const game = newGame();
+    game.state.chips = 10_000;
+    game.state.money = new Decimal(5);
+    game.buyVip('seed_money');
+    expect(game.state.money.eq(1005)).toBe(true);
+    game.buyVip('seed_money');
+    expect(game.state.money.eq(10_005)).toBe(true);
+  });
+
+  it('Abrelatas: los huevos hasta Épico se abren solos a los 3 s; el Legendario espera', () => {
+    const game = newGame();
+    putEgg(game, { rarity: 'common', catId: 'michi_pan' });
+    putEgg(game, { rarity: 'epic', catId: 'magnate', tapsLeft: 2 });
+    const legend = putEgg(game, { rarity: 'legendary', catId: 'rey_poker', tapsLeft: 2 });
+    for (let t = 0; t < 13; t++) game.tick(250);
+    // Sin el Abrelatas no se abre nada.
+    expect(game.state.eggs.length).toBe(3);
+    game.state.vip = { auto_opener: 1 };
+    for (let t = 0; t < 11; t++) game.tick(250);
+    expect(game.state.eggs.length).toBe(3); // 2,75 s
+    game.tick(250);
+    expect(game.state.eggs.map((e) => e.id)).toEqual([legend.id]);
+    expect(game.state.cats).toMatchObject({ michi_pan: 1, magnate: 1 });
+  });
+});

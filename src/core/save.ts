@@ -16,6 +16,7 @@ import { getRarity, isRarityId } from '../data/rarities.ts';
 import { WHEEL_SLICES } from '../data/events.ts';
 import { getUpgrade } from '../data/upgrades.ts';
 import { isVariantId } from '../data/variants.ts';
+import { getVip } from '../data/vip.ts';
 import {
   DEFAULT_VOLUME,
   LANGS,
@@ -29,7 +30,7 @@ import {
   type Volume,
 } from './state.ts';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 export const SAVE_GAME_ID = 'gamble-cats';
 
 export const SAVE_KEY = 'gamble-cats/save';
@@ -67,6 +68,13 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   }),
   // v4 (Hito 6): logros y giros gratis de la Rueda.
   3: (s) => ({ ...s, achievements: [], freeSpins: 0, wheelResult: null }),
+  // v5 (Hito 7): fichas, Tienda VIP y estadísticas de renacer.
+  4: (s) => ({
+    ...s,
+    chips: 0,
+    vip: {},
+    stats: { ...(isObject(s.stats) ? s.stats : {}), rebirths: 0, chipsEarned: 0 },
+  }),
 };
 
 export type SaveErrorCode =
@@ -246,6 +254,17 @@ function parseAchievements(v: unknown): string[] {
   return [...new Set(ids)];
 }
 
+/** Niveles VIP: las mejoras que ya no existen se ignoran; un nivel de más se recorta al máximo. */
+function parseVip(v: unknown): Record<string, number> {
+  const levels: Record<string, number> = {};
+  for (const [id, level] of Object.entries(obj(v, 'state.vip'))) {
+    const def = getVip(id);
+    const n = int(level, `state.vip.${id}`);
+    if (def && n > 0) levels[id] = Math.min(n, def.maxLevel);
+  }
+  return levels;
+}
+
 /** Casilla de la Rueda sin cobrar: una que no existe se descarta (se vuelve a tirar). */
 function parseWheelResult(v: unknown): number | null {
   return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < WHEEL_SLICES.length
@@ -301,6 +320,8 @@ export function parseState(raw: unknown): GameState {
     achievements: parseAchievements(s.achievements),
     freeSpins: int(s.freeSpins, 'state.freeSpins'),
     wheelResult: parseWheelResult(s.wheelResult),
+    chips: int(s.chips, 'state.chips'),
+    vip: parseVip(s.vip),
     stats: {
       momClicks: int(stats.momClicks, 'state.stats.momClicks'),
       crits: int(stats.crits, 'state.stats.crits'),
@@ -308,6 +329,8 @@ export function parseState(raw: unknown): GameState {
       eggsDropped: int(stats.eggsDropped, 'state.stats.eggsDropped'),
       eggsOpened: int(stats.eggsOpened, 'state.stats.eggsOpened'),
       moneyEarned: money(stats.moneyEarned, 'state.stats.moneyEarned'),
+      rebirths: int(stats.rebirths, 'state.stats.rebirths'),
+      chipsEarned: int(stats.chipsEarned, 'state.stats.chipsEarned'),
     },
     settings: {
       lang,

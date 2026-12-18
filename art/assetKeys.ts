@@ -72,6 +72,8 @@ export const SFX_IDS = [
   'wheel_win',
   'achievement',
   'dealer_arrive',
+  'rebirth',
+  'chip_drop',
 ] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 

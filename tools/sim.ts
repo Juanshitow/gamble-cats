@@ -2,7 +2,7 @@
  * `npm run sim`: corre el simulador de balance (tools/lib/sim.ts) con varias semillas y compara
  * con el ritmo objetivo del GDD §11.
  *
- * Opciones: --seeds=20 --cps=6 --minutes=150 --detail (compras y fotos de una partida).
+ * Opciones: --seeds=20 --cps=6 --minutes=150 --rebirths=3 --detail (compras de una partida).
  * Ejemplo: npm run sim -- --cps=4 --seeds=40
  */
 import Decimal, { type DecimalSource } from 'break_eternity.js';
@@ -29,6 +29,8 @@ const seeds = arg('seeds', 20);
 const cps = arg('cps', DEFAULT_SIM.cps);
 const minutes = arg('minutes', DEFAULT_SIM.minutes);
 const detail = process.argv.includes('--detail');
+// --rebirths=0: nunca renace (como antes del Hito 7).
+const rebirths = process.argv.includes('--rebirths=0') ? 0 : arg('rebirths', DEFAULT_SIM.rebirths);
 
 /** Objetivos del GDD §11 en segundos: [mínimo, máximo]. */
 const TARGETS: Record<keyof Milestones, { label: string; min: number; max: number; text: string }> =
@@ -38,6 +40,13 @@ const TARGETS: Record<keyof Milestones, { label: string; min: number; max: numbe
     firstEpic: { label: 'Primer Épico', min: 180, max: 360, text: '3–6 min' },
     firstAbility: { label: 'Primera habilidad (Hora Feliz)', min: 480, max: 720, text: '8–12 min' },
     rebirthReady: { label: 'Primer Renacer disponible', min: 1200, max: 1800, text: '20–30 min' },
+    secondRebirth: {
+      label: 'Segundo Renacer (desde el 1º)',
+      min: 900,
+      max: 1200,
+      text: '15–20 min',
+    },
+    thirdRebirth: { label: 'Tercer Renacer (desde el 2º)', min: 600, max: 1200, text: '10–20 min' },
     firstMythic: { label: 'Primer Mítico', min: 3600, max: 7200, text: '1–2 h' },
   };
 
@@ -61,11 +70,11 @@ function pad(text: string, width: number): string {
 
 const started = performance.now();
 const results: SimResult[] = [];
-for (let seed = 1; seed <= seeds; seed++) results.push(simulate({ seed, cps, minutes }));
+for (let seed = 1; seed <= seeds; seed++) results.push(simulate({ seed, cps, minutes, rebirths }));
 const elapsed = ((performance.now() - started) / 1000).toFixed(1);
 
 console.log(
-  `\nSimulación: ${seeds} partidas · ${cps} clicks/s · ${minutes} min de juego (${elapsed} s)\n`,
+  `\nSimulación: ${seeds} partidas · ${cps} clicks/s · ${minutes} min de juego · hasta ${rebirths} renaceres (${elapsed} s)\n`,
 );
 console.log(
   `${pad('Momento', 32)}${pad('Objetivo', 11)}${pad('Mediana', 11)}${pad('p10 – p90', 22)}Llegó`,
@@ -83,12 +92,35 @@ for (const key of MILESTONE_KEYS) {
     `${pad(target.label, 32)}${pad(target.text, 11)}${pad(time(Number.isFinite(median) ? median : null), 11)}${pad(range, 22)}${reached.length}/${seeds}  ${ok ? '✅' : '❌'}`,
   );
 }
-console.log(`${pad('Segundo Renacer', 32)}${pad('15–20 min', 11)}(se mide en el Hito 7)`);
+
+// ---- Cada partida hasta su renacer (medianas) ----------------------------------------------
+if (rebirths > 0) {
+  console.log(`\nCada partida hasta su renacer (mediana de las que llegaron):`);
+  console.log(
+    `${pad('partida', 10)}${pad('duró', 11)}${pad('fichas', 9)}${pad('huevos', 9)}VIP comprado al terminar (partida 1)`,
+  );
+  for (let i = 0; i < rebirths; i++) {
+    const done = results.map((r) => r.runs[i]).filter((x) => x !== undefined);
+    if (done.length === 0) break;
+    const med = (f: (x: (typeof done)[number]) => number): number =>
+      quantile(
+        done.map(f).sort((a, b) => a - b),
+        0.5,
+      );
+    const vip = results[0]!.purchases
+      .filter((p) => p.vip === i + 1)
+      .map((p) => `${p.id} ${p.level}`)
+      .join(' · ');
+    console.log(
+      `${pad(String(i + 1), 10)}${pad(time(med((x) => x.seconds)), 11)}${pad(String(med((x) => x.chips)), 9)}${pad(String(med((x) => x.eggsOpened)), 9)}${vip || '—'}  (${done.length}/${seeds})`,
+    );
+  }
+}
 
 // ---- Fotos a lo largo de la partida (medianas) ------------------------------------------------
 console.log(`\nA lo largo de la partida (mediana de las ${seeds}):`);
 console.log(
-  `${pad('min', 6)}${pad('Mamá', 7)}${pad('dinero', 12)}${pad('ingreso/min', 14)}${pad('niveles', 9)}${pad('suerte', 8)}${pad('huevos', 8)}${pad('huevos/min', 11)}${pad('clicks/huevo', 14)}fichas`,
+  `${pad('min', 6)}${pad('part.', 7)}${pad('Mamá', 7)}${pad('dinero', 12)}${pad('ingreso/min', 14)}${pad('niveles', 9)}${pad('suerte', 8)}${pad('huevos', 8)}${pad('huevos/min', 11)}${pad('clicks/huevo', 14)}fichas`,
 );
 const snapCount = Math.min(...results.map((r) => r.snapshots.length));
 for (let i = 0; i < snapCount; i++) {
@@ -103,7 +135,7 @@ for (let i = 0; i < snapCount; i++) {
     return sorted[Math.floor(sorted.length / 2)] as Decimal;
   };
   console.log(
-    `${pad(String(snaps[0]!.minute), 6)}${pad(`Nv.${med((s) => s.momLevel) + 1}`, 7)}${pad(money(medD((s) => s.money)), 12)}${pad(money(medD((s) => s.incomePerMin)), 14)}${pad(String(med((s) => s.upgradeLevels)), 9)}${pad(String(med((s) => s.luck)), 8)}${pad(String(med((s) => s.eggsOpened)), 8)}${pad(med((s) => s.eggsPerMin).toFixed(0), 11)}${pad(med((s) => s.clicksPerEgg).toFixed(1), 14)}${med((s) => s.chips)}`,
+    `${pad(String(snaps[0]!.minute), 6)}${pad(String(med((s) => s.run)), 7)}${pad(`Nv.${med((s) => s.momLevel) + 1}`, 7)}${pad(money(medD((s) => s.money)), 12)}${pad(money(medD((s) => s.incomePerMin)), 14)}${pad(String(med((s) => s.upgradeLevels)), 9)}${pad(String(med((s) => s.luck)), 8)}${pad(String(med((s) => s.eggsOpened)), 8)}${pad(med((s) => s.eggsPerMin).toFixed(0), 11)}${pad(med((s) => s.clicksPerEgg).toFixed(1), 14)}${med((s) => s.chips)}`,
   );
 }
 
@@ -135,9 +167,14 @@ for (const id of RARITY_IDS) {
 if (detail) {
   const r = results[0]!;
   console.log('\nCompras de la partida 1 (las primeras 60):');
-  for (const p of r.purchases.slice(0, 60)) {
+  for (const p of r.purchases.filter((x) => !x.vip).slice(0, 60)) {
     console.log(`  ${pad(time(p.t), 10)} ${pad(p.id, 14)} → nivel ${p.level}`);
   }
+  console.log('\nTienda VIP de la partida 1:');
+  for (const p of r.purchases.filter((x) => x.vip)) {
+    console.log(`  ${pad(time(p.t), 10)} ${pad(p.id, 14)} → nivel ${p.level}`);
+  }
+  console.log(`Fichas sin gastar al final: ${r.final.state.chips}`);
   const levels = Object.entries(r.final.state.upgrades)
     .map(([id, lv]) => `${id} ${lv}`)
     .join(' · ');

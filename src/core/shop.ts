@@ -9,6 +9,7 @@ import { clicksRequired, comboMult } from './economy.ts';
 import { variantChance } from './rarity.ts';
 import type { GameState } from './state.ts';
 import { upgradeModifiers, type Modifiers } from './upgrades.ts';
+import { vipModifiers, withVip } from './vip.ts';
 
 /**
  * El número que le importa al jugador de cada efecto:
@@ -68,8 +69,10 @@ export function previewUpgrade(state: GameState, id: string, count: number): Upg
   if (!def) return null;
   const level = state.upgrades[id] ?? 0;
   const next = Math.min(def.maxLevel, level + Math.max(1, count));
+  // Con el VIP encima: la suerte y los clicks de la barra son los que de verdad tendrás.
+  const vip = vipModifiers(state.vip);
   const stat = (levels: Readonly<Record<string, number>>) =>
-    upgradeStat(def.effect, upgradeModifiers(levels), state.momLevel);
+    upgradeStat(def.effect, withVip(upgradeModifiers(levels), vip), state.momLevel);
   return {
     effect: def.effect,
     before: stat(state.upgrades),

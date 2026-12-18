@@ -18,10 +18,12 @@ const SCATTER = { x: 26, y: 14 } as const;
 export class CoinFlight {
   private pool: Phaser.GameObjects.Sprite[] = [];
 
+  /** `anim`: la animación que gira mientras vuela (las monedas o las fichas del renacer). */
   constructor(
     private readonly scene: Scene,
     private readonly rng: Rng,
     private readonly depth: number,
+    private readonly anim = animKey('coin', 'spin'),
   ) {}
 
   /**
@@ -52,7 +54,7 @@ export class CoinFlight {
         .setVisible(true)
         .setActive(true)
         .setScale(1)
-        .play({ key: animKey('coin', 'spin'), startFrame: this.rng.int(0, 3) });
+        .play({ key: this.anim, startFrame: this.rng.int(0, 3) });
       this.scene.tweens.addCounter({
         from: 0,
         to: 1,

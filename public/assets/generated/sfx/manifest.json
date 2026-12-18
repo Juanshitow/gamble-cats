@@ -158,5 +158,15 @@
     "id": "dealer_arrive",
     "description": "Llega el crupier: silbidito simpático de dos notas.",
     "ms": 450
+  },
+  {
+    "id": "rebirth",
+    "description": "Renacer: barrido que sube, la pantalla se funde en oro con coro y campanas, y cae una lluvia de brillos.",
+    "ms": 1940
+  },
+  {
+    "id": "chip_drop",
+    "description": "Cae una ficha del renacer en el contador: \"clac\" seco de ficha de casino.",
+    "ms": 82
   }
 ]

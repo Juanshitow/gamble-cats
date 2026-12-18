@@ -55,6 +55,10 @@ export interface Stats {
   eggsOpened: number;
   /** Dinero ganado en total (para logros y para estimar ingresos). */
   moneyEarned: Decimal;
+  /** Veces que se renació. */
+  rebirths: number;
+  /** Fichas ganadas en todos los renaceres (gastadas o no). */
+  chipsEarned: number;
 }
 
 /** Volúmenes de 0 a 1. Un efecto suena a `master × sfx`; la música, a `master × music`. */
@@ -102,6 +106,10 @@ export interface GameState {
    * guarda para que recargar a mitad del giro no lo pierda ni deje tirar otra vez.
    */
   wheelResult: number | null;
+  /** Fichas sin gastar (la moneda del renacer). Sobreviven al renacer. */
+  chips: number;
+  /** Nivel de cada mejora VIP comprada (las que no están, nivel 0). Sobreviven al renacer. */
+  vip: Record<string, number>;
   stats: Stats;
   settings: Settings;
 }
@@ -137,6 +145,8 @@ export function createInitialState(lang: Lang = 'es', reduceEffects = false): Ga
     achievements: [],
     freeSpins: 0,
     wheelResult: null,
+    chips: 0,
+    vip: {},
     stats: {
       momClicks: 0,
       crits: 0,
@@ -144,6 +154,8 @@ export function createInitialState(lang: Lang = 'es', reduceEffects = false): Ga
       eggsDropped: 0,
       eggsOpened: 0,
       moneyEarned: new Decimal(0),
+      rebirths: 0,
+      chipsEarned: 0,
     },
     settings: { lang, notation: 'short', reduceEffects, volume: { ...DEFAULT_VOLUME } },
   };

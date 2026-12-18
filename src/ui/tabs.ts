@@ -53,6 +53,12 @@ export class Tabs {
     this.paint();
   }
 
+  /** Cambia la pestaña activa desde afuera (sin avisar a `onSelect`). */
+  select(index: number): void {
+    this.active = index;
+    this.paint();
+  }
+
   private paint(): void {
     this.texts.forEach((text, i) =>
       text.setTint(paletteInt(i === this.active ? 'gold_3' : 'grey_1')),

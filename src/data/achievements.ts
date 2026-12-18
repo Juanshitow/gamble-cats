@@ -23,6 +23,8 @@ export type AchievementCondition =
   | { kind: 'moneyEarned'; amount: number }
   /** Combo más alto alcanzado. */
   | { kind: 'maxCombo'; count: number }
+  /** Veces que se renació. */
+  | { kind: 'rebirths'; count: number }
   /** Depende de algo que llega en otro hito (renacer, casino): se ve como "Próximamente". */
   | { kind: 'comingSoon' };
 
@@ -48,8 +50,8 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: 'money_1b', condition: { kind: 'moneyEarned', amount: 1e9 } },
   { id: 'money_1t', condition: { kind: 'moneyEarned', amount: 1e12 } },
   { id: 'combo_50', condition: { kind: 'maxCombo', count: 50 } },
-  { id: 'first_rebirth', condition: { kind: 'comingSoon' } },
-  { id: 'rebirths_10', condition: { kind: 'comingSoon' } },
+  { id: 'first_rebirth', condition: { kind: 'rebirths', count: 1 } },
+  { id: 'rebirths_10', condition: { kind: 'rebirths', count: 10 } },
   { id: 'slots_jackpot', condition: { kind: 'comingSoon' } },
   { id: 'blackjack_natural', condition: { kind: 'comingSoon' } },
   { id: 'dice_doubles_5', condition: { kind: 'comingSoon' } },

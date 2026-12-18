@@ -209,11 +209,15 @@ export class CasinoScene extends Scene {
     // La subida de nivel la anuncia UIScene cuando cierras la tarjeta: entonces Mamá festeja.
     const celebrate = ({ level }: { level: number }): void => this.celebrateMom(level);
     const lift = ({ eggId }: { eggId: number }): void => this.liftEgg(eggId);
+    // Al renacer, cuando se retira el oro, Mamá (la de la partida nueva) salta y brilla.
+    const reborn = (): void => this.shineMom();
     this.game.events.on(FX_EVENTS.momLevelUp, celebrate);
     this.game.events.on(FX_EVENTS.eggLifted, lift);
+    this.game.events.on(FX_EVENTS.rebirthRevealed, reborn);
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       this.game.events.off(FX_EVENTS.momLevelUp, celebrate);
       this.game.events.off(FX_EVENTS.eggLifted, lift);
+      this.game.events.off(FX_EVENTS.rebirthRevealed, reborn);
     });
 
     // El HUD corre encima, en paralelo. Si ya está corriendo (p. ej. al reiniciar), no se relanza.
@@ -424,6 +428,13 @@ export class CasinoScene extends Scene {
 
   /** Mamá sube de nivel: salta de alegría entre estrellas. */
   private celebrateMom(level: number): void {
+    this.shineMom();
+    // Cada 5 niveles, un accesorio nuevo (el nivel que ve el jugador empieza en 1).
+    this.accessory.levelUp(level + 1);
+  }
+
+  /** Mamá salta y suelta estrellas y destellos (subida de nivel, renacer). */
+  private shineMom(): void {
     const { x, y } = FRONT.mom;
     this.tweens.killTweensOf(this.mom);
     this.mom.setScale(1);
@@ -437,8 +448,6 @@ export class CasinoScene extends Scene {
     });
     this.particles.burst('star', x, y - 60, 8);
     this.particles.burst('sparkle', x, y - 50, 10, { tint: paletteInt('gold_4') });
-    // Cada 5 niveles, un accesorio nuevo (el nivel que ve el jugador empieza en 1).
-    this.accessory.levelUp(level + 1);
   }
 
   // ---- Barra de progreso ----------------------------------------------------------------------

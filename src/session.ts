@@ -17,6 +17,7 @@ import {
   type SaveStorage,
 } from './core/save';
 import { createInitialState, detectLang, type Lang, type Volume } from './core/state';
+import { CATS } from './data/cats';
 import { WHEEL_SLICES } from './data/events';
 import { registerDebugAction } from './debug/snapHooks';
 import { shopDemoState, showcaseState } from './debug/showcase';
@@ -31,6 +32,8 @@ export interface Session {
   readonly loadProblem: LoadProblem;
   /** Guarda ya. `false` si el navegador no dejó guardar. */
   save(): boolean;
+  /** Renace (core) y guarda en el acto. Devuelve las fichas ganadas o `null` si no se podía. */
+  rebirth(): number | null;
   /** Avisa cuando falla un guardado automático (una vez, hasta que vuelva a funcionar). */
   onSaveFailed(fn: () => void): void;
   changeLang(lang: Lang): void;
@@ -139,10 +142,34 @@ function createSession(storage: SaveStorage): Session {
     }
   });
 
+  // Renacer (Hito 7): un inventario que ya da ~170 fichas, y fichas de sobra para la Tienda VIP.
+  registerDebugAction('readyRebirth', () => {
+    const s = core.state;
+    const copies: Record<string, number> = { common: 24, uncommon: 17, special: 13, epic: 10 };
+    for (const cat of CATS) {
+      const n = copies[cat.rarity] ?? 0;
+      if (n <= 0) continue;
+      s.cats[cat.id] = (s.cats[cat.id] ?? 0) + n;
+      s.catdex[cat.id] ??= { seenGolden: false, seenHolo: false };
+    }
+    core.replaceState(s);
+    save();
+  });
+  registerDebugAction('richChips', () => {
+    core.state.chips += 5000;
+    core.replaceState(core.state);
+    save();
+  });
+
   return {
     core,
     loadProblem: loaded.problem,
     save,
+    rebirth() {
+      const chips = core.rebirth();
+      if (chips !== null) save();
+      return chips;
+    },
     onSaveFailed: (fn) => void failListeners.push(fn),
     changeLang(lang) {
       if (core.state.settings.lang === lang) return;

@@ -744,6 +744,54 @@ export const SFX_PRESETS: Readonly<Record<SfxId, SfxPreset>> = {
     ],
   },
 
+  rebirth: {
+    description:
+      'Renacer: barrido que sube, la pantalla se funde en oro con coro y campanas, y cae una lluvia de brillos.',
+    peak: 0.9,
+    layers: [
+      {
+        at: 0,
+        gain: 0.6,
+        params: {
+          wave_type: WAVE.sine,
+          p_base_freq: hz(220),
+          p_freq_ramp: 0.1,
+          p_env_attack: ms(500),
+          p_env_sustain: ms(80),
+          p_env_decay: ms(120),
+        },
+      },
+      whoosh(0, 650, 0.45),
+      ...choirVoice(550, N.C5, 800, 0.7),
+      ...choirVoice(550, N.E5, 800, 0.6),
+      ...choirVoice(550, N.G5, 800, 0.6),
+      ...bell(560, N.C6, 0.8),
+      ...bell(760, N.G6, 0.6),
+      ...bell(960, N.C7, 0.5),
+      ...[N.C7, N.G6, N.E7, N.C7, N.G7, N.E7].map((f, i) => twinkle(600 + i * 110, f, 0.3)),
+    ],
+  },
+
+  chip_drop: {
+    description: 'Cae una ficha del renacer en el contador: "clac" seco de ficha de casino.',
+    peak: 0.5,
+    layers: [
+      note(0, N.E6, 4, 45, { p_duty: 0.5, p_hpf_freq: 0.18 }),
+      { ...note(18, N.B5, 4, 60, { p_duty: 0.4, p_hpf_freq: 0.12 }), gain: 0.6 },
+      {
+        at: 0,
+        gain: 0.3,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.6,
+          p_env_sustain: ms(8),
+          p_env_decay: ms(35),
+          p_hpf_freq: 0.3,
+        },
+      },
+    ],
+  },
+
   wheel_tick: {
     description: 'La luz de la Rueda pasa al foco siguiente: "tic" seco y corto.',
     peak: 0.45,

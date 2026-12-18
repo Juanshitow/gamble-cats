@@ -52,16 +52,19 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   habilidades, inglés) y su juice (`game-accesorio`, `game-combo`, `game-hora-feliz`, `game-lluvia`,
   `game-habilidades`), la Patita Barredora y la columna de últimos gatos (`game-barrido`, `game-columna`),
   los eventos (`game-crupier`, `game-rueda*`, `game-ficha*`, `game-frenesi`, `game-logro*`,
-  `game-catdex-logros`, `game-en-rueda`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
+  `game-catdex-logros`, `game-en-rueda`), el renacer (`game-renacer*`: botón, canje, confirmación, Tienda
+  VIP; `renacer-tira.png`: la animación; `game-en-renacer*`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
   Las escenas publican puntos clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`,
-  `shopDemo()` (Tienda comprada), `readyAbilities()`, `spawnChip()`, `summonDealer()`, `freeSpin()` o `eventBuffs()`
+  `shopDemo()` (Tienda comprada), `readyAbilities()`, `spawnChip()`, `summonDealer()`, `freeSpin()`, `eventBuffs()`,
+  `readyRebirth()` (inventario para ~160 fichas) o `richChips()` (+5000 fichas)
   (`src/debug/snapHooks.ts`, `src/debug/showcase.ts`).
 - `npm run art` — valida el arte de `art/` y regenera atlas, animaciones, siluetas, fondos y fuentes en
   `public/assets/generated/`. Si hay errores no escribe nada. Galería: http://localhost:8080/tools/gallery.html
   (con `npm run dev` corriendo). Arriba de todo, los sonidos con botón ▶ para escucharlos.
 - `npm run sfx` — regenera los efectos de sonido (`.wav`) desde `tools/sfx-presets.ts`. Se escuchan en la galería.
 - `npm run sim` — simulador de balance: 20 partidas de jugadores simulados que compran lo que más rinde;
-  imprime la mediana (y p10–p90) de cada hito de progreso del GDD §11 y si cumple el objetivo.
+  imprime la mediana (y p10–p90) de cada hito de progreso del GDD §11 y si cumple el objetivo. Juega 3
+  renaceres comprando en la Tienda VIP; `--rebirths=N` cambia cuántos (0 = sin renacer), `--detail` muestra qué compró.
 
 ## Arquitectura
 ```

@@ -328,7 +328,12 @@
     "spin": "¡GIRAR!",
     "claim": "¡COBRAR!",
     "won": "¡{prize}!",
-    "note": "Es gratis. Cada casilla ocupa lo mismo que su probabilidad."
+    "note": "Es gratis. Cada casilla ocupa lo mismo que su probabilidad.",
+    "odds": "Probabilidades",
+    "prizeLabel": "¡PREMIO!",
+    "hostIdle": "¡Gira y gana!",
+    "hostSpin": "¡Vamos, vamos...!",
+    "hostWin": "¡Felicidades!"
   },
   "dealer": {
     "offer": "¡Giro gratis!",

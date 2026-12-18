@@ -328,7 +328,12 @@
     "spin": "SPIN!",
     "claim": "CLAIM!",
     "won": "{prize}!",
-    "note": "It's free. Each slice is as big as its chance."
+    "note": "It's free. Each slice is as big as its chance.",
+    "odds": "Odds",
+    "prizeLabel": "PRIZE!",
+    "hostIdle": "Spin to win!",
+    "hostSpin": "Come on, come on...!",
+    "hostWin": "Congratulations!"
   },
   "dealer": {
     "offer": "Free spin!",

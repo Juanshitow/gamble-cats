@@ -1,18 +1,20 @@
 /**
- * Rueda de la Fortuna (GDD §6): ventana sobre el escenario con la rueda a la izquierda y, a la
- * derecha, la lista de premios con su probabilidad real.
+ * Rueda de la Fortuna (GDD §6): un número del show sobre el escenario. La rueda grande en el
+ * centro, sobre su pedestal y con rayos de luz detrás; arriba, la cinta del título; a la
+ * izquierda, el Crupier que la presenta; a la derecha, un desplegable chico con las
+ * probabilidades reales (cerrado al abrir) y, al ganar, la tarjeta del premio.
  *
  * La rueda no gira (rotar pixel art rompe los píxeles): una luz recorre los 50 focos del aro,
  * cada vez más lento, y frena en la casilla que eligió el core. Mientras espera, los focos hacen
- * una "carrera" de luces, como en los casinos.
+ * una "carrera" de luces, como en los casinos, y el aro suelta brillitos.
  *
  * Flujo: ¡GIRAR! → `core.spinWheel()` (el core decide y guarda la casilla) → la luz corre y frena →
  * ¡COBRAR! → `core.claimWheel()` (aplica el premio) → se cierra.
  */
 import type { Scene } from 'phaser';
-import { ATLAS, BACKGROUNDS, frameName } from '../../art/assetKeys';
+import { ATLAS, BACKGROUNDS, animKey, frameName } from '../../art/assetKeys';
 import { SCREEN } from '../../art/backgrounds/casinoLayout';
-import { WHEEL, wheelPoint } from '../../art/backgrounds/wheelLayout';
+import { WHEEL, WHEEL_BURST, WHEEL_RIBBON, wheelPoint } from '../../art/backgrounds/wheelLayout';
 import { paletteInt } from '../../art/palette';
 import { sfx } from '../audio';
 import { formatPercent } from '../core/format';
@@ -29,19 +31,25 @@ import { makeButton } from '../ui/button';
 import { panel, pixelText } from '../ui/pixel';
 import { rewardName, rewardPromise } from '../ui/rewardText';
 
-const BOX = { w: 452, h: 300 } as const;
-const BOX_X = Math.round((SCREEN.width - BOX.w) / 2);
-const BOX_Y = Math.round((SCREEN.height - BOX.h) / 2);
-const WHEEL_X = BOX_X + 18;
-const WHEEL_Y = BOX_Y + 40;
-const LIST = { x: BOX_X + 206, y: BOX_Y + 50, w: 228, rowH: 17 } as const;
-const BUTTON = { w: 104, h: 22 } as const;
+/** Centro de la rueda en la pantalla. */
+const CENTER = { x: SCREEN.width / 2, y: 158 } as const;
+const RIBBON_Y = 2;
+/** Mitad de la altura de la banda de la cinta (ahí va el título, centrado). */
+const TITLE_Y = Math.round((WHEEL_RIBBON.bandTop + WHEEL_RIBBON.bandBottom) / 2) + 1;
+const BUTTON = { w: 128, h: 28, y: 338 } as const;
+/** El Crupier (al doble): pie en `y`, centro en `x`. */
+const HOST = { x: 106, y: 300, size: 48 * 2 } as const;
+/** Desplegable de probabilidades (arriba a la derecha). */
+const ODDS = { x: 462, y: 44, w: 166, toggleH: 20, rowH: 16, pad: 8 } as const;
+/** Tarjeta del premio (aparece al ganar, debajo del desplegable). */
+const CARD = { x: 462, y: 120, w: 166, h: 98 } as const;
 /** Vueltas completas de la luz antes de empezar a frenar en la casilla. */
 const LAPS = 3;
 const SPIN_MS = 4200;
 const IDLE_STEP_MS = 140;
+const WIN_BLINK_MS = 160;
+const TWINKLE_MS = 320;
 const MIN_TICK_GAP_MS = 28;
-const WIN_BLINKS = 6;
 
 export interface WheelClaim {
   slice: number;
@@ -52,14 +60,22 @@ export interface WheelClaim {
 }
 
 export class WheelModal {
+  /** Todo lo que se destruye al cerrar (los de arriba de la lista). */
   private parts: Phaser.GameObjects.GameObject[] = [];
+  /** Lo que tiene tweens propios adentro de un contenedor (hay que cortarlos al cerrar). */
+  private animated: Phaser.GameObjects.GameObject[] = [];
+  private stage: Phaser.GameObjects.Container | null = null;
   private bulbs: Phaser.GameObjects.Image[] = [];
   private icons: Phaser.GameObjects.Image[] = [];
-  private rows: Phaser.GameObjects.BitmapText[] = [];
+  private iconScales: number[] = [];
+  private oddsRows: Phaser.GameObjects.BitmapText[] = [];
+  private oddsList: Phaser.GameObjects.Container | null = null;
+  private oddsArrow: Phaser.GameObjects.Image | null = null;
+  private host: Phaser.GameObjects.Sprite | null = null;
+  private bubble: Phaser.GameObjects.Container | null = null;
   private button: Phaser.GameObjects.Container | null = null;
   private buttonText: Phaser.GameObjects.BitmapText | null = null;
-  private result: Phaser.GameObjects.BitmapText | null = null;
-  private resultDetail: Phaser.GameObjects.BitmapText | null = null;
+  private timers: Phaser.Time.TimerEvent[] = [];
   private idle: Phaser.Time.TimerEvent | null = null;
   private lit = 0;
   private state: 'ready' | 'spinning' | 'won' = 'ready';
@@ -88,98 +104,207 @@ export class WheelModal {
       .setOrigin(0, 0)
       .setDepth(this.depth)
       .setInteractive();
-    const box = s.add.container(0, 0).setDepth(this.depth + 1);
-    this.parts = [dim, box];
+    this.parts = [dim];
 
-    box.add(panel(s, BOX_X, BOX_Y, BOX.w, BOX.h));
-    box.add(
-      pixelText(s, SCREEN.width / 2, BOX_Y + 9, t('wheel.title'), 'gold_3', 2).setOrigin(0.5, 0),
+    this.buildStage();
+    this.buildRibbon();
+    this.buildHost();
+    this.buildOdds();
+    this.buildButton();
+
+    // Al abrir: la carrera de luces y los brillitos del aro.
+    this.startIdle();
+    this.timers.push(
+      s.time.addEvent({ delay: TWINKLE_MS, loop: true, callback: () => this.twinkle() }),
     );
-    box.add(s.add.image(WHEEL_X, WHEEL_Y, BACKGROUNDS.wheel.key).setOrigin(0, 0));
+    sfx().play('ability_ready', { vary: false, volume: 0.6 });
+  }
 
-    // Focos del aro y los íconos de cada casilla.
+  // ---- Armado ---------------------------------------------------------------------------------
+
+  /** La rueda (con sus focos e íconos) y los rayos de atrás, en un contenedor centrado. */
+  private buildStage(): void {
+    const s = this.scene;
+    const stage = s.add.container(CENTER.x, CENTER.y).setDepth(this.depth + 1);
+    this.stage = stage;
+    this.parts.push(stage);
+    const half = WHEEL_BURST.size / 2;
+    stage.add(s.add.image(-half, -half, BACKGROUNDS.wheelBurst.key).setOrigin(0, 0));
+    stage.add(s.add.image(-WHEEL.center, -WHEEL.center, BACKGROUNDS.wheel.key).setOrigin(0, 0));
+
+    const b = Math.floor(WHEEL.bulbSize / 2);
     this.bulbs = [];
     for (let i = 0; i < WHEEL.bulbs; i++) {
       const p = wheelPoint((i + 0.5) / WHEEL.bulbs, WHEEL.bulbRadius);
       const bulb = s.add
         .image(
-          WHEEL_X + Math.round(p.x) - 2,
-          WHEEL_Y + Math.round(p.y) - 2,
+          Math.round(p.x) - WHEEL.center - b,
+          Math.round(p.y) - WHEEL.center - b,
           ATLAS.key,
           frameName('wheel_bulb', 'off', 0),
         )
         .setOrigin(0, 0);
       this.bulbs.push(bulb);
-      box.add(bulb);
+      stage.add(bulb);
     }
-    const layout = wheelLayout();
-    this.icons = layout.map((slice, i) => {
-      const p = wheelPoint((slice.start + slice.end) / 2, WHEEL.iconRadius);
-      const icon = s.add.image(
-        WHEEL_X + Math.round(p.x),
-        WHEEL_Y + Math.round(p.y),
-        ATLAS.key,
-        frameName(WHEEL_SLICES[i]?.icon ?? 'reward_loot', 'default', 0),
-      );
-      box.add(icon);
-      return icon;
-    });
 
-    // Lista de premios con su probabilidad real.
-    const lang = getLang();
-    box.add(pixelText(s, LIST.x, LIST.y - 13, t('wheel.prize'), 'grey_2'));
-    box.add(
-      pixelText(s, LIST.x + LIST.w, LIST.y - 13, t('wheel.chance'), 'grey_2').setOrigin(1, 0),
+    // Íconos: al doble donde entran; en la casilla angosta (el Legendario), a 1× y más afuera.
+    this.icons = [];
+    this.iconScales = [];
+    for (const [i, slice] of wheelLayout().entries()) {
+      const big = slice.chance >= WHEEL.bigIconMinChance;
+      const r = big ? WHEEL.iconRadius : WHEEL.smallIconRadius;
+      const p = wheelPoint((slice.start + slice.end) / 2, r);
+      const icon = s.add
+        .image(
+          Math.round(p.x) - WHEEL.center,
+          Math.round(p.y) - WHEEL.center,
+          ATLAS.key,
+          frameName(WHEEL_SLICES[i]?.icon ?? 'reward_loot', 'default', 0),
+        )
+        .setScale(big ? 2 : 1);
+      this.icons.push(icon);
+      this.iconScales.push(big ? 2 : 1);
+      stage.add(icon);
+    }
+    this.animated.push(...this.icons);
+
+    // Entra con un "pop" (al terminar queda en escala 1: los píxeles, enteros).
+    stage.setScale(0.6).setAlpha(0);
+    s.tweens.add({ targets: stage, scale: 1, alpha: 1, duration: 340, ease: 'Back.easeOut' });
+  }
+
+  private buildRibbon(): void {
+    const s = this.scene;
+    const ribbon = s.add.container(CENTER.x, -WHEEL_RIBBON.height).setDepth(this.depth + 2);
+    ribbon.add(
+      s.add.image(-WHEEL_RIBBON.width / 2, 0, BACKGROUNDS.wheelRibbon.key).setOrigin(0, 0),
     );
-    this.rows = [];
-    layout.forEach((slice, i) => {
+    ribbon.add(pixelText(s, 0, TITLE_Y, t('wheel.title'), 'gold_3', 2).setOrigin(0.5, 0.5));
+    this.parts.push(ribbon);
+    s.tweens.add({ targets: ribbon, y: RIBBON_Y, duration: 380, delay: 90, ease: 'Back.easeOut' });
+  }
+
+  /** El Crupier presenta la rueda, con su globo. */
+  private buildHost(): void {
+    const s = this.scene;
+    const host = s.add
+      .sprite(-HOST.size, HOST.y, ATLAS.key)
+      .setOrigin(0.5, 1)
+      .setScale(2)
+      .setDepth(this.depth + 2)
+      .play(animKey('cat_crupier', 'idle'));
+    this.host = host;
+    const bubble = s.add.container(HOST.x, HOST.y - HOST.size - 14).setDepth(this.depth + 2);
+    bubble.setAlpha(0);
+    this.bubble = bubble;
+    this.parts.push(host, bubble);
+    this.say(t('wheel.hostIdle'));
+    s.tweens.add({ targets: host, x: HOST.x, duration: 420, delay: 140, ease: 'Cubic.easeOut' });
+    s.tweens.add({ targets: bubble, alpha: 1, duration: 200, delay: 480 });
+    s.tweens.add({
+      targets: bubble,
+      y: bubble.y - 2,
+      duration: 700,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+  }
+
+  private say(text: string): void {
+    const bubble = this.bubble;
+    if (!bubble) return;
+    bubble.removeAll(true);
+    const s = this.scene;
+    const label = pixelText(s, 0, 0, text, 'gold_3').setOrigin(0.5, 0.5);
+    const w = Math.ceil(label.width) + 16;
+    const h = 20;
+    // Colita del globo, apuntando al Crupier.
+    const tail = s.add
+      .image(0, h / 2 - 1, ATLAS.key, frameName('ui_arrow', 'default', 0))
+      .setOrigin(0.5, 0)
+      .setFlipY(true);
+    bubble.add([panel(s, Math.round(-w / 2), Math.round(-h / 2), w, h), tail, label]);
+  }
+
+  /** El botón "Probabilidades ▾" y su lista (cerrada hasta que la abran). */
+  private buildOdds(): void {
+    const s = this.scene;
+    const { x, y, w, toggleH, rowH, pad } = ODDS;
+    const toggle = s.add.container(x + w / 2, y + toggleH / 2).setDepth(this.depth + 3);
+    const arrow = s.add
+      .image(w / 2 - 16, -3, ATLAS.key, frameName('ui_arrow', 'default', 0))
+      .setOrigin(0, 0)
+      .setFlipY(true);
+    toggle.add([
+      panel(s, -w / 2, -toggleH / 2, w, toggleH),
+      pixelText(s, -w / 2 + pad, -4, t('wheel.odds'), 'cream'),
+      arrow,
+    ]);
+    toggle.setSize(w, toggleH);
+    makeButton(toggle, () => this.toggleOdds());
+    this.oddsArrow = arrow;
+    registerSnapPoint('wheel_odds', x + w / 2, y + toggleH / 2);
+
+    // La lista: encabezado, una fila por casilla y la nota de abajo.
+    const list = s.add.container(x, y + toggleH + 2).setDepth(this.depth + 3);
+    const lang = getLang();
+    const items: Phaser.GameObjects.GameObject[] = [
+      pixelText(s, pad, pad, t('wheel.prize'), 'grey_2'),
+      pixelText(s, w - pad, pad, t('wheel.chance'), 'grey_2').setOrigin(1, 0),
+    ];
+    this.oddsRows = [];
+    let rowY = pad + 13;
+    for (const [i, slice] of wheelLayout().entries()) {
       const def = WHEEL_SLICES[i];
-      if (!def) return;
-      const y = LIST.y + i * LIST.rowH;
-      const name = pixelText(s, LIST.x + 20, y + 3, rewardName(def.id), 'cream');
-      box.add([
-        s.add.image(LIST.x, y, ATLAS.key, frameName(def.icon, 'default', 0)).setOrigin(0, 0),
+      if (!def) continue;
+      const name = pixelText(s, pad + 19, rowY + 4, rewardName(def.id), 'cream');
+      items.push(
+        s.add.image(pad, rowY, ATLAS.key, frameName(def.icon, 'default', 0)).setOrigin(0, 0),
         name,
-        pixelText(s, LIST.x + LIST.w, y + 3, formatPercent(slice.chance, lang), 'gold_3').setOrigin(
+        pixelText(s, w - pad, rowY + 4, formatPercent(slice.chance, lang), 'gold_3').setOrigin(
           1,
           0,
         ),
-      ]);
-      this.rows.push(name);
-    });
-
-    const resultY = LIST.y + layout.length * LIST.rowH + 6;
-    this.result = pixelText(s, LIST.x + LIST.w / 2, resultY, '', 'gold_3').setOrigin(0.5, 0);
-    this.resultDetail = pixelText(s, LIST.x + LIST.w / 2, resultY + 12, '', 'cream').setOrigin(
-      0.5,
-      0,
-    );
-    box.add([this.result, this.resultDetail]);
-
-    this.makeSpinButton(box, LIST.x + LIST.w / 2, BOX_Y + BOX.h - 50);
-    box.add(
-      pixelText(s, SCREEN.width / 2, BOX_Y + BOX.h - 18, t('wheel.note'), 'grey_1').setOrigin(
-        0.5,
-        0,
-      ),
-    );
-
-    // Al abrir: la carrera de luces.
-    this.startIdle();
-    sfx().play('ability_ready', { vary: false, volume: 0.6 });
-
-    // Si se recargó a mitad de un giro, la casilla ya está decidida: se vuelve a mostrar igual.
-    if (this.session.core.state.wheelResult !== null) this.setButton(t('wheel.spin'));
+      );
+      this.oddsRows.push(name);
+      rowY += rowH;
+    }
+    const note = pixelText(s, pad, rowY + 4, t('wheel.note'), 'grey_2').setMaxWidth(w - pad * 2);
+    items.push(note);
+    const h = Math.ceil(rowY + 4 + note.height + pad);
+    list.add([panel(s, 0, 0, w, h), ...items]);
+    list.setVisible(false);
+    this.oddsList = list;
+    this.parts.push(toggle, list);
   }
 
-  private makeSpinButton(box: Phaser.GameObjects.Container, cx: number, cy: number): void {
+  private toggleOdds(force?: boolean): void {
+    const list = this.oddsList;
+    if (!list) return;
+    const open = force ?? !list.visible;
+    if (open === list.visible) return;
+    list.setVisible(open);
+    this.oddsArrow?.setFlipY(!open);
+    if (open) {
+      const y = ODDS.y + ODDS.toggleH + 2;
+      list.setY(y - 6);
+      this.scene.tweens.add({ targets: list, y, duration: 140, ease: 'Quad.easeOut' });
+    }
+  }
+
+  private buildButton(): void {
     const s = this.scene;
-    const bg = panel(s, -BUTTON.w / 2, -BUTTON.h / 2, BUTTON.w, BUTTON.h);
-    const text = pixelText(s, 0, -6, t('wheel.spin'), 'gold_3').setOrigin(0.5, 0);
-    const button = s.add.container(Math.round(cx), Math.round(cy), [bg, text]);
-    button.setSize(BUTTON.w, BUTTON.h);
+    const { w, h } = BUTTON;
+    const text = pixelText(s, 0, 0, t('wheel.spin'), 'gold_3', 2).setOrigin(0.5, 0.5);
+    const button = s.add
+      .container(CENTER.x, BUTTON.y, [panel(s, -w / 2, -h / 2, w, h), text])
+      .setDepth(this.depth + 3);
+    button.setSize(w, h);
     makeButton(button, () => this.press());
-    box.add(button);
+    this.parts.push(button);
+    this.animated.push(text);
     this.button = button;
     this.buttonText = text;
     // Late mientras espera el click.
@@ -191,13 +316,15 @@ export class WheelModal {
       repeat: -1,
       ease: 'Sine.easeInOut',
     });
-    registerSnapPoint('wheel_button', cx, cy);
+    registerSnapPoint('wheel_button', CENTER.x, BUTTON.y);
   }
 
   private setButton(label: string): void {
     this.buttonText?.setText(label);
     this.button?.setVisible(label !== '');
   }
+
+  // ---- Juego ----------------------------------------------------------------------------------
 
   private press(): void {
     if (this.state === 'ready') this.spin();
@@ -214,7 +341,10 @@ export class WheelModal {
     this.winner = slice;
     this.setButton('');
     this.stopIdle();
-    const info = wheelLayout()[slice];
+    this.toggleOdds(false);
+    this.say(t('wheel.hostSpin'));
+    const layout = wheelLayout();
+    const info = layout[slice];
     if (!info) return;
     const first = Math.round(info.start * WHEEL.bulbs);
     const last = Math.max(first, Math.round(info.end * WHEEL.bulbs) - 1);
@@ -222,6 +352,7 @@ export class WheelModal {
     const steps = LAPS * WHEEL.bulbs + ((target - this.lit + WHEEL.bulbs) % WHEEL.bulbs);
     const start = this.lit;
     let shown = -1;
+    let under = -1;
     let lastTick = -Infinity;
     this.scene.tweens.addCounter({
       from: 0,
@@ -232,10 +363,18 @@ export class WheelModal {
         const step = Math.floor(tween.getValue() ?? 0);
         if (step === shown) return;
         shown = step;
-        this.light((start + step) % WHEEL.bulbs, true);
-        const now = this.scene.time.now;
-        if (now - lastTick > MIN_TICK_GAP_MS) {
-          lastTick = now;
+        const bulb = (start + step) % WHEEL.bulbs;
+        this.light(bulb);
+        // El ícono de la casilla por la que pasa la luz salta un poquito.
+        const turns = (bulb + 0.5) / WHEEL.bulbs;
+        const now = layout.findIndex((sl) => turns >= sl.start && turns < sl.end);
+        if (now !== under && now !== -1) {
+          under = now;
+          this.bump(now);
+        }
+        const time = this.scene.time.now;
+        if (time - lastTick > MIN_TICK_GAP_MS) {
+          lastTick = time;
           sfx().play('wheel_tick', { volume: 0.7 });
         }
       },
@@ -246,57 +385,134 @@ export class WheelModal {
     });
   }
 
-  /** Prende un foco (y el anterior, más apagado, como estela). */
-  private light(index: number, trail: boolean): void {
+  /** Prende un foco (y el anterior, como estela). */
+  private light(index: number): void {
     this.bulbs.forEach((b, i) => {
-      const on = i === index || (trail && i === (index + WHEEL.bulbs - 1) % WHEEL.bulbs);
+      const on = i === index || i === (index + WHEEL.bulbs - 1) % WHEEL.bulbs;
       b.setFrame(frameName('wheel_bulb', on ? 'on' : 'off', 0));
     });
   }
 
+  private bump(slice: number): void {
+    const icon = this.icons[slice];
+    const base = this.iconScales[slice] ?? 1;
+    if (!icon) return;
+    this.scene.tweens.killTweensOf(icon);
+    icon.setScale(base + 1);
+    this.scene.tweens.add({ targets: icon, scale: base, duration: 110, ease: 'Quad.easeOut' });
+  }
+
   private land(slice: number): void {
     this.state = 'won';
+    const s = this.scene;
     const def = WHEEL_SLICES[slice];
     const info = wheelLayout()[slice];
     const icon = this.icons[slice];
-    if (!def || !info || !icon) return;
-    sfx().play('wheel_win', { vary: false });
-    this.particles.burst('sparkle', icon.x, icon.y, 14, {
+    if (!def || !info || !icon || !this.stage) return;
+    const rare = def.id === 'legendary_egg' || def.id === 'epic_egg';
+    sfx().play(rare ? 'reveal_legendary' : 'wheel_win', { vary: false });
+
+    // Las demás casillas se apagan; la ganadora late.
+    this.icons.forEach((ic, i) => {
+      if (i !== slice) ic.setTint(paletteInt('grey_1'));
+    });
+    const base = this.iconScales[slice] ?? 1;
+    s.tweens.killTweensOf(icon);
+    icon.setScale(base);
+    s.tweens.add({
+      targets: icon,
+      scale: base + 1,
+      duration: 260,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+
+    // El premio aparece grande en el centro de la rueda.
+    const hubIcon = s.add.image(0, 0, ATLAS.key, frameName(def.icon, 'default', 0)).setScale(0);
+    this.stage.add(hubIcon);
+    this.animated.push(hubIcon);
+    s.tweens.chain({
+      targets: hubIcon,
+      tweens: [
+        { scale: 3, duration: 220, ease: 'Back.easeOut' },
+        { scale: 2, duration: 160, ease: 'Quad.easeIn' },
+      ],
+    });
+    this.particles.burst('ring', CENTER.x, CENTER.y, 1);
+    this.particles.burst('sparkle', CENTER.x, CENTER.y, 16, {
       tint: [paletteInt('gold_4'), paletteInt('white')],
     });
-    if (def.id === 'legendary_egg' || def.id === 'epic_egg') {
-      this.particles.burst('confetti', icon.x, icon.y, 18, {
-        tint: [paletteInt('gold_3'), paletteInt('rare_epic'), paletteInt('rare_mythic')],
-      });
-    }
-    this.scene.tweens.add({
-      targets: icon,
-      scale: 1.8,
-      duration: 160,
-      yoyo: true,
-      repeat: 1,
-      ease: 'Quad.easeOut',
+    this.particles.burst('sparkle', CENTER.x + icon.x, CENTER.y + icon.y, 10, {
+      tint: paletteInt('gold_4'),
     });
-    this.rows[slice]?.setTint(paletteInt('gold_3'));
-    this.result?.setText(t('wheel.won', { prize: rewardName(def.id) }));
-    this.resultDetail?.setText(rewardPromise(def.reward));
+    this.particles.burst('confetti', CENTER.x, CENTER.y - WHEEL.outer, rare ? 40 : 18, {
+      tint: rare
+        ? [paletteInt('gold_3'), paletteInt('rare_epic'), paletteInt('rare_mythic')]
+        : [paletteInt('gold_3'), paletteInt('velvet_3'), paletteInt('cream')],
+    });
 
-    // Todos los focos de la casilla parpadean juntos.
+    // Todos los focos de la casilla parpadean juntos hasta cobrar.
     const first = Math.round(info.start * WHEEL.bulbs);
     const last = Math.round(info.end * WHEEL.bulbs) - 1;
     let on = true;
-    this.scene.time.addEvent({
-      delay: 120,
-      repeat: WIN_BLINKS * 2 - 1,
-      callback: () => {
-        this.bulbs.forEach((b, i) => {
-          const inSlice = i >= first && i <= last;
-          b.setFrame(frameName('wheel_bulb', inSlice && on ? 'on' : 'off', 0));
-        });
-        on = !on;
-      },
-    });
+    this.timers.push(
+      s.time.addEvent({
+        delay: WIN_BLINK_MS,
+        loop: true,
+        callback: () => {
+          this.bulbs.forEach((b, i) => {
+            const inSlice = i >= first && i <= last;
+            b.setFrame(frameName('wheel_bulb', inSlice && on ? 'on' : 'off', 0));
+          });
+          on = !on;
+        },
+      }),
+    );
+
+    // El Crupier festeja.
+    this.say(t('wheel.hostWin'));
+    if (this.host) {
+      const host = this.host;
+      s.tweens.add({
+        targets: host,
+        y: HOST.y - 12,
+        duration: 160,
+        yoyo: true,
+        repeat: 1,
+        ease: 'Quad.easeOut',
+      });
+      this.particles.burst('heart', host.x, HOST.y - HOST.size, 6);
+    }
+
+    this.oddsRows[slice]?.setTint(paletteInt('gold_3'));
+    this.showCard(slice);
     this.setButton(t('wheel.claim'));
+  }
+
+  /** La tarjeta del premio, a la derecha. */
+  private showCard(slice: number): void {
+    const def = WHEEL_SLICES[slice];
+    if (!def) return;
+    const s = this.scene;
+    const { w, h } = CARD;
+    const card = s.add.container(CARD.x + w / 2, CARD.y + h / 2).setDepth(this.depth + 3);
+    const won = t('wheel.won', { prize: rewardName(def.id) });
+    let name = pixelText(s, 0, -h / 2 + 60, won, 'gold_3', 2).setOrigin(0.5, 0);
+    if (name.width > w - 12) {
+      name.destroy();
+      name = pixelText(s, 0, -h / 2 + 63, won, 'gold_3').setOrigin(0.5, 0);
+    }
+    card.add([
+      panel(s, -w / 2, -h / 2, w, h),
+      pixelText(s, 0, -h / 2 + 7, t('wheel.prizeLabel'), 'grey_2').setOrigin(0.5, 0),
+      s.add.image(0, -h / 2 + 38, ATLAS.key, frameName(def.icon, 'default', 0)).setScale(2),
+      name,
+      pixelText(s, 0, -h / 2 + 81, rewardPromise(def.reward), 'cream').setOrigin(0.5, 0),
+    ]);
+    card.setScale(0);
+    s.tweens.add({ targets: card, scale: 1, duration: 300, delay: 120, ease: 'Back.easeOut' });
+    this.parts.push(card);
   }
 
   private claim(): void {
@@ -304,7 +520,7 @@ export class WheelModal {
     const icon = this.icons[slice];
     const outcome = this.session.core.claimWheel();
     const def = WHEEL_SLICES[slice];
-    const at = icon ? { x: icon.x, y: icon.y } : { x: SCREEN.width / 2, y: SCREEN.height / 2 };
+    const at = icon ? { x: CENTER.x + icon.x, y: CENTER.y + icon.y } : { ...CENTER };
     this.close();
     if (outcome && def) this.onClaimed({ slice, prize: def.id, outcome, at });
   }
@@ -329,21 +545,39 @@ export class WheelModal {
     this.idle = null;
   }
 
+  /** Un brillito en algún punto del aro (no mientras gira: ahí manda la luz). */
+  private twinkle(): void {
+    if (this.state === 'spinning') return;
+    const p = wheelPoint(this.rng.next(), WHEEL.outer + 1);
+    this.particles.burst(
+      'sparkle',
+      CENTER.x + p.x - WHEEL.center,
+      CENTER.y + p.y - WHEEL.center,
+      1,
+      { tint: paletteInt('gold_4') },
+    );
+  }
+
   close(): void {
     this.stopIdle();
-    this.scene.tweens.killTweensOf([...this.icons, ...(this.buttonText ? [this.buttonText] : [])]);
-    for (const p of this.parts) {
-      this.scene.tweens.killTweensOf(p);
-      p.destroy();
-    }
+    for (const timer of this.timers) timer.remove();
+    this.timers = [];
+    const tweens = this.scene.tweens;
+    for (const obj of [...this.animated, ...this.parts]) tweens.killTweensOf(obj);
+    for (const p of this.parts) p.destroy();
     this.parts = [];
+    this.animated = [];
+    this.stage = null;
     this.bulbs = [];
     this.icons = [];
-    this.rows = [];
+    this.iconScales = [];
+    this.oddsRows = [];
+    this.oddsList = null;
+    this.oddsArrow = null;
+    this.host = null;
+    this.bubble = null;
     this.button = null;
     this.buttonText = null;
-    this.result = null;
-    this.resultDetail = null;
     removeSnapPoints('wheel_');
   }
 }

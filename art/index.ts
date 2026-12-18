@@ -19,7 +19,7 @@ import { BACKGROUND_SPRITES } from './sprites/background.ts';
 import { casinoBackground } from './backgrounds/casino.ts';
 import { casinoTopBackground } from './backgrounds/casinoTop.ts';
 import { galaxyBackground } from './backgrounds/galaxy.ts';
-import { wheelBackground } from './backgrounds/wheel.ts';
+import { wheelBackground, wheelBurst, wheelRibbon } from './backgrounds/wheel.ts';
 
 export const ALL_SPRITES: readonly SpriteDef[] = [
   ...MOM_SPRITES,
@@ -41,6 +41,8 @@ export const ALL_BACKGROUNDS: readonly BackgroundDef[] = [
   casinoTopBackground,
   galaxyBackground,
   wheelBackground,
+  wheelBurst,
+  wheelRibbon,
 ];
 
 export const ALL_FONTS: readonly FontDef[] = [gcSmall];

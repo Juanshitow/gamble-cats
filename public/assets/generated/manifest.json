@@ -7692,8 +7692,8 @@
       "id": "wheel_bulb",
       "group": "eventos",
       "size": [
-        5,
-        5
+        7,
+        7
       ],
       "animations": [
         {
@@ -8363,8 +8363,24 @@
       "id": "bg_wheel",
       "image": "bg_wheel.png",
       "size": [
-        164,
-        164
+        240,
+        280
+      ]
+    },
+    {
+      "id": "bg_wheel_burst",
+      "image": "bg_wheel_burst.png",
+      "size": [
+        360,
+        360
+      ]
+    },
+    {
+      "id": "bg_wheel_ribbon",
+      "image": "bg_wheel_ribbon.png",
+      "size": [
+        300,
+        36
       ]
     }
   ],

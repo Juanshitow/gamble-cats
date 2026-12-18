@@ -348,6 +348,8 @@ async function main(): Promise<void> {
     await clickGamePoint(page, 'shop_close');
     await act(page, 'freeSpin');
     await page.waitForTimeout(1500);
+    await clickGamePoint(page, 'wheel_odds');
+    await page.waitForTimeout(300);
     await shot(page, 'game-en-rueda');
     await page.close();
 
@@ -419,6 +421,11 @@ async function main(): Promise<void> {
     await clickGamePoint(ev, 'dealer');
     await ev.waitForTimeout(1600);
     await shot(ev, 'game-rueda');
+    await clickGamePoint(ev, 'wheel_odds');
+    await ev.waitForTimeout(300);
+    await shot(ev, 'game-rueda-prob');
+    await clickGamePoint(ev, 'wheel_odds');
+    await ev.waitForTimeout(150);
     await clickGamePoint(ev, 'wheel_button');
     await ev.waitForTimeout(1200);
     await shot(ev, 'game-rueda-girando');

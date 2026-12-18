@@ -69,22 +69,24 @@ export const goldenChip = defineSprite({
   },
 });
 
-// ---- Focos de la Rueda (5×5): apagado y prendido --------------------------------------------------
+// ---- Focos de la Rueda (7×7): apagado y prendido --------------------------------------------------
 export const wheelBulb = defineSprite({
   id: 'wheel_bulb',
   group: 'eventos',
-  size: [5, 5],
+  size: [7, 7],
   animations: {
     off: {
       fps: 1,
       loop: false,
       frames: [
         art`
-          .kkk.
-          kUYUk
-          kYUYk
-          kUYUk
-          .kkk.
+          ..kkk..
+          .kYYUk.
+          kYyYUUk
+          kYYUUUk
+          kUUUUUk
+          .kUUUk.
+          ..kkk..
         `,
       ],
     },
@@ -93,11 +95,13 @@ export const wheelBulb = defineSprite({
       loop: false,
       frames: [
         art`
-          .kyk.
-          kllyk
-          ylwly
-          kllyk
-          .kyk.
+          ..yly..
+          .llwlly
+          ylwwwly
+          lwwwwll
+          ylwwlly
+          .yllly.
+          ..yly..
         `,
       ],
     },

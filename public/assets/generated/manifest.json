@@ -7638,6 +7638,345 @@
       "silhouette": null
     },
     {
+      "id": "golden_chip",
+      "group": "eventos",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "spin",
+          "key": "golden_chip/spin",
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            {
+              "name": "golden_chip/spin/0",
+              "ms": 100
+            },
+            {
+              "name": "golden_chip/spin/1",
+              "ms": 100
+            },
+            {
+              "name": "golden_chip/spin/2",
+              "ms": 100
+            },
+            {
+              "name": "golden_chip/spin/3",
+              "ms": 100
+            },
+            {
+              "name": "golden_chip/spin/4",
+              "ms": 100
+            },
+            {
+              "name": "golden_chip/spin/5",
+              "ms": 100
+            },
+            {
+              "name": "golden_chip/spin/6",
+              "ms": 100
+            },
+            {
+              "name": "golden_chip/spin/7",
+              "ms": 100
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "wheel_bulb",
+      "group": "eventos",
+      "size": [
+        7,
+        7
+      ],
+      "animations": [
+        {
+          "name": "off",
+          "key": "wheel_bulb/off",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "wheel_bulb/off/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "on",
+          "key": "wheel_bulb/on",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "wheel_bulb/on/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "reward_loot",
+      "group": "eventos",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "reward_loot/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "reward_loot/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "reward_loot_big",
+      "group": "eventos",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "reward_loot_big/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "reward_loot_big/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "reward_eggs",
+      "group": "eventos",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "reward_eggs/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "reward_eggs/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "reward_eggs_many",
+      "group": "eventos",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "reward_eggs_many/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "reward_eggs_many/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "reward_epic_egg",
+      "group": "eventos",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "reward_epic_egg/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "reward_epic_egg/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "reward_legendary_egg",
+      "group": "eventos",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "reward_legendary_egg/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "reward_legendary_egg/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "reward_frenzy",
+      "group": "eventos",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "reward_frenzy/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "reward_frenzy/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "reward_click_frenzy",
+      "group": "eventos",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "reward_click_frenzy/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "reward_click_frenzy/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "reward_free_spin",
+      "group": "eventos",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "reward_free_spin/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "reward_free_spin/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "upgrade_chip_magnet",
+      "group": "tienda",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "upgrade_chip_magnet/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "upgrade_chip_magnet/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "icon_trophy",
+      "group": "eventos",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "icon_trophy/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "icon_trophy/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "icon_trophy/silhouette"
+    },
+    {
       "id": "fx_heart",
       "group": "efectos",
       "size": [
@@ -8018,6 +8357,30 @@
       "size": [
         640,
         360
+      ]
+    },
+    {
+      "id": "bg_wheel",
+      "image": "bg_wheel.png",
+      "size": [
+        240,
+        280
+      ]
+    },
+    {
+      "id": "bg_wheel_burst",
+      "image": "bg_wheel_burst.png",
+      "size": [
+        360,
+        360
+      ]
+    },
+    {
+      "id": "bg_wheel_ribbon",
+      "image": "bg_wheel_ribbon.png",
+      "size": [
+        300,
+        36
       ]
     }
   ],

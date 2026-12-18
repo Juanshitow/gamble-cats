@@ -10,8 +10,10 @@
  */
 import Decimal from 'break_eternity.js';
 import { getAbility } from '../data/abilities.ts';
+import { getAchievement } from '../data/achievements.ts';
 import { catsOfRarity, getCat } from '../data/cats/index.ts';
 import { getRarity, isRarityId } from '../data/rarities.ts';
+import { WHEEL_SLICES } from '../data/events.ts';
 import { getUpgrade } from '../data/upgrades.ts';
 import { isVariantId } from '../data/variants.ts';
 import {
@@ -27,7 +29,7 @@ import {
   type Volume,
 } from './state.ts';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export const SAVE_GAME_ID = 'gamble-cats';
 
 export const SAVE_KEY = 'gamble-cats/save';
@@ -63,6 +65,8 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     nextEggMinRarity: null,
     stats: { ...(isObject(s.stats) ? s.stats : {}), crits: 0, maxCombo: 0 },
   }),
+  // v4 (Hito 6): logros y giros gratis de la Rueda.
+  3: (s) => ({ ...s, achievements: [], freeSpins: 0, wheelResult: null }),
 };
 
 export type SaveErrorCode =
@@ -235,6 +239,20 @@ function parseBuffs(v: unknown): Buff[] {
   return buffs;
 }
 
+/** Logros: los que ya no existen y los repetidos se ignoran (nunca invalidan la partida). */
+function parseAchievements(v: unknown): string[] {
+  if (!Array.isArray(v)) fail('state.achievements', 'lista esperada');
+  const ids = v.filter((id): id is string => typeof id === 'string' && !!getAchievement(id));
+  return [...new Set(ids)];
+}
+
+/** Casilla de la Rueda sin cobrar: una que no existe se descarta (se vuelve a tirar). */
+function parseWheelResult(v: unknown): number | null {
+  return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < WHEEL_SLICES.length
+    ? v
+    : null;
+}
+
 /** Valida un estado leído de JSON (ya migrado a la versión actual) y lo convierte en GameState. */
 export function parseState(raw: unknown): GameState {
   const s = obj(raw, 'state');
@@ -280,6 +298,9 @@ export function parseState(raw: unknown): GameState {
     abilities: parseAbilities(s.abilities),
     buffs: parseBuffs(s.buffs),
     nextEggMinRarity: isRarityId(s.nextEggMinRarity) ? s.nextEggMinRarity : null,
+    achievements: parseAchievements(s.achievements),
+    freeSpins: int(s.freeSpins, 'state.freeSpins'),
+    wheelResult: parseWheelResult(s.wheelResult),
     stats: {
       momClicks: int(stats.momClicks, 'state.stats.momClicks'),
       crits: int(stats.crits, 'state.stats.crits'),

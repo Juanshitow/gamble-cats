@@ -128,5 +128,35 @@
     "id": "ability_ready",
     "description": "Una habilidad terminó de recargarse: \"¡ding-ding!\" de campanita.",
     "ms": 570
+  },
+  {
+    "id": "chip_appear",
+    "description": "Aparece la Ficha Dorada: brillito que sube y un \"tlin\" (¡búscala!).",
+    "ms": 640
+  },
+  {
+    "id": "chip_collect",
+    "description": "Se agarra la Ficha Dorada: \"¡ka-ching!\" brillante con lluvia de monedas.",
+    "ms": 480
+  },
+  {
+    "id": "wheel_tick",
+    "description": "La luz de la Rueda pasa al foco siguiente: \"tic\" seco y corto.",
+    "ms": 35
+  },
+  {
+    "id": "wheel_win",
+    "description": "La Rueda frena en un premio: redoble corto y acorde de \"¡ganaste!\".",
+    "ms": 840
+  },
+  {
+    "id": "achievement",
+    "description": "Logro conseguido: trompetita \"ta-ta-taaan\" con campanitas.",
+    "ms": 910
+  },
+  {
+    "id": "dealer_arrive",
+    "description": "Llega el crupier: silbidito simpático de dos notas.",
+    "ms": 450
   }
 ]

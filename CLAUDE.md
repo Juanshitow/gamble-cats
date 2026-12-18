@@ -50,10 +50,11 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   efectos), las secuencias de revelación por rareza (`secuencia-*.png`), el Catdex (`game-catdex*.png`:
   grilla, desplazada, fichas, probabilidades, inglés), la Tienda (`game-tienda*.png`: cajón, tooltip, x10,
   habilidades, inglés) y su juice (`game-accesorio`, `game-combo`, `game-hora-feliz`, `game-lluvia`,
-  `game-habilidades`), la Patita Barredora y la columna de últimos gatos (`game-barrido`, `game-columna`)
-  y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
+  `game-habilidades`), la Patita Barredora y la columna de últimos gatos (`game-barrido`, `game-columna`),
+  los eventos (`game-crupier`, `game-rueda*`, `game-ficha*`, `game-frenesi`, `game-logro*`,
+  `game-catdex-logros`, `game-en-rueda`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
   Las escenas publican puntos clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`,
-  `shopDemo()` (Tienda comprada) o `readyAbilities()`
+  `shopDemo()` (Tienda comprada), `readyAbilities()`, `spawnChip()`, `summonDealer()`, `freeSpin()` o `eventBuffs()`
   (`src/debug/snapHooks.ts`, `src/debug/showcase.ts`).
 - `npm run art` — valida el arte de `art/` y regenera atlas, animaciones, siluetas, fondos y fuentes en
   `public/assets/generated/`. Si hay errores no escribe nada. Galería: http://localhost:8080/tools/gallery.html

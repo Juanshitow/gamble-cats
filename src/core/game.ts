@@ -5,6 +5,7 @@
  */
 import Decimal from 'break_eternity.js';
 import { getAbility } from '../data/abilities.ts';
+import { CHIP_PRIZES, DEALER, GOLDEN_CHIP, WHEEL_SLICES, type Reward } from '../data/events.ts';
 import { getRarity, rarityIndex, type RarityId } from '../data/rarities.ts';
 import { getUpgrade } from '../data/upgrades.ts';
 import {
@@ -17,9 +18,13 @@ import {
   comboMult,
   momXpToNext,
 } from './economy.ts';
+import { achievementMult, newAchievements } from './achievements.ts';
 import { EventBus, type GameEvents } from './events.ts';
+import { createIncomeMeter } from './income.ts';
+import { rollWheel } from './minigames/wheel.ts';
+import type { RewardOutcome } from './rewards.ts';
 import { rollEgg, type RollOptions } from './rarity.ts';
-import type { Rng } from './rng.ts';
+import { createRng, type Rng } from './rng.ts';
 import type { Buff, Egg, GameState } from './state.ts';
 import {
   accrueAutoClicks,
@@ -45,6 +50,24 @@ export interface ComboInfo {
   /** Combo máximo que cuenta para el multiplicador (Racha Gatuna). */
   max: number;
 }
+
+/** Una Ficha Dorada o una visita del crupier en pantalla. */
+export interface ActiveEvent {
+  id: number;
+  /** Lo que le queda antes de irse. */
+  msLeft: number;
+}
+
+export interface GameOptions {
+  /**
+   * Azar de los eventos (cuándo aparecen y qué premio dan), separado del de los huevos: así las
+   * partidas con semilla de antes de los eventos siguen dando los mismos huevos.
+   */
+  eventRng?: Rng;
+}
+
+/** Semilla del azar de eventos si no se pasa uno (tests). El juego real pasa uno al azar. */
+const DEFAULT_EVENT_SEED = 0x6c7563;
 
 export interface GameCore {
   readonly state: GameState;
@@ -73,8 +96,32 @@ export interface GameCore {
   /** Lo que suman las mejoras compradas. */
   modifiers(): Modifiers;
   combo(): ComboInfo;
-  /** Multiplicador de dinero de las mejoras y los buffs (sin Mamá ni Álbum). */
+  /** Multiplicador de dinero de las mejoras, los buffs y los logros (sin Mamá ni Álbum). */
   moneyMult(): Decimal;
+  /** Multiplicador de dinero de los logros (1 + 2% por logro). */
+  achievementMult(): number;
+  /** La Ficha Dorada en pantalla, si hay una. */
+  activeChip(): ActiveEvent | null;
+  /** Clickear la Ficha Dorada: da un premio al azar. `false` si ya no está. */
+  collectChip(id: number): boolean;
+  /** Hace aparecer una Ficha Dorada ya mismo (depuración y tests). */
+  spawnChip(): void;
+  /** El crupier cruzando el escenario, si está. */
+  activeDealer(): ActiveEvent | null;
+  /** Aceptar el giro gratis del crupier. `false` si ya se fue. */
+  acceptDealer(id: number): boolean;
+  /** Hace llegar al crupier ya mismo (depuración y tests). */
+  summonDealer(): void;
+  /** Suma un giro gratis a la Rueda (lo usa el crupier; también la depuración). */
+  grantFreeSpin(): void;
+  /**
+   * Tira la Rueda con un giro gratis: devuelve la casilla (índice en WHEEL_SLICES) o `null` si no
+   * hay giros. El premio se cobra con `claimWheel` cuando la rueda termina de girar; si se vuelve a
+   * llamar antes de cobrar, devuelve la misma casilla.
+   */
+  spinWheel(): number | null;
+  /** Cobra la casilla que salió y gasta el giro. `null` si no había nada que cobrar. */
+  claimWheel(): RewardOutcome | null;
   upgradeLevel(id: string): number;
   quoteUpgrade(id: string, mode: BuyMode): UpgradeQuote;
   /** Compra niveles de una mejora. `false` si no alcanza el dinero o ya está al máximo. */
@@ -90,15 +137,34 @@ export interface GameCore {
   replaceState(state: GameState): void;
 }
 
-export function createGame(initial: GameState, rng: Rng): GameCore {
+export function createGame(initial: GameState, rng: Rng, options: GameOptions = {}): GameCore {
   let state = initial;
   const events = new EventBus<GameEvents>();
+  const eventRng = options.eventRng ?? createRng(DEFAULT_EVENT_SEED);
 
   // Reloj del juego y estado que no se guarda: el combo y la fracción de click automático.
   let clock = 0;
   let lastClickAt: number | null = null;
   let combo = 0;
   let autoClickCarry = 0;
+  const income = createIncomeMeter();
+
+  // Eventos aleatorios (no se guardan: al recargar se sortean de nuevo, no hay progreso offline).
+  let nextEventId = 1;
+  let chip: ActiveEvent | null = null;
+  let dealer: ActiveEvent | null = null;
+  const between = (min: number, max: number): number => min + eventRng.next() * (max - min);
+  const rollChipWait = (): number =>
+    between(GOLDEN_CHIP.minIntervalMs, GOLDEN_CHIP.maxIntervalMs) / mods().chipFrequency;
+  const rollDealerWait = (): number => between(DEALER.minIntervalMs, DEALER.maxIntervalMs);
+  let chipWait = 0;
+  let dealerWait = 0;
+  const resetEvents = (): void => {
+    chip = null;
+    dealer = null;
+    chipWait = rollChipWait();
+    dealerWait = rollDealerWait();
+  };
 
   // Por ahora las mejoras; el VIP (Hito 7) se suma aquí.
   const mods = (): Modifiers => upgradeModifiers(state.upgrades);
@@ -113,7 +179,8 @@ export function createGame(initial: GameState, rng: Rng): GameCore {
     const m = mods();
     return { luckLevel: m.luck, cosmicUnlocked: false, goldenMult: m.goldenMult };
   };
-  const moneyMult = (): Decimal => mods().moneyMult.mul(buffMult('money'));
+  const achMult = (): number => achievementMult(state.achievements.length);
+  const moneyMult = (): Decimal => mods().moneyMult.mul(buffMult('money')).mul(achMult());
   const comboInfo = (): ComboInfo => {
     const max = mods().comboMax;
     return { count: combo, mult: comboMult(combo, max), max };
@@ -133,9 +200,13 @@ export function createGame(initial: GameState, rng: Rng): GameCore {
     events.emit('money:changed', { money: state.money, delta });
   };
 
-  const dropEgg = (): void => {
-    const minRarity = state.nextEggMinRarity ?? undefined;
-    state.nextEggMinRarity = null;
+  /** Cae un huevo. Con `forced` (premios de eventos) es como mínimo de esa rareza. */
+  const dropEgg = (forced?: RarityId): void => {
+    let minRarity = forced;
+    if (!forced) {
+      minRarity = state.nextEggMinRarity ?? undefined;
+      state.nextEggMinRarity = null;
+    }
     const roll = rollEgg(rng, rollOptions(), minRarity);
     const egg: Egg = { id: state.nextEggId++, ...roll, tapsLeft: getRarity(roll.rarity).taps };
     state.eggs.push(egg);
@@ -154,6 +225,13 @@ export function createGame(initial: GameState, rng: Rng): GameCore {
       }
       for (let i = 0; i < Math.min(perBar(), free); i++) dropEgg();
       state.barProgress -= required();
+    }
+  };
+
+  const checkAchievements = (): void => {
+    for (const id of newAchievements(state)) {
+      state.achievements.push(id);
+      events.emit('achievement:unlocked', { id });
     }
   };
 
@@ -186,6 +264,7 @@ export function createGame(initial: GameState, rng: Rng): GameCore {
     state.money = state.money.add(money);
     state.stats.eggsOpened++;
     state.stats.moneyEarned = state.stats.moneyEarned.add(money);
+    income.add(clock, money);
 
     events.emit('cat:revealed', {
       egg: { ...egg },
@@ -198,6 +277,93 @@ export function createGame(initial: GameState, rng: Rng): GameCore {
     });
     emitMoney(money);
     gainXp(XP_PER_EGG);
+    checkAchievements();
+  };
+
+  /** Empieza un buff; si ya hay uno de la misma fuente, se reinicia su duración. */
+  const startBuff = (b: Omit<Buff, 'msLeft'>): { buff: Buff; refreshed: boolean } => {
+    const existing = state.buffs.find((x) => x.source === b.source);
+    if (existing) {
+      Object.assign(existing, b, { msLeft: b.durationMs });
+      events.emit('buff:started', { buff: { ...existing }, refreshed: true });
+      return { buff: { ...existing }, refreshed: true };
+    }
+    const buff: Buff = { ...b, msLeft: b.durationMs };
+    state.buffs.push(buff);
+    events.emit('buff:started', { buff: { ...buff }, refreshed: false });
+    return { buff: { ...buff }, refreshed: false };
+  };
+
+  const grantSpin = (): void => {
+    state.freeSpins++;
+    events.emit('wheel:spinGranted', { freeSpins: state.freeSpins });
+  };
+
+  /** Aplica un premio de evento (Ficha Dorada o Rueda). */
+  const applyReward = (reward: Reward): RewardOutcome => {
+    switch (reward.kind) {
+      case 'buff': {
+        const { source, stat, mult, durationMs } = reward;
+        return { kind: 'buff', ...startBuff({ source, stat, mult, durationMs }) };
+      }
+      case 'loot': {
+        const estimate = income.estimate(clock, reward.minutes).floor();
+        const money = Decimal.max(estimate, reward.min);
+        state.money = state.money.add(money);
+        state.stats.moneyEarned = state.stats.moneyEarned.add(money);
+        emitMoney(money);
+        checkAchievements();
+        return { kind: 'loot', money };
+      }
+      case 'eggs':
+        // Como la Lluvia de Huevos: caen todos aunque la canasta esté llena.
+        events.emit('eggs:incoming', { count: reward.count });
+        for (let i = 0; i < reward.count; i++) dropEgg(reward.minRarity);
+        emitBar();
+        return { kind: 'eggs', count: reward.count, minRarity: reward.minRarity ?? null };
+      case 'freeSpin':
+        grantSpin();
+        return { kind: 'freeSpin', freeSpins: state.freeSpins };
+    }
+  };
+
+  const spawnChip = (): void => {
+    chip = { id: nextEventId++, msLeft: GOLDEN_CHIP.lifetimeMs };
+    chipWait = rollChipWait();
+    events.emit('chip:spawned', { id: chip.id, lifetimeMs: GOLDEN_CHIP.lifetimeMs });
+  };
+
+  const summonDealer = (): void => {
+    if (dealer) events.emit('dealer:left', { id: dealer.id, accepted: false });
+    dealer = { id: nextEventId++, msLeft: DEALER.visitMs };
+    dealerWait = rollDealerWait();
+    events.emit('dealer:arrived', { id: dealer.id, visitMs: DEALER.visitMs });
+  };
+
+  /** Cuenta regresiva de la Ficha y del crupier: aparecen, y se van si nadie los clickea. */
+  const advanceEvents = (dt: number): void => {
+    if (chip) {
+      chip.msLeft -= dt;
+      if (chip.msLeft <= 0) {
+        const id = chip.id;
+        chip = null;
+        events.emit('chip:expired', { id });
+      }
+    } else {
+      chipWait -= dt;
+      if (chipWait <= 0) spawnChip();
+    }
+    if (dealer) {
+      dealer.msLeft -= dt;
+      if (dealer.msLeft <= 0) {
+        const id = dealer.id;
+        dealer = null;
+        events.emit('dealer:left', { id, accepted: false });
+      }
+    } else {
+      dealerWait -= dt;
+      if (dealerWait <= 0) summonDealer();
+    }
   };
 
   const setCombo = (value: number): void => {
@@ -243,6 +409,7 @@ export function createGame(initial: GameState, rng: Rng): GameCore {
     for (const buff of advanceBuffs(state.buffs, dt))
       events.emit('buff:ended', { buff: { ...buff } });
     for (const id of advanceCooldowns(state.abilities, dt)) events.emit('ability:ready', { id });
+    advanceEvents(dt);
 
     const auto = accrueAutoClicks(autoClickCarry, mods().autoClicks, dt);
     autoClickCarry = auto.carry;
@@ -257,18 +424,14 @@ export function createGame(initial: GameState, rng: Rng): GameCore {
     events.emit('ability:used', { id });
     const effect = def.effect;
     switch (effect.kind) {
-      case 'buff': {
-        const buff: Buff = {
+      case 'buff':
+        startBuff({
           source: id,
           stat: effect.stat,
           mult: effect.mult,
-          msLeft: effect.durationMs,
           durationMs: effect.durationMs,
-        };
-        state.buffs.push(buff);
-        events.emit('buff:started', { buff: { ...buff } });
+        });
         break;
-      }
       case 'eggRain':
         // Ignora la canasta: caen todos aunque no haya lugar.
         for (let i = 0; i < effect.eggs; i++) dropEgg();
@@ -285,6 +448,8 @@ export function createGame(initial: GameState, rng: Rng): GameCore {
     return true;
   };
 
+  resetEvents();
+
   return {
     get state() {
       return state;
@@ -293,10 +458,12 @@ export function createGame(initial: GameState, rng: Rng): GameCore {
 
     clickMom() {
       state.stats.momClicks++;
+      const maxComboBefore = state.stats.maxCombo;
       // El combo cuenta siempre (también con la canasta llena): sube si el click llega rápido,
       // se mantiene si llega antes de que se pierda y vuelve a 0 si llega tarde.
       setCombo(comboAfterClick(combo, lastClickAt === null ? Infinity : clock - lastClickAt));
       lastClickAt = clock;
+      if (state.stats.maxCombo !== maxComboBefore) checkAchievements();
 
       if (blocked()) {
         events.emit('mom:clicked', { gained: 0, crit: false, combo });
@@ -346,6 +513,51 @@ export function createGame(initial: GameState, rng: Rng): GameCore {
     modifiers: mods,
     combo: comboInfo,
     moneyMult,
+    achievementMult: achMult,
+
+    activeChip: () => (chip ? { ...chip } : null),
+    collectChip(id) {
+      if (!chip || chip.id !== id) return false;
+      chip = null;
+      const prize = CHIP_PRIZES[eventRng.weighted(CHIP_PRIZES.map((p) => p.weight))];
+      if (!prize) return false;
+      const outcome = applyReward(prize.reward);
+      events.emit('chip:collected', { id, prize: prize.id, outcome });
+      return true;
+    },
+    spawnChip() {
+      if (chip) events.emit('chip:expired', { id: chip.id });
+      spawnChip();
+    },
+
+    activeDealer: () => (dealer ? { ...dealer } : null),
+    acceptDealer(id) {
+      if (!dealer || dealer.id !== id) return false;
+      dealer = null;
+      events.emit('dealer:left', { id, accepted: true });
+      // Todavía no hay minijuegos: el crupier siempre ofrece la Rueda (GDD §6).
+      grantSpin();
+      return true;
+    },
+    summonDealer,
+    grantFreeSpin: grantSpin,
+
+    spinWheel() {
+      if (state.freeSpins <= 0) return null;
+      state.wheelResult ??= rollWheel(eventRng);
+      events.emit('wheel:spun', { slice: state.wheelResult });
+      return state.wheelResult;
+    },
+    claimWheel() {
+      const slice = state.wheelResult;
+      const def = slice === null ? undefined : WHEEL_SLICES[slice];
+      if (slice === null || !def) return null;
+      state.wheelResult = null;
+      state.freeSpins = Math.max(0, state.freeSpins - 1);
+      const outcome = applyReward(def.reward);
+      events.emit('wheel:claimed', { slice, prize: def.id, outcome });
+      return outcome;
+    },
 
     upgradeLevel: (id) => state.upgrades[id] ?? 0,
 
@@ -395,6 +607,8 @@ export function createGame(initial: GameState, rng: Rng): GameCore {
       lastClickAt = null;
       combo = 0;
       autoClickCarry = 0;
+      income.reset();
+      resetEvents();
       events.emit('state:replaced', {});
     },
   };

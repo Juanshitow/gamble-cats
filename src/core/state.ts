@@ -28,7 +28,7 @@ export interface CatdexEntry {
   seenHolo: boolean;
 }
 
-/** Un efecto temporal activo (Hora Feliz; en el Hito 6, Frenesí y Clic Furioso). */
+/** Un efecto temporal activo (Hora Feliz, Frenesí, Clic Furioso). */
 export interface Buff {
   /** De dónde viene (id de la habilidad o del evento). */
   source: string;
@@ -93,6 +93,15 @@ export interface GameState {
   buffs: Buff[];
   /** "Todo al Rojo": el próximo huevo que caiga es como mínimo de esta rareza. */
   nextEggMinRarity: RarityId | null;
+  /** Logros conseguidos (ids, en el orden en que salieron). Sobreviven al renacer. */
+  achievements: string[];
+  /** Giros gratis de la Rueda de la Fortuna sin usar. */
+  freeSpins: number;
+  /**
+   * Casilla que ya salió en el giro en curso (índice en WHEEL_SLICES), todavía sin cobrar. Se
+   * guarda para que recargar a mitad del giro no lo pierda ni deje tirar otra vez.
+   */
+  wheelResult: number | null;
   stats: Stats;
   settings: Settings;
 }
@@ -125,6 +134,9 @@ export function createInitialState(lang: Lang = 'es', reduceEffects = false): Ga
     abilities: {},
     buffs: [],
     nextEggMinRarity: null,
+    achievements: [],
+    freeSpins: 0,
+    wheelResult: null,
     stats: {
       momClicks: 0,
       crits: 0,

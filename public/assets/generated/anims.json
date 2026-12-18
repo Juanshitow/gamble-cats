@@ -7650,6 +7650,202 @@
       "repeat": 0
     },
     {
+      "key": "golden_chip/spin",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "golden_chip/spin/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "golden_chip/spin/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "golden_chip/spin/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "golden_chip/spin/3"
+        },
+        {
+          "key": "sprites",
+          "frame": "golden_chip/spin/4"
+        },
+        {
+          "key": "sprites",
+          "frame": "golden_chip/spin/5"
+        },
+        {
+          "key": "sprites",
+          "frame": "golden_chip/spin/6"
+        },
+        {
+          "key": "sprites",
+          "frame": "golden_chip/spin/7"
+        }
+      ],
+      "frameRate": 10,
+      "repeat": -1
+    },
+    {
+      "key": "wheel_bulb/off",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "wheel_bulb/off/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "wheel_bulb/on",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "wheel_bulb/on/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "reward_loot/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "reward_loot/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "reward_loot_big/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "reward_loot_big/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "reward_eggs/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "reward_eggs/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "reward_eggs_many/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "reward_eggs_many/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "reward_epic_egg/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "reward_epic_egg/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "reward_legendary_egg/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "reward_legendary_egg/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "reward_frenzy/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "reward_frenzy/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "reward_click_frenzy/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "reward_click_frenzy/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "reward_free_spin/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "reward_free_spin/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "upgrade_chip_magnet/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "upgrade_chip_magnet/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "icon_trophy/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "icon_trophy/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "fx_heart/default",
       "type": "frame",
       "frames": [

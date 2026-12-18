@@ -199,6 +199,28 @@ describe('migraciones', () => {
     expect(back.money.eq(new Decimal('1.2345e300'))).toBe(true);
   });
 
+  it('v3 → v4: un guardado del Hito 5 recibe logros y giros vacíos sin perder nada', () => {
+    const v3 = JSON.parse(serializeState(sampleState(), NOW));
+    v3.version = 3;
+    for (const key of ['achievements', 'freeSpins', 'wheelResult']) delete v3.state[key];
+    const back = deserializeState(JSON.stringify(v3));
+    expect(back.achievements).toEqual([]);
+    expect(back.freeSpins).toBe(0);
+    expect(back.wheelResult).toBeNull();
+    expect(back.momLevel).toBe(3);
+  });
+
+  it('logros y Rueda: ids desconocidos o repetidos y casillas que no existen se descartan', () => {
+    const file = JSON.parse(serializeState(sampleState(), NOW));
+    file.state.achievements = ['first_egg', 'no_existe', 'first_egg', 7];
+    file.state.freeSpins = 2;
+    file.state.wheelResult = 99;
+    const back = deserializeState(JSON.stringify(file));
+    expect(back.achievements).toEqual(['first_egg']);
+    expect(back.freeSpins).toBe(2);
+    expect(back.wheelResult).toBeNull();
+  });
+
   it('v1 → v2: un guardado del Hito 2 recibe los ajustes nuevos sin perder nada', () => {
     const v1 = JSON.parse(serializeState(sampleState(), NOW));
     v1.version = 1;

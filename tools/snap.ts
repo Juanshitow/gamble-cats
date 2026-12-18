@@ -344,6 +344,13 @@ async function main(): Promise<void> {
     await clickGamePoint(page, 'shop_mode_max');
     await page.waitForTimeout(200);
     await shot(page, 'game-en-tienda');
+    // La Rueda en inglés.
+    await clickGamePoint(page, 'shop_close');
+    await act(page, 'freeSpin');
+    await page.waitForTimeout(1500);
+    await clickGamePoint(page, 'wheel_odds');
+    await page.waitForTimeout(300);
+    await shot(page, 'game-en-rueda');
     await page.close();
 
     // ---- Tienda (Hito 5) --------------------------------------------------------------------
@@ -355,7 +362,7 @@ async function main(): Promise<void> {
     await clickGamePoint(shop, 'shop');
     await shop.waitForTimeout(400);
     await shot(shop, 'game-tienda');
-    await hoverGamePoint(shop, 'shop_row_robo_paw');
+    await hoverGamePoint(shop, 'shop_row_chip_magnet');
     await shop.waitForTimeout(250);
     await shot(shop, 'game-tienda-tooltip');
     await clickGamePoint(shop, 'shop_mode_10');
@@ -402,6 +409,57 @@ async function main(): Promise<void> {
     await shop.waitForTimeout(250);
     await shot(shop, 'game-habilidades');
     await shop.close();
+
+    // ---- Eventos (Hito 6) --------------------------------------------------------------------
+    const ev = await open(2);
+    await act(ev, 'shopDemo');
+    await ev.waitForTimeout(1000);
+    // El Crupier cruza por la baranda con su globo; clickearlo da un giro y abre la Rueda.
+    await act(ev, 'summonDealer');
+    await ev.waitForTimeout(2500);
+    await shot(ev, 'game-crupier');
+    await clickGamePoint(ev, 'dealer');
+    await ev.waitForTimeout(1600);
+    await shot(ev, 'game-rueda');
+    await clickGamePoint(ev, 'wheel_odds');
+    await ev.waitForTimeout(300);
+    await shot(ev, 'game-rueda-prob');
+    await clickGamePoint(ev, 'wheel_odds');
+    await ev.waitForTimeout(150);
+    await clickGamePoint(ev, 'wheel_button');
+    await ev.waitForTimeout(1200);
+    await shot(ev, 'game-rueda-girando');
+    await ev.waitForTimeout(4000);
+    await shot(ev, 'game-rueda-premio');
+    await clickGamePoint(ev, 'wheel_button');
+    await ev.waitForTimeout(700);
+    await shot(ev, 'game-rueda-cobrada');
+    // La Ficha Dorada (al doble, con brillitos) y lo que pasa al agarrarla.
+    await ev.waitForTimeout(2000);
+    await act(ev, 'spawnChip');
+    await ev.waitForTimeout(700);
+    await shot(ev, 'game-ficha');
+    await clickGamePoint(ev, 'chip');
+    await ev.waitForTimeout(450);
+    await shot(ev, 'game-ficha-premio');
+    await ev.waitForTimeout(2500);
+    // Hora Feliz, Frenesí y Clic Furioso a la vez: tres carteles con su cuenta.
+    await act(ev, 'eventBuffs');
+    await clickGamePoint(ev, 'ability_happy_hour');
+    await ev.waitForTimeout(600);
+    await shot(ev, 'game-frenesi');
+    // Abrir un huevo cumple varios logros de golpe: el primero y después el resumen.
+    await openAndCollect(ev);
+    await ev.waitForTimeout(300);
+    await shot(ev, 'game-logro');
+    await ev.waitForTimeout(3200);
+    await shot(ev, 'game-logros-resumen');
+    await clickGamePoint(ev, 'catdex');
+    await ev.waitForTimeout(400);
+    await clickGamePoint(ev, 'catdex_tab_achievements');
+    await ev.waitForTimeout(250);
+    await shot(ev, 'game-catdex-logros');
+    await ev.close();
 
     // ---- Juice ------------------------------------------------------------------------------
     const juice = await open(2);

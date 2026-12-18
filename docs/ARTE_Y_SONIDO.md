@@ -303,3 +303,34 @@ que todos lo tengan).*
   izquierda con un rebote, baja un lugar cuando llega otra y se va deslizándose; si el mismo gato repite,
   el "×N" salta. Va sobre la pared (`CAT_FEED` en `casinoLayout.ts`), nunca sobre el fieltro.
 - El atlas quedó en **2048×1328** (116 sprites).
+
+## 13. Eventos y logros (Hito 6)
+- **Ficha Dorada** (`golden_chip`, `art/sprites/events.ts`): 16×16, 8 fotogramas `spin` a 10 fps
+  (la ficha se angosta, muestra el canto y vuelve). En el juego se dibuja **al doble** y flota; suelta
+  brillitos dorados y parpadea en sus últimos 3 s.
+- **Rueda de la Fortuna** (`bg_wheel`, `art/backgrounds/wheel.ts`, fondo **transparente** de 240×280):
+  la rueda de 232 px sobre un poste dorado con nudo y una base de terciopelo con tachas. Casillas
+  rojo/`night_2` alternadas y la Legendaria dorada, con canto de luz junto al aro, tramado (Bayer 4×4)
+  hacia el centro y una tacha dorada en cada una; rayos dorados con canto oscuro; aro con luz arriba a
+  la izquierda y 50 zócalos; centro de terciopelo con una patita. **No rota** (rotar pixel art rompe
+  los píxeles): encima van 50 focos (`wheel_bulb`, 7×7, `off`/`on`) y una luz que los recorre y frena
+  en la casilla ganadora. Los íconos van al doble en las casillas anchas y a 1× en la del Legendario
+  (4%: no entra uno de 32 px). Al ganar, el premio aparece al doble en el centro y las demás casillas
+  se apagan. Las medidas viven en `art/backgrounds/wheelLayout.ts` y las comparten dibujo y escena.
+- **Rayos** (`bg_wheel_burst`, 360×360) detrás de la rueda: 32 cuñas alternadas, tramadas en
+  `night_3`/`night_2`, que se apagan hacia afuera. **Cinta del título** (`bg_wheel_ribbon`, 300×36):
+  banda de terciopelo con ribete dorado y colas dobladas con corte en V. El Crupier (`cat_crupier` al
+  doble) presenta la rueda a la izquierda con un globo que cambia ("¡Gira y gana!", "¡Vamos,
+  vamos…!", "¡Felicidades!").
+- **Íconos de premios** (16×16): `reward_loot`, `reward_loot_big` (bolsas), `reward_eggs`,
+  `reward_eggs_many`, `reward_epic_egg`, `reward_legendary_egg` (con destellos sueltos: `allowOrphans`),
+  `reward_frenzy` (ficha con ×7), `reward_click_frenzy` (patita con rayos), `reward_free_spin` (mini rueda).
+- `upgrade_chip_magnet` (imán con la ficha) e `icon_trophy` (con silueta, para los logros que faltan).
+- **Crupier**: sin sprites nuevos, es `cat_crupier` cruzando a saltitos con un globo de diálogo.
+- **Carteles**: logros y hitos bajan desde arriba (panel 9-slice, ícono y dos líneas); los premios salen
+  donde estaba la Ficha. Los buffs son líneas grandes con cuenta regresiva (Hora Feliz `gold_3`, Frenesí
+  `neon_orange`, Clic Furioso `rare_special`).
+- **Sonidos nuevos**: `chip_appear` (campanita al aparecer), `chip_collect` (arpegio y monedas),
+  `wheel_tick` (cada foco), `wheel_win` (fanfarria corta), `achievement` (tres notas que suben),
+  `dealer_arrive` (dos toques de timbre).
+- El atlas sigue en **2048×1328** (129 sprites).

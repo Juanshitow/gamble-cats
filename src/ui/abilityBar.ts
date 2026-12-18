@@ -3,11 +3,11 @@
  * Mientras se recarga, un "reloj" tramado tapa la parte de la espera que falta y se ve cuánto queda
  * (en minutos o segundos); lista, el botón late y suena "¡ding!". Click: la usa.
  *
- * También muestra arriba el cartel de la Hora Feliz con su cuenta regresiva mientras dura.
+ * El cartel de la Hora Feliz (y de los demás buffs) está en ui/buffBanner.ts.
  */
 import { Geom, type Scene } from 'phaser';
 import { ATLAS, frameName } from '../../art/assetKeys';
-import { ABILITY_BAR, SCREEN } from '../../art/backgrounds/casinoLayout';
+import { ABILITY_BAR } from '../../art/backgrounds/casinoLayout';
 import { COOLDOWN } from '../../art/sprites/ui';
 import { paletteInt } from '../../art/palette';
 import { sfx } from '../audio';
@@ -23,8 +23,6 @@ import type { Tooltip } from './tooltip';
 
 const BUTTON = ABILITY_BAR.size;
 const BAR_Y = ABILITY_BAR.y;
-/** Cartel de la Hora Feliz: centro arriba. */
-const BANNER_Y = 44;
 const SHAKE = { px: 2, ms: 40, times: 3 } as const;
 
 interface AbilityButton {
@@ -38,8 +36,6 @@ interface AbilityButton {
 
 export class AbilityBar {
   private buttons: AbilityButton[] = [];
-  private banner: Phaser.GameObjects.BitmapText | null = null;
-  private bannerText = '';
 
   constructor(
     private readonly scene: Scene,
@@ -181,7 +177,6 @@ export class AbilityBar {
         this.startPulse(b);
       }
     }
-    this.updateBanner();
   }
 
   private startPulse(b: AbilityButton): void {
@@ -202,42 +197,10 @@ export class AbilityBar {
     b.pulse = null;
     b.icon.setScale(1);
   }
-
-  /** Mientras dura la Hora Feliz: "¡HORA FELIZ! ×7 · 0:27" arriba al centro. */
-  private updateBanner(): void {
-    const buff = this.session.core.state.buffs.find((b) => b.source === 'happy_hour');
-    const text = buff
-      ? t('buff.happyHour', {
-          mult: this.session.number(buff.mult),
-          time: clock(buff.msLeft),
-        })
-      : '';
-    if (text === this.bannerText) return;
-    this.bannerText = text;
-    if (!text) {
-      this.banner?.destroy();
-      this.banner = null;
-      return;
-    }
-    if (!this.banner) {
-      this.banner = pixelText(this.scene, SCREEN.width / 2, BANNER_Y, text, 'gold_3', 2)
-        .setOrigin(0.5, 0)
-        .setDepth(this.depth);
-      this.banner.setScale(0.3);
-      this.scene.tweens.add({
-        targets: this.banner,
-        scale: 1,
-        duration: 300,
-        ease: 'Back.easeOut',
-      });
-      return;
-    }
-    this.banner.setText(text);
-  }
 }
 
-/** "4:07" para el cartel. */
-function clock(ms: number): string {
+/** "4:07" para los carteles y los tooltips. */
+export function clock(ms: number): string {
   const s = Math.ceil(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }

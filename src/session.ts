@@ -17,6 +17,7 @@ import {
   type SaveStorage,
 } from './core/save';
 import { createInitialState, detectLang, type Lang, type Volume } from './core/state';
+import { WHEEL_SLICES } from './data/events';
 import { registerDebugAction } from './debug/snapHooks';
 import { shopDemoState, showcaseState } from './debug/showcase';
 import { setLang } from './i18n';
@@ -68,7 +69,9 @@ function prefersReducedMotion(): boolean {
 function createSession(storage: SaveStorage): Session {
   const newState = (lang: Lang) => createInitialState(lang, prefersReducedMotion());
   const loaded = readSave(storage, () => newState(detectLang(navigator.languages)));
-  const core = createGame(loaded.state, createRng(randomSeed()));
+  const core = createGame(loaded.state, createRng(randomSeed()), {
+    eventRng: createRng(randomSeed()),
+  });
   setLang(core.state.settings.lang);
 
   let failed = false;
@@ -116,8 +119,24 @@ function createSession(storage: SaveStorage): Session {
   registerDebugAction('readyAbilities', () => {
     for (const a of Object.values(core.state.abilities)) a.cooldownMs = Math.min(a.cooldownMs, 1);
   });
+  // Eventos del Hito 6, sin esperar a que salgan solos.
+  registerDebugAction('spawnChip', () => core.spawnChip());
+  registerDebugAction('summonDealer', () => core.summonDealer());
+  registerDebugAction('freeSpin', () => core.grantFreeSpin());
+  // Frenesí y Clic Furioso ya mismo (cobrados como si hubieran salido en la Rueda).
+  registerDebugAction('eventBuffs', () => {
+    for (const id of ['frenzy', 'click_frenzy']) {
+      core.state.freeSpins++;
+      core.state.wheelResult = WHEEL_SLICES.findIndex((s) => s.id === id);
+      core.claimWheel();
+    }
+  });
+  // Cada click encuentra la barra casi llena: suelta un huevo (sin miles de clicks por huevo).
   registerDebugAction('fillBasket', () => {
-    while (!core.isBarBlocked()) core.clickMom();
+    while (!core.isBarBlocked()) {
+      core.state.barProgress = Math.max(core.state.barProgress, core.clicksRequired() - 1);
+      core.clickMom();
+    }
   });
 
   return {

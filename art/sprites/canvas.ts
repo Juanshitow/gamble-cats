@@ -134,6 +134,8 @@ export interface BackgroundDef {
   id: string;
   size: readonly [width: number, height: number];
   draw: (canvas: PixelCanvas) => void;
+  /** Tiene partes transparentes a propósito (la Rueda es redonda). Si no, no puede tener huecos. */
+  transparent?: boolean;
 }
 
 export function defineBackground(def: BackgroundDef): BackgroundDef {

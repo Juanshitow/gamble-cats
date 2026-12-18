@@ -9,11 +9,11 @@ import {
 import { getRarity } from '../../src/data/rarities';
 
 describe('clicks requeridos (GDD §2.1)', () => {
-  it('empieza en 10 y crece 40% por nivel de Mamá', () => {
+  it('empieza en 10 y crece 60% por nivel de Mamá', () => {
     expect(clicksRequired(0)).toBe(10);
-    expect(clicksRequired(1)).toBe(14);
-    expect(clicksRequired(5)).toBe(54); // ceil(53.78)
-    expect(clicksRequired(10)).toBe(290); // ceil(289.26)
+    expect(clicksRequired(1)).toBe(16);
+    expect(clicksRequired(5)).toBe(105); // ceil(104.86)
+    expect(clicksRequired(10)).toBe(1100); // ceil(1099.51)
   });
 
   it('Barra Exprés lo reduce ×0.93 por nivel, con mínimo 1', () => {

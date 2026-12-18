@@ -5,6 +5,7 @@
  *   de las variantes que viste. Sin descubrir: la silueta con "?" en el color de su rareza (la
  *   pista). Click en uno: su ficha (ver catdexDetail.ts).
  * - Probabilidades: la tabla real con la suerte actual (la misma que usa el huevo) y las variantes.
+ * - Logros (Hito 6): los conseguidos con su trofeo y los que faltan en silueta (GDD §12).
  *
  * La lista se desplaza de a una línea (rueda del mouse o flechas): ver ui/scrollList.ts.
  */
@@ -19,10 +20,12 @@ import {
   variantOdds,
   type CatdexCard,
 } from '../core/catdex';
+import { achievementMult, conditionMet } from '../core/achievements';
 import { formatPercent } from '../core/format';
+import { ACHIEVEMENTS } from '../data/achievements';
 import { registerSnapPoint, removeSnapPoints } from '../debug/snapHooks';
 import { getRarity } from '../data/rarities';
-import { getLang, t } from '../i18n';
+import { getLang, t, tKey } from '../i18n';
 import type { Session } from '../session';
 import { CatdexDetail } from './catdexDetail';
 import { DRAWER_BUTTON, Drawer } from './drawer';
@@ -42,6 +45,14 @@ const STAMP = 11;
 const DRAWER_ICON_Y = DRAWER_BUTTON / 2;
 /** Columnas de la tabla de probabilidades (borde derecho de cada número). */
 const ODDS = { chance: 118, cats: 152, each: 212, rowH: 12 } as const;
+/** Alto de cada logro en la lista (ícono de 16, nombre y descripción). */
+const ACHIEVEMENT_H = 26;
+
+/** Pestañas del cajón. */
+const TAB = { cats: 0, odds: 1, achievements: 2 } as const;
+const TAB_POINTS = ['tab_cats', 'tab_odds', 'tab_achievements'] as const;
+/** Pestañas con lista que se desplaza. */
+const SCROLLING_TABS: readonly number[] = [TAB.cats, TAB.achievements];
 
 /** Lo que se recuerda aunque la escena se reconstruya (p. ej. al cambiar de idioma). */
 const memory = { tab: 0, offset: 0 };
@@ -91,9 +102,10 @@ export class CatdexDrawer {
     this.tabs = new Tabs(scene, {
       x: 8,
       y: 22,
-      labels: [t('catdex.tabCats'), t('catdex.tabOdds')],
+      labels: [t('catdex.tabCats'), t('catdex.tabOdds'), t('catdex.tabAchievements')],
       active: memory.tab,
       onSelect: (i) => {
+        if (i !== memory.tab) memory.offset = 0;
         memory.tab = i;
         this.closeDetail();
         this.renderPage();
@@ -104,7 +116,10 @@ export class CatdexDrawer {
     wheelScroll(
       scene,
       () => ({ ...this.drawer.screen(VIEW.x, VIEW.y), w: VIEW.w, h: VIEW.h }),
-      () => (this.drawer.isOpen && !this.detail && memory.tab === 0 ? this.list : null),
+      () =>
+        this.drawer.isOpen && !this.detail && SCROLLING_TABS.includes(memory.tab)
+          ? this.list
+          : null,
     );
 
     this.refresh();
@@ -142,8 +157,9 @@ export class CatdexDrawer {
     this.list = null;
     this.page = this.scene.add.container(VIEW.x, VIEW.y);
     this.box.add(this.page);
-    if (memory.tab === 0) this.buildCatLines();
-    else this.buildOdds();
+    if (memory.tab === TAB.cats) this.buildCatLines();
+    else if (memory.tab === TAB.odds) this.buildOdds();
+    else this.buildAchievements();
     this.registerPoints();
   }
 
@@ -301,6 +317,57 @@ export class CatdexDrawer {
     if (anyLocked) note(t('catdex.lockedNote'));
   }
 
+  // ---- Logros ---------------------------------------------------------------------------------
+
+  private buildAchievements(): void {
+    const page = this.page;
+    if (!page) return;
+    const s = this.scene;
+    const state = this.session.core.state;
+    const have = new Set(state.achievements);
+    const list = new ScrollList<Line>(this.scene, page, VIEW, memory, () => this.registerPoints());
+    this.list = list;
+
+    // Encabezado: "7/21 · dinero +14%".
+    const pct = Math.round((achievementMult(have.size) - 1) * 100);
+    const header = s.add.container(0, 0, [
+      pixelText(
+        s,
+        0,
+        1,
+        t('achievements.progress', { n: have.size, total: ACHIEVEMENTS.length, pct }),
+        'gold_3',
+      ),
+    ]);
+    list.add({ container: header, height: 14, cells: [] });
+
+    for (const def of ACHIEVEMENTS) {
+      const done = have.has(def.id) || conditionMet(state, def.condition);
+      const soon = def.condition.kind === 'comingSoon';
+      const row = s.add.container(0, 0);
+      const icon = done
+        ? s.add.image(0, 2, ATLAS.key, frameName('icon_trophy', 'default', 0))
+        : s.add
+            .image(0, 2, ATLAS.key, silhouetteName('icon_trophy'))
+            .setTint(paletteInt('night_3'));
+      icon.setOrigin(0, 0);
+      const name = tKey(`achievement.${def.id}.name`);
+      row.add([
+        icon,
+        pixelText(s, 20, 0, name, done ? 'cream' : soon ? 'grey_1' : 'grey_2'),
+        pixelText(
+          s,
+          20,
+          11,
+          soon ? t('achievements.comingSoon') : tKey(`achievement.${def.id}.desc`),
+          soon ? 'grey_1' : 'grey_2',
+        ),
+      ]);
+      list.add({ container: row, height: ACHIEVEMENT_H, cells: [] });
+    }
+    list.finish();
+  }
+
   // ---- Ficha de un gato -----------------------------------------------------------------------
 
   private openDetail(catId: string): void {
@@ -327,24 +394,22 @@ export class CatdexDrawer {
       registerSnapPoint(`catdex_${name}`, p.x, p.y);
     };
     this.drawer.registerClosePoint();
-    this.tabs.centers.forEach((c, i) =>
-      point(i === 0 ? 'tab_cats' : 'tab_odds', 8 + c.x, 22 + c.y),
-    );
+    this.tabs.centers.forEach((c, i) => point(TAB_POINTS[i] ?? `tab_${i}`, 8 + c.x, 22 + c.y));
     if (this.detail) {
       for (const [name, p] of this.detail.points()) point(name, p.x, p.y);
       return;
     }
-    if (memory.tab !== 0) return;
+    const arrows = this.list?.arrows();
+    if (arrows && SCROLLING_TABS.includes(memory.tab)) {
+      point('scroll_up', VIEW.x + arrows.up.x, VIEW.y + arrows.up.y);
+      point('scroll_down', VIEW.x + arrows.down.x, VIEW.y + arrows.down.y);
+    }
+    if (memory.tab !== TAB.cats) return;
     for (const line of this.list?.lines ?? []) {
       if (!line.container.visible) continue;
       for (const cell of line.cells) {
         point(`cell_${cell.id}`, VIEW.x + cell.x, VIEW.y + line.container.y + cell.y);
       }
-    }
-    const arrows = this.list?.arrows();
-    if (arrows) {
-      point('scroll_up', VIEW.x + arrows.up.x, VIEW.y + arrows.up.y);
-      point('scroll_down', VIEW.x + arrows.down.x, VIEW.y + arrows.down.y);
     }
   }
 }

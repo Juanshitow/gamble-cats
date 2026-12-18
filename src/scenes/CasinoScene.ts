@@ -28,6 +28,7 @@ import { t } from '../i18n';
 import { getSession, type Session } from '../session';
 import { pixelText } from '../ui/pixel';
 import { ComboMeter } from './comboMeter';
+import { DealerVisit } from './dealerVisit';
 import { pickEggSpot } from './eggFloor';
 import { MomAccessoryView } from './momAccessory';
 import { RoboPawView } from './roboPaw';
@@ -91,6 +92,7 @@ export class CasinoScene extends Scene {
   private accessory!: MomAccessoryView;
   private comboMeter!: ComboMeter;
   private robo!: RoboPawView;
+  private dealer!: DealerVisit;
   private slotLights: Phaser.GameObjects.Sprite[] = [];
   /** Ficha de "Todo al Rojo": se ve junto a la barra hasta que cae el huevo mínimo Épico. */
   private redChip!: Phaser.GameObjects.Image;
@@ -131,6 +133,7 @@ export class CasinoScene extends Scene {
   override update(_time: number, delta: number): void {
     this.session.core.tick(delta);
     this.accessory.update();
+    this.dealer.update();
   }
 
   create(): void {
@@ -171,6 +174,7 @@ export class CasinoScene extends Scene {
       () => this.nudgeMom(),
     );
     this.createRedChip();
+    this.dealer = new DealerVisit(this, this.session, this.particles, this.fxRng);
     this.setHappyLights(state.buffs.some((b) => b.stat === 'money'));
     for (const egg of this.session.core.state.eggs) this.addEgg(egg, false);
     let rainbowStep = 0;
@@ -195,6 +199,9 @@ export class CasinoScene extends Scene {
     listen(this, bus, 'buff:ended', (e) => this.onBuff(e.buff, false));
     listen(this, bus, 'bar:changed', (e) => this.onBarChanged(e));
     listen(this, bus, 'egg:dropped', (e) => this.onEggDropped(e));
+    listen(this, bus, 'eggs:incoming', () => this.startRain());
+    listen(this, bus, 'dealer:arrived', (e) => this.dealer.onArrived(e));
+    listen(this, bus, 'dealer:left', (e) => this.dealer.onLeft(e));
     listen(this, bus, 'egg:cracked', (e) => this.onEggCracked(e));
     listen(this, bus, 'cat:revealed', (e) => this.onCatRevealed(e));
     listen(this, bus, 'state:replaced', () => this.scene.restart());
@@ -232,7 +239,19 @@ export class CasinoScene extends Scene {
 
   /** Hora Feliz: las luces corren más rápido mientras dura, y al empezar destella el casino. */
   private onBuff(buff: GameEvents['buff:started']['buff'], started: boolean): void {
+    if (buff.stat === 'clickPower') {
+      // Clic Furioso: Mamá se electriza (estrellas celestes y un temblor corto).
+      if (!started) return;
+      flash(this, 140, 'rare_special');
+      shake(this, 2, 160);
+      this.particles.burst('star', STAGE_X, FRONT.mom.y - 60, 16, {
+        tint: [paletteInt('rare_special'), paletteInt('white')],
+      });
+      return;
+    }
     if (buff.stat !== 'money') return;
+    // Varios buffs de dinero juntos (Hora Feliz + Frenesí): las luces siguen rápidas hasta el último.
+    if (!started && this.session.core.state.buffs.some((b) => b.stat === 'money')) return;
     this.setHappyLights(started);
     if (!started) return;
     flash(this, 220, 'gold_4');
@@ -243,14 +262,18 @@ export class CasinoScene extends Scene {
 
   private onAbilityUsed({ id }: GameEvents['ability:used']): void {
     if (id === 'egg_rain') {
-      // Los huevos llegan todos en este mismo evento: se escalonan al dibujarlos.
-      this.raining = true;
-      this.rainIndex = 0;
-      this.time.delayedCall(0, () => (this.raining = false));
+      this.startRain();
       shake(this, 2, 200);
     } else if (id === 'all_on_red') {
       this.showRedChip(true);
     }
+  }
+
+  /** Van a caer muchos huevos de golpe (en este mismo evento): se escalonan al dibujarlos. */
+  private startRain(): void {
+    this.raining = true;
+    this.rainIndex = 0;
+    this.time.delayedCall(0, () => (this.raining = false));
   }
 
   // ---- Todo al Rojo -----------------------------------------------------------------------------

@@ -27,7 +27,9 @@
     "seconds": "{n}s"
   },
   "buff": {
-    "happyHour": "HAPPY HOUR! ×{mult} · {time}"
+    "happyHour": "HAPPY HOUR! ×{mult} · {time}",
+    "frenzy": "FRENZY! ×{mult} · {time}",
+    "clickFrenzy": "CLICK FRENZY! ×{mult} · {time}"
   },
   "settings": {
     "title": "Settings",
@@ -85,7 +87,8 @@
     "oddsEach": "each",
     "variantsTitle": "Variants (any cat)",
     "lockedNote": "* Cosmic unlocks with the Telescope (VIP Shop).",
-    "oddsNote": "Real odds, with your current luck."
+    "oddsNote": "Real odds, with your current luck.",
+    "tabAchievements": "Achievements"
   },
   "cats": {
     "michi_pan": {
@@ -233,7 +236,8 @@
       "luck": "luck {value}",
       "comboMax": "{value} combo",
       "autoClicks": "{value} clicks/s",
-      "sweepRarities": "sweeps: {value}"
+      "sweepRarities": "sweeps: {value}",
+      "chipFrequency": "chip every ~{value} s"
     }
   },
   "upgrade": {
@@ -252,6 +256,10 @@
     "midas_touch": {
       "name": "Midas Touch",
       "desc": "Golden cats (×5) show up more often."
+    },
+    "chip_magnet": {
+      "name": "Chip Magnet",
+      "desc": "The Golden Chip shows up 10% more often per level."
     },
     "extra_nest": {
       "name": "Extra Nest",
@@ -290,6 +298,144 @@
     "all_on_red": {
       "name": "All on Red",
       "desc": "Your next egg is at least {rarity}"
+    }
+  },
+  "reward": {
+    "frenzy": "Frenzy",
+    "loot": "Loot",
+    "click_frenzy": "Click Frenzy",
+    "egg_shower": "Egg Shower",
+    "free_spin": "Free Spin",
+    "loot_small": "Small Loot",
+    "loot_big": "Big Loot",
+    "eggs_3": "3 Eggs",
+    "eggs_10": "10 Eggs",
+    "epic_egg": "Epic Egg",
+    "legendary_egg": "Legendary Egg"
+  },
+  "rewardDetail": {
+    "money": "Money ×{mult} for {s} s",
+    "clicks": "Clicks ×{mult} for {s} s",
+    "lootPromise": "{min} min of earnings",
+    "rareEgg": "{rarity} egg or better",
+    "eggs": "{n} eggs drop",
+    "freeSpin": "One spin of the Wheel"
+  },
+  "wheel": {
+    "title": "WHEEL OF FORTUNE",
+    "prize": "Prize",
+    "chance": "Odds",
+    "spin": "SPIN!",
+    "claim": "CLAIM!",
+    "won": "{prize}!",
+    "note": "It's free. Each slice is as big as its chance.",
+    "odds": "Odds",
+    "prizeLabel": "PRIZE!",
+    "hostIdle": "Spin to win!",
+    "hostSpin": "Come on, come on...!",
+    "hostWin": "Congratulations!"
+  },
+  "dealer": {
+    "offer": "Free spin!",
+    "thanks": "Good luck!"
+  },
+  "achievements": {
+    "unlocked": "ACHIEVEMENT!",
+    "bonus": "+2% money · total +{pct}%",
+    "many": "{n} new achievements!",
+    "bonusTotal": "Your achievements add +{pct}% money",
+    "progress": "{n}/{total} · money +{pct}%",
+    "comingSoon": "Coming soon"
+  },
+  "milestone": {
+    "title": "MILESTONE!",
+    "momLevel": "Mom Level {level}!",
+    "momLevelDetail": "Mom is unstoppable"
+  },
+  "achievement": {
+    "first_egg": {
+      "name": "First Egg",
+      "desc": "Open your first egg."
+    },
+    "eggs_100": {
+      "name": "A Hundred Eggs",
+      "desc": "Open 100 eggs."
+    },
+    "eggs_10k": {
+      "name": "Egg Mountain",
+      "desc": "Open 10,000 eggs."
+    },
+    "first_epic": {
+      "name": "First Epic!",
+      "desc": "Discover an Epic cat."
+    },
+    "first_legendary": {
+      "name": "First Legendary!",
+      "desc": "Discover a Legendary cat."
+    },
+    "first_mythic": {
+      "name": "First Mythic!",
+      "desc": "Discover a Mythic cat."
+    },
+    "first_cosmic": {
+      "name": "First Cosmic!",
+      "desc": "Discover a Cosmic cat."
+    },
+    "first_golden": {
+      "name": "Golden Touch",
+      "desc": "Find a golden cat."
+    },
+    "first_holo": {
+      "name": "Holo Shine",
+      "desc": "Find a holographic cat."
+    },
+    "catdex_half": {
+      "name": "Half a Catdex",
+      "desc": "Discover half of the cats."
+    },
+    "catdex_full": {
+      "name": "Full Catdex",
+      "desc": "Discover every cat."
+    },
+    "money_1m": {
+      "name": "$1 Million!",
+      "desc": "Earn a million in total."
+    },
+    "money_1b": {
+      "name": "$1 Billion!",
+      "desc": "Earn a billion in total."
+    },
+    "money_1t": {
+      "name": "$1 Trillion!",
+      "desc": "Earn a trillion in total."
+    },
+    "combo_50": {
+      "name": "Combo 50",
+      "desc": "Reach a 50 combo."
+    },
+    "first_rebirth": {
+      "name": "Reborn",
+      "desc": "Rebirth for the first time."
+    },
+    "rebirths_10": {
+      "name": "Ten Lives",
+      "desc": "Rebirth 10 times."
+    },
+    "slots_jackpot": {
+      "name": "Jackpot!",
+      "desc": "Hit the slot machine jackpot."
+    },
+    "blackjack_natural": {
+      "name": "Natural Blackjack",
+      "desc": "Get 21 with two cards."
+    },
+    "dice_doubles_5": {
+      "name": "Doubles Streak",
+      "desc": "Win 5 doubles in a row at dice."
+    },
+    "roulette_exact": {
+      "name": "Straight Up",
+      "desc": "Hit the exact roulette number."
     }
   },
   "momAccessory": {

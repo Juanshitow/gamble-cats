@@ -99,6 +99,8 @@ export interface Modifiers {
   autoClicks: number;
   /** Cuántas rarezas, desde Común, se abren pasando el mouse (Patita Barredora). */
   sweepRarities: number;
+  /** Multiplica la frecuencia de la Ficha Dorada (Imán de Fichas). */
+  chipFrequency: number;
 }
 
 /** Lo que suma (o multiplica) una mejora en este nivel. */
@@ -134,5 +136,6 @@ export function upgradeModifiers(levels: Readonly<Record<string, number>>): Modi
     comboMax: BASE_COMBO_MAX + total(levels, 'comboMax'),
     autoClicks: total(levels, 'autoClicks'),
     sweepRarities: Math.min(SWEEP_MAX_RARITIES, total(levels, 'sweepRarities')),
+    chipFrequency: total(levels, 'chipFrequency'),
   };
 }

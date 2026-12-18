@@ -116,7 +116,8 @@ describe('abrir huevos → gato → dinero', () => {
     game.events.on('cat:revealed', (e) => (last = e));
     game.tapEgg(putEgg(game, { rarity: 'common', catId: 'michi_pan' }).id);
     expect(last?.isNew).toBe(false);
-    expect(last?.money.toNumber()).toBeCloseTo(1.01, 10);
+    // Álbum +1% y el logro "Primer huevo" (+2%) del primer gato.
+    expect(last?.money.toNumber()).toBeCloseTo(1.01 * 1.02, 10);
     expect(game.state.cats.michi_pan).toBe(2);
   });
 
@@ -149,7 +150,7 @@ describe('abrir huevos → gato → dinero', () => {
 });
 
 describe('nivel de Mamá', () => {
-  it('cada huevo da 1 XP; con 5 sube a nivel 1 y la barra pide 14 clicks', () => {
+  it('cada huevo da 1 XP; con 5 sube a nivel 1 y la barra pide 16 clicks', () => {
     const game = newGame();
     const levels: number[] = [];
     game.events.on('mom:levelUp', (e) => levels.push(e.level));
@@ -157,7 +158,7 @@ describe('nivel de Mamá', () => {
     expect(game.state.momLevel).toBe(1);
     expect(game.state.momXp).toBe(0);
     expect(levels).toEqual([1]);
-    expect(game.clicksRequired()).toBe(14);
+    expect(game.clicksRequired()).toBe(16);
   });
 
   it('el dinero usa el nivel que tenía Mamá al abrir el huevo', () => {
@@ -427,7 +428,8 @@ describe('habilidades (GDD §5.1)', () => {
     game.events.on('buff:ended', (e) => ended.push(e.buff.source));
     for (let t = 0; t < 30_000; t += 250) game.tick(250);
     expect(ended).toEqual(['happy_hour']);
-    expect(game.moneyMult().toNumber()).toBe(1);
+    // Queda el +2% del logro "Primer huevo".
+    expect(game.moneyMult().toNumber()).toBe(1.02);
   });
 
   it('Lluvia de Huevos: caen 10 aunque la canasta esté llena', () => {

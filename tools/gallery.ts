@@ -61,6 +61,21 @@ interface Player {
 
 const players: Player[] = [];
 
+/**
+ * Solo se animan los previews que están en la pantalla (o por entrar): con más de 700, redibujarlos
+ * todos en cada fotograma hacía lenta la página y sus capturas.
+ */
+const onScreen = new Set<Element>();
+const watcher = new IntersectionObserver(
+  (entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) onScreen.add(e.target);
+      else onScreen.delete(e.target);
+    }
+  },
+  { rootMargin: '200px' },
+);
+
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   parent: HTMLElement,
@@ -158,6 +173,7 @@ function renderSprites(
           const { ctx } = makeCanvas(w, h, scale, row, `${scale}×`);
           const player: Player = { ctx, frames, scale, index: 0, elapsed: 0 };
           players.push(player);
+          watcher.observe(ctx.canvas);
           const first = frames[0];
           if (first) drawFrame(ctx, atlas, first.rect, scale);
         }
@@ -298,7 +314,7 @@ async function renderFonts(manifest: Manifest, root: HTMLElement) {
 
 function tick(dt: number, atlas: HTMLImageElement) {
   for (const p of players) {
-    if (p.frames.length < 2) continue;
+    if (p.frames.length < 2 || !onScreen.has(p.ctx.canvas)) continue;
     p.elapsed += dt;
     let changed = false;
     while (p.elapsed >= (p.frames[p.index]?.ms ?? 100)) {

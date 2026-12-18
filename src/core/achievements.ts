@@ -26,6 +26,8 @@ export function conditionMet(state: GameState, condition: AchievementCondition):
       return state.stats.moneyEarned.gte(condition.amount);
     case 'maxCombo':
       return state.stats.maxCombo >= condition.count;
+    case 'rebirths':
+      return state.stats.rebirths >= condition.count;
     case 'comingSoon':
       return false;
   }

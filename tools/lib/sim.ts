@@ -11,12 +11,16 @@
  *   por segundo y elige la de menor `costo / aumento + tiempo para juntar el dinero`. Si la mejor
  *   todavía no le alcanza, ahorra para ella.
  * - Usa cada habilidad en cuanto está lista.
+ * - Renace apenas el canje llega al mínimo (hasta `rebirths` veces) y gasta las fichas en la
+ *   Tienda VIP: compra la mejora que más rinde por ficha (si no le alcanza, ahorra para ella).
+ * - Con el Abrelatas no toca los huevos hasta Épico: sigue clickeando a Mamá y se abren solos.
  */
 import Decimal from 'break_eternity.js';
 import { ABILITIES, getAbility } from '../../src/data/abilities.ts';
 import { RARITIES, RARITY_IDS, getRarity, type RarityId } from '../../src/data/rarities.ts';
 import { CARD_POP_MS, needsCard, revealTier } from '../../src/data/reveal.ts';
 import { UPGRADES } from '../../src/data/upgrades.ts';
+import { AUTO_OPEN_MAX_RARITY, VIP_UPGRADES, type VipDef } from '../../src/data/vip.ts';
 import { VARIANTS } from '../../src/data/variants.ts';
 import {
   AUTO_CLICK_CRIT_FACTOR,
@@ -33,6 +37,7 @@ import { chipsFromInventory } from '../../src/core/rebirth.ts';
 import { createRng } from '../../src/core/rng.ts';
 import { createInitialState } from '../../src/core/state.ts';
 import { upgradeModifiers, type Modifiers } from '../../src/core/upgrades.ts';
+import { vipModifiers, withVip } from '../../src/core/vip.ts';
 
 export interface SimOptions {
   seed: number;
@@ -59,6 +64,10 @@ export interface SimOptions {
   reactMs: number;
   /** Girar la Rueda y cobrar: el giro dura unos 4 s, más el click de cobrar (ms). */
   wheelMs: number;
+  /** Cuántas veces renace (apenas puede). 0 = nunca, como antes del Hito 7. */
+  rebirths: number;
+  /** Lo que tarda en renacer: confirmar, la animación y comprar en la Tienda VIP (ms). */
+  rebirthMs: number;
 }
 
 export const DEFAULT_SIM: Omit<SimOptions, 'seed'> = {
@@ -72,7 +81,16 @@ export const DEFAULT_SIM: Omit<SimOptions, 'seed'> = {
   chipChance: 0.9,
   reactMs: 1500,
   wheelMs: 5500,
+  rebirths: 3,
+  rebirthMs: 15_000,
 };
+
+/**
+ * Lo que el jugador simulado cree que rinde un nivel de Capital Inicial y del Telescopio (como
+ * fracción del ingreso). No se pueden medir con el ingreso por segundo: son su "olfato".
+ */
+const SEED_MONEY_GAIN = 0.05;
+const TELESCOPE_GAIN = 0.02;
 
 /** Los momentos del ritmo objetivo (GDD §11), en segundos de juego (null = no llegó). */
 export interface Milestones {
@@ -81,6 +99,10 @@ export interface Milestones {
   firstEpic: number | null;
   firstAbility: number | null;
   rebirthReady: number | null;
+  /** Segundos desde el primer renacer hasta que se puede renacer otra vez. */
+  secondRebirth: number | null;
+  /** Segundos desde el segundo renacer hasta el tercero. */
+  thirdRebirth: number | null;
   firstMythic: number | null;
 }
 
@@ -90,11 +112,15 @@ export const MILESTONE_KEYS = [
   'firstEpic',
   'firstAbility',
   'rebirthReady',
+  'secondRebirth',
+  'thirdRebirth',
   'firstMythic',
 ] as const satisfies readonly (keyof Milestones)[];
 
 export interface Snapshot {
   minute: number;
+  /** Partida en curso (1 = antes del primer renacer). */
+  run: number;
   momLevel: number;
   money: Decimal;
   /** Dinero ganado en el último minuto. */
@@ -115,12 +141,23 @@ export interface Purchase {
   t: number;
   id: string;
   level: number;
+  /** Comprada con fichas en la Tienda VIP, al terminar la partida número `vip`. */
+  vip?: number;
+}
+
+/** Una partida terminada con un renacer. */
+export interface RunResult {
+  /** Segundos que duró (desde el renacer anterior o el inicio). */
+  seconds: number;
+  chips: number;
+  eggsOpened: number;
 }
 
 export interface SimResult {
   milestones: Milestones;
   snapshots: Snapshot[];
   purchases: Purchase[];
+  runs: RunResult[];
   /** Dinero ganado por rareza en los primeros 30 min y en total. */
   moneyByRarity: { early: Record<RarityId, Decimal>; total: Record<RarityId, Decimal> };
   final: GameCore;
@@ -143,8 +180,10 @@ function revealWaitMs(
 }
 
 /** Lo que cuesta abrir un huevo: barrerlo si la Patita Barredora alcanza, si no clickearlo. */
-function openTapMs(rarity: RarityId, mods: Modifiers, opts: SimOptions): number {
+function openTapMs(rarity: RarityId, mods: Modifiers, opts: SimOptions, autoOpen: boolean): number {
   const r = getRarity(rarity);
+  // Con el Abrelatas se abren solos mientras sigue clickeando a Mamá.
+  if (autoOpen && RARITY_IDS.indexOf(rarity) <= RARITY_IDS.indexOf(AUTO_OPEN_MAX_RARITY)) return 0;
   return RARITY_IDS.indexOf(rarity) < mods.sweepRarities
     ? opts.sweepMs
     : r.taps * (1000 / opts.cps);
@@ -161,7 +200,12 @@ interface IncomeContext {
  * Ingreso estimado por segundo con estos modificadores (y el nivel de Mamá actual): huevos por
  * segundo × dinero por huevo. Un ciclo = clickear hasta llenar la barra + abrir los huevos.
  */
-function incomeRate(ctx: IncomeContext, mods: Modifiers, moneyBonus = 1): number {
+function incomeRate(
+  ctx: IncomeContext,
+  mods: Modifiers,
+  moneyBonus = 1,
+  autoOpen = ctx.game.vipModifiers().autoOpen,
+): number {
   const { game, opts } = ctx;
   const state = game.state;
   const roll: RollOptions = {
@@ -177,7 +221,7 @@ function incomeRate(ctx: IncomeContext, mods: Modifiers, moneyBonus = 1): number
     const p = chances[r.id];
     baseEv += p * r.baseValue;
     const reveal = { rarity: r.id, isNew: false, isNewVariant: false };
-    openMs += p * (openTapMs(r.id, mods, opts) + revealWaitMs(reveal, opts));
+    openMs += p * (openTapMs(r.id, mods, opts, autoOpen) + revealWaitMs(reveal, opts));
   }
   let variantEv = 1;
   for (const v of VARIANTS) variantEv += (v.moneyMult - 1) * variantChance(v.id, roll);
@@ -241,12 +285,13 @@ interface Option {
 function buyOptions(ctx: IncomeContext): Option[] {
   const { game } = ctx;
   const levels = game.state.upgrades;
-  const now = incomeRate(ctx, upgradeModifiers(levels));
+  const vip = game.vipModifiers();
+  const now = incomeRate(ctx, withVip(upgradeModifiers(levels), vip));
   const options: Option[] = [];
   for (const def of UPGRADES) {
     const quote = game.quoteUpgrade(def.id, 1);
     if (quote.maxed) continue;
-    const next = upgradeModifiers({ ...levels, [def.id]: (levels[def.id] ?? 0) + 1 });
+    const next = withVip(upgradeModifiers({ ...levels, [def.id]: (levels[def.id] ?? 0) + 1 }), vip);
     options.push({
       kind: 'upgrade',
       id: def.id,
@@ -290,6 +335,65 @@ function eggValue(ctx: IncomeContext): number {
   );
 }
 
+/**
+ * Lo que rinde un nivel más de una mejora VIP, como fracción: el ingreso con ella / sin ella − 1
+ * (dinero, suerte, barra, Abrelatas) o las fichas de más con el inventario de la partida que
+ * terminó (Mejor Tasa).
+ */
+function vipGain(ctx: IncomeContext, def: VipDef, lastCats: Record<string, number>): number {
+  const { game } = ctx;
+  const levels = game.state.vip;
+  const next = { ...levels, [def.id]: (levels[def.id] ?? 0) + 1 };
+  const shop = upgradeModifiers(game.state.upgrades);
+  switch (def.effect) {
+    case 'moneyMult':
+    case 'luck':
+    case 'barMult':
+    case 'autoOpen': {
+      const a = vipModifiers(levels);
+      const b = vipModifiers(next);
+      return (
+        incomeRate(ctx, withVip(shop, b), 1, b.autoOpen) /
+          incomeRate(ctx, withVip(shop, a), 1, a.autoOpen) -
+        1
+      );
+    }
+    case 'lotDiscount': {
+      const a = chipsFromInventory(lastCats, vipModifiers(levels).lotDiscount).total;
+      const b = chipsFromInventory(lastCats, vipModifiers(next).lotDiscount).total;
+      return a > 0 ? b / a - 1 : 0;
+    }
+    case 'seedMoney':
+      return SEED_MONEY_GAIN;
+    case 'cosmic':
+      return TELESCOPE_GAIN;
+  }
+}
+
+/** Gasta las fichas: la mejora VIP que más rinde por ficha; si no le alcanza, ahorra. */
+function spendChips(
+  ctx: IncomeContext,
+  lastCats: Record<string, number>,
+  onBuy: (id: string) => void,
+): void {
+  const { game } = ctx;
+  for (let guard = 0; guard < 100; guard++) {
+    let best: VipDef | null = null;
+    let bestScore = 0;
+    for (const def of VIP_UPGRADES) {
+      const quote = game.quoteVip(def.id);
+      if (quote.maxed) continue;
+      const score = vipGain(ctx, def, lastCats) / quote.cost;
+      if (score > bestScore) {
+        best = def;
+        bestScore = score;
+      }
+    }
+    if (!best || !game.buyVip(best.id)) return;
+    onBuy(best.id);
+  }
+}
+
 /** Elige la compra que se paga más rápido. `null` si no hay nada que valga la pena. */
 function bestOption(ctx: IncomeContext): Option | null {
   const income = Math.max(1e-9, incomeRate(ctx, ctx.game.modifiers()));
@@ -327,6 +431,8 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
     firstEpic: null,
     firstAbility: null,
     rebirthReady: null,
+    secondRebirth: null,
+    thirdRebirth: null,
     firstMythic: null,
   };
   const mark = (key: keyof Milestones): void => {
@@ -337,24 +443,25 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
   const moneyByRarity = { early: zero(), total: zero() };
   const purchases: Purchase[] = [];
   const snapshots: Snapshot[] = [];
+  const runs: RunResult[] = [];
+  let runStart = 0;
+  let runEggsStart = 0;
 
-  /** El último gato que salió (lo anota el evento; se lee después de tocar el huevo). */
+  /** Gatos que salieron y todavía no miró (tocando un huevo o con el Abrelatas). */
   type Revealed = { rarity: RarityId; isNew: boolean; isNewVariant: boolean };
-  const revealed: { last: Revealed | null } = { last: null };
+  const pendingReveals: Revealed[] = [];
   const comboSamples: number[] = [];
   const ctx: IncomeContext = { game, opts, avgCombo: 0 };
 
   game.events.on('egg:dropped', () => mark('firstEgg'));
   game.events.on('cat:revealed', (e) => {
-    revealed.last = { rarity: e.rarity, isNew: e.isNew, isNewVariant: e.isNewVariant };
+    pendingReveals.push({ rarity: e.rarity, isNew: e.isNew, isNewVariant: e.isNewVariant });
     moneyByRarity.total[e.rarity] = moneyByRarity.total[e.rarity].add(e.money);
     if (t < EARLY_MS) moneyByRarity.early[e.rarity] = moneyByRarity.early[e.rarity].add(e.money);
     const idx = RARITY_IDS.indexOf(e.rarity);
     if (idx >= RARITY_IDS.indexOf('epic')) mark('firstEpic');
     if (idx >= RARITY_IDS.indexOf('mythic')) mark('firstMythic');
-    if (milestones.rebirthReady === null && chipsFromInventory(game.state.cats).canRebirth) {
-      mark('rebirthReady');
-    }
+    if (runs.length === 0 && game.chips().canRebirth) mark('rebirthReady');
   });
   game.events.on('mom:clicked', (e) => {
     comboSamples.push(e.combo);
@@ -393,12 +500,13 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
     last = { clicks: stats.momClicks, dropped: stats.eggsDropped, opened: stats.eggsOpened };
     snapshots.push({
       minute,
+      run: runs.length + 1,
       momLevel: game.state.momLevel,
       money: game.state.money,
       incomePerMin: perMin,
       upgradeLevels: Object.values(game.state.upgrades).reduce((a, b) => a + b, 0),
       luck: game.modifiers().luck,
-      chips: chipsFromInventory(game.state.cats).total,
+      chips: game.chips().total,
       eggsOpened: game.state.stats.eggsOpened,
       clicksPerEgg,
       eggsPerMin,
@@ -459,29 +567,59 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
     }
   };
 
+  /** Renace, anota la partida y gasta las fichas en la Tienda VIP. */
+  const rebirth = (): void => {
+    const lastCats = { ...game.state.cats };
+    const eggs = game.state.stats.eggsOpened - runEggsStart;
+    const chips = game.rebirth();
+    if (chips === null) return;
+    const seconds = (t - runStart) / 1000;
+    runs.push({ seconds, chips, eggsOpened: eggs });
+    if (runs.length === 2) milestones.secondRebirth = seconds;
+    if (runs.length === 3) milestones.thirdRebirth = seconds;
+    runStart = t;
+    runEggsStart = game.state.stats.eggsOpened;
+    pendingReveals.length = 0;
+    nextShopAt = 0;
+    spendChips(ctx, lastCats, (id) =>
+      purchases.push({ t: t / 1000, id, level: game.vipLevel(id), vip: runs.length }),
+    );
+    wait(opts.rebirthMs);
+  };
+
+  /** ¿Este huevo se abre solo? (Abrelatas: no hace falta tocarlo). */
+  const opensItself = (rarity: RarityId): boolean =>
+    game.vipModifiers().autoOpen &&
+    RARITY_IDS.indexOf(rarity) <= RARITY_IDS.indexOf(AUTO_OPEN_MAX_RARITY);
+
+  let nextRebirthCheck = 0;
   while (t < endMs) {
+    if (runs.length < opts.rebirths && t >= nextRebirthCheck) {
+      nextRebirthCheck = t + 1000;
+      if (game.chips().canRebirth) rebirth();
+    }
     events();
     shop();
     useAbilities();
-    const egg = game.state.eggs[0];
+    const egg = game.state.eggs.find((e) => !opensItself(e.rarity));
     if (egg) {
-      revealed.last = null;
       // Con la Patita Barredora los huevos que alcanza se abren pasando el mouse (más rápido).
       if (game.sweepEgg(egg.id)) wait(opts.sweepMs);
       else {
         game.tapEgg(egg.id);
         wait(clickMs);
       }
-      // El evento lo cambió dentro de tapEgg (TypeScript no lo ve: cree que sigue en null).
-      const reveal = revealed.last as Revealed | null;
-      if (reveal) wait(revealWaitMs(reveal, opts));
     } else {
       game.clickMom();
       wait(clickMs);
     }
+    // Mira las tarjetas de los gatos que salieron (mientras mira, pueden salir más).
+    for (let reveal = pendingReveals.shift(); reveal; reveal = pendingReveals.shift()) {
+      wait(revealWaitMs(reveal, opts));
+    }
   }
 
-  return { milestones, snapshots, purchases, moneyByRarity, final: game };
+  return { milestones, snapshots, purchases, runs, moneyByRarity, final: game };
 }
 
 /** Aporte esperado al ingreso de cada rareza en un huevo (sin variantes), con estas opciones. */

@@ -61,6 +61,10 @@ export interface GameEvents {
   'wheel:spun': { slice: number };
   /** Se cobró el premio de la casilla. */
   'wheel:claimed': { slice: number; prize: string; outcome: RewardOutcome };
+  /** Se renació: el canje dio `chips` fichas. Llega justo antes de 'state:replaced'. */
+  'rebirth:done': { chips: number; rebirths: number };
+  /** Se compró un nivel de una mejora VIP por `cost` fichas; `level` es el nivel nuevo. */
+  'vip:bought': { id: string; level: number; cost: number };
   /** Logro nuevo. */
   'achievement:unlocked': { id: string };
   /** Se cargó o importó otra partida: la presentación debe reconstruirse desde el estado. */

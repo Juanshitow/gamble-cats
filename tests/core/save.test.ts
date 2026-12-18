@@ -46,7 +46,11 @@ function sampleState(): GameState {
     eggsDropped: 30,
     eggsOpened: 28,
     moneyEarned: new Decimal(5000.5),
+    rebirths: 2,
+    chipsEarned: 410,
   };
+  s.chips = 37;
+  s.vip = { feline_legacy: 3, telescope: 1 };
   s.settings = {
     lang: 'en',
     notation: 'scientific',
@@ -208,6 +212,28 @@ describe('migraciones', () => {
     expect(back.freeSpins).toBe(0);
     expect(back.wheelResult).toBeNull();
     expect(back.momLevel).toBe(3);
+  });
+
+  it('v4 → v5: un guardado del Hito 6 recibe fichas y VIP vacíos sin perder nada', () => {
+    const v4 = JSON.parse(serializeState(sampleState(), NOW));
+    v4.version = 4;
+    for (const key of ['chips', 'vip']) delete v4.state[key];
+    delete v4.state.stats.rebirths;
+    delete v4.state.stats.chipsEarned;
+    const back = deserializeState(JSON.stringify(v4));
+    expect(back.chips).toBe(0);
+    expect(back.vip).toEqual({});
+    expect(back.stats).toMatchObject({ rebirths: 0, chipsEarned: 0, momClicks: 321 });
+    expect(back.achievements).toEqual(sampleState().achievements);
+    expect(back.momLevel).toBe(3);
+  });
+
+  it('VIP: mejoras que no existen se ignoran y un nivel de más se recorta al máximo', () => {
+    const file = JSON.parse(serializeState(sampleState(), NOW));
+    file.state.vip = { feline_legacy: 4, telescope: 9, no_existe: 2 };
+    const back = deserializeState(JSON.stringify(file));
+    expect(back.vip).toEqual({ feline_legacy: 4, telescope: 1 });
+    expect(back.chips).toBe(37);
   });
 
   it('logros y Rueda: ids desconocidos o repetidos y casillas que no existen se descartan', () => {

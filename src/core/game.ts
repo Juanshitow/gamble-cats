@@ -8,6 +8,7 @@ import { getAbility } from '../data/abilities.ts';
 import { CHIP_PRIZES, DEALER, GOLDEN_CHIP, WHEEL_SLICES, type Reward } from '../data/events.ts';
 import { getRarity, rarityIndex, type RarityId } from '../data/rarities.ts';
 import { getUpgrade } from '../data/upgrades.ts';
+import { AUTO_OPEN_MAX_RARITY, AUTO_OPEN_MS, getVip } from '../data/vip.ts';
 import {
   AUTO_CLICK_CRIT_FACTOR,
   BASE_BASKET_CAPACITY,
@@ -24,6 +25,7 @@ import { createIncomeMeter } from './income.ts';
 import { rollWheel } from './minigames/wheel.ts';
 import type { RewardOutcome } from './rewards.ts';
 import { rollEgg, type RollOptions } from './rarity.ts';
+import { chipsOf, rebirthState, type ChipsSummary } from './rebirth.ts';
 import { createRng, type Rng } from './rng.ts';
 import type { Buff, Egg, GameState } from './state.ts';
 import {
@@ -41,6 +43,14 @@ import {
   type Modifiers,
   type UpgradeQuote,
 } from './upgrades.ts';
+import {
+  quoteVip,
+  startingMoney,
+  vipModifiers,
+  withVip,
+  type VipModifiers,
+  type VipQuote,
+} from './vip.ts';
 
 export interface ComboInfo {
   /** Clicks rápidos seguidos. Sube aunque el máximo sea 0 (el tono del pop lo sigue). */
@@ -135,6 +145,19 @@ export interface GameCore {
   useAbility(id: string): boolean;
   /** Cambia la partida entera (cargar o importar un guardado). */
   replaceState(state: GameState): void;
+  /** La Mesa de Canje: cuántas fichas daría el inventario si renaces ahora. */
+  chips(): ChipsSummary;
+  /**
+   * Renace: canjea el inventario por fichas y empieza otra partida (GDD §7.3). Devuelve las fichas
+   * ganadas, o `null` si el canje no llega al mínimo. Emite 'rebirth:done' y 'state:replaced'.
+   */
+  rebirth(): number | null;
+  /** Lo que cambian las mejoras VIP compradas. */
+  vipModifiers(): VipModifiers;
+  vipLevel(id: string): number;
+  quoteVip(id: string): VipQuote;
+  /** Compra un nivel de una mejora VIP con fichas. `false` si no alcanza o ya está al máximo. */
+  buyVip(id: string): boolean;
 }
 
 export function createGame(initial: GameState, rng: Rng, options: GameOptions = {}): GameCore {
@@ -148,6 +171,18 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
   let combo = 0;
   let autoClickCarry = 0;
   const income = createIncomeMeter();
+  /** Abrelatas: cuánto lleva cada huevo en el piso (no se guarda: al recargar empieza de nuevo). */
+  const eggAge = new Map<number, number>();
+  /** Después de renacer, los logros se revisan en el próximo tick (con las escenas ya nuevas). */
+  let recheckAchievements = false;
+  const resetRun = (): void => {
+    lastClickAt = null;
+    combo = 0;
+    autoClickCarry = 0;
+    eggAge.clear();
+    income.reset();
+    resetEvents();
+  };
 
   // Eventos aleatorios (no se guardan: al recargar se sortean de nuevo, no hay progreso offline).
   let nextEventId = 1;
@@ -166,8 +201,15 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     dealerWait = rollDealerWait();
   };
 
-  // Por ahora las mejoras; el VIP (Hito 7) se suma aquí.
-  const mods = (): Modifiers => upgradeModifiers(state.upgrades);
+  // Las mejoras de la Tienda con las de la Tienda VIP encima.
+  // Se recalcula solo si cambia el objeto de niveles (comprar VIP lo reemplaza, no lo muta).
+  let vipCache: { levels: GameState['vip']; mods: VipModifiers } | null = null;
+  const vipMods = (): VipModifiers => {
+    if (vipCache?.levels !== state.vip)
+      vipCache = { levels: state.vip, mods: vipModifiers(state.vip) };
+    return vipCache.mods;
+  };
+  const mods = (): Modifiers => withVip(upgradeModifiers(state.upgrades), vipMods());
   const buffMult = (stat: Buff['stat']): number =>
     state.buffs.reduce((m, b) => (b.stat === stat ? m * b.mult : m), 1);
 
@@ -177,7 +219,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
   const capacity = (): number => BASE_BASKET_CAPACITY;
   const rollOptions = (): RollOptions => {
     const m = mods();
-    return { luckLevel: m.luck, cosmicUnlocked: false, goldenMult: m.goldenMult };
+    return { luckLevel: m.luck, cosmicUnlocked: vipMods().cosmic, goldenMult: m.goldenMult };
   };
   const achMult = (): number => achievementMult(state.achievements.length);
   const moneyMult = (): Decimal => mods().moneyMult.mul(buffMult('money')).mul(achMult());
@@ -278,6 +320,37 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     emitMoney(money);
     gainXp(XP_PER_EGG);
     checkAchievements();
+  };
+
+  /** Saca del piso el huevo `index` (ya sin toques) y lo abre. */
+  const openFromFloor = (index: number): void => {
+    const [egg] = state.eggs.splice(index, 1);
+    if (!egg) return;
+    eggAge.delete(egg.id);
+    openEgg(egg);
+    // Si la barra estaba llena esperando lugar, el huevo que faltaba cae ahora mismo.
+    dropWhileFull();
+    emitBar();
+  };
+
+  /** Abrelatas: los huevos hasta Épico se abren solos después de AUTO_OPEN_MS en el piso. */
+  const autoOpenEggs = (dt: number): void => {
+    if (!vipMods().autoOpen) return;
+    const maxIndex = rarityIndex(AUTO_OPEN_MAX_RARITY);
+    const ready: number[] = [];
+    for (const egg of state.eggs) {
+      if (rarityIndex(egg.rarity) > maxIndex) continue;
+      const age = (eggAge.get(egg.id) ?? 0) + dt;
+      eggAge.set(egg.id, age);
+      if (age >= AUTO_OPEN_MS) ready.push(egg.id);
+    }
+    for (const id of ready) {
+      const index = state.eggs.findIndex((e) => e.id === id);
+      const egg = state.eggs[index];
+      if (!egg) continue;
+      egg.tapsLeft = 0;
+      openFromFloor(index);
+    }
   };
 
   /** Empieza un buff; si ya hay uno de la misma fuente, se reinicia su duración. */
@@ -414,6 +487,11 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     const auto = accrueAutoClicks(autoClickCarry, mods().autoClicks, dt);
     autoClickCarry = auto.carry;
     for (let i = 0; i < auto.clicks; i++) autoClick();
+    autoOpenEggs(dt);
+    if (recheckAchievements) {
+      recheckAchievements = false;
+      checkAchievements();
+    }
   };
 
   const useAbility = (id: string): boolean => {
@@ -486,11 +564,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
         events.emit('egg:cracked', { egg: { ...egg } });
         return true;
       }
-      state.eggs.splice(index, 1);
-      openEgg(egg);
-      // Si la barra estaba llena esperando lugar, el huevo que faltaba cae ahora mismo.
-      dropWhileFull();
-      emitBar();
+      openFromFloor(index);
       return true;
     },
 
@@ -604,12 +678,54 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
 
     replaceState(next) {
       state = next;
-      lastClickAt = null;
-      combo = 0;
-      autoClickCarry = 0;
-      income.reset();
-      resetEvents();
+      resetRun();
       events.emit('state:replaced', {});
+    },
+
+    chips: () => chipsOf(state),
+
+    rebirth() {
+      const result = rebirthState(state);
+      if (!result) return null;
+      state = result.state;
+      resetRun();
+      // Los logros de renacer se anotan en el próximo tick: si saltaran ahora, sus carteles
+      // nacerían en las escenas que 'state:replaced' está por reiniciar.
+      recheckAchievements = true;
+      events.emit('rebirth:done', { chips: result.chips, rebirths: state.stats.rebirths });
+      events.emit('state:replaced', {});
+      return result.chips;
+    },
+
+    vipModifiers: vipMods,
+    vipLevel: (id) => state.vip[id] ?? 0,
+
+    quoteVip(id) {
+      const def = getVip(id);
+      if (!def) throw new Error(`Mejora VIP desconocida: ${id}`);
+      return quoteVip(def, state.vip[id] ?? 0, state.chips);
+    },
+
+    buyVip(id) {
+      const def = getVip(id);
+      if (!def) return false;
+      const level = state.vip[id] ?? 0;
+      const quote = quoteVip(def, level, state.chips);
+      if (quote.maxed || !quote.affordable) return false;
+      const moneyBefore = startingMoney(state.vip);
+      state.chips -= quote.cost;
+      state.vip = { ...state.vip, [id]: level + 1 };
+      events.emit('vip:bought', { id, level: level + 1, cost: quote.cost });
+      // Capital Inicial comprado a mitad de partida: la diferencia llega ya mismo.
+      const gift = startingMoney(state.vip).sub(moneyBefore);
+      if (gift.gt(0)) {
+        state.money = state.money.add(gift);
+        emitMoney(gift);
+      }
+      // Mamá Veterana puede dejar la barra llena: caen los huevos ya.
+      dropWhileFull();
+      emitBar();
+      return true;
     },
   };
 }

@@ -83,16 +83,17 @@ Marca las casillas a medida que avances (Claude Code las actualiza).
 **Terminado cuando:** aparece una Ficha Dorada y el dueño corre a clickearla.
 
 ## Hito 7 — Renacer y Tienda VIP  `v0.7.0`
-- [ ] Mesa de Canje en vivo (lotes, bono de set), cálculo de fichas con tests.
-- [ ] Reset correcto (qué se pierde / qué se conserva) con tests.
-- [ ] Animación de renacimiento + Tienda VIP con todas sus mejoras.
-- [ ] Re-balance con el sim incluyendo 3 renaceres.
+- [x] Mesa de Canje en vivo (lotes, bono de set), cálculo de fichas con tests.
+- [x] Reset correcto (qué se pierde / qué se conserva) con tests.
+- [x] Animación de renacimiento + Tienda VIP con todas sus mejoras (las de las mesas pasan al Hito 8).
+- [x] Re-balance con el sim incluyendo 3 renaceres (25,4 → 16,7 → 10,3 min).
 **Terminado cuando:** el segundo renacer se siente notablemente más rápido.
 
 ## Hito 8 — Casino  `v0.8.0`
 Uno por PR, en este orden: Rasca y Gana → Tragamonedas → Dados → Ruleta → Blackjack.
 - [ ] Lógica pura con test de RTP por simulación (semilla fija, 1M jugadas).
 - [ ] Mesa visible en el escenario al desbloquear; modal con juice propio.
+- [ ] Tienda VIP: las 5 mesas, Bolsillos Profundos y Crupier Amigo (movidos del Hito 7, GDD §7.4).
 **Terminado cuando:** los 5 minijuegos funcionan y sus RTP coinciden con el GDD ±0.5%.
 
 ## Hito 9 — Pulido  `v0.9.0`

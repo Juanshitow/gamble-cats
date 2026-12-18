@@ -269,33 +269,42 @@ cada `N` copias de **una misma especie** forman un **lote**.
 - **Bono de set**: tener ≥1 de **cada** especie de una rareza en el inventario → +25% fichas de esa rareza.
 - **Mesa de Canje**: pantalla que muestra en vivo cuántas fichas darías si renaces ahora, por especie,
   con barras de "faltan 3 para el próximo lote". Esto hace que coleccionar tenga objetivo constante.
+  Desde el Hito 7 es la pestaña **Canje** del cajón de Renacer: por rareza, especies `n/total` y el sello
+  "¡set +25%!"; por especie, ícono (silueta si nunca la viste), copias, barra al próximo lote y sus fichas.
+- Solo cuentan los gatos del inventario: **los huevos sin abrir no** (la confirmación avisa).
 
 ### 7.3 Renacer
 - Requisito: que el canje dé **≥ 150 fichas** (era 5: con ~25 huevos por minuto los lotes se juntan rápido y a los
   20 min ya hay ~130 fichas; balance del Hito 5). El botón "RENACER" brilla cuando se puede.
-  ⚠️ En el Hito 7, los precios de la Tienda VIP (§7.4) se re-balancean para esta escala de fichas.
-- Confirmación con resumen: "Perderás: dinero, mejoras, nivel de Mamá, inventario de gatos. Conservas:
-  fichas, Tienda VIP, Catdex, logros, estadísticas."
-- Animación de renacimiento: la pantalla se funde en oro, Mamá brilla, fichas caen en cascada al contador.
-- Luego se abre la **Tienda VIP** y empieza la partida nueva.
+  Los precios de la Tienda VIP (§7.4) se re-balancearon en el Hito 7 para esta escala de fichas.
+- Confirmación con resumen: "Pierdes: dinero, mejoras, habilidades, nivel de Mamá y los gatos del
+  inventario. Conservas: fichas, Tienda VIP, Catdex, logros y estadísticas." (+ aviso de huevos sin abrir).
+  También se conservan los giros gratis de la Rueda sin usar.
+- Animación de renacimiento (escena propia, encima de todo): la pantalla se funde en oro con un tramado
+  (25/50/75/100%, sin transparencias), Mamá brilla con rayos y llueven fichas, aparece "+N fichas", el oro se
+  retira y las fichas vuelan de Mamá al contador (cada una hace "clac", cada vez más agudo).
+  El renacer de verdad (core + guardado) ocurre con la pantalla dorada: recargar en medio no pierde nada.
+  Con "Reducir efectos": fundido más lento, menos fichas, sin saltos.
+- Luego se abre la **Tienda VIP** y empieza la partida nueva (con el Capital Inicial, si lo tienes).
 
 ### 7.4 Tienda VIP (permanente, se paga con fichas)
 | id | ES | EN | Efecto | Costo base | Crec. | Máx |
 |---|---|---|---|---:|---:|---:|
-| feline_legacy | Herencia Felina | Feline Legacy | dinero ×1.5 permanente | 3 | 2.0 | ∞ |
-| born_lucky | Suerte de Nacimiento | Born Lucky | +2 niveles de suerte iniciales | 5 | 2.0 | 20 |
-| seed_money | Capital Inicial | Seed Money | empezar con $ = 100 × 10^nivel | 2 | 2.5 | 10 |
-| veteran_mom | Mamá Veterana | Veteran Mom | empezar con Mamá nivel +2 | 4 | 2.2 | 10 |
-| better_rate | Mejor Tasa | Better Rate | −1 copia por lote (mín. 1) | 10 | 3.0 | 5 |
-| auto_opener | Abrelatas | Can Opener | los huevos se abren solos tras 3 s | 15 | – | 1 |
-| scratch_table | Rasca y Gana | Scratch Card | desbloquea mesa | 3 | – | 1 |
-| slots_table | Tragamonedas | Slot Machine | desbloquea mesa | 5 | – | 1 |
-| dice_table | Mesa de Dados | Dice Table | desbloquea mesa | 8 | – | 1 |
-| roulette_table | Ruleta | Roulette | desbloquea mesa | 12 | – | 1 |
-| blackjack_table | Blackjack | Blackjack | desbloquea mesa | 20 | – | 1 |
-| deep_pockets | Bolsillos Profundos | Deep Pockets | +25% apuesta máxima | 6 | 2.0 | 10 |
-| friendly_dealer | Crupier Amigo | Friendly Dealer | +2% de retorno en minijuegos | 8 | 2.5 | 5 |
-| telescope | Telescopio | Telescope | desbloquea rareza Cósmica | 40 | – | 1 |
+| feline_legacy | Herencia Felina | Feline Legacy | dinero ×1.5 por nivel, permanente | 60 | 2.0 | ∞ |
+| born_lucky | Suerte de Nacimiento | Born Lucky | +2 niveles de suerte por nivel | 40 | 2.0 | 20 |
+| seed_money | Capital Inicial | Seed Money | empezar con $ = 100 × 10^nivel | 20 | 2.5 | 10 |
+| veteran_mom | Mamá Veterana | Veteran Mom | la barra pide 10% menos clicks por nivel (×0,9ⁿ) | 40 | 2.2 | 10 |
+| better_rate | Mejor Tasa | Better Rate | −1 copia por lote (mín. 1) | 100 | 3.0 | 5 |
+| auto_opener | Abrelatas | Can Opener | los huevos hasta Épico se abren solos tras 3 s | 150 | – | 1 |
+| telescope | Telescopio | Telescope | desbloquea rareza Cósmica | 400 | – | 1 |
+
+Precios del Hito 7 (escala de 150+ fichas por renacer; validados con `npm run sim`, §11). Notas:
+- **Capital Inicial** comprado a mitad de partida da la diferencia en el acto (de $1K a $10K: +$9K).
+- **Abrelatas**: Legendario o más esperan tu click, porque esa revelación es el premio.
+- **Mamá Veterana** era "empezar con Mamá nivel +2": era una trampa, porque cada nivel de Mamá sube la
+  barra ×1,6 (pedía más clicks por huevo).
+- Las 5 mesas del casino, **Bolsillos Profundos** y **Crupier Amigo** se suman a la Tienda VIP en el
+  **Hito 8**, junto con sus minijuegos (sin mesas no hacen nada).
 
 ---
 
@@ -386,14 +395,19 @@ La tarjeta de revelación es una **ventana emergente** sobre el escenario (fondo
 │                                                                          │
 │[📖]                     cortinas · luces · tragamonedas              [💰]│
 │Catdex                                                              Tienda│
-│[♻]                            ★ MAMÁ ★ (96×96)                      [🎲]│
-│Renacer                       (cojín sobre fieltro)                  Mesas│
+│                               ★ MAMÁ ★ (96×96)           ◆ 52/150  [♻]│
+│                              (cojín sobre fieltro)                Renacer│
+│                                                                     [🎲]│
+│                                                                    Mesas│
 │                         ▓▓▓▓▓▓▓▓▓▓░░░░░  34/50                           │
 │                              combo x1.4 🔥                               │
 │                      🥚   🥚   🥚   🥚   🥚   🥚                            │
 │[🍸][☁][●] ← habilidades              toasts                              │
 └──────────────────────────────────────────────────────────────────────────┘
    Botón [💰] → cajón de la Tienda desde la derecha (mejoras, x1/x10/MAX), sin tapar a Mamá.
+   Botón [♻] (Hito 7: a la derecha, debajo de la Tienda) → cajón de Renacer con pestañas Canje y Tienda VIP.
+   Aparece cuando el canje ya daría alguna ficha; a su izquierda muestra el avance (`52/150`) y late al
+   llegar al mínimo. El contador "◆ 37 fichas" aparece junto a ⚙ desde que tienes fichas.
    Los botones de habilidades (uno por habilidad comprada) van abajo a la izquierda; los huevos no caen
    ahí, ni sobre la Patita Mecánica ni sobre el combo.
    Debajo del Catdex, sobre la pared, la columna de últimos gatos (revelación rápida, §2.3).
@@ -410,15 +424,23 @@ frontal, o para una mesa o modo especial): fondo en `art/backgrounds/casinoTop.t
 ---
 
 ## 11. Ritmo objetivo (validar con `npm run sim`)
-| Momento | Objetivo | Sim (Hito 5, con revelación rápida) | Sim (Hito 6, con eventos) |
-|---|---|---|---|
-| Primer huevo | < 10 s | 1,5 s | 1,5 s |
-| Primera mejora | < 30 s | 22 s | 22 s |
-| Primer Épico | 3–6 min | 4,6 min | 5,8 min |
-| Primera habilidad (Hora Feliz) | 8–12 min | 10,7 min | 10,2 min |
-| Primer Renacer disponible | 20–30 min | 23,6 min | 25,4 min |
-| Segundo Renacer | 15–20 min después del primero | se mide en el Hito 7 | se mide en el Hito 7 |
-| Primer Mítico | ~1–2 h | 1,1 h | 1,3 h |
+| Momento | Objetivo | Sim (Hito 5, con revelación rápida) | Sim (Hito 6, con eventos) | Sim (Hito 7, 3 renaceres) |
+|---|---|---|---|---|
+| Primer huevo | < 10 s | 1,5 s | 1,5 s | 1,5 s |
+| Primera mejora | < 30 s | 22 s | 22 s | 22 s |
+| Primer Épico | 3–6 min | 4,6 min | 5,8 min | 5,8 min |
+| Primera habilidad (Hora Feliz) | 8–12 min | 10,7 min | 10,2 min | 10,2 min |
+| Primer Renacer disponible | 20–30 min | 23,6 min | 25,4 min | 25,4 min |
+| Segundo Renacer | 15–20 min después del primero | – | – | 16,7 min (p10–p90: 14,7–20,1) |
+| Tercer Renacer | igual o más rápido que el segundo | – | – | 10,3 min (8,2–13,1) |
+| Primer Mítico | ~1–2 h | 1,1 h | 1,3 h | 1,6 h (1,3 h sin renacer) |
+
+Desde el Hito 7 el jugador simulado renace en cuanto puede (el canje llega a 150) y gasta las fichas en la
+Tienda VIP en lo que más rinde por ficha (si algo no le alcanza, ahorra). En la mediana compra: tras el 1.º
+renacer Herencia Felina; tras el 2.º otra Herencia, Mejor Tasa y Capital Inicial; tras el 3.º Mamá Veterana
+y Suerte de Nacimiento. Con Herencia Felina a 30 fichas el segundo renacer llegaba a los 13,9 min (muy rápido);
+a 60 queda en 16,7. Con 8 renaceres las partidas bajan 26 → 17 → 10 → 9 → 9 → 8 → 7 → 7 min: se aplana, no se
+dispara. El Mítico llega más tarde en tiempo total porque cada renacer reinicia la suerte de la Tienda.
 
 Desde el Hito 6 el jugador simulado también atiende los eventos: clickea el 90% de las Fichas Doradas
 (tarda 1,5 s en reaccionar), siempre acepta al Crupier y gira la Rueda (5,5 s). Con
@@ -534,4 +556,12 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-16 | El **Crupier** no tiene fotogramas de caminar: es el gato Crupier del Catdex que cruza a saltitos | Basta para que se lea como visita; caminar se puede dibujar más adelante |
 | 2026-12-16 | Los eventos usan **su propia semilla** (`eventRng`) | Así los huevos que salen no cambian por cuándo apareció una Ficha (tests con semilla estables) |
 | 2026-12-16 | Ficha Dorada al **doble de tamaño** (32×32) | A 16 px se perdía entre las luces del casino |
+| 2026-12-18 | Hito 7 (aprobado por el dueño): las 5 mesas, Bolsillos Profundos y Crupier Amigo pasan a la Tienda VIP del **Hito 8** | Sin minijuegos no hacen nada; entran con sus mesas |
+| 2026-12-18 | **Mamá Veterana** = la barra pide 10% menos clicks por nivel (antes: empezar con Mamá +2 niveles) | Cada nivel de Mamá sube la barra ×1,6: la versión vieja empeoraba la partida |
+| 2026-12-18 | **Abrelatas** abre solo hasta Épico; Legendario o más esperan el click | La revelación grande es la recompensa |
+| 2026-12-18 | Precios VIP ×10–20 (tabla §7.4); Herencia Felina base 60 | Escala de 150+ fichas por renacer; segundo renacer a los 16,7 min |
+| 2026-12-18 | **Capital Inicial** comprado a mitad de partida da la diferencia en el acto | Que comprarlo no se sienta perdido hasta el próximo renacer |
+| 2026-12-18 | Botón **Renacer a la derecha**, debajo de la Tienda, con el avance `52/150`; aparece con la primera ficha del canje | A la izquierda está la columna de últimos gatos; así se ve el progreso sin abrir nada |
+| 2026-12-18 | Los huevos sin abrir **no** cuentan para el canje (la confirmación avisa) | El canje es del inventario; abrirlos es parte del juego |
+| 2026-12-18 | Al renacer se conservan los giros gratis de la Rueda sin usar | Se ganaron con un evento; perderlos se sentiría injusto |
 | 2026-12-15 | Las descripciones de los gatos ocupan **como mucho 2 líneas** en la tarjeta (un test lo comprueba); se acortaron las de Basurín y Ramis | La tercera línea pisaba el "+$X" |

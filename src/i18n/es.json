@@ -357,7 +357,16 @@
       "luck": "suerte {value}",
       "seedMoney": "inicio {value}",
       "barMult": "{value} clicks",
-      "lotDiscount": "lotes {value}"
+      "lotDiscount": "lotes {value}",
+      "clickPower": "fuerza {value}",
+      "goldenMult": "dorado {value}",
+      "eggChance": "huevo extra {value}",
+      "critChance": "crítico {value}",
+      "comboMax": "combo {value}",
+      "autoClicks": "{value} clicks/s",
+      "sweepRarities": "barre hasta {value}",
+      "chipFrequency": "fichas {value}",
+      "dealerFrequency": "Crupier {value}"
     },
     "confirmTitle": "¿Renacer?",
     "confirmGain": "Ganarás {n} fichas para la Tienda VIP.",
@@ -368,7 +377,8 @@
     "confirmYes": "¡Renacer!",
     "confirmNo": "Todavía no",
     "celebrate": "¡RENACISTE!",
-    "gained": "+{n} fichas"
+    "gained": "+{n} fichas",
+    "exchangeTitle": "Mesa de Canje"
   },
   "vip": {
     "feline_legacy": {
@@ -398,6 +408,67 @@
     "telescope": {
       "name": "Telescopio",
       "desc": "Mira más allá de las estrellas: desbloquea la rareza Cósmica."
+    },
+    "title": "Salón VIP",
+    "buy": "Comprar",
+    "max": "MÁX",
+    "exchange": "Canje: +{n}",
+    "rebirth": "¡RENACER!",
+    "missing": "Faltan {n}",
+    "needs": "Primero compra {name}.",
+    "soon": "Una mesa de casino nueva. Llega en una próxima actualización.",
+    "soonTag": "Próximamente",
+    "high_roller": {
+      "name": "Gran Apostador",
+      "desc": "Juegas fuerte: todo el dinero ×2 por nivel. Para siempre."
+    },
+    "feline_strength": {
+      "name": "Fuerza Felina",
+      "desc": "Cada click de Mamá cuenta como uno más por nivel."
+    },
+    "sharp_claw": {
+      "name": "Garra Afilada",
+      "desc": "+2% de probabilidad de crítico por nivel."
+    },
+    "inherited_paw": {
+      "name": "Patita Heredada",
+      "desc": "+0,5 clicks automáticos por segundo por nivel, desde el inicio de cada partida."
+    },
+    "eternal_combo": {
+      "name": "Combo Eterno",
+      "desc": "El combo llega 10 pasos más alto por nivel."
+    },
+    "generous_nest": {
+      "name": "Nido Generoso",
+      "desc": "+20% de probabilidad de un huevo de más en cada barra, por nivel."
+    },
+    "golden_glow": {
+      "name": "Brillo Dorado",
+      "desc": "Los gatos dorados salen ×1,25 más seguido por nivel."
+    },
+    "inherited_sweep": {
+      "name": "Escoba Heredada",
+      "desc": "Empiezas cada partida con la Patita Barredora: una rareza más por nivel."
+    },
+    "golden_lure": {
+      "name": "Señuelo Dorado",
+      "desc": "La Ficha Dorada aparece ×1,15 más seguido por nivel."
+    },
+    "regular_client": {
+      "name": "Cliente Habitual",
+      "desc": "El Crupier te visita ×1,15 más seguido por nivel."
+    },
+    "slots_table": {
+      "name": "Tragamonedas"
+    },
+    "blackjack_table": {
+      "name": "Blackjack"
+    },
+    "scratch_table": {
+      "name": "Rasca y Gana"
+    },
+    "dice_table": {
+      "name": "Dados"
     }
   },
   "achievements": {

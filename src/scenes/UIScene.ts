@@ -42,8 +42,7 @@ import type { RewardOutcome } from '../core/rewards';
 import { CatFeed } from '../ui/catFeed';
 import { ShopDrawer } from '../ui/shopDrawer';
 import { ChipHud } from '../ui/chipHud';
-import { RebirthConfirm } from '../ui/rebirthConfirm';
-import { RebirthDrawer } from '../ui/rebirthDrawer';
+import { RebirthButton } from '../ui/rebirthButton';
 import { Tooltip } from '../ui/tooltip';
 import { showToast } from '../ui/toast';
 import { accessoryForLevel } from '../data/momAccessories';
@@ -167,8 +166,7 @@ export class UIScene extends Scene {
   private wheel!: WheelModal;
   private notices!: AchievementPopups;
   private wheelTimer: Phaser.Time.TimerEvent | null = null;
-  private rebirth!: RebirthDrawer;
-  private confirm!: RebirthConfirm;
+  private rebirth!: RebirthButton;
   private chipHud!: ChipHud;
   private chipFlight!: CoinFlight;
 
@@ -203,12 +201,7 @@ export class UIScene extends Scene {
     });
     this.chipHud = new ChipHud(this, this.session, DEPTH.hud, pendingRebirthChips());
     this.chipFlight = new CoinFlight(this, this.fxRng, DEPTH.coins, animKey('lucky_chip', 'spin'));
-    this.confirm = new RebirthConfirm(this, DEPTH.modal, () => this.startRebirth());
-    this.rebirth = new RebirthDrawer(this, this.session, DEPTH.drawer, {
-      onRebirth: (summary) =>
-        this.confirm.show(this.session.number(summary.total), this.session.core.state.eggs.length),
-      onVipBought: (at) => this.onVipBought(at),
-    });
+    this.rebirth = new RebirthButton(this, this.session, DEPTH.drawer, () => this.openSalon());
     this.sequence = new RevealSequence(this, this.particles, this.fxRng, DEPTH);
     this.feed = new CatFeed(this, this.session, DEPTH.hud, this.particles);
     this.abilities = new AbilityBar(
@@ -315,22 +308,16 @@ export class UIScene extends Scene {
 
   // ---- Renacer -------------------------------------------------------------------------------
 
-  /** Confirmado: se cierra el menú y empieza la animación (RebirthScene renace con la pantalla dorada). */
-  private startRebirth(): void {
-    this.rebirth.close();
-    this.scene.launch('Rebirth');
-  }
-
-  /** Compra en la Tienda VIP: unas fichas salen del contador y vuelan a la fila. */
-  private onVipBought(at: { x: number; y: number }): void {
-    this.chipFlight.fly(this.chipHud.target, at, SHOP_COINS, (_i, last) => {
-      if (last) this.particles.burst('sparkle', at.x, at.y, 6, { tint: paletteInt('gold_4') });
-    });
+  /** El botón ♻: el Salón VIP se abre encima de todo (el juego sigue corriendo atrás). */
+  private openSalon(): void {
+    if (this.scene.isActive('Vip')) return;
+    sfx().play('click_pop', { pitch: 1.4, vary: false });
+    this.scene.launch('Vip');
   }
 
   /**
    * El oro se retiró: las fichas del canje vuelan de Mamá al contador (cada una suma y hace
-   * "clac", cada vez más agudo) y después se abre la Tienda VIP.
+   * "clac", cada vez más agudo) y después se abre el Salón VIP.
    */
   private onRebirthRevealed(chips: number): void {
     const from = { x: FRONT.mom.x, y: FRONT.mom.y - REBIRTH_CHIPS.fromAboveMom };
@@ -352,7 +339,7 @@ export class UIScene extends Scene {
       this.chipHud.settle();
       const at = this.chipHud.target;
       this.particles.burst('sparkle', at.x, at.y, 8, { tint: paletteInt('gold_4') });
-      this.time.delayedCall(REBIRTH_CHIPS.vipDelayMs, () => this.rebirth.openVip());
+      this.time.delayedCall(REBIRTH_CHIPS.vipDelayMs, () => this.openSalon());
     });
   }
 

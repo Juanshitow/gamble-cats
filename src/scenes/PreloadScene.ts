@@ -10,6 +10,7 @@ import {
 } from '../../art/assetKeys';
 import { initAudio } from '../audio';
 import { reportLoadedAudio } from '../debug/snapHooks';
+import { VIP_ROULETTE, VIP_SPIN_SIZE } from '../../art/backgrounds/vipLayout';
 import { addDitheredCopies } from '../fx/dither';
 
 /**
@@ -35,6 +36,11 @@ export class PreloadScene extends Scene {
   create(): void {
     // La galaxia del Cósmico aparece en pasos tramados: sus copias se arman aquí, en memoria.
     addDitheredCopies(this.textures, BACKGROUNDS.galaxy.key);
+    // El Salón VIP aparece igual; su ruleta viene en una tira: cada fotograma es un cuadro con nombre.
+    addDitheredCopies(this.textures, BACKGROUNDS.vip.key);
+    const spin = this.textures.get(BACKGROUNDS.vipSpin.key);
+    for (let i = 0; i < VIP_ROULETTE.frames; i++)
+      spin.add(String(i), 0, i * VIP_SPIN_SIZE, 0, VIP_SPIN_SIZE, VIP_SPIN_SIZE);
     initAudio(this.sound);
     reportLoadedAudio(SFX_IDS.filter((id) => this.cache.audio.exists(id)));
     this.scene.start('Casino');

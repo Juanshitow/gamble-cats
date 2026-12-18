@@ -288,4 +288,15 @@ describe('Visita del Crupier', () => {
     expect(game.acceptDealer(dealer.id)).toBe(false);
     expect(game.state.freeSpins).toBe(1);
   });
+
+  it('con una mesa abierta regala una jugada en ella en vez de la Rueda', () => {
+    const game = newGame();
+    game.state.vip = { scratch_table: 1 };
+    game.summonDealer();
+    const dealer = game.activeDealer()!;
+    expect(dealer.offer).toBe('scratch');
+    expect(game.acceptDealer(dealer.id)).toBe(true);
+    expect(game.state.freeSpins).toBe(0);
+    expect(game.tableStatus('scratch').freePlays).toBe(1);
+  });
 });

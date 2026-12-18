@@ -1,0 +1,77 @@
+/**
+ * Las mesas del casino (docs/GDD.md §8): qué mesas hay, cuánto se puede apostar, cuánto hay que
+ * esperar entre jugadas y los pagos de cada juego. Se apuesta solo dinero del juego.
+ *
+ * Añadir una mesa = su id aquí, sus reglas puras en src/core/minigames/ (con test de RTP), su nodo
+ * en data/vip.ts, su puesto (`table_<id>`) en art/sprites/casino.ts, su lugar en TABLE_SPOTS
+ * (art/backgrounds/casinoLayout.ts) y su ventana en src/minigames/.
+ */
+
+export type TableId = 'scratch';
+
+export interface TableDef {
+  id: TableId;
+  /** Nodo del Salón VIP que la desbloquea. */
+  vip: string;
+}
+
+export const TABLES: readonly TableDef[] = [{ id: 'scratch', vip: 'scratch_table' }];
+
+export function isTableId(id: unknown): id is TableId {
+  return TABLES.some((t) => t.id === id);
+}
+
+// ---- Apuestas ----------------------------------------------------------------------------------
+/** Los botones de apuesta: fracción de lo máximo que puedes apostar (tu dinero, hasta el tope). */
+export const BET_FRACTIONS = [0.1, 0.25, 0.5, 1] as const;
+/** El tope de una apuesta: estos minutos de ingresos estimados (× Bolsillos Profundos)… */
+export const BET_CAP_MINUTES = 10;
+/** …pero nunca menos que esto (al empezar una partida todavía no hay ingresos que medir). */
+export const BET_CAP_MIN = 100;
+
+/**
+ * Espera de la mesa después de jugar (decidido 2026-12-18): proporcional a lo apostado, para que las
+ * apuestas chicas se jueguen seguidas y las grandes no sean una granja de dinero.
+ */
+export const WAIT_MS_PER_BET_MINUTE = 30_000;
+export const WAIT_MIN_MS = 10_000;
+
+/** La jugada gratis del Crupier: la casa pone una apuesta de estos minutos de ingresos. */
+export const FREE_PLAY_MINUTES = 10;
+
+// ---- Retorno -----------------------------------------------------------------------------------
+/** Lo que devuelven las mesas a la larga, sin la propina de Crupier Amigo. */
+export const BASE_RTP = 0.97;
+/** Margen aceptado en los tests de RTP (docs/ROADMAP.md, Hito 8). */
+export const RTP_TOLERANCE = 0.005;
+
+// ---- Rasca y Gana ------------------------------------------------------------------------------
+/** Los símbolos del casino, del más común al más raro (los usan el Rasca y Gana y los rodillos). */
+export const CASINO_SYMBOLS = ['fish', 'yarn', 'paw', 'bell', 'seven', 'mom'] as const;
+export type CasinoSymbol = (typeof CASINO_SYMBOLS)[number];
+
+export function isCasinoSymbol(id: unknown): id is CasinoSymbol {
+  return CASINO_SYMBOLS.includes(id as CasinoSymbol);
+}
+
+export interface ScratchPrize {
+  symbol: CasinoSymbol;
+  /** Cuánto paga encontrar 3: la apuesta × esto. */
+  mult: number;
+  /** Probabilidad de que la tarjeta traiga este premio (0–1). */
+  chance: number;
+}
+
+/** 3 iguales en la tarjeta de 3×3. Suma de mult × chance = 97% (BASE_RTP). */
+export const SCRATCH_PRIZES: readonly ScratchPrize[] = [
+  { symbol: 'fish', mult: 1, chance: 0.19 },
+  { symbol: 'yarn', mult: 2, chance: 0.11 },
+  { symbol: 'paw', mult: 3, chance: 0.05 },
+  { symbol: 'bell', mult: 7, chance: 0.02 },
+  { symbol: 'seven', mult: 20, chance: 0.006 },
+  { symbol: 'mom', mult: 50, chance: 0.003 },
+];
+
+export const SCRATCH_CELLS = 9;
+/** Cuántos iguales hacen falta para ganar. */
+export const SCRATCH_MATCH = 3;

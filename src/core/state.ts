@@ -4,6 +4,7 @@
  */
 import Decimal from 'break_eternity.js';
 import type { BuffStat } from '../data/abilities.ts';
+import type { CasinoSymbol, TableId } from '../data/minigames.ts';
 import type { RarityId } from '../data/rarities.ts';
 import type { VariantId } from '../data/variants.ts';
 
@@ -43,6 +44,24 @@ export interface Buff {
 export interface AbilityState {
   /** Espera que le queda para volver a usarse (0 = lista). */
   cooldownMs: number;
+}
+
+/** Una mesa del casino que está esperando después de una jugada. */
+export interface TableState {
+  /** Lo que le queda de espera (0 = lista). */
+  cooldownMs: number;
+  /** La espera entera (para dibujar cuánto falta). */
+  totalMs: number;
+}
+
+/** Una tarjeta de Rasca y Gana ya pagada y sin cobrar: lo que trae se decide al comprarla. */
+export interface ScratchCard {
+  /** Lo apostado (o lo que puso la casa, si es gratis). */
+  stake: Decimal;
+  free: boolean;
+  cells: CasinoSymbol[];
+  /** Lo que paga, con la propina ya sumada (0 si no hay 3 iguales). */
+  payout: Decimal;
 }
 
 export interface Stats {
@@ -106,6 +125,17 @@ export interface GameState {
    * guarda para que recargar a mitad del giro no lo pierda ni deje tirar otra vez.
    */
   wheelResult: number | null;
+  /**
+   * Lo último que se midió de ingresos por minuto: al recargar, el medidor arranca de ahí (si no, el
+   * tope de las apuestas y el Botín caerían a su mínimo cada vez).
+   */
+  incomePerMin: Decimal;
+  /** Espera de cada mesa del casino en la que ya se jugó. */
+  tables: Partial<Record<TableId, TableState>>;
+  /** Jugadas gratis del Crupier sin usar, por mesa. Sobreviven al renacer (como los giros). */
+  freePlays: Partial<Record<TableId, number>>;
+  /** Tarjeta de Rasca y Gana sin cobrar: se guarda para que recargar no la pierda ni la cambie. */
+  scratch: ScratchCard | null;
   /** Fichas sin gastar (la moneda del renacer). Sobreviven al renacer. */
   chips: number;
   /** Nivel de cada mejora VIP comprada (las que no están, nivel 0). Sobreviven al renacer. */
@@ -145,6 +175,10 @@ export function createInitialState(lang: Lang = 'es', reduceEffects = false): Ga
     achievements: [],
     freeSpins: 0,
     wheelResult: null,
+    incomePerMin: new Decimal(0),
+    tables: {},
+    freePlays: {},
+    scratch: null,
     chips: 0,
     vip: {},
     stats: {

@@ -14,6 +14,13 @@ import { getAchievement } from '../data/achievements.ts';
 import { catsOfRarity, getCat } from '../data/cats/index.ts';
 import { getRarity, isRarityId } from '../data/rarities.ts';
 import { WHEEL_SLICES } from '../data/events.ts';
+import {
+  SCRATCH_CELLS,
+  TABLES,
+  isCasinoSymbol,
+  isTableId,
+  type TableId,
+} from '../data/minigames.ts';
 import { getUpgrade } from '../data/upgrades.ts';
 import { isVariantId } from '../data/variants.ts';
 import { getVip } from '../data/vip.ts';
@@ -27,10 +34,12 @@ import {
   type GameState,
   type Lang,
   type Notation,
+  type ScratchCard,
+  type TableState,
   type Volume,
 } from './state.ts';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 export const SAVE_GAME_ID = 'gamble-cats';
 
 export const SAVE_KEY = 'gamble-cats/save';
@@ -75,6 +84,8 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     vip: {},
     stats: { ...(isObject(s.stats) ? s.stats : {}), rebirths: 0, chipsEarned: 0 },
   }),
+  // v6 (Hito 8): mesas del casino (esperas, jugadas gratis, tarjeta en curso) e ingreso medido.
+  5: (s) => ({ ...s, incomePerMin: '0', tables: {}, freePlays: {}, scratch: null }),
 };
 
 export type SaveErrorCode =
@@ -97,6 +108,12 @@ function stateToJson(state: GameState): Json {
     money: state.money.toString(),
     eggs: state.eggs.map((e) => ({ ...e })),
     buffs: state.buffs.map((b) => ({ ...b })),
+    incomePerMin: state.incomePerMin.toString(),
+    scratch: state.scratch && {
+      ...state.scratch,
+      stake: state.scratch.stake.toString(),
+      payout: state.scratch.payout.toString(),
+    },
     stats: { ...state.stats, moneyEarned: state.stats.moneyEarned.toString() },
   };
 }
@@ -272,6 +289,44 @@ function parseWheelResult(v: unknown): number | null {
     : null;
 }
 
+/** Esperas de las mesas, con tolerancia: una rara se descarta (la mesa queda lista). */
+function parseTables(v: unknown): Partial<Record<TableId, TableState>> {
+  const tables: Partial<Record<TableId, TableState>> = {};
+  if (!isObject(v)) return tables;
+  for (const { id } of TABLES) {
+    const entry = v[id];
+    if (!isObject(entry)) continue;
+    const { cooldownMs, totalMs } = entry;
+    const valid = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
+    if (!valid(cooldownMs) || !valid(totalMs) || cooldownMs < 0 || totalMs <= 0) continue;
+    tables[id] = { cooldownMs: Math.min(cooldownMs, totalMs), totalMs };
+  }
+  return tables;
+}
+
+function parseFreePlays(v: unknown): Partial<Record<TableId, number>> {
+  const plays: Partial<Record<TableId, number>> = {};
+  for (const [id, count] of Object.entries(obj(v, 'state.freePlays'))) {
+    const n = int(count, `state.freePlays.${id}`);
+    if (isTableId(id) && n > 0) plays[id] = n;
+  }
+  return plays;
+}
+
+/** Tarjeta de Rasca y Gana sin cobrar: una con símbolos que ya no existen se descarta. */
+function parseScratch(v: unknown): ScratchCard | null {
+  if (v === null || v === undefined) return null;
+  const card = obj(v, 'state.scratch');
+  const cells = Array.isArray(card.cells) ? card.cells.filter(isCasinoSymbol) : [];
+  if (cells.length !== SCRATCH_CELLS) return null;
+  return {
+    stake: money(card.stake, 'state.scratch.stake'),
+    free: card.free === true,
+    cells,
+    payout: money(card.payout, 'state.scratch.payout'),
+  };
+}
+
 /** Valida un estado leído de JSON (ya migrado a la versión actual) y lo convierte en GameState. */
 export function parseState(raw: unknown): GameState {
   const s = obj(raw, 'state');
@@ -320,6 +375,10 @@ export function parseState(raw: unknown): GameState {
     achievements: parseAchievements(s.achievements),
     freeSpins: int(s.freeSpins, 'state.freeSpins'),
     wheelResult: parseWheelResult(s.wheelResult),
+    incomePerMin: money(s.incomePerMin, 'state.incomePerMin'),
+    tables: parseTables(s.tables),
+    freePlays: parseFreePlays(s.freePlays),
+    scratch: parseScratch(s.scratch),
     chips: int(s.chips, 'state.chips'),
     vip: parseVip(s.vip),
     stats: {

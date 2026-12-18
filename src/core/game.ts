@@ -5,7 +5,15 @@
  */
 import Decimal from 'break_eternity.js';
 import { getAbility } from '../data/abilities.ts';
-import { CHIP_PRIZES, DEALER, GOLDEN_CHIP, WHEEL_SLICES, type Reward } from '../data/events.ts';
+import {
+  CHIP_PRIZES,
+  DEALER,
+  GOLDEN_CHIP,
+  WHEEL_SLICES,
+  type DealerOffer,
+  type Reward,
+} from '../data/events.ts';
+import { FREE_PLAY_MINUTES, TABLES, type TableId } from '../data/minigames.ts';
 import { getRarity, rarityIndex, type RarityId } from '../data/rarities.ts';
 import { getUpgrade } from '../data/upgrades.ts';
 import { AUTO_OPEN_MAX_RARITY, AUTO_OPEN_MS, getVip } from '../data/vip.ts';
@@ -20,14 +28,16 @@ import {
   momXpToNext,
 } from './economy.ts';
 import { achievementMult, newAchievements } from './achievements.ts';
-import { EventBus, type GameEvents } from './events.ts';
+import { EventBus, type GameEvents, type TableResult } from './events.ts';
 import { createIncomeMeter } from './income.ts';
+import { rollScratch, scratchPrize } from './minigames/scratch.ts';
+import { betCap, quoteBet, tablePayout, type BetQuote } from './minigames/table.ts';
 import { rollWheel } from './minigames/wheel.ts';
 import type { RewardOutcome } from './rewards.ts';
 import { rollEgg, type RollOptions } from './rarity.ts';
 import { chipsOf, rebirthState, type ChipsSummary } from './rebirth.ts';
 import { createRng, type Rng } from './rng.ts';
-import type { Buff, Egg, GameState } from './state.ts';
+import type { Buff, Egg, GameState, ScratchCard } from './state.ts';
 import {
   accrueAutoClicks,
   advanceBuffs,
@@ -68,6 +78,24 @@ export interface ActiveEvent {
   /** Lo que le queda antes de irse. */
   msLeft: number;
 }
+
+/** El Crupier cruzando el escenario, con lo que regala. */
+export interface ActiveDealer extends ActiveEvent {
+  offer: DealerOffer;
+}
+
+/** Cómo está una mesa del casino. */
+export interface TableStatus {
+  unlocked: boolean;
+  /** Lo que falta para volver a apostar (0 = lista) y la espera entera. */
+  waitMs: number;
+  totalMs: number;
+  /** Jugadas gratis del Crupier sin usar (no miran la espera). */
+  freePlays: number;
+}
+
+/** Una apuesta: una fracción de lo máximo posible (BET_FRACTIONS) o la jugada gratis del Crupier. */
+export type BetChoice = number | 'free';
 
 export interface GameOptions {
   /**
@@ -118,11 +146,29 @@ export interface GameCore {
   /** Hace aparecer una Ficha Dorada ya mismo (depuración y tests). */
   spawnChip(): void;
   /** El crupier cruzando el escenario, si está. */
-  activeDealer(): ActiveEvent | null;
-  /** Aceptar el giro gratis del crupier. `false` si ya se fue. */
+  activeDealer(): ActiveDealer | null;
+  /** Aceptar el regalo del crupier (giro o jugada gratis). `false` si ya se fue. */
   acceptDealer(id: number): boolean;
   /** Hace llegar al crupier ya mismo (depuración y tests). */
   summonDealer(): void;
+  /** Mesas del casino: cuál está abierta, su espera y sus jugadas gratis. */
+  tableStatus(id: TableId): TableStatus;
+  /** El tope de una apuesta ahora mismo. */
+  betCap(): Decimal;
+  /** Cuánto sería apostar esa fracción de lo máximo posible, y la espera que dejaría. */
+  quoteBet(fraction: number): BetQuote;
+  /** Lo que pone la casa en una jugada gratis. */
+  freeStake(): Decimal;
+  /** Deja todas las mesas listas para jugar (depuración y tests). */
+  readyTables(): void;
+  /**
+   * Compra una tarjeta de Rasca y Gana: cobra la apuesta y sortea las casillas (quedan guardadas en
+   * `state.scratch`). El premio se paga con `claimScratch` al terminar de rascar. `null` si la mesa
+   * está cerrada o esperando, si no alcanza el dinero o si hay una tarjeta sin cobrar.
+   */
+  playScratch(choice: BetChoice): ScratchCard | null;
+  /** Cobra la tarjeta en curso. `null` si no había. */
+  claimScratch(): TableResult | null;
   /** Suma un giro gratis a la Rueda (lo usa el crupier; también la depuración). */
   grantFreeSpin(): void;
   /**
@@ -184,14 +230,14 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     combo = 0;
     autoClickCarry = 0;
     eggAge.clear();
-    income.reset();
+    income.seed(clock, state.incomePerMin);
     resetEvents();
   };
 
   // Eventos aleatorios (no se guardan: al recargar se sortean de nuevo, no hay progreso offline).
   let nextEventId = 1;
   let chip: ActiveEvent | null = null;
-  let dealer: ActiveEvent | null = null;
+  let dealer: ActiveDealer | null = null;
   const between = (min: number, max: number): number => min + eventRng.next() * (max - min);
   const rollChipWait = (): number =>
     between(GOLDEN_CHIP.minIntervalMs, GOLDEN_CHIP.maxIntervalMs) / mods().chipFrequency;
@@ -319,6 +365,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     state.stats.eggsOpened++;
     state.stats.moneyEarned = state.stats.moneyEarned.add(money);
     income.add(clock, money);
+    state.incomePerMin = income.estimate(clock, 1);
 
     events.emit('cat:revealed', {
       egg: { ...egg },
@@ -418,11 +465,70 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     events.emit('chip:spawned', { id: chip.id, lifetimeMs: GOLDEN_CHIP.lifetimeMs });
   };
 
+  /** Lo que regala el Crupier: una jugada en una de tus mesas o, si no tienes, la Rueda (GDD §6). */
+  const rollDealerOffer = (): DealerOffer => {
+    const open = TABLES.filter((t) => tableUnlocked(t.id)).map((t) => t.id);
+    return open.length > 0 ? eventRng.pick(open) : 'wheel';
+  };
+
   const summonDealer = (): void => {
     if (dealer) events.emit('dealer:left', { id: dealer.id, accepted: false });
-    dealer = { id: nextEventId++, msLeft: DEALER.visitMs };
+    const offer = rollDealerOffer();
+    dealer = { id: nextEventId++, msLeft: DEALER.visitMs, offer };
     dealerWait = rollDealerWait();
-    events.emit('dealer:arrived', { id: dealer.id, visitMs: DEALER.visitMs });
+    events.emit('dealer:arrived', { id: dealer.id, visitMs: DEALER.visitMs, offer });
+  };
+
+  // ---- Mesas del casino (GDD §8) ----------------------------------------------------------------
+
+  const tableUnlocked = (id: TableId): boolean => {
+    const def = TABLES.find((t) => t.id === id);
+    return def !== undefined && (state.vip[def.vip] ?? 0) > 0;
+  };
+  const tableStatus = (id: TableId): TableStatus => ({
+    unlocked: tableUnlocked(id),
+    waitMs: state.tables[id]?.cooldownMs ?? 0,
+    totalMs: state.tables[id]?.totalMs ?? 0,
+    freePlays: state.freePlays[id] ?? 0,
+  });
+  const currentCap = (): Decimal => betCap(income.estimate(clock, 1), vipMods().betCapMult);
+  const currentQuote = (fraction: number): BetQuote =>
+    quoteBet(state.money, currentCap(), vipMods().betCapMult, fraction);
+  /** La jugada gratis no usa Bolsillos Profundos: la pone la casa, siempre del mismo tamaño. */
+  const freeStake = (): Decimal =>
+    Decimal.max(betCap(new Decimal(0), 1), income.estimate(clock, FREE_PLAY_MINUTES)).floor();
+
+  /** Apuesta en una mesa: cobra y empieza la espera (o gasta la jugada gratis). Devuelve lo puesto. */
+  const placeBet = (table: TableId, choice: BetChoice): Decimal | null => {
+    const status = tableStatus(table);
+    if (!status.unlocked) return null;
+    if (choice === 'free') {
+      if (status.freePlays <= 0) return null;
+      const stake = freeStake();
+      state.freePlays[table] = status.freePlays - 1;
+      events.emit('table:played', { table, stake, free: true });
+      return stake;
+    }
+    const { bet, waitMs } = currentQuote(choice);
+    if (status.waitMs > 0 || bet.lte(0)) return null;
+    state.money = state.money.sub(bet);
+    state.tables[table] = { cooldownMs: waitMs, totalMs: waitMs };
+    events.emit('table:played', { table, stake: bet, free: false });
+    emitMoney(bet.neg());
+    return bet;
+  };
+
+  /** Paga una jugada. En lo ganado en total (logros) solo cuenta la ganancia, no la apuesta devuelta. */
+  const payTable = (result: TableResult): void => {
+    const { payout, stake, free } = result;
+    if (payout.gt(0)) {
+      const net = free ? payout : Decimal.max(0, payout.sub(stake));
+      state.money = state.money.add(payout);
+      state.stats.moneyEarned = state.stats.moneyEarned.add(net);
+    }
+    events.emit('table:paid', result);
+    if (payout.gt(0)) emitMoney(payout);
+    checkAchievements();
   };
 
   /** Cuenta regresiva de la Ficha y del crupier: aparecen, y se van si nadie los clickea. */
@@ -494,6 +600,9 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     for (const buff of advanceBuffs(state.buffs, dt))
       events.emit('buff:ended', { buff: { ...buff } });
     for (const id of advanceCooldowns(state.abilities, dt)) events.emit('ability:ready', { id });
+    for (const id of advanceCooldowns(state.tables, dt)) {
+      events.emit('table:ready', { table: id as TableId });
+    }
     advanceEvents(dt);
 
     const auto = accrueAutoClicks(autoClickCarry, mods().autoClicks, dt);
@@ -538,6 +647,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     return true;
   };
 
+  income.seed(clock, state.incomePerMin);
   resetEvents();
 
   return {
@@ -619,13 +729,47 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     activeDealer: () => (dealer ? { ...dealer } : null),
     acceptDealer(id) {
       if (!dealer || dealer.id !== id) return false;
+      const { offer } = dealer;
       dealer = null;
       events.emit('dealer:left', { id, accepted: true });
-      // Todavía no hay minijuegos: el crupier siempre ofrece la Rueda (GDD §6).
-      grantSpin();
+      if (offer === 'wheel') grantSpin();
+      else {
+        const freePlays = (state.freePlays[offer] ?? 0) + 1;
+        state.freePlays[offer] = freePlays;
+        events.emit('table:freePlay', { table: offer, freePlays });
+      }
       return true;
     },
     summonDealer,
+
+    tableStatus,
+    betCap: currentCap,
+    quoteBet: currentQuote,
+    freeStake,
+    readyTables() {
+      for (const table of Object.values(state.tables)) {
+        table.cooldownMs = Math.min(table.cooldownMs, 1);
+      }
+    },
+
+    playScratch(choice) {
+      if (state.scratch) return null;
+      const stake = placeBet('scratch', choice);
+      if (!stake) return null;
+      const cells = rollScratch(eventRng);
+      const payout = tablePayout(stake, scratchPrize(cells)?.mult ?? 0, vipMods().tableTip);
+      state.scratch = { stake, free: choice === 'free', cells, payout };
+      return state.scratch;
+    },
+    claimScratch() {
+      const card = state.scratch;
+      if (!card) return null;
+      state.scratch = null;
+      const { stake, free, payout } = card;
+      const result: TableResult = { table: 'scratch', stake, free, payout };
+      payTable(result);
+      return result;
+    },
     grantFreeSpin: grantSpin,
 
     spinWheel() {

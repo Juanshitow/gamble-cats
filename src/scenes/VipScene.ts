@@ -26,7 +26,14 @@ import { sfx } from '../audio';
 import Decimal from 'break_eternity.js';
 import { createRng, randomSeed } from '../core/rng';
 import { registerSnapPoint, removeSnapPoints } from '../debug/snapHooks';
-import { VIP_COMING_SOON, VIP_UPGRADES, getVip, type VipDef, type VipSuit } from '../data/vip';
+import {
+  VIP_COMING_SOON,
+  VIP_UPGRADES,
+  getVip,
+  vipParent,
+  type VipDef,
+  type VipSuit,
+} from '../data/vip';
 import { CoinFlight } from '../fx/coinFlight';
 import { ditherKeys, ditherTile } from '../fx/dither';
 import { effectsReduced } from '../fx/effects';
@@ -331,8 +338,8 @@ export class VipScene extends Scene {
 
   private buildTree(): void {
     const tierOf = (id: string): number => {
-      const def = getVip(id);
-      return def?.parent ? tierOf(def.parent) + 1 : 0;
+      const parent = vipParent(id);
+      return parent ? tierOf(parent) + 1 : 0;
     };
     const add = (id: string, suit: VipSuit, soon: boolean, parent?: string): void => {
       const at = vipNodePoint(id, suit);

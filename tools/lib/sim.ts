@@ -382,6 +382,11 @@ function vipGain(ctx: IncomeContext, def: VipDef, lastCats: Record<string, numbe
     case 'chipFrequency':
     case 'dealerFrequency':
       return EVENT_FREQUENCY_GAIN;
+    // El casino se juega por diversión: las mesas las compra aparte (ver `casino` en SimOptions).
+    case 'table':
+    case 'betCap':
+    case 'tableTip':
+      return 0;
   }
 }
 

@@ -228,6 +228,49 @@ describe('migraciones', () => {
     expect(back.momLevel).toBe(3);
   });
 
+  it('v5 → v6: un guardado del Hito 7 recibe el casino vacío sin perder nada', () => {
+    const v5 = JSON.parse(serializeState(sampleState(), NOW));
+    v5.version = 5;
+    for (const key of ['incomePerMin', 'tables', 'freePlays', 'scratch']) delete v5.state[key];
+    const back = deserializeState(JSON.stringify(v5));
+    expect(back.incomePerMin.toNumber()).toBe(0);
+    expect(back).toMatchObject({
+      tables: {},
+      freePlays: {},
+      scratch: null,
+      chips: 37,
+      momLevel: 3,
+    });
+  });
+
+  it('casino: la tarjeta sin cobrar, las esperas y las jugadas gratis vuelven iguales', () => {
+    const state = sampleState();
+    state.incomePerMin = new Decimal('1.5e30');
+    state.tables = { scratch: { cooldownMs: 12_000, totalMs: 60_000 } };
+    state.freePlays = { scratch: 2 };
+    state.scratch = {
+      stake: new Decimal('5e30'),
+      free: false,
+      cells: ['paw', 'paw', 'paw', 'fish', 'fish', 'yarn', 'yarn', 'bell', 'mom'],
+      payout: new Decimal('1.5e31'),
+    };
+    const back = deserializeState(serializeState(state, NOW));
+    expect(back.incomePerMin.eq(state.incomePerMin)).toBe(true);
+    expect(back.tables).toEqual(state.tables);
+    expect(back.freePlays).toEqual({ scratch: 2 });
+    expect(back.scratch?.cells).toEqual(state.scratch.cells);
+    expect(back.scratch?.payout.eq(state.scratch.payout)).toBe(true);
+  });
+
+  it('casino: mesas y símbolos desconocidos se descartan sin romper la partida', () => {
+    const file = JSON.parse(serializeState(sampleState(), NOW));
+    file.state.tables = { scratch: { cooldownMs: 'x', totalMs: 5 }, ajedrez: { cooldownMs: 1 } };
+    file.state.freePlays = { ajedrez: 3 };
+    file.state.scratch = { stake: '1', free: false, cells: ['zanahoria'], payout: '0' };
+    const back = deserializeState(JSON.stringify(file));
+    expect(back).toMatchObject({ tables: {}, freePlays: {}, scratch: null, momLevel: 3 });
+  });
+
   it('VIP: mejoras que no existen se ignoran y un nivel de más se recorta al máximo', () => {
     const file = JSON.parse(serializeState(sampleState(), NOW));
     file.state.vip = { feline_legacy: 4, telescope: 9, no_existe: 2 };

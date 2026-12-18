@@ -3,10 +3,21 @@
  * presentación (las escenas de Phaser) escucha y anima. La lógica nunca espera a las animaciones.
  */
 import type Decimal from 'break_eternity.js';
+import type { DealerOffer } from '../data/events.ts';
+import type { TableId } from '../data/minigames.ts';
 import type { RarityId } from '../data/rarities.ts';
 import type { VariantId } from '../data/variants.ts';
 import type { RewardOutcome } from './rewards.ts';
 import type { Buff, Egg } from './state.ts';
+
+/** Lo que pagó una jugada en una mesa del casino. */
+export interface TableResult {
+  table: TableId;
+  stake: Decimal;
+  /** La puso la casa (jugada gratis del Crupier). */
+  free: boolean;
+  payout: Decimal;
+}
 
 export interface GameEvents {
   /**
@@ -49,9 +60,12 @@ export interface GameEvents {
   'chip:expired': { id: number };
   /** Se clickeó la Ficha: `prize` es el id del premio (CHIP_PRIZES) y `outcome`, lo que dio. */
   'chip:collected': { id: number; prize: string; outcome: RewardOutcome };
-  /** El crupier empieza a cruzar el escenario: se lo puede clickear durante `visitMs`. */
-  'dealer:arrived': { id: number; visitMs: number };
-  /** El crupier se fue: `accepted` si se aceptó su giro gratis. */
+  /**
+   * El crupier empieza a cruzar el escenario: se lo puede clickear durante `visitMs`. `offer`: lo que
+   * regala (un giro de la Rueda o una jugada en una de tus mesas).
+   */
+  'dealer:arrived': { id: number; visitMs: number; offer: DealerOffer };
+  /** El crupier se fue: `accepted` si se aceptó su regalo. */
   'dealer:left': { id: number; accepted: boolean };
   /** Van a caer `count` huevos de premio de golpe (la presentación los escalona). */
   'eggs:incoming': { count: number };
@@ -61,6 +75,14 @@ export interface GameEvents {
   'wheel:spun': { slice: number };
   /** Se cobró el premio de la casilla. */
   'wheel:claimed': { slice: number; prize: string; outcome: RewardOutcome };
+  /** Se ganó una jugada gratis en una mesa del casino. */
+  'table:freePlay': { table: TableId; freePlays: number };
+  /** Se apostó en una mesa (el resultado ya está decidido: falta mostrarlo y cobrarlo). */
+  'table:played': { table: TableId; stake: Decimal; free: boolean };
+  /** Se cobró una jugada (`payout` 0 = no ganó nada). */
+  'table:paid': TableResult;
+  /** Terminó la espera de una mesa: se puede volver a jugar. */
+  'table:ready': { table: TableId };
   /** Se renació: el canje dio `chips` fichas. Llega justo antes de 'state:replaced'. */
   'rebirth:done': { chips: number; rebirths: number };
   /** Se compró un nivel de una mejora VIP por `cost` fichas; `level` es el nivel nuevo. */

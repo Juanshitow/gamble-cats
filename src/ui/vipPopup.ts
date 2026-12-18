@@ -1,7 +1,7 @@
 /**
  * La ventanita de un nodo del Salón VIP: nombre con su palo, nivel, descripción, "actual →
  * siguiente", el precio en fichas y el botón Comprar. Sale al lado del nodo, hacia el centro.
- * Si el nodo está bloqueado dice qué falta; las mesas del Hito 8 dicen "Próximamente".
+ * Si el nodo está bloqueado dice qué falta; las mesas que no llegaron dicen "Próximamente".
  */
 import type Decimal from 'break_eternity.js';
 import { Geom, type Scene } from 'phaser';
@@ -41,7 +41,7 @@ export interface PopupTarget {
   /** Centro del nodo en pantalla. */
   x: number;
   y: number;
-  /** Mesa del Hito 8 (todavía no se puede comprar). */
+  /** Mesa que todavía no llegó (no se puede comprar). */
   soon: boolean;
 }
 
@@ -240,7 +240,7 @@ export function vipStatText(
   before: number | Decimal,
   after?: number | Decimal,
 ): string {
-  if (effect === 'autoOpen' || effect === 'cosmic') return '';
+  if (effect === 'autoOpen' || effect === 'cosmic' || effect === 'table') return '';
   const n = (v: number | Decimal): string => session.number(v);
   const fmt = (v: number | Decimal): string => {
     switch (effect) {
@@ -267,7 +267,10 @@ export function vipStatText(
       case 'lotDiscount':
         return `-${n(v)}`;
       case 'barMult':
+      case 'betCap':
         return n(v);
+      case 'tableTip':
+        return `+${n(Math.round(Number(v) * 100))}%`;
     }
   };
   const value = after === undefined ? fmt(before) : `${fmt(before)} → ${fmt(after)}`;

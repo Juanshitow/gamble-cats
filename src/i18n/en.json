@@ -337,7 +337,42 @@
   },
   "dealer": {
     "offer": "Free spin!",
-    "thanks": "Good luck!"
+    "thanks": "Good luck!",
+    "offerTable": "Free {name}!"
+  },
+  "casino": {
+    "bet": "YOUR BET",
+    "all": "ALL IN",
+    "max": "MAX",
+    "wait": "wait {time}",
+    "ready": "Ready in {time}",
+    "noMoney": "You need at least $1",
+    "free": "FREE!",
+    "freePlay": "FREE PLAY!",
+    "freeStake": "The house bets {money}",
+    "cap": "Limit: {min} min of earnings",
+    "pays": "Pays",
+    "chance": "Odds",
+    "lose": "No prize",
+    "rtp": "Long-run return: {pct}",
+    "tip": "Dealer tip: +{pct}",
+    "betBack": "You get your bet back",
+    "stake": "You bet {money}"
+  },
+  "scratch": {
+    "title": "SCRATCH & WIN",
+    "goal": "3 of a kind",
+    "pick": "Pick your bet",
+    "hint": "Scratch to find 3 of a kind!",
+    "all": "SCRATCH ALL",
+    "win": {
+      "fish": "3 FISH!",
+      "yarn": "3 YARN BALLS!",
+      "paw": "3 PAWS!",
+      "bell": "3 BELLS!",
+      "seven": "3 SEVENS!",
+      "mom": "3 MOMS!!"
+    }
   },
   "rebirth": {
     "title": "Rebirth",
@@ -366,7 +401,9 @@
       "autoClicks": "{value} clicks/s",
       "sweepRarities": "sweeps up to {value}",
       "chipFrequency": "chips {value}",
-      "dealerFrequency": "Dealer {value}"
+      "dealerFrequency": "Dealer {value}",
+      "betCap": "limit {value} min",
+      "tableTip": "tip {value}"
     },
     "confirmTitle": "Rebirth?",
     "confirmGain": "You will get {n} chips for the VIP Shop.",
@@ -465,10 +502,19 @@
       "name": "Blackjack"
     },
     "scratch_table": {
-      "name": "Scratch Card"
+      "name": "Scratch Card",
+      "desc": "Opens the Scratch Card table in your casino: match 3 of a kind and win up to ×50 your bet."
     },
     "dice_table": {
       "name": "Dice"
+    },
+    "deep_pockets": {
+      "name": "Deep Pockets",
+      "desc": "At the casino tables you can bet 5 more minutes of earnings per level."
+    },
+    "friendly_dealer": {
+      "name": "Friendly Dealer",
+      "desc": "Casino tables tip you 2% per level on top of what they pay."
     }
   },
   "achievements": {

@@ -20,7 +20,7 @@ import { effectsReduced } from '../fx/effects';
 import { LightRays } from '../fx/rays';
 import { t } from '../i18n';
 import { getSession } from '../session';
-import { pixelText } from '../ui/pixel';
+import { outlinedText } from '../ui/pixel';
 import { FX_EVENTS } from './fxEvents';
 import { startRebirthCelebration, endRebirthCelebration } from './rebirthCelebration';
 
@@ -124,19 +124,25 @@ export class RebirthScene extends Scene {
       mom.setScale(0.85);
       this.tweens.add({ targets: mom, scale: 1, duration: 420, ease: 'Back.easeOut' });
     }
-    const title = pixelText(this, SCREEN.width / 2, 24, t('rebirth.celebrate'), 'velvet_1', 2)
-      .setOrigin(0.5, 0)
-      .setDepth(3);
-    const gain = pixelText(
+    // Letra blanca con contorno de tinta: sobre el oro y los rayos claros se lee igual.
+    const title = outlinedText(
+      this,
+      SCREEN.width / 2,
+      24,
+      t('rebirth.celebrate'),
+      'white',
+      'ink',
+      2,
+    ).setDepth(3);
+    const gain = outlinedText(
       this,
       SCREEN.width / 2,
       y + 10,
       t('rebirth.gained', { n: getSession().number(chips) }),
-      'velvet_1',
+      'white',
+      'ink',
       2,
-    )
-      .setOrigin(0.5, 0)
-      .setDepth(3);
+    ).setDepth(3);
 
     const objects: { destroy(): void }[] = [{ destroy: () => rays.close() }, mom, title, gain];
     const count = reduced ? RAIN.reduced : RAIN.normal;

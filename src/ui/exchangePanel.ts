@@ -26,7 +26,10 @@ const BOX_Y = Math.round((SCREEN.height - BOX.h) / 2);
 const SUMMARY_Y = 22;
 const VIEW = { x: 8, y: 36, w: 224, h: 204 } as const;
 const ROW_W = VIEW.w - 7;
-const ROW = { header: 14, species: 26, gap: 2 } as const;
+/** El encabezado de cada rareza deja aire entre su texto, la línea y el primer gato. */
+const ROW = { header: 20, species: 26, gap: 2 } as const;
+const HEADER_TEXT_Y = 4;
+const HEADER_LINE_Y = 15;
 const ACTION = { x: 8, y: 246, w: 224, h: 26 } as const;
 const BAR = { x: 30, y: 15, w: 84, h: 5 } as const;
 const SHAKE = { px: 2, ms: 40, times: 3 } as const;
@@ -180,10 +183,10 @@ export class ExchangePanel {
     const s = this.scene;
     const color = getRarity(start.rarity).color;
     const container = s.add.container(0, 0);
-    const name = pixelText(s, 0, 3, t(`rarity.${start.rarity}`), color);
-    const owned = pixelText(s, 0, 3, '', 'grey_2');
-    const chips = pixelText(s, ROW_W - 2, 3, '', 'gold_3').setOrigin(1, 0);
-    const line = s.add.rectangle(0, ROW.header - 2, ROW_W, 1, paletteInt(color)).setOrigin(0, 0);
+    const name = pixelText(s, 0, HEADER_TEXT_Y, t(`rarity.${start.rarity}`), color);
+    const owned = pixelText(s, 0, HEADER_TEXT_Y, '', 'grey_2');
+    const chips = pixelText(s, ROW_W - 2, HEADER_TEXT_Y, '', 'gold_3').setOrigin(1, 0);
+    const line = s.add.rectangle(0, HEADER_LINE_Y, ROW_W, 1, paletteInt(color)).setOrigin(0, 0);
     container.add([name, owned, chips, line]);
     const row: Row = {
       id: `rarity_${start.rarity}`,

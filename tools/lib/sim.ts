@@ -20,7 +20,7 @@ import { ABILITIES, getAbility } from '../../src/data/abilities.ts';
 import { RARITIES, RARITY_IDS, getRarity, type RarityId } from '../../src/data/rarities.ts';
 import { CARD_POP_MS, needsCard, revealTier } from '../../src/data/reveal.ts';
 import { UPGRADES } from '../../src/data/upgrades.ts';
-import { AUTO_OPEN_MAX_RARITY, VIP_UPGRADES, type VipDef } from '../../src/data/vip.ts';
+import { AUTO_OPEN_MAX_RARITY, VIP_UPGRADES, getVip, type VipDef } from '../../src/data/vip.ts';
 import { VARIANTS } from '../../src/data/variants.ts';
 import {
   AUTO_CLICK_CRIT_FACTOR,
@@ -91,6 +91,11 @@ export const DEFAULT_SIM: Omit<SimOptions, 'seed'> = {
  */
 const SEED_MONEY_GAIN = 0.05;
 const TELESCOPE_GAIN = 0.02;
+/**
+ * Fichas Doradas y Crupier más seguido (Señuelo Dorado, Cliente Habitual): los eventos no entran en
+ * el cálculo de ingreso, así que el simulado les da una ganancia chica fija por nivel.
+ */
+const EVENT_FREQUENCY_GAIN = 0.03;
 
 /** Los momentos del ritmo objetivo (GDD §11), en segundos de juego (null = no llegó). */
 export interface Milestones {
@@ -349,7 +354,14 @@ function vipGain(ctx: IncomeContext, def: VipDef, lastCats: Record<string, numbe
     case 'moneyMult':
     case 'luck':
     case 'barMult':
-    case 'autoOpen': {
+    case 'autoOpen':
+    case 'clickPower':
+    case 'goldenMult':
+    case 'eggChance':
+    case 'critChance':
+    case 'comboMax':
+    case 'autoClicks':
+    case 'sweepRarities': {
       const a = vipModifiers(levels);
       const b = vipModifiers(next);
       return (
@@ -367,10 +379,16 @@ function vipGain(ctx: IncomeContext, def: VipDef, lastCats: Record<string, numbe
       return SEED_MONEY_GAIN;
     case 'cosmic':
       return TELESCOPE_GAIN;
+    case 'chipFrequency':
+    case 'dealerFrequency':
+      return EVENT_FREQUENCY_GAIN;
   }
 }
 
-/** Gasta las fichas: la mejora VIP que más rinde por ficha; si no le alcanza, ahorra. */
+/**
+ * Gasta las fichas: la mejora VIP que más rinde por ficha; si no le alcanza, ahorra. Un nodo
+ * bloqueado cuenta como "padre + él": si el camino rinde, compra primero el padre.
+ */
 function spendChips(
   ctx: IncomeContext,
   lastCats: Record<string, number>,
@@ -383,9 +401,20 @@ function spendChips(
     for (const def of VIP_UPGRADES) {
       const quote = game.quoteVip(def.id);
       if (quote.maxed) continue;
-      const score = vipGain(ctx, def, lastCats) / quote.cost;
+      let buy = def;
+      let score = vipGain(ctx, def, lastCats) / quote.cost;
+      if (quote.locked) {
+        const parent = def.parent === undefined ? undefined : getVip(def.parent);
+        if (!parent) continue;
+        const parentQuote = game.quoteVip(parent.id);
+        if (parentQuote.locked || parentQuote.maxed) continue;
+        buy = parent;
+        score =
+          (vipGain(ctx, parent, lastCats) + vipGain(ctx, def, lastCats)) /
+          (parentQuote.cost + quote.cost);
+      }
       if (score > bestScore) {
-        best = def;
+        best = buy;
         bestScore = score;
       }
     }

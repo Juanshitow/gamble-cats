@@ -5,6 +5,7 @@ import { CasinoScene } from './scenes/CasinoScene';
 import { PreloadScene } from './scenes/PreloadScene';
 import { RebirthScene } from './scenes/RebirthScene';
 import { UIScene } from './scenes/UIScene';
+import { VipScene } from './scenes/VipScene';
 import { initSession } from './session';
 import './style.css';
 
@@ -30,7 +31,7 @@ const config: Phaser.Types.Core.GameConfig = {
   disableContextMenu: true,
   // Orden de escenas: solo la primera arranca sola; Boot decide a cuál pasar. Las que van más
   // tarde en la lista se dibujan encima: UIScene (el HUD) queda sobre CasinoScene.
-  scene: [BootScene, PreloadScene, CasinoScene, UIScene, RebirthScene],
+  scene: [BootScene, PreloadScene, CasinoScene, UIScene, VipScene, RebirthScene],
 };
 
 // La partida se carga antes de arrancar Phaser: las escenas la encuentran lista con getSession().

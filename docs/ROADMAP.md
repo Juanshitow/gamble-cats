@@ -87,6 +87,8 @@ Marca las casillas a medida que avances (Claude Code las actualiza).
 - [x] Reset correcto (qué se pierde / qué se conserva) con tests.
 - [x] Animación de renacimiento + Tienda VIP con todas sus mejoras (las de las mesas pasan al Hito 8).
 - [x] Re-balance con el sim incluyendo 3 renaceres (25,4 → 16,7 → 10,3 min).
+- [x] Salón VIP en forma de árbol (segundo PR, boceto del dueño): ruleta cósmica detrás de Mamá, 4 ramas por
+  palo con 17 nodos y las mesas del Hito 8 en las puntas; sim: 25,4 → 15,5 → 12,7 min.
 **Terminado cuando:** el segundo renacer se siente notablemente más rápido.
 
 ## Hito 8 — Casino  `v0.8.0`

@@ -21,6 +21,8 @@ import { casinoBackground } from './backgrounds/casino.ts';
 import { casinoTopBackground } from './backgrounds/casinoTop.ts';
 import { galaxyBackground } from './backgrounds/galaxy.ts';
 import { wheelBackground, wheelBurst, wheelRibbon } from './backgrounds/wheel.ts';
+import { vipBackground, vipRim, vipSpin } from './backgrounds/vipSalon.ts';
+import { VIP_TREE_SPRITES } from './sprites/vipTree.ts';
 
 export const ALL_SPRITES: readonly SpriteDef[] = [
   ...MOM_SPRITES,
@@ -33,6 +35,7 @@ export const ALL_SPRITES: readonly SpriteDef[] = [
   ...UI_SPRITES,
   ...SHOP_SPRITES,
   ...VIP_SPRITES,
+  ...VIP_TREE_SPRITES,
   ...EVENT_SPRITES,
   ...FX_SPRITES,
   ...BACKGROUND_SPRITES,
@@ -45,6 +48,9 @@ export const ALL_BACKGROUNDS: readonly BackgroundDef[] = [
   wheelBackground,
   wheelBurst,
   wheelRibbon,
+  vipBackground,
+  vipRim,
+  vipSpin,
 ];
 
 export const ALL_FONTS: readonly FontDef[] = [gcSmall];

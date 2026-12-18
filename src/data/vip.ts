@@ -1,11 +1,16 @@
 /**
  * Tienda VIP (docs/GDD.md §7.4): mejoras permanentes. Se pagan con fichas y sobreviven al renacer.
  *
- * Añadir una = un objeto aquí + sus textos `vip.<id>.name` y `.desc` en i18n + su ícono `vip_<id>`
- * en art/sprites/vip.ts. Un efecto de tipo nuevo necesita código en src/core/vip.ts (con su test).
+ * Es un árbol con cuatro ramas, una por palo de la baraja: ♦ dinero, ♠ clicks, ♥ huevos y ♣ suerte.
+ * Cada rama nace de una raíz junto a la ruleta del Salón VIP; un nodo se puede comprar cuando su
+ * `parent` tiene al menos un nivel.
  *
- * Las mesas del casino, Bolsillos Profundos y Crupier Amigo llegan con el casino (Hito 8): sin
- * minijuegos no harían nada (decidido 2026-12-18).
+ * Añadir una = un objeto aquí + sus textos `vip.<id>.name` y `.desc` en i18n + su ícono `vip_<id>`
+ * en art/sprites/vip.ts + su lugar en art/backgrounds/vipLayout.ts. Un efecto de tipo nuevo necesita
+ * código en src/core/vip.ts (con su test).
+ *
+ * Las mesas del casino llegan con el Hito 8: por ahora son la punta de cada rama, con candado y
+ * "Próximamente" (VIP_COMING_SOON).
  */
 import type { RarityId } from './rarities.ts';
 
@@ -23,10 +28,36 @@ export type VipEffect =
   /** Los huevos hasta AUTO_OPEN_MAX_RARITY se abren solos tras AUTO_OPEN_MS en el piso. */
   | 'autoOpen'
   /** Desbloquea la rareza Cósmica. */
-  | 'cosmic';
+  | 'cosmic'
+  // Versiones permanentes de efectos de la Tienda (se suman a los de la partida):
+  /** + perLevel progreso por click. */
+  | 'clickPower'
+  /** × probabilidad de dorado (multiplicativo). */
+  | 'goldenMult'
+  /** + perLevel probabilidad (0–1) de un huevo de más cada vez que se llena la barra. */
+  | 'eggChance'
+  /** + perLevel probabilidad de crítico (0–1). */
+  | 'critChance'
+  /** + perLevel al combo máximo. */
+  | 'comboMax'
+  /** + perLevel clicks automáticos por segundo desde el principio. */
+  | 'autoClicks'
+  /** + perLevel rarezas que se abren pasando el mouse (como la Patita Barredora). */
+  | 'sweepRarities'
+  /** × frecuencia de la Ficha Dorada (multiplicativo). */
+  | 'chipFrequency'
+  /** × frecuencia de las visitas del Crupier (multiplicativo). */
+  | 'dealerFrequency';
+
+/** Las ramas del árbol: ♦ dinero, ♠ clicks y críticos, ♥ huevos y mutaciones, ♣ suerte y eventos. */
+export type VipSuit = 'diamonds' | 'spades' | 'hearts' | 'clubs';
+export const VIP_SUITS: readonly VipSuit[] = ['diamonds', 'spades', 'hearts', 'clubs'];
 
 export interface VipDef {
   id: string;
+  suit: VipSuit;
+  /** Nodo que hay que tener (nivel ≥ 1) para poder comprar este. Sin `parent`: raíz de su rama. */
+  parent?: string;
   effect: VipEffect;
   /** Lo que suma o multiplica cada nivel (en seedMoney, autoOpen y cosmic no se usa). */
   perLevel: number;
@@ -53,12 +84,14 @@ export const AUTO_OPEN_MAX_RARITY: RarityId = 'epic';
 export const MIN_LOT_COPIES = 1;
 
 /**
- * En el orden en que aparecen en la Tienda VIP. Precios del Hito 7 para la escala de ~150+ fichas
- * por renacer (los del GDD original eran para 5); se ajustan con `npm run sim`.
+ * Por rama, de la raíz hacia afuera. Precios para la escala de ~150+ fichas por renacer (Hito 7);
+ * se ajustan con `npm run sim`.
  */
 export const VIP_UPGRADES: readonly VipDef[] = [
+  // ♦ Dinero
   {
     id: 'feline_legacy',
+    suit: 'diamonds',
     effect: 'moneyMult',
     perLevel: 1.5,
     baseCost: 60,
@@ -66,33 +99,19 @@ export const VIP_UPGRADES: readonly VipDef[] = [
     maxLevel: Infinity,
   },
   {
-    id: 'born_lucky',
-    effect: 'luck',
-    perLevel: 2,
-    baseCost: 40,
-    costGrowth: 2,
-    maxLevel: 20,
-  },
-  {
     id: 'seed_money',
+    suit: 'diamonds',
+    parent: 'feline_legacy',
     effect: 'seedMoney',
     perLevel: 1,
     baseCost: 20,
     costGrowth: 2.5,
     maxLevel: 10,
   },
-  // Mamá Veterana (rediseñada el 2026-12-18): con la barra ×1.6 por nivel de Mamá, empezar con
-  // niveles de más hacía la partida más lenta. Ahora es una Barra Exprés que no se pierde.
-  {
-    id: 'veteran_mom',
-    effect: 'barMult',
-    perLevel: 0.9,
-    baseCost: 40,
-    costGrowth: 2.2,
-    maxLevel: 10,
-  },
   {
     id: 'better_rate',
+    suit: 'diamonds',
+    parent: 'feline_legacy',
     effect: 'lotDiscount',
     perLevel: 1,
     baseCost: 100,
@@ -100,7 +119,90 @@ export const VIP_UPGRADES: readonly VipDef[] = [
     maxLevel: 5,
   },
   {
+    id: 'high_roller',
+    suit: 'diamonds',
+    parent: 'better_rate',
+    effect: 'moneyMult',
+    perLevel: 2,
+    baseCost: 300,
+    costGrowth: 3,
+    maxLevel: 5,
+  },
+  // ♠ Clicks y críticos. Mamá Veterana (rediseñada el 2026-12-18): con la barra ×1.6 por nivel de
+  // Mamá, empezar con niveles de más hacía la partida más lenta. Es una Barra Exprés que no se pierde.
+  {
+    id: 'veteran_mom',
+    suit: 'spades',
+    effect: 'barMult',
+    perLevel: 0.9,
+    baseCost: 40,
+    costGrowth: 2.2,
+    maxLevel: 10,
+  },
+  {
+    id: 'feline_strength',
+    suit: 'spades',
+    parent: 'veteran_mom',
+    effect: 'clickPower',
+    perLevel: 1,
+    baseCost: 50,
+    costGrowth: 2,
+    maxLevel: 10,
+  },
+  {
+    id: 'sharp_claw',
+    suit: 'spades',
+    parent: 'veteran_mom',
+    effect: 'critChance',
+    perLevel: 0.02,
+    baseCost: 40,
+    costGrowth: 1.8,
+    maxLevel: 10,
+  },
+  {
+    id: 'inherited_paw',
+    suit: 'spades',
+    parent: 'feline_strength',
+    effect: 'autoClicks',
+    perLevel: 0.5,
+    baseCost: 80,
+    costGrowth: 2.2,
+    maxLevel: 8,
+  },
+  {
+    id: 'eternal_combo',
+    suit: 'spades',
+    parent: 'sharp_claw',
+    effect: 'comboMax',
+    perLevel: 10,
+    baseCost: 60,
+    costGrowth: 2.5,
+    maxLevel: 5,
+  },
+  // ♥ Huevos y mutaciones
+  {
+    id: 'generous_nest',
+    suit: 'hearts',
+    effect: 'eggChance',
+    perLevel: 0.2,
+    baseCost: 50,
+    costGrowth: 2.2,
+    maxLevel: 5,
+  },
+  {
+    id: 'golden_glow',
+    suit: 'hearts',
+    parent: 'generous_nest',
+    effect: 'goldenMult',
+    perLevel: 1.25,
+    baseCost: 40,
+    costGrowth: 2,
+    maxLevel: 10,
+  },
+  {
     id: 'auto_opener',
+    suit: 'hearts',
+    parent: 'generous_nest',
     effect: 'autoOpen',
     perLevel: 1,
     baseCost: 150,
@@ -108,13 +210,69 @@ export const VIP_UPGRADES: readonly VipDef[] = [
     maxLevel: 1,
   },
   {
+    id: 'inherited_sweep',
+    suit: 'hearts',
+    parent: 'auto_opener',
+    effect: 'sweepRarities',
+    perLevel: 1,
+    baseCost: 60,
+    costGrowth: 4,
+    maxLevel: 3,
+  },
+  // ♣ Suerte y eventos
+  {
+    id: 'born_lucky',
+    suit: 'clubs',
+    effect: 'luck',
+    perLevel: 2,
+    baseCost: 40,
+    costGrowth: 2,
+    maxLevel: 20,
+  },
+  {
+    id: 'golden_lure',
+    suit: 'clubs',
+    parent: 'born_lucky',
+    effect: 'chipFrequency',
+    perLevel: 1.15,
+    baseCost: 40,
+    costGrowth: 2,
+    maxLevel: 10,
+  },
+  {
+    id: 'regular_client',
+    suit: 'clubs',
+    parent: 'born_lucky',
+    effect: 'dealerFrequency',
+    perLevel: 1.15,
+    baseCost: 50,
+    costGrowth: 2.2,
+    maxLevel: 8,
+  },
+  {
     id: 'telescope',
+    suit: 'clubs',
+    parent: 'golden_lure',
     effect: 'cosmic',
     perLevel: 1,
     baseCost: 400,
     costGrowth: 1,
     maxLevel: 1,
   },
+];
+
+/** Las mesas del casino (Hito 8): la punta de cada rama, con candado hasta que lleguen. */
+export interface VipSoonDef {
+  id: string;
+  suit: VipSuit;
+  parent: string;
+}
+
+export const VIP_COMING_SOON: readonly VipSoonDef[] = [
+  { id: 'slots_table', suit: 'diamonds', parent: 'seed_money' },
+  { id: 'blackjack_table', suit: 'spades', parent: 'eternal_combo' },
+  { id: 'scratch_table', suit: 'hearts', parent: 'golden_glow' },
+  { id: 'dice_table', suit: 'clubs', parent: 'regular_client' },
 ];
 
 const BY_ID = new Map(VIP_UPGRADES.map((v) => [v.id, v]));

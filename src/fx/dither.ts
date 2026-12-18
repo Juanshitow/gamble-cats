@@ -36,3 +36,35 @@ export function addDitheredCopies(textures: Textures.TextureManager, key: string
     tex.refresh();
   }
 }
+
+/** Matriz de Bayer 4×4: el orden en que se prenden los píxeles de un tramado. */
+const BAYER_4 = [
+  [0, 8, 2, 10],
+  [12, 4, 14, 6],
+  [3, 11, 1, 9],
+  [15, 7, 13, 5],
+] as const;
+
+/**
+ * Una baldosa de 4×4 con `level` de sus 16 píxeles pintados de `color` (el resto transparente),
+ * para tapar la pantalla de a poco con un `tileSprite`. Se genera una vez, en memoria.
+ */
+export function ditherTile(
+  textures: Textures.TextureManager,
+  color: string,
+  level: number,
+): string {
+  const key = `dither_${color.replace('#', '')}_${level}`;
+  if (textures.exists(key)) return key;
+  const tex = textures.createCanvas(key, 4, 4);
+  if (!tex) return key;
+  const ctx = tex.getContext();
+  ctx.fillStyle = color;
+  BAYER_4.forEach((row, y) =>
+    row.forEach((v, x) => {
+      if (v < level) ctx.fillRect(x, y, 1, 1);
+    }),
+  );
+  tex.refresh();
+  return key;
+}

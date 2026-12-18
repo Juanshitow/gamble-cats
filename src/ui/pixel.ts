@@ -44,3 +44,30 @@ export function panel(
     )
     .setOrigin(0, 0);
 }
+
+/**
+ * Texto con contorno de 1 px (por la escala) alrededor de cada letra: se lee sobre fondos claros,
+ * como el oro del renacer y sus rayos. `originX`/`originY` como en `setOrigin`.
+ */
+export function outlinedText(
+  scene: Scene,
+  x: number,
+  y: number,
+  value: string,
+  color: PaletteName,
+  outline: PaletteName,
+  scale = 1,
+  originX = 0.5,
+  originY = 0,
+): Phaser.GameObjects.Container {
+  const make = (dx: number, dy: number, tint: PaletteName): Phaser.GameObjects.BitmapText =>
+    scene.add
+      .bitmapText(dx * scale, dy * scale, FONT_SMALL.key, value, FONT_SMALL.size * scale)
+      .setTint(paletteInt(tint))
+      .setOrigin(originX, originY);
+  const parts: Phaser.GameObjects.BitmapText[] = [];
+  for (let dy = -1; dy <= 1; dy++)
+    for (let dx = -1; dx <= 1; dx++) if (dx !== 0 || dy !== 0) parts.push(make(dx, dy, outline));
+  parts.push(make(0, 0, color));
+  return scene.add.container(Math.round(x), Math.round(y), parts);
+}

@@ -126,7 +126,7 @@ Estilo: chibi, cabeza grande, ojos enormes con brillo, tiernos. Temática de cas
 El dueño añadirá gatos cada vez más locos después (comando `/nuevo-gato`).
 
 | Rareza | id | Nombre ES | Nombre EN | Idea visual / descripción |
-|---|---|---|---|---|
+|---|---|---|---|---|---|
 | Común | michi_pan | Michi Pan | Loaf Cat | Gato en forma de pan. "Horneado a la perfección. No apto para tostadora." |
 | Común | bolita | Bolita | Fluffball | Esfera de pelo con ojitos. "Rueda más de lo que camina." |
 | Común | siestas | Siestas | Napper | Siempre dormido, burbuja "zzz". "Ha dormido 20 horas hoy. Récord personal." |
@@ -287,9 +287,49 @@ cada `N` copias de **una misma especie** forman un **lote**.
   Con "Reducir efectos": fundido más lento, menos fichas, sin saltos.
 - Luego se abre la **Tienda VIP** y empieza la partida nueva (con el Capital Inicial, si lo tienes).
 
-### 7.4 Tienda VIP (permanente, se paga con fichas)
-| id | ES | EN | Efecto | Costo base | Crec. | Máx |
-|---|---|---|---|---:|---:|---:|
+### 7.4 Salón VIP (permanente, se paga con fichas)
+La Tienda VIP es un **árbol** (rediseño del Hito 7, sobre el boceto del dueño): cuatro ramas, una por palo,
+que salen del aro de una ruleta cósmica que gira detrás de Mamá. Un nodo se puede comprar cuando su padre
+tiene al menos un nivel (las raíces, siempre). La punta de cada rama es una **mesa del Hito 8**, con candado
+y "Próximamente".
+
+| Rama | id | ES | EN | Padre | Efecto | Costo base | Crec. | Máx |
+|---|---|---|---|---|---|---:|---:|---:|
+| ♦ dinero | feline_legacy | Herencia Felina | Feline Legacy | – | dinero ×1.5 por nivel | 60 | 2.0 | ∞ |
+| ♦ | seed_money | Capital Inicial | Seed Money | feline_legacy | empezar con $ = 100 × 10^nivel | 20 | 2.5 | 10 |
+| ♦ | better_rate | Mejor Tasa | Better Rate | feline_legacy | −1 copia por lote (mín. 1) | 100 | 3.0 | 5 |
+| ♦ | high_roller | Gran Apostador | High Roller | better_rate | dinero ×2 por nivel | 300 | 3.0 | 5 |
+| ♦ | slots_table | Tragamonedas | Slot Machine | seed_money | mesa (Hito 8) | – | – | – |
+| ♠ clicks | veteran_mom | Mamá Veterana | Veteran Mom | – | la barra pide 10% menos clicks por nivel (×0,9ⁿ) | 40 | 2.2 | 10 |
+| ♠ | feline_strength | Fuerza Felina | Feline Strength | veteran_mom | +1 de fuerza de click por nivel | 50 | 2.0 | 10 |
+| ♠ | sharp_claw | Garra Afilada | Sharp Claw | veteran_mom | +2% de crítico por nivel | 40 | 1.8 | 10 |
+| ♠ | inherited_paw | Patita Heredada | Inherited Paw | feline_strength | +0,5 clicks automáticos/s por nivel | 80 | 2.2 | 8 |
+| ♠ | eternal_combo | Combo Eterno | Eternal Combo | sharp_claw | combo máximo +10 por nivel | 60 | 2.5 | 5 |
+| ♠ | blackjack_table | Blackjack | Blackjack | eternal_combo | mesa (Hito 8) | – | – | – |
+| ♥ huevos | generous_nest | Nido Generoso | Generous Nest | – | +20% de chance de un huevo de más por barra | 50 | 2.2 | 5 |
+| ♥ | golden_glow | Brillo Dorado | Golden Glow | generous_nest | dorados ×1,25 más seguido por nivel | 40 | 2.0 | 10 |
+| ♥ | auto_opener | Abrelatas | Can Opener | generous_nest | los huevos hasta Épico se abren solos tras 3 s | 150 | – | 1 |
+| ♥ | inherited_sweep | Escoba Heredada | Inherited Broom | auto_opener | Patita Barredora desde el inicio: +1 rareza por nivel | 60 | 4.0 | 3 |
+| ♥ | scratch_table | Rasca y Gana | Scratch Card | golden_glow | mesa (Hito 8) | – | – | – |
+| ♣ suerte | born_lucky | Suerte de Nacimiento | Born Lucky | – | +2 niveles de suerte por nivel | 40 | 2.0 | 20 |
+| ♣ | golden_lure | Señuelo Dorado | Golden Lure | born_lucky | Ficha Dorada ×1,15 más seguido por nivel | 40 | 2.0 | 10 |
+| ♣ | regular_client | Cliente Habitual | Regular | born_lucky | Crupier ×1,15 más seguido por nivel | 50 | 2.2 | 8 |
+| ♣ | telescope | Telescopio | Telescope | golden_lure | desbloquea rareza Cósmica | 400 | – | 1 |
+| ♣ | dice_table | Dados | Dice | regular_client | mesa (Hito 8) | – | – | – |
+
+Precios del Hito 7 (escala de 150+ fichas por renacer; validados con `npm run sim`, §11). Notas:
+- Los efectos de las ramas ♠ ♥ ♣ se **suman a la Tienda de la partida** (fuerza de click, crítico, combo,
+  Patita Mecánica y Barredora, Toque de Midas, Imán de Fichas) con los mismos topes.
+- **Nido Generoso**: la parte decimal de los huevos por barra es la probabilidad de un huevo de más
+  (nivel 2 = 1,4 huevos por barra en promedio).
+- **Capital Inicial** comprado a mitad de partida da la diferencia en el acto (de $1K a $10K: +$9K).
+- **Abrelatas**: Legendario o más esperan tu click, porque esa revelación es el premio.
+- **Mamá Veterana** era "empezar con Mamá nivel +2": era una trampa, porque cada nivel de Mamá sube la
+  barra ×1,6 (pedía más clicks por huevo).
+- Las mesas se activan en el **Hito 8**, junto con sus minijuegos (sin mesas no hacen nada); ahí también
+  entran la Ruleta (la quinta mesa: falta decidir su lugar en el árbol), **Bolsillos Profundos** y **Crupier Amigo**.
+
+---|---|---|---|---:|---:|---:|
 | feline_legacy | Herencia Felina | Feline Legacy | dinero ×1.5 por nivel, permanente | 60 | 2.0 | ∞ |
 | born_lucky | Suerte de Nacimiento | Born Lucky | +2 niveles de suerte por nivel | 40 | 2.0 | 20 |
 | seed_money | Capital Inicial | Seed Money | empezar con $ = 100 × 10^nivel | 20 | 2.5 | 10 |
@@ -387,7 +427,8 @@ Reglas comunes:
 ## 10. Interfaz (640×360)
 **Mamá es la protagonista y el escenario usa todo el ancho** (decidido en el Hito 1). Nada de paneles
 fijos a los lados: la Tienda, el Catdex, Renacer y las Mesas son **botones en los bordes** que despliegan
-su menú (un cajón que entra deslizándose desde ese borde y se cierra con el mismo botón o con ✕).
+su menú (un cajón que entra deslizándose desde ese borde y se cierra con el mismo botón o con ✕);
+Renacer abre el Salón VIP a pantalla completa.
 La tarjeta de revelación es una **ventana emergente** sobre el escenario (fondo oscurecido con tramado).
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
@@ -405,9 +446,18 @@ La tarjeta de revelación es una **ventana emergente** sobre el escenario (fondo
 │[🍸][☁][●] ← habilidades              toasts                              │
 └──────────────────────────────────────────────────────────────────────────┘
    Botón [💰] → cajón de la Tienda desde la derecha (mejoras, x1/x10/MAX), sin tapar a Mamá.
-   Botón [♻] (Hito 7: a la derecha, debajo de la Tienda) → cajón de Renacer con pestañas Canje y Tienda VIP.
+   Botón [♻] (Hito 7: a la derecha, debajo de la Tienda) → **Salón VIP** a pantalla completa (ver abajo).
    Aparece cuando el canje ya daría alguna ficha; a su izquierda muestra el avance (`52/150`) y late al
    llegar al mínimo. El contador "◆ 37 fichas" aparece junto a ⚙ desde que tienes fichas.
+   **Salón VIP**: al abrirlo el casino se oscurece con un tramado y se convierte en un tapete borgoña con
+   marco dorado; Mamá se queda en su cojín y detrás de ella crece una ruleta que gira (8 fotogramas
+   dibujados, sin rotar el sprite). Del aro salen cuatro cintas (una por palo) y los nodos aparecen
+   uno tras otro como fichas de casino: dorada ♦, violeta ♠, rosa ♥ y verde ♣; gris con candado si
+   falta el padre. Comprados llevan aro cian (doble aro dorado al máximo) y su cinta a los hijos se
+   vuelve dorada. Click en un nodo → ventanita con nombre, nivel, descripción, "actual → siguiente",
+   precio y Comprar. Arriba: tus fichas y ✕ (o Esc); abajo: [Canje: +N] (abre la Mesa de Canje encima)
+   y [¡RENACER!] (pide confirmación). El juego sigue corriendo atrás; al renacer, el Salón se vuelve
+   a abrir cuando las fichas llegan al contador.
    Los botones de habilidades (uno por habilidad comprada) van abajo a la izquierda; los huevos no caen
    ahí, ni sobre la Patita Mecánica ni sobre el combo.
    Debajo del Catdex, sobre la pared, la columna de últimos gatos (revelación rápida, §2.3).
@@ -424,16 +474,16 @@ frontal, o para una mesa o modo especial): fondo en `art/backgrounds/casinoTop.t
 ---
 
 ## 11. Ritmo objetivo (validar con `npm run sim`)
-| Momento | Objetivo | Sim (Hito 5, con revelación rápida) | Sim (Hito 6, con eventos) | Sim (Hito 7, 3 renaceres) |
+| Momento | Objetivo | Sim (Hito 5, con revelación rápida) | Sim (Hito 6, con eventos) | Sim (Hito 7, 3 renaceres) || Sim (Hito 7, árbol VIP) |
 |---|---|---|---|---|
-| Primer huevo | < 10 s | 1,5 s | 1,5 s | 1,5 s |
-| Primera mejora | < 30 s | 22 s | 22 s | 22 s |
-| Primer Épico | 3–6 min | 4,6 min | 5,8 min | 5,8 min |
-| Primera habilidad (Hora Feliz) | 8–12 min | 10,7 min | 10,2 min | 10,2 min |
-| Primer Renacer disponible | 20–30 min | 23,6 min | 25,4 min | 25,4 min |
-| Segundo Renacer | 15–20 min después del primero | – | – | 16,7 min (p10–p90: 14,7–20,1) |
-| Tercer Renacer | igual o más rápido que el segundo | – | – | 10,3 min (8,2–13,1) |
-| Primer Mítico | ~1–2 h | 1,1 h | 1,3 h | 1,6 h (1,3 h sin renacer) |
+| Primer huevo | < 10 s | 1,5 s | 1,5 s | 1,5 s | 1,5 s |
+| Primera mejora | < 30 s | 22 s | 22 s | 22 s | 22 s |
+| Primer Épico | 3–6 min | 4,6 min | 5,8 min | 5,8 min | 5,8 min |
+| Primera habilidad (Hora Feliz) | 8–12 min | 10,7 min | 10,2 min | 10,2 min | 10,2 min |
+| Primer Renacer disponible | 20–30 min | 23,6 min | 25,4 min | 25,4 min | 25,4 min |
+| Segundo Renacer | 15–20 min después del primero | – | – | 16,7 min (p10–p90: 14,7–20,1) | 15,5 min (12,1–19,2) |
+| Tercer Renacer | igual o más rápido que el segundo | – | – | 10,3 min (8,2–13,1) | 12,7 min (9,4–15,4) |
+| Primer Mítico | ~1–2 h | 1,1 h | 1,3 h | 1,6 h (1,3 h sin renacer) | 1,4 h |
 
 Desde el Hito 7 el jugador simulado renace en cuanto puede (el canje llega a 150) y gasta las fichas en la
 Tienda VIP en lo que más rinde por ficha (si algo no le alcanza, ahorra). En la mediana compra: tras el 1.º
@@ -441,6 +491,10 @@ renacer Herencia Felina; tras el 2.º otra Herencia, Mejor Tasa y Capital Inicia
 y Suerte de Nacimiento. Con Herencia Felina a 30 fichas el segundo renacer llegaba a los 13,9 min (muy rápido);
 a 60 queda en 16,7. Con 8 renaceres las partidas bajan 26 → 17 → 10 → 9 → 9 → 8 → 7 → 7 min: se aplana, no se
 dispara. El Mítico llega más tarde en tiempo total porque cada renacer reinicia la suerte de la Tienda.
+Con el árbol del Salón VIP (requisitos de padre y 10 nodos nuevos) el simulado puntúa un nodo bloqueado junto
+con su padre. En la partida 1 compra: tras el 1.º renacer Mamá Veterana, Fuerza Felina y Herencia Felina;
+tras el 2.º Mejor Tasa; tras el 3.º otra Herencia. El segundo renacer baja a 15,5 min y el tercero queda en
+12,7 (antes 10,3): el árbol reparte las fichas entre más nodos.
 
 Desde el Hito 6 el jugador simulado también atiende los eventos: clickea el 90% de las Fichas Doradas
 (tarda 1,5 s en reaccionar), siempre acepta al Crupier y gira la Rueda (5,5 s). Con
@@ -564,4 +618,11 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-18 | Botón **Renacer a la derecha**, debajo de la Tienda, con el avance `52/150`; aparece con la primera ficha del canje | A la izquierda está la columna de últimos gatos; así se ve el progreso sin abrir nada |
 | 2026-12-18 | Los huevos sin abrir **no** cuentan para el canje (la confirmación avisa) | El canje es del inventario; abrirlos es parte del juego |
 | 2026-12-18 | Al renacer se conservan los giros gratis de la Rueda sin usar | Se ganaron con un evento; perderlos se sentiría injusto |
+| 2026-12-18 | La Tienda VIP pasa a ser el **Salón VIP**: un árbol de 17 nodos en 4 ramas por palo (♦ dinero, ♠ clicks, ♥ huevos, ♣ suerte) alrededor de una ruleta detrás de Mamá | Pedido del dueño con boceto: la tienda de renacer no debía parecerse a la Tienda normal |
+| 2026-12-18 | ~20 nodos en vez de los ~48 del boceto; las mesas del Hito 8 son la punta de cada rama | En 640×360 más nodos no se leen; las mesas dan una meta visible a cada rama |
+| 2026-12-18 | La ruleta gira con **8 fotogramas dibujados**, no rotando el sprite | Rotar rompe los píxeles (regla de pixel art) |
+| 2026-12-18 | El Canje es un panel encima del Salón; el botón ♻ ya no abre un cajón | El Salón ocupa toda la pantalla; el avance `52/150` sigue junto al botón |
+| 2026-12-18 | Mientras el Salón está abierto el juego sigue (como con la Tienda); Mamá ahí es decorativa | El juego es de clicks activos y no se pausa; comprar hace saltar a Mamá |
+| 2026-12-18 | Neón del Salón con los colores que ya había (cian `rare_special`, rosa `rare_mythic`) | No hicieron falta colores nuevos en la paleta |
+| 2026-12-18 | **Fuerza Felina** base 50 fichas (no 30) | A 30 el simulado la compraba primero y el segundo renacer bajaba de 15 min |
 | 2026-12-15 | Las descripciones de los gatos ocupan **como mucho 2 líneas** en la tarjeta (un test lo comprueba); se acortaron las de Basurín y Ramis | La tercera línea pisaba el "+$X" |

@@ -357,7 +357,16 @@
       "luck": "luck {value}",
       "seedMoney": "start {value}",
       "barMult": "{value} clicks",
-      "lotDiscount": "lots {value}"
+      "lotDiscount": "lots {value}",
+      "clickPower": "power {value}",
+      "goldenMult": "golden {value}",
+      "eggChance": "extra egg {value}",
+      "critChance": "crit {value}",
+      "comboMax": "combo {value}",
+      "autoClicks": "{value} clicks/s",
+      "sweepRarities": "sweeps up to {value}",
+      "chipFrequency": "chips {value}",
+      "dealerFrequency": "Dealer {value}"
     },
     "confirmTitle": "Rebirth?",
     "confirmGain": "You will get {n} chips for the VIP Shop.",
@@ -368,7 +377,8 @@
     "confirmYes": "Rebirth!",
     "confirmNo": "Not yet",
     "celebrate": "REBORN!",
-    "gained": "+{n} chips"
+    "gained": "+{n} chips",
+    "exchangeTitle": "Exchange Table"
   },
   "vip": {
     "feline_legacy": {
@@ -398,6 +408,67 @@
     "telescope": {
       "name": "Telescope",
       "desc": "Look beyond the stars: unlocks the Cosmic rarity."
+    },
+    "title": "VIP Lounge",
+    "buy": "Buy",
+    "max": "MAX",
+    "exchange": "Exchange: +{n}",
+    "rebirth": "REBIRTH!",
+    "missing": "{n} to go",
+    "needs": "Buy {name} first.",
+    "soon": "A brand-new casino table. Coming in a future update.",
+    "soonTag": "Coming soon",
+    "high_roller": {
+      "name": "High Roller",
+      "desc": "You play big: all money ×2 per level. Forever."
+    },
+    "feline_strength": {
+      "name": "Feline Strength",
+      "desc": "Each click on Mom counts as one more per level."
+    },
+    "sharp_claw": {
+      "name": "Sharp Claw",
+      "desc": "+2% crit chance per level."
+    },
+    "inherited_paw": {
+      "name": "Inherited Paw",
+      "desc": "+0.5 automatic clicks per second per level, from the start of every run."
+    },
+    "eternal_combo": {
+      "name": "Eternal Combo",
+      "desc": "The combo climbs 10 steps higher per level."
+    },
+    "generous_nest": {
+      "name": "Generous Nest",
+      "desc": "+20% chance of one extra egg per bar, per level."
+    },
+    "golden_glow": {
+      "name": "Golden Glow",
+      "desc": "Golden cats show up ×1.25 more often per level."
+    },
+    "inherited_sweep": {
+      "name": "Inherited Broom",
+      "desc": "Every run starts with the Sweeping Paw: one more rarity per level."
+    },
+    "golden_lure": {
+      "name": "Golden Lure",
+      "desc": "The Golden Chip shows up ×1.15 more often per level."
+    },
+    "regular_client": {
+      "name": "Regular",
+      "desc": "The Dealer visits you ×1.15 more often per level."
+    },
+    "slots_table": {
+      "name": "Slot Machine"
+    },
+    "blackjack_table": {
+      "name": "Blackjack"
+    },
+    "scratch_table": {
+      "name": "Scratch Card"
+    },
+    "dice_table": {
+      "name": "Dice"
     }
   },
   "achievements": {

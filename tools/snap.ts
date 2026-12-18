@@ -461,25 +461,38 @@ async function main(): Promise<void> {
     await shot(ev, 'game-catdex-logros');
     await ev.close();
 
-    // ---- Renacer y Tienda VIP (Hito 7) ------------------------------------------------------
-    // A 1×: el cajón tiene mucho texto chico y así se ve píxel por píxel.
+    // ---- Renacer y Salón VIP (Hito 7) -------------------------------------------------------
+    // A 1×: el Salón tiene mucho texto chico y así se ve píxel por píxel.
     const rb = await open(1);
     await act(rb, 'readyRebirth');
-    await rb.waitForTimeout(800);
-    await shot(rb, 'game-renacer-boton');
-    await clickGamePoint(rb, 'rebirth');
-    await rb.waitForTimeout(400);
-    await shot(rb, 'game-renacer-canje');
-    await clicks(rb, 'rebirth_scroll_down', 8, 60);
-    await rb.waitForTimeout(150);
-    await shot(rb, 'game-renacer-canje-abajo');
     // Un huevo sin abrir en el piso: la confirmación avisa que no cuenta para el canje.
     await clicks(rb, 'mom', 12);
-    await rb.waitForTimeout(600);
-    await clickGamePoint(rb, 'rebirth_action');
+    await rb.waitForTimeout(800);
+    await shot(rb, 'game-renacer-boton');
+    // Al abrirlo: el casino se oscurece, aparece el tapete, crece la ruleta y salen las ramas.
+    await clickGamePoint(rb, 'rebirth');
+    const st0 = await rb.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
+    await saveStrip(
+      await framesAt(rb, st0, [60, 200, 340, 480, 620, 760, 900, 1150, 1400, 1800]),
+      5,
+      'salon-tira',
+    );
+    await rb.waitForTimeout(300);
+    await shot(rb, 'game-salon');
+    await clickGamePoint(rb, 'vip_node_feline_legacy');
+    await rb.waitForTimeout(250);
+    await shot(rb, 'game-salon-nodo');
+    await clickGamePoint(rb, 'vip_blank');
+    await clickGamePoint(rb, 'vip_exchange');
+    await rb.waitForTimeout(300);
+    await shot(rb, 'game-renacer-canje');
+    await clicks(rb, 'exchange_scroll_down', 8, 60);
+    await rb.waitForTimeout(150);
+    await shot(rb, 'game-renacer-canje-abajo');
+    await clickGamePoint(rb, 'exchange_action');
     await rb.waitForTimeout(300);
     await shot(rb, 'game-renacer-confirmacion');
-    // La animación: oro tramado, Mamá brillando, fichas al contador y la Tienda VIP.
+    // La animación: oro tramado, Mamá brillando, fichas al contador y el Salón VIP otra vez.
     await clickGamePoint(rb, 'rebirth_confirm_yes');
     const rt0 = await rb.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
     await saveStrip(
@@ -487,19 +500,37 @@ async function main(): Promise<void> {
       4,
       'renacer-tira',
     );
-    await rb.waitForTimeout(600);
-    await shot(rb, 'game-renacer-vip');
-    // Con fichas de sobra: comprar Herencia Felina y mirar la descripción del Abrelatas.
-    // (el cajón sigue abierto en la Tienda VIP aunque la escena se rehaga)
+    await rb.waitForTimeout(2800);
+    await shot(rb, 'game-renacer-salon');
+    // Con fichas de sobra (el truco rehace las escenas: se cierra y se vuelve a abrir el Salón):
+    // comprar en tres ramas y mirar un nodo bloqueado.
+    await clickGamePoint(rb, 'vip_close');
+    await rb.waitForTimeout(1000);
     await act(rb, 'richChips');
-    await rb.waitForTimeout(500);
-    await clicks(rb, 'rebirth_row_feline_legacy', 3, 150);
-    await clickGamePoint(rb, 'rebirth_row_seed_money');
+    await waitForScene(rb);
+    await clickGamePoint(rb, 'rebirth');
+    await rb.waitForTimeout(2000);
+    for (const [id, times] of [
+      ['feline_legacy', 3],
+      ['seed_money', 2],
+      ['veteran_mom', 1],
+      ['feline_strength', 2],
+      ['generous_nest', 1],
+    ] as const) {
+      await clickGamePoint(rb, `vip_node_${id}`);
+      await rb.waitForTimeout(150);
+      await clicks(rb, 'vip_buy', times, 150);
+    }
+    await rb.waitForTimeout(900);
+    await clickGamePoint(rb, 'vip_node_inherited_paw');
     await rb.waitForTimeout(250);
-    await hoverGamePoint(rb, 'rebirth_row_auto_opener');
+    await shot(rb, 'game-salon-compra');
+    await clickGamePoint(rb, 'vip_node_eternal_combo');
     await rb.waitForTimeout(250);
-    await shot(rb, 'game-renacer-vip-compra');
-    // En inglés: la Tienda VIP, el Canje y la confirmación (los textos más largos).
+    await shot(rb, 'game-salon-bloqueado');
+    // En inglés: el Salón, el Canje y la confirmación (los textos más largos).
+    await clickGamePoint(rb, 'vip_close');
+    await rb.waitForTimeout(1000);
     await clickGamePoint(rb, 'settings');
     await rb.waitForTimeout(400);
     await clickGamePoint(rb, 'settings_lang_en');
@@ -508,15 +539,18 @@ async function main(): Promise<void> {
     // Los ajustes se cierran deslizándose y tapan el botón de Renacer mientras tanto.
     await clickGamePoint(rb, 'settings_close');
     await rb.waitForTimeout(400);
-    await clickGamePoint(rb, 'rebirth');
-    await rb.waitForTimeout(400);
-    await shot(rb, 'game-en-renacer-vip');
     await act(rb, 'readyRebirth');
-    await rb.waitForTimeout(300);
-    await clickGamePoint(rb, 'rebirth_tab_exchange');
+    await waitForScene(rb);
+    await clickGamePoint(rb, 'rebirth');
+    await rb.waitForTimeout(2000);
+    await clickGamePoint(rb, 'vip_node_golden_glow');
     await rb.waitForTimeout(250);
+    await shot(rb, 'game-en-salon');
+    await clickGamePoint(rb, 'vip_blank');
+    await clickGamePoint(rb, 'vip_exchange');
+    await rb.waitForTimeout(300);
     await shot(rb, 'game-en-renacer-canje');
-    await clickGamePoint(rb, 'rebirth_action');
+    await clickGamePoint(rb, 'exchange_action');
     await rb.waitForTimeout(300);
     await shot(rb, 'game-en-renacer-confirmacion');
     await rb.close();

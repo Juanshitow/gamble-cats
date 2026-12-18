@@ -11,7 +11,7 @@ import {
   type VipDef,
   type VipEffect,
 } from '../data/vip.ts';
-import { clicksRequired } from './economy.ts';
+import { SWEEP_MAX_RARITIES, clicksRequired } from './economy.ts';
 import type { GameState } from './state.ts';
 import { upgradeModifiers, type Modifiers } from './upgrades.ts';
 
@@ -23,16 +23,24 @@ export function vipCost(def: VipDef, level: number): number {
 
 export interface VipQuote {
   cost: number;
+  /** Alcanzan las fichas y el nodo está desbloqueado. */
   affordable: boolean;
   /** Ya está en el nivel máximo. */
   maxed: boolean;
+  /** Falta comprar su nodo padre. */
+  locked: boolean;
+}
+
+/** ¿Se puede comprar? Las raíces siempre; el resto, si su padre tiene al menos un nivel. */
+export function vipUnlocked(levels: Readonly<Record<string, number>>, def: VipDef): boolean {
+  return def.parent === undefined || (levels[def.parent] ?? 0) > 0;
 }
 
 /** Lo que costaría el próximo nivel (la Tienda VIP compra de a uno). */
-export function quoteVip(def: VipDef, level: number, chips: number): VipQuote {
-  if (level >= def.maxLevel) return { cost: 0, affordable: false, maxed: true };
+export function quoteVip(def: VipDef, level: number, chips: number, locked = false): VipQuote {
+  if (level >= def.maxLevel) return { cost: 0, affordable: false, maxed: true, locked };
   const cost = vipCost(def, level);
-  return { cost, affordable: chips >= cost, maxed: false };
+  return { cost, affordable: !locked && chips >= cost, maxed: false, locked };
 }
 
 /** Todo lo que cambian las mejoras VIP compradas. */
@@ -47,6 +55,18 @@ export interface VipModifiers {
   autoOpen: boolean;
   /** Telescopio comprado: puede salir el Cósmico. */
   cosmic: boolean;
+  /** Lo que se suma a la Tienda de la partida (ver `withVip`). */
+  clickPower: number;
+  goldenMult: number;
+  /** Probabilidad de un huevo de más por barra (se suma a los huevos por barra). */
+  eggChance: number;
+  critChance: number;
+  comboMax: number;
+  autoClicks: number;
+  sweepRarities: number;
+  chipFrequency: number;
+  /** Divide la espera entre visitas del Crupier (Cliente Habitual). */
+  dealerFrequency: number;
 }
 
 export function vipModifiers(levels: Readonly<Record<string, number>>): VipModifiers {
@@ -56,21 +76,25 @@ export function vipModifiers(levels: Readonly<Record<string, number>>): VipModif
   let lotDiscount = 0;
   let autoOpen = false;
   let cosmic = false;
+  const add = { clickPower: 0, eggChance: 0, critChance: 0, comboMax: 0, autoClicks: 0, sweep: 0 };
+  const mult = { goldenMult: 1, chipFrequency: 1, dealerFrequency: 1 };
   for (const def of VIP_UPGRADES) {
     const level = levels[def.id] ?? 0;
     if (level <= 0) continue;
+    const sum = def.perLevel * level;
+    const product = def.perLevel ** level;
     switch (def.effect) {
       case 'moneyMult':
         moneyMult = moneyMult.mul(Decimal.pow(def.perLevel, level));
         break;
       case 'luck':
-        luck += def.perLevel * level;
+        luck += sum;
         break;
       case 'barMult':
-        barMult *= def.perLevel ** level;
+        barMult *= product;
         break;
       case 'lotDiscount':
-        lotDiscount += def.perLevel * level;
+        lotDiscount += sum;
         break;
       case 'autoOpen':
         autoOpen = true;
@@ -80,9 +104,40 @@ export function vipModifiers(levels: Readonly<Record<string, number>>): VipModif
         break;
       case 'seedMoney':
         break;
+      case 'clickPower':
+      case 'eggChance':
+      case 'critChance':
+      case 'comboMax':
+      case 'autoClicks':
+        add[def.effect] += sum;
+        break;
+      case 'sweepRarities':
+        add.sweep += sum;
+        break;
+      case 'goldenMult':
+      case 'chipFrequency':
+      case 'dealerFrequency':
+        mult[def.effect] *= product;
+        break;
     }
   }
-  return { moneyMult, luck, barMult, lotDiscount, autoOpen, cosmic };
+  return {
+    moneyMult,
+    luck,
+    barMult,
+    lotDiscount,
+    autoOpen,
+    cosmic,
+    clickPower: add.clickPower,
+    goldenMult: mult.goldenMult,
+    eggChance: add.eggChance,
+    critChance: add.critChance,
+    comboMax: add.comboMax,
+    autoClicks: add.autoClicks,
+    sweepRarities: add.sweep,
+    chipFrequency: mult.chipFrequency,
+    dealerFrequency: mult.dealerFrequency,
+  };
 }
 
 /** Dinero con el que empieza cada partida (Capital Inicial): 100 × 10^nivel, o 0 sin comprarlo. */
@@ -96,21 +151,33 @@ export function startingMoney(levels: Readonly<Record<string, number>>): Decimal
   return money;
 }
 
-/** Los modificadores de la Tienda con los del VIP encima (dinero, suerte y barra). */
+/**
+ * Los modificadores de la Tienda con los del VIP encima. Los huevos por barra pueden quedar con
+ * fracción (Nido Generoso): la parte decimal es la probabilidad de un huevo de más.
+ */
 export function withVip(mods: Modifiers, vip: VipModifiers): Modifiers {
   return {
     ...mods,
     moneyMult: mods.moneyMult.mul(vip.moneyMult),
     luck: mods.luck + vip.luck,
     barMult: mods.barMult * vip.barMult,
+    clickPower: mods.clickPower + vip.clickPower,
+    goldenMult: mods.goldenMult * vip.goldenMult,
+    eggsPerBar: mods.eggsPerBar + vip.eggChance,
+    critChance: Math.min(1, mods.critChance + vip.critChance),
+    comboMax: mods.comboMax + vip.comboMax,
+    autoClicks: mods.autoClicks + vip.autoClicks,
+    sweepRarities: Math.min(SWEEP_MAX_RARITIES, mods.sweepRarities + vip.sweepRarities),
+    chipFrequency: mods.chipFrequency * vip.chipFrequency,
   };
 }
 
 /**
  * El número que le importa al jugador de cada efecto VIP (para "ahora → siguiente"):
- * - moneyMult: multiplicador de dinero · luck: niveles de suerte que da
+ * - moneyMult, goldenMult, chipFrequency, dealerFrequency: el multiplicador de este nodo
  * - seedMoney: dinero inicial · barMult: clicks que pide la barra ahora (con todo lo demás)
- * - lotDiscount: copias de menos por lote · autoOpen / cosmic: 1 si está comprado
+ * - los aditivos (suerte, poder de click, probabilidades, combo, auto-clicks, rarezas barridas,
+ *   copias de menos por lote): lo que suma este nodo · autoOpen / cosmic: 1 si está comprado
  */
 export function vipStat(state: GameState, def: VipDef, level: number): number | Decimal {
   const levels = { ...state.vip, [def.id]: level };
@@ -118,7 +185,17 @@ export function vipStat(state: GameState, def: VipDef, level: number): number | 
   switch (def.effect) {
     case 'moneyMult':
       return Decimal.pow(def.perLevel, level);
+    case 'goldenMult':
+    case 'chipFrequency':
+    case 'dealerFrequency':
+      return def.perLevel ** level;
     case 'luck':
+    case 'clickPower':
+    case 'eggChance':
+    case 'critChance':
+    case 'comboMax':
+    case 'autoClicks':
+    case 'sweepRarities':
       return def.perLevel * level;
     case 'seedMoney':
       return startingMoney(levels);

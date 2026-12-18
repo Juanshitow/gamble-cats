@@ -33,6 +33,10 @@ export const BACKGROUNDS = {
   wheelBurst: { key: 'bg_wheel_burst', image: 'bg_wheel_burst.png' },
   /** Cinta del título de la Rueda (300×36). */
   wheelRibbon: { key: 'bg_wheel_ribbon', image: 'bg_wheel_ribbon.png' },
+  /** El Salón VIP (art/backgrounds/vipSalon.ts): el tapete, el aro fijo y la tira de la ruleta. */
+  vip: { key: 'bg_vip', image: 'bg_vip.png' },
+  vipRim: { key: 'bg_vip_rim', image: 'bg_vip_rim.png' },
+  vipSpin: { key: 'bg_vip_spin', image: 'bg_vip_spin.png' },
 } as const;
 
 /**

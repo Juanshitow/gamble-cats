@@ -7873,6 +7873,516 @@
       "silhouette": null
     },
     {
+      "id": "vip_node",
+      "group": "renacer",
+      "size": [
+        26,
+        26
+      ],
+      "animations": [
+        {
+          "name": "diamonds",
+          "key": "vip_node/diamonds",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_node/diamonds/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "spades",
+          "key": "vip_node/spades",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_node/spades/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "hearts",
+          "key": "vip_node/hearts",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_node/hearts/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "clubs",
+          "key": "vip_node/clubs",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_node/clubs/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "locked",
+          "key": "vip_node/locked",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_node/locked/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_node_ring",
+      "group": "renacer",
+      "size": [
+        30,
+        30
+      ],
+      "animations": [
+        {
+          "name": "owned",
+          "key": "vip_node_ring/owned",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_node_ring/owned/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "maxed",
+          "key": "vip_node_ring/maxed",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_node_ring/maxed/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_lock",
+      "group": "renacer",
+      "size": [
+        11,
+        11
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_lock/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_lock/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_suit",
+      "group": "renacer",
+      "size": [
+        13,
+        13
+      ],
+      "animations": [
+        {
+          "name": "diamonds",
+          "key": "vip_suit/diamonds",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_suit/diamonds/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "spades",
+          "key": "vip_suit/spades",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_suit/spades/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "hearts",
+          "key": "vip_suit/hearts",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_suit/hearts/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "clubs",
+          "key": "vip_suit/clubs",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_suit/clubs/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_high_roller",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_high_roller/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_high_roller/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_feline_strength",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_feline_strength/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_feline_strength/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_inherited_paw",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_inherited_paw/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_inherited_paw/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_sharp_claw",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_sharp_claw/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_sharp_claw/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_eternal_combo",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_eternal_combo/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_eternal_combo/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_generous_nest",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_generous_nest/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_generous_nest/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_golden_glow",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_golden_glow/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_golden_glow/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_inherited_sweep",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_inherited_sweep/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_inherited_sweep/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_golden_lure",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_golden_lure/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_golden_lure/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_regular_client",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_regular_client/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_regular_client/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_slots_table",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_slots_table/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_slots_table/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_blackjack_table",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_blackjack_table/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_blackjack_table/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_scratch_table",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_scratch_table/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_scratch_table/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_dice_table",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_dice_table/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_dice_table/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "golden_chip",
       "group": "eventos",
       "size": [
@@ -8616,6 +9126,30 @@
       "size": [
         300,
         36
+      ]
+    },
+    {
+      "id": "bg_vip",
+      "image": "bg_vip.png",
+      "size": [
+        640,
+        360
+      ]
+    },
+    {
+      "id": "bg_vip_rim",
+      "image": "bg_vip_rim.png",
+      "size": [
+        212,
+        212
+      ]
+    },
+    {
+      "id": "bg_vip_spin",
+      "image": "bg_vip_spin.png",
+      "size": [
+        1456,
+        182
       ]
     }
   ],

@@ -7786,6 +7786,318 @@
       "repeat": 0
     },
     {
+      "key": "vip_node/diamonds",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_node/diamonds/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_node/spades",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_node/spades/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_node/hearts",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_node/hearts/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_node/clubs",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_node/clubs/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_node/locked",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_node/locked/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_node_ring/owned",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_node_ring/owned/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_node_ring/maxed",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_node_ring/maxed/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_lock/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_lock/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_suit/diamonds",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_suit/diamonds/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_suit/spades",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_suit/spades/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_suit/hearts",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_suit/hearts/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_suit/clubs",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_suit/clubs/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_high_roller/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_high_roller/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_feline_strength/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_feline_strength/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_inherited_paw/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_inherited_paw/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_sharp_claw/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_sharp_claw/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_eternal_combo/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_eternal_combo/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_generous_nest/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_generous_nest/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_golden_glow/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_golden_glow/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_inherited_sweep/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_inherited_sweep/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_golden_lure/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_golden_lure/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_regular_client/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_regular_client/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_slots_table/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_slots_table/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_blackjack_table/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_blackjack_table/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_scratch_table/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_scratch_table/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_dice_table/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_dice_table/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "golden_chip/spin",
       "type": "frame",
       "frames": [

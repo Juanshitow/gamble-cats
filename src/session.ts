@@ -131,8 +131,12 @@ function createSession(storage: SaveStorage): Session {
       core.claimWheel();
     }
   });
+  // Cada click encuentra la barra casi llena: suelta un huevo (sin miles de clicks por huevo).
   registerDebugAction('fillBasket', () => {
-    while (!core.isBarBlocked()) core.clickMom();
+    while (!core.isBarBlocked()) {
+      core.state.barProgress = Math.max(core.state.barProgress, core.clicksRequired() - 1);
+      core.clickMom();
+    }
   });
 
   return {

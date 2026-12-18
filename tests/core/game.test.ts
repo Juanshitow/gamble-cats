@@ -150,7 +150,7 @@ describe('abrir huevos → gato → dinero', () => {
 });
 
 describe('nivel de Mamá', () => {
-  it('cada huevo da 1 XP; con 5 sube a nivel 1 y la barra pide 14 clicks', () => {
+  it('cada huevo da 1 XP; con 5 sube a nivel 1 y la barra pide 16 clicks', () => {
     const game = newGame();
     const levels: number[] = [];
     game.events.on('mom:levelUp', (e) => levels.push(e.level));
@@ -158,7 +158,7 @@ describe('nivel de Mamá', () => {
     expect(game.state.momLevel).toBe(1);
     expect(game.state.momXp).toBe(0);
     expect(levels).toEqual([1]);
-    expect(game.clicksRequired()).toBe(14);
+    expect(game.clicksRequired()).toBe(16);
   });
 
   it('el dinero usa el nivel que tenía Mamá al abrir el huevo', () => {

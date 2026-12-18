@@ -10,10 +10,11 @@ import { variantMoneyMult, type VariantId } from '../data/variants.ts';
 export const BASE_CLICK_POWER = 1;
 export const BASE_CLICKS_REQUIRED = 10;
 /**
- * Cada nivel de Mamá, la barra pide 40% más clicks (las mejoras de click la compensan). Era 1.3:
- * subió con la revelación rápida (2026-12-15), cuando la barra pasó a ser lo que marca el ritmo.
+ * Cada nivel de Mamá, la barra pide 60% más clicks (las mejoras de click la compensan). Era 1.3:
+ * subió a 1.4 con la revelación rápida (2026-12-15), cuando la barra pasó a ser lo que marca el
+ * ritmo, y a 1.6 con los eventos del Hito 6 (2026-12-18), que dan dinero y huevos extra.
  */
-export const MOM_LEVEL_CLICK_GROWTH = 1.4;
+export const MOM_LEVEL_CLICK_GROWTH = 1.6;
 export const MIN_CLICKS_REQUIRED = 1;
 
 // ---- Críticos y combo (GDD §2.1) -------------------------------------------------------------

@@ -76,7 +76,8 @@ Marca las casillas a medida que avances (Claude Code las actualiza).
 
 ## Hito 6 — Eventos  `v0.6.0`
 - [x] Ficha Dorada con sus premios, Frenesí, Clic Furioso, Rueda de la Fortuna gratis, Visita del Crupier.
-      *(Más el Imán de Fichas en la Tienda. La Rueda no gira: la recorre una luz.)*
+      *(Más el Imán de Fichas en la Tienda. La Rueda no gira: la recorre una luz. Rebalance por los
+      eventos: barra ×1.6, Hora Feliz $5K.)*
 - [x] Popups de hitos y logros (GDD §12).
       *(Con la pestaña Logros en el Catdex. Guardado v4.)*
 **Terminado cuando:** aparece una Ficha Dorada y el dueño corre a clickearla.

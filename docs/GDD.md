@@ -37,7 +37,7 @@ CLICK a Mamá ──► barra de progreso +X ──► barra llena ──► cae
 
 ### 2.1 Clicks y barra
 - Cada click a Mamá suma `poderDeClick` (base **1**) a la barra.
-- `clicksRequeridos = ceil(10 × 1.4^nivelMamá × 0.93^nivelBarraExpres)`, mínimo **1**. (Era 1.08 y después 1.3; con la revelación rápida la barra es lo que marca el ritmo y subió a 1.4: clickear a Mamá sigue importando toda la partida. Balance del Hito 5.)
+- `clicksRequeridos = ceil(10 × 1.6^nivelMamá × 0.93^nivelBarraExpres)`, mínimo **1**. (Era 1.08, después 1.3 y 1.4 con la revelación rápida, cuando la barra pasó a marcar el ritmo; subió a 1.6 con los eventos del Hito 6, que dan dinero y huevos extra.)
 - **Click crítico**: probabilidad `critChance` (base 0%) → suma ×10 y efecto especial "¡CRÍTICO!".
 - **Racha (combo)**: cada click en < 0.6 s del anterior sube el combo (+1). Multiplicador de combo
   `1 + min(combo, comboMax) × 0.02` aplicado al progreso. Se pierde si pasan 1.5 s sin clickear.
@@ -83,7 +83,7 @@ multÁlbum  = 1 + 0.01 × especiesDescubiertasAlgunaVez
 
 ### 2.5 Nivel de Mamá (el motor de los números locos)
 - Cada huevo abierto da 1 XP. Subir de nivel cuesta `ceil(5 × 1.3^nivel)` XP (era 1.4: ahora Mamá sube más seguido).
-- Al subir: dinero ×1.2 (multiplicativo, acumulado) y la barra pide 40% más clicks.
+- Al subir: dinero ×1.2 (multiplicativo, acumulado) y la barra pide 60% más clicks.
 - Celebración: Mamá se pone un accesorio nuevo cada 5 niveles (Nv. 5 flor de trébol → 10 gorrito de fiesta →
   15 fedora → 20 sombrero de copa → 25 tiara → 30 corona; cada uno reemplaza al anterior), fanfarria, confeti.
 - En las fórmulas el nivel empieza en **0**; al jugador se le muestra desde **1** ("Mamá Nv. 1").
@@ -193,7 +193,7 @@ Las mejoras que puedes pagar brillan y rebotan suavemente. Tooltip con valor act
 ### 5.1 Habilidades activas (se compran una vez, luego se usan con cooldown)
 | id | ES | EN | Efecto | Precio | Cooldown |
 |---|---|---|---|---:|---:|
-| happy_hour | Hora Feliz | Happy Hour | Dinero ×7 por 30 s | $1,5K | 5 min |
+| happy_hour | Hora Feliz | Happy Hour | Dinero ×7 por 30 s | $5K | 5 min |
 | egg_rain | Lluvia de Huevos | Egg Rain | Caen 10 huevos ya mismo (ignora capacidad) | $25K | 8 min |
 | all_on_red | Todo al Rojo | All on Red | El próximo huevo es mínimo Épico | $100K | 15 min |
 
@@ -410,15 +410,20 @@ frontal, o para una mesa o modo especial): fondo en `art/backgrounds/casinoTop.t
 ---
 
 ## 11. Ritmo objetivo (validar con `npm run sim`)
-| Momento | Objetivo | Sim (Hito 5, con revelación rápida) |
-|---|---|---|
-| Primer huevo | < 10 s | 1,5 s |
-| Primera mejora | < 30 s | 22 s |
-| Primer Épico | 3–6 min | 4,6 min |
-| Primera habilidad (Hora Feliz) | 8–12 min | 10,7 min |
-| Primer Renacer disponible | 20–30 min | 23,6 min |
-| Segundo Renacer | 15–20 min después del primero | se mide en el Hito 7 |
-| Primer Mítico | ~1–2 h | 1,1 h |
+| Momento | Objetivo | Sim (Hito 5, con revelación rápida) | Sim (Hito 6, con eventos) |
+|---|---|---|---|
+| Primer huevo | < 10 s | 1,5 s | 1,5 s |
+| Primera mejora | < 30 s | 22 s | 22 s |
+| Primer Épico | 3–6 min | 4,6 min | 5,8 min |
+| Primera habilidad (Hora Feliz) | 8–12 min | 10,7 min | 10,2 min |
+| Primer Renacer disponible | 20–30 min | 23,6 min | 25,4 min |
+| Segundo Renacer | 15–20 min después del primero | se mide en el Hito 7 | se mide en el Hito 7 |
+| Primer Mítico | ~1–2 h | 1,1 h | 1,3 h |
+
+Desde el Hito 6 el jugador simulado también atiende los eventos: clickea el 90% de las Fichas Doradas
+(tarda 1,5 s en reaccionar), siempre acepta al Crupier y gira la Rueda (5,5 s). Con
+el balance del Hito 5, los eventos y los logros adelantaban todo: Hora Feliz a los 4,8 min, Renacer a los 12 y Mítico
+a los 31. Quien ignora los eventos ahora avanza más lento que el objetivo: son parte del juego.
 
 El simulador (`tools/lib/sim.ts`) juega con el core real: 6 clicks/s, abre cada huevo en cuanto cae (o lo
 barre, 0,08 s, si la Patita Barredora alcanza su rareza), espera la revelación solo si tiene tarjeta (y tarda
@@ -522,6 +527,8 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-15 | **Revelación rápida** (§2.3): tarjeta solo para gato nuevo, primera dorada/holo o Legendario+; los repetidos hasta Épico van a una **columna de últimos gatos** y sus monedas salen del huevo. Reemplaza la "revelación rápida" que estaba pensada para Ajustes (Hito 9) | Pedido del dueño: con muchos huevos, ver la tarjeta de un repetido una y otra vez aburría. Lo importante (lo nuevo y lo raro) sigue teniendo su momento |
 | 2026-12-15 | **Patita Barredora** (`sweeping_paw`, §5) en la Tienda normal: abre huevos pasando el mouse, hasta Especial; Épico+ siempre con click | Pedido del dueño (abrir huevos era tedioso con la pantalla llena). Normal y no VIP: la VIP ya tiene el Abrelatas y el tedio aparece en la primera partida |
 | 2026-12-15 | **Rebalance por la revelación rápida** (aprobado por el dueño): barra ×1.4 por nivel de Mamá (era 1.3), dinero de Mamá ×1.2 (era 1.3), Hora Feliz $1,5K (era $5K), Patita Barredora desde $1K. Los 6 objetivos del §11 vuelven a cumplirse | Sin la espera de la tarjeta el juego iba más del doble de rápido (Renacer a los 9,6 min, Mítico a los 21). Ahora el freno es clickear a Mamá, no esperar tarjetas. Las rarezas no se tocaron |
+| 2026-12-18 | **Rebalance por los eventos** (opción B, aprobada por el dueño): barra ×1.6 por nivel de Mamá (era 1.4) y Hora Feliz $5K (era $1,5K). Los números de los eventos (§6) no se tocaron. Los 6 objetivos del §11 vuelven a cumplirse | Con la Ficha, el Crupier y los logros el juego iba casi el doble de rápido (Renacer a los 12 min, Mítico a los 31). Se probaron ×1.5 (Renacer 17,5 min) y ×1.55 (Mítico a los 49 min): solo ×1.6 cumple todo. Desde la media hora caen menos huevos por minuto (47 → 31); el Renacer del Hito 7 lo va a cortar antes |
+| 2026-12-18 | **Rueda rediseñada** (pedido del dueño): la rueda al doble (240 px) sobre un pedestal y con rayos de luz detrás, título en una cinta, el Crupier presentando a la izquierda, las probabilidades en un **desplegable** cerrado y una tarjeta del premio al ganar | Que la rueda sea la protagonista: la tabla al lado le quitaba lugar. Las probabilidades siguen a un click y la rueda misma las muestra (cada casilla ocupa su probabilidad) |
 | 2026-12-16 | Hito 6: la **Rueda no gira**: una luz recorre los 50 focos del borde (uno cada 2%) y frena en la casilla que eligió el core | Rotar pixel art rompe los píxeles (regla del proyecto). Las luces de casino además se leen mejor |
 | 2026-12-16 | Hito 6 (aprobado por el dueño): 8 casillas de la Rueda (tabla en §6), Botín = 5 min de ganancias ×3 (mín. $50), buffs que se multiplican y reinician, +2% por logro sumado, logros sin hito todavía como "Próximamente" | Propuesta del plan del Hito 6 |
 | 2026-12-16 | El **Crupier** no tiene fotogramas de caminar: es el gato Crupier del Catdex que cruza a saltitos | Basta para que se lea como visita; caminar se puede dibujar más adelante |

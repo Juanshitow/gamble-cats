@@ -36,7 +36,10 @@ import { BuffBanner } from '../ui/buffBanner';
 import { GoldenChipView } from '../ui/goldenChip';
 import { showPrize } from '../ui/prizePopup';
 import { rewardName, rewardResult } from '../ui/rewardText';
+import { ScratchModal } from '../minigames/scratchModal';
+import type { TableModal, TableModalDeps } from '../minigames/tableModal';
 import { WheelModal, type WheelClaim } from '../minigames/wheelModal';
+import type { TableId } from '../data/minigames';
 import { CHIP_PRIZES, WHEEL_SLICES } from '../data/events';
 import type { RewardOutcome } from '../core/rewards';
 import { CatFeed } from '../ui/catFeed';
@@ -66,6 +69,8 @@ const DEPTH = {
   chip: 110,
   drawer: 150,
   prize: 160,
+  // Las mesas del casino van por debajo de la revelación: un gato nuevo se ve igual.
+  table: 1900,
   // La revelación: fondo, rayos y el huevo que sube; encima la tarjeta y el banner.
   backdrop: 1990,
   rays: 1994,
@@ -129,6 +134,9 @@ interface CardItem {
 
 /** Monedas que vuelan de un Botín al contador. */
 const LOOT_COINS = 12;
+/** Monedas de una apuesta, y cuántas vuelven según lo que paga la jugada. */
+const BET_COINS = 5;
+const TABLE_COINS = { base: 5, perMult: 1.5, max: 30 } as const;
 /** Pausa antes de abrir la Rueda tras ganar un giro (para ver el estallido de la ficha). */
 const WHEEL_OPEN_DELAY_MS = 650;
 /** Cada cuántos niveles (los que ve el jugador) hay cartel de hito de Mamá. */
@@ -165,6 +173,8 @@ export class UIScene extends Scene {
   private chip!: GoldenChipView;
   private wheel!: WheelModal;
   private notices!: AchievementPopups;
+  private tables!: Record<TableId, TableModal>;
+  private moneyPanel!: ReturnType<typeof panel>;
   private wheelTimer: Phaser.Time.TimerEvent | null = null;
   private rebirth!: RebirthButton;
   private chipHud!: ChipHud;
@@ -216,6 +226,21 @@ export class UIScene extends Scene {
     this.wheel = new WheelModal(this, this.session, DEPTH.modal, this.particles, this.fxRng, (c) =>
       this.onWheelClaimed(c),
     );
+    const tableDeps: TableModalDeps = {
+      scene: this,
+      session: this.session,
+      depth: DEPTH.table,
+      particles: this.particles,
+      rng: this.fxRng,
+      covered: () => this.busy,
+      onToggle: (open) => this.onTableToggle(open),
+      onBet: (at) => this.coins.fly(COIN_TARGET, at, BET_COINS, () => undefined),
+      onPaid: (result, at, mult) => {
+        const n = Math.round(TABLE_COINS.base + mult * TABLE_COINS.perMult);
+        this.payOut(result.payout, at, Math.min(TABLE_COINS.max, n));
+      },
+    };
+    this.tables = { scratch: new ScratchModal(tableDeps) };
     this.notices = new AchievementPopups(this, DEPTH.notice, this.particles, (count) => ({
       icon: 'icon_trophy',
       title: t('achievements.unlocked'),
@@ -227,9 +252,12 @@ export class UIScene extends Scene {
       this.eggSpots.set(e.eggId, { x: e.x, y: e.y });
     };
     const onRebirthRevealed = (e: { chips: number }): void => this.onRebirthRevealed(e.chips);
+    const onOpenTable = (e: { table: TableId }): void => this.openTable(e.table);
+    this.game.events.on(FX_EVENTS.openTable, onOpenTable);
     this.game.events.on(FX_EVENTS.eggOpened, onEggOpened);
     this.game.events.on(FX_EVENTS.rebirthRevealed, onRebirthRevealed);
     this.events.once(Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off(FX_EVENTS.openTable, onOpenTable);
       this.game.events.off(FX_EVENTS.eggOpened, onEggOpened);
       this.game.events.off(FX_EVENTS.rebirthRevealed, onRebirthRevealed);
     });
@@ -259,6 +287,14 @@ export class UIScene extends Scene {
     listen(this, bus, 'chip:expired', (e) => this.chip.onExpired(e));
     listen(this, bus, 'chip:collected', (e) => this.onChipCollected(e));
     listen(this, bus, 'wheel:spinGranted', () => this.openWheelSoon(WHEEL_OPEN_DELAY_MS));
+    // El Crupier regaló una jugada: se abre su mesa, como la Rueda con los giros.
+    listen(this, bus, 'table:freePlay', (e) =>
+      this.time.delayedCall(WHEEL_OPEN_DELAY_MS, () => this.openTable(e.table)),
+    );
+    // El core avisa del pago antes de sumarlo: el contador lo muestra cuando llegan las monedas.
+    listen(this, bus, 'table:paid', (e) => {
+      this.pending = this.pending.add(e.payout);
+    });
     listen(this, bus, 'buff:started', (e) => {
       if (e.refreshed) this.buffBanner.bump(e.buff.source);
     });
@@ -268,7 +304,13 @@ export class UIScene extends Scene {
 
     this.showStartupWarnings();
     // Un giro sin usar de antes de recargar: la Rueda vuelve a abrirse (no en medio del renacer).
-    if (pendingRebirthChips() === 0) this.openWheelSoon(900);
+    if (pendingRebirthChips() === 0) {
+      this.openWheelSoon(900);
+      // Una tarjeta pagada y sin raspar: se sigue donde quedó.
+      if (this.session.core.state.scratch) {
+        this.time.delayedCall(600, () => this.openTable('scratch'));
+      }
+    }
     setSnapClock(() => this.time.now);
     markSceneReady(this.scene.key);
   }
@@ -277,7 +319,7 @@ export class UIScene extends Scene {
 
   private createMoneyHud(): void {
     const { x, y, w, h } = MONEY_PANEL;
-    panel(this, x, y, w, h).setDepth(DEPTH.hud);
+    this.moneyPanel = panel(this, x, y, w, h).setDepth(DEPTH.hud);
     this.coinIcon = this.add
       .sprite(x + 12, y + 11, ATLAS.key)
       .setDepth(DEPTH.hud)
@@ -762,12 +804,32 @@ export class UIScene extends Scene {
     }
   }
 
+  // ---- Mesas del casino -------------------------------------------------------------------------
+
+  private get tableOpen(): boolean {
+    return Object.values(this.tables).some((m) => m.isOpen);
+  }
+
+  private openTable(id: TableId): void {
+    if (this.tableOpen || this.wheel.isOpen || this.busy || this.scene.isActive('Vip')) return;
+    this.tables[id].open();
+  }
+
+  /** Con una mesa abierta, el contador de dinero queda a la vista por encima del oscurecido. */
+  private onTableToggle(open: boolean): void {
+    const depth = open ? DEPTH.table + 5 : DEPTH.hud;
+    for (const obj of [this.moneyPanel, this.coinIcon, this.moneyText]) obj.setDepth(depth);
+    // Si mientras tanto se ganó un giro, la Rueda espera a que cierres la mesa.
+    if (!open) this.openWheelSoon(WHEEL_OPEN_DELAY_MS);
+  }
+
   /** Abre la Rueda si hay giros y nada más en pantalla (una tarjeta espera su turno). */
   private openWheelSoon(delayMs: number): void {
     this.wheelTimer?.remove();
     this.wheelTimer = this.time.delayedCall(delayMs, () => {
       this.wheelTimer = null;
       if (this.session.core.state.freeSpins <= 0 || this.wheel.isOpen || this.busy) return;
+      if (this.tableOpen) return;
       this.wheel.open();
     });
   }

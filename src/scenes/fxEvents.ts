@@ -15,4 +15,6 @@ export const FX_EVENTS = {
    * fichas al contador y abre la Tienda VIP; Mamá festeja.
    */
   rebirthRevealed: 'fx:rebirthRevealed',
+  /** Click en el puesto de una mesa del casino (`{ table }`): UIScene abre su ventana. */
+  openTable: 'fx:openTable',
 } as const;

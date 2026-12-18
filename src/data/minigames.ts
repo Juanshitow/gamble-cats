@@ -17,6 +17,12 @@ export interface TableDef {
 
 export const TABLES: readonly TableDef[] = [{ id: 'scratch', vip: 'scratch_table' }];
 
+export function getTable(id: TableId): TableDef {
+  const def = TABLES.find((table) => table.id === id);
+  if (!def) throw new Error(`No existe la mesa "${id}"`);
+  return def;
+}
+
 export function isTableId(id: unknown): id is TableId {
   return TABLES.some((t) => t.id === id);
 }

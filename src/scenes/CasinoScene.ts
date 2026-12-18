@@ -32,6 +32,7 @@ import { DealerVisit } from './dealerVisit';
 import { pickEggSpot } from './eggFloor';
 import { MomAccessoryView } from './momAccessory';
 import { RoboPawView } from './roboPaw';
+import { TableStands } from './tableStands';
 import { FX_EVENTS } from './fxEvents';
 import { listen, restartOnLangChange } from './listen';
 
@@ -93,6 +94,7 @@ export class CasinoScene extends Scene {
   private comboMeter!: ComboMeter;
   private robo!: RoboPawView;
   private dealer!: DealerVisit;
+  private stands!: TableStands;
   private slotLights: Phaser.GameObjects.Sprite[] = [];
   /** Ficha de "Todo al Rojo": se ve junto a la barra hasta que cae el huevo mínimo Épico. */
   private redChip!: Phaser.GameObjects.Image;
@@ -134,6 +136,7 @@ export class CasinoScene extends Scene {
     this.session.core.tick(delta);
     this.accessory.update();
     this.dealer.update();
+    this.stands.update();
   }
 
   create(): void {
@@ -174,6 +177,7 @@ export class CasinoScene extends Scene {
       () => this.nudgeMom(),
     );
     this.createRedChip();
+    this.stands = new TableStands(this, this.session, this.particles);
     this.dealer = new DealerVisit(this, this.session, this.particles, this.fxRng);
     this.setHappyLights(state.buffs.some((b) => b.stat === 'money'));
     for (const egg of this.session.core.state.eggs) this.addEgg(egg, false);
@@ -202,6 +206,7 @@ export class CasinoScene extends Scene {
     listen(this, bus, 'eggs:incoming', () => this.startRain());
     listen(this, bus, 'dealer:arrived', (e) => this.dealer.onArrived(e));
     listen(this, bus, 'dealer:left', (e) => this.dealer.onLeft(e));
+    listen(this, bus, 'table:ready', (e) => this.stands.onReady(e.table));
     listen(this, bus, 'egg:cracked', (e) => this.onEggCracked(e));
     listen(this, bus, 'cat:revealed', (e) => this.onCatRevealed(e));
     listen(this, bus, 'state:replaced', () => this.scene.restart());

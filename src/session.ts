@@ -20,7 +20,7 @@ import { createInitialState, detectLang, type Lang, type Volume } from './core/s
 import { CATS } from './data/cats';
 import { WHEEL_SLICES } from './data/events';
 import { registerDebugAction } from './debug/snapHooks';
-import { shopDemoState, showcaseState } from './debug/showcase';
+import { casinoDemoState, shopDemoState, showcaseState } from './debug/showcase';
 import { setLang } from './i18n';
 
 /** Cada cuánto se guarda solo (regla de arquitectura #7). */
@@ -154,6 +154,24 @@ function createSession(storage: SaveStorage): Session {
     }
     core.replaceState(s);
     save();
+  });
+  // Casino (Hito 8): partida con la mesa comprada y lista, una jugada gratis del Crupier, la mesa
+  // esperando, y una tarjeta con premio a medio jugar (la ventana la retoma al abrirse).
+  registerDebugAction('casinoDemo', () => replace(casinoDemoState(core.state.settings.lang)));
+  registerDebugAction('freePlay', () => {
+    core.state.freePlays.scratch = 1;
+  });
+  registerDebugAction('tableWaiting', () => {
+    core.state.tables.scratch = { cooldownMs: 83_000, totalMs: 150_000 };
+  });
+  registerDebugAction('luckyCard', () => {
+    const { bet } = core.quoteBet(0.5);
+    core.state.scratch = {
+      stake: bet,
+      free: false,
+      cells: ['seven', 'fish', 'seven', 'mom', 'yarn', 'paw', 'bell', 'seven', 'fish'],
+      payout: bet.mul(20),
+    };
   });
   registerDebugAction('richChips', () => {
     core.state.chips += 5000;

@@ -361,6 +361,7 @@
   },
   "scratch": {
     "title": "SCRATCH & WIN",
+    "upTo": "UP TO ×{mult}",
     "goal": "3 of a kind",
     "pick": "Pick your bet",
     "hint": "Scratch to find 3 of a kind!",

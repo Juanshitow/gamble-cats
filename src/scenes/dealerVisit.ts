@@ -1,7 +1,7 @@
 /**
  * Visita del Crupier (GDD §6): el gato Crupier cruza el escenario dando saltitos por la baranda,
- * por detrás de Mamá, con un globo que ofrece un giro gratis. Click: lo aceptas (el core da el giro
- * y UIScene abre la Rueda). Si no, sigue de largo y se va.
+ * por detrás de Mamá, con un globo que ofrece un giro gratis de la Rueda o una jugada gratis en una
+ * de tus mesas. Click: lo aceptas (el core lo da y UIScene abre la ventana). Si no, sigue de largo.
  *
  * No tiene frames de caminar: los gatos chibi van a los saltitos (un tween), como en la tarjeta.
  */
@@ -12,9 +12,11 @@ import { paletteInt } from '../../art/palette';
 import { sfx } from '../audio';
 import type { GameEvents } from '../core/events';
 import type { Rng } from '../core/rng';
+import type { DealerOffer } from '../data/events';
+import { getTable } from '../data/minigames';
 import { registerSnapPoint, removeSnapPoint } from '../debug/snapHooks';
 import type { Particles } from '../fx/particles';
-import { t } from '../i18n';
+import { t, tKey } from '../i18n';
 import type { Session } from '../session';
 import { panel, pixelText } from '../ui/pixel';
 
@@ -30,6 +32,7 @@ export class DealerVisit {
   private cat: Phaser.GameObjects.Sprite | null = null;
   private bubble: Phaser.GameObjects.Container | null = null;
   private id = -1;
+  private offer: DealerOffer = 'wheel';
 
   constructor(
     private readonly scene: Scene,
@@ -38,7 +41,7 @@ export class DealerVisit {
     private readonly rng: Rng,
   ) {
     const dealer = session.core.activeDealer();
-    if (dealer) this.arrive(dealer.id, dealer.msLeft, dealer.msLeft);
+    if (dealer) this.arrive(dealer.id, dealer.offer, dealer.msLeft, dealer.msLeft);
   }
 
   /** Cada frame: el globo sigue al gato (y el punto de `npm run snap`). */
@@ -48,9 +51,9 @@ export class DealerVisit {
     registerSnapPoint('dealer', this.cat.x, this.cat.y - CAT / 2);
   }
 
-  onArrived({ id, visitMs }: GameEvents['dealer:arrived']): void {
+  onArrived({ id, visitMs, offer }: GameEvents['dealer:arrived']): void {
     sfx().play('dealer_arrive', { vary: false });
-    this.arrive(id, visitMs, visitMs);
+    this.arrive(id, offer, visitMs, visitMs);
   }
 
   onLeft({ id, accepted }: GameEvents['dealer:left']): void {
@@ -79,9 +82,10 @@ export class DealerVisit {
   }
 
   /** `msLeft` de `totalMs`: si la escena se reconstruye a mitad de camino, sigue desde ahí. */
-  private arrive(id: number, msLeft: number, totalMs: number): void {
+  private arrive(id: number, offer: DealerOffer, msLeft: number, totalMs: number): void {
     this.clear();
     this.id = id;
+    this.offer = offer;
     const leftToRight = this.rng.next() < 0.5;
     const from = leftToRight ? -OFF : SCREEN.width + OFF;
     const to = leftToRight ? SCREEN.width + OFF : -OFF;
@@ -110,7 +114,12 @@ export class DealerVisit {
 
     // El globo, siempre a la vista (aunque el gato pase por detrás de Mamá).
     this.bubble = s.add.container(cat.x, cat.y - CAT - 6).setDepth(BUBBLE_DEPTH);
-    this.bubbleText(t('dealer.offer'));
+    const { offer: gift } = this;
+    this.bubbleText(
+      gift === 'wheel'
+        ? t('dealer.offer')
+        : t('dealer.offerTable', { name: tKey(`vip.${getTable(gift).vip}.name`) }),
+    );
     this.update();
   }
 
@@ -129,7 +138,11 @@ export class DealerVisit {
         Math.round(-w / 2) + 5,
         Math.round(-h / 2) + 3,
         ATLAS.key,
-        frameName('reward_free_spin', 'default', 0),
+        frameName(
+          this.offer === 'wheel' ? 'reward_free_spin' : `vip_${getTable(this.offer).vip}`,
+          'default',
+          0,
+        ),
       )
       .setOrigin(0, 0);
     bubble.add([panel(s, Math.round(-w / 2), Math.round(-h / 2), w, h), icon, label]);

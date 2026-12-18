@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { FONT_SMALL } from '../../art/assetKeys';
 import { measureText, validateFont } from '../../art/fonts/dsl';
 import gcSmall from '../../art/fonts/gc_small';
+import { FRONT, TABLE_SPOTS, TABLE_STAND } from '../../art/backgrounds/casinoLayout';
 import { ALL_BACKGROUNDS, ALL_FONTS, ALL_SPRITES } from '../../art/index';
 import { PixelCanvas } from '../../art/sprites/canvas';
 import { validateSprite } from '../../art/sprites/dsl';
+import { CASINO_SYMBOLS, TABLES } from '../../src/data/minigames';
 
 // Valida TODO el arte registrado: si alguien rompe un sprite, CI lo detecta aunque nadie
 // haya corrido `npm run art`.
@@ -28,6 +30,17 @@ describe('arte registrado', () => {
       if (s.group === 'huevos') expect(s.size, s.id).toEqual([24, 30]);
     }
     expect(ALL_SPRITES.find((s) => s.id === 'mom')?.size).toEqual([96, 96]);
+  });
+
+  it('cada mesa del casino tiene su puesto y cada símbolo su dibujo', () => {
+    const byId = new Map(ALL_SPRITES.map((s) => [s.id, s]));
+    for (const { id } of TABLES) {
+      const stand = byId.get(`table_${id}`);
+      expect(stand?.size, id).toEqual([TABLE_STAND.w, TABLE_STAND.h]);
+      expect(Object.keys(stand?.animations ?? {}).sort(), id).toEqual(['closed', 'open']);
+      expect(FRONT.slotMachines[TABLE_SPOTS[id]], id).toBeDefined();
+    }
+    for (const symbol of CASINO_SYMBOLS) expect(byId.has(`sym_${symbol}`), symbol).toBe(true);
   });
 
   it('cada gato tiene su ícono del Catdex', () => {

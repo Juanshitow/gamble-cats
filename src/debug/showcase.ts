@@ -102,3 +102,13 @@ export function shopDemoState(lang: Lang): GameState {
   };
   return s;
 }
+
+/** Partida de muestra con el Rasca y Gana comprado en el Salón VIP y dinero para apostar. */
+export function casinoDemoState(lang: Lang): GameState {
+  const s = shopDemoState(lang);
+  s.eggs = [];
+  s.money = new Decimal('4.2e6');
+  s.incomePerMin = new Decimal('6e5');
+  s.vip = { ...s.vip, generous_nest: 1, golden_glow: 1, scratch_table: 1 };
+  return s;
+}

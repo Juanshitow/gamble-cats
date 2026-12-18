@@ -361,6 +361,7 @@
   },
   "scratch": {
     "title": "RASCA Y GANA",
+    "upTo": "HASTA ×{mult}",
     "goal": "3 iguales",
     "pick": "Elige tu apuesta",
     "hint": "¡Raspa y busca 3 iguales!",

@@ -17,7 +17,9 @@ import { SHOP_SPRITES } from './sprites/shop.ts';
 import { VIP_SPRITES } from './sprites/vip.ts';
 import { MOM_ACCESSORY_SPRITES } from './sprites/momAccessories.ts';
 import { BACKGROUND_SPRITES } from './sprites/background.ts';
+import { CASINO_SPRITES } from './sprites/casino.ts';
 import { casinoBackground } from './backgrounds/casino.ts';
+import { scratchCardBackground } from './backgrounds/scratchCard.ts';
 import { casinoTopBackground } from './backgrounds/casinoTop.ts';
 import { galaxyBackground } from './backgrounds/galaxy.ts';
 import { wheelBackground, wheelBurst, wheelRibbon } from './backgrounds/wheel.ts';
@@ -37,6 +39,7 @@ export const ALL_SPRITES: readonly SpriteDef[] = [
   ...VIP_SPRITES,
   ...VIP_TREE_SPRITES,
   ...EVENT_SPRITES,
+  ...CASINO_SPRITES,
   ...FX_SPRITES,
   ...BACKGROUND_SPRITES,
 ];
@@ -51,6 +54,7 @@ export const ALL_BACKGROUNDS: readonly BackgroundDef[] = [
   vipBackground,
   vipRim,
   vipSpin,
+  scratchCardBackground,
 ];
 
 export const ALL_FONTS: readonly FontDef[] = [gcSmall];

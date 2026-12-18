@@ -37,6 +37,8 @@ export const BACKGROUNDS = {
   vip: { key: 'bg_vip', image: 'bg_vip.png' },
   vipRim: { key: 'bg_vip_rim', image: 'bg_vip_rim.png' },
   vipSpin: { key: 'bg_vip_spin', image: 'bg_vip_spin.png' },
+  /** La tarjeta de Rasca y Gana (160×196, art/backgrounds/scratchCard.ts). */
+  scratchCard: { key: 'bg_scratch_card', image: 'bg_scratch_card.png' },
 } as const;
 
 /**
@@ -78,6 +80,9 @@ export const SFX_IDS = [
   'dealer_arrive',
   'rebirth',
   'chip_drop',
+  'scratch',
+  'symbol_pop',
+  'table_lose',
 ] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 

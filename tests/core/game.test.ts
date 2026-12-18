@@ -485,6 +485,7 @@ describe('renacer y Tienda VIP (Hito 7)', () => {
   it('buyVip: cobra fichas, sube el nivel y respeta el máximo', () => {
     const game = newGame();
     game.state.chips = 1000;
+    game.state.vip = { born_lucky: 1, golden_lure: 1 };
     const cost = game.quoteVip('telescope').cost;
     expect(game.buyVip('telescope')).toBe(true);
     expect(game.state.chips).toBe(1000 - cost);
@@ -521,10 +522,84 @@ describe('renacer y Tienda VIP (Hito 7)', () => {
     const game = newGame();
     game.state.chips = 10_000;
     game.state.money = new Decimal(5);
+    game.state.vip = { feline_legacy: 1 };
     game.buyVip('seed_money');
     expect(game.state.money.eq(1005)).toBe(true);
     game.buyVip('seed_money');
     expect(game.state.money.eq(10_005)).toBe(true);
+  });
+
+  it('árbol: un nodo pide a su padre con al menos un nivel; las raíces no piden nada', () => {
+    const game = newGame();
+    game.state.chips = 10_000;
+    expect(game.quoteVip('telescope')).toMatchObject({ locked: true, affordable: false });
+    expect(game.buyVip('telescope')).toBe(false);
+    expect(game.buyVip('golden_lure')).toBe(false);
+    expect(game.buyVip('born_lucky')).toBe(true);
+    expect(game.buyVip('golden_lure')).toBe(true);
+    expect(game.quoteVip('telescope')).toMatchObject({ locked: false, affordable: true });
+    expect(game.buyVip('telescope')).toBe(true);
+  });
+
+  it('Nido Generoso: la fracción de huevos por barra es la probabilidad de uno de más', () => {
+    const count = (vip: Record<string, number>): number => {
+      const game = newGame();
+      game.state.vip = vip;
+      let eggs = 0;
+      game.events.on('egg:dropped', () => eggs++);
+      for (let bar = 0; bar < 400; bar++) {
+        for (let c = 0; c < game.clicksRequired(); c++) game.clickMom();
+        game.state.eggs = [];
+      }
+      return eggs;
+    };
+    expect(count({})).toBe(400);
+    const extra = count({ generous_nest: 2 }) - 400; // 40% de las barras
+    expect(extra).toBeGreaterThan(120);
+    expect(extra).toBeLessThan(200);
+    expect(count({ generous_nest: 5 })).toBe(800); // 100%: siempre dos
+  });
+
+  it('las ramas ♠ y ♥ suman a la Tienda: click, críticos, combo, Patita, dorados y Barredora', () => {
+    const game = newGame();
+    const before = game.modifiers();
+    game.state.vip = {
+      feline_strength: 2,
+      sharp_claw: 3,
+      eternal_combo: 1,
+      inherited_paw: 2,
+      golden_glow: 1,
+      inherited_sweep: 1,
+    };
+    const m = game.modifiers();
+    expect(m.clickPower).toBe(before.clickPower + 2);
+    expect(m.critChance).toBeCloseTo(before.critChance + 0.06);
+    expect(m.comboMax).toBe(before.comboMax + 10);
+    expect(m.autoClicks).toBe(before.autoClicks + 1);
+    expect(m.goldenMult).toBeCloseTo(before.goldenMult * 1.25);
+    expect(m.sweepRarities).toBe(before.sweepRarities + 1);
+  });
+
+  it('Cliente Habitual: el Crupier llega antes', () => {
+    const firstVisit = (vip: Record<string, number>): number => {
+      const game = newGame();
+      game.state.vip = vip;
+      game.replaceState(game.state);
+      let at = -1;
+      game.events.on('dealer:arrived', () => {
+        if (at < 0) at = elapsed;
+      });
+      let elapsed = 0;
+      while (at < 0 && elapsed < 3_600_000) {
+        game.tick(1000);
+        elapsed += 1000;
+      }
+      return at;
+    };
+    const normal = firstVisit({});
+    const regular = firstVisit({ regular_client: 4 }); // ×1,75
+    expect(regular).toBeLessThan(normal);
+    expect(regular / normal).toBeCloseTo(1 / 1.15 ** 4, 1);
   });
 
   it('Abrelatas: los huevos hasta Épico se abren solos a los 3 s; el Legendario espera', () => {

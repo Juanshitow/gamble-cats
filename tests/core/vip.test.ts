@@ -4,13 +4,14 @@ import { createInitialState } from '../../src/core/state';
 import {
   previewVip,
   quoteVip,
+  vipUnlocked,
   startingMoney,
   vipCost,
   vipModifiers,
   withVip,
 } from '../../src/core/vip';
 import { upgradeModifiers } from '../../src/core/upgrades';
-import { VIP_UPGRADES, getVip, type VipDef } from '../../src/data/vip';
+import { VIP_COMING_SOON, VIP_SUITS, VIP_UPGRADES, getVip, type VipDef } from '../../src/data/vip';
 
 const def = (id: string): VipDef => {
   const d = getVip(id);
@@ -33,12 +34,47 @@ describe('Tienda VIP: costos (GDD §7.4)', () => {
     expect(quoteVip(t, 1, 99999)).toMatchObject({ maxed: true, affordable: false });
   });
 
+  it('un nodo bloqueado no se puede pagar aunque alcancen las fichas', () => {
+    const t = def('telescope');
+    expect(quoteVip(t, 0, 99999, true)).toMatchObject({ affordable: false, locked: true });
+  });
+
   it('todas tienen costos positivos y textos de efecto conocidos', () => {
     for (const d of VIP_UPGRADES) {
       expect(d.baseCost).toBeGreaterThan(0);
       expect(d.costGrowth).toBeGreaterThanOrEqual(1);
       expect(d.maxLevel).toBeGreaterThanOrEqual(1);
     }
+  });
+});
+
+describe('Tienda VIP: el árbol', () => {
+  it('cada rama tiene una sola raíz y los padres existen en la misma rama', () => {
+    for (const suit of VIP_SUITS) {
+      const nodes = VIP_UPGRADES.filter((d) => d.suit === suit);
+      expect(nodes.filter((d) => d.parent === undefined)).toHaveLength(1);
+      for (const d of nodes) {
+        if (d.parent === undefined) continue;
+        expect(getVip(d.parent)?.suit).toBe(suit);
+      }
+    }
+    for (const soon of VIP_COMING_SOON) expect(getVip(soon.parent)?.suit).toBe(soon.suit);
+  });
+
+  it('sin ciclos: desde cualquier nodo se llega a la raíz', () => {
+    for (const d of VIP_UPGRADES) {
+      let node: VipDef | undefined = d;
+      for (let steps = 0; node?.parent !== undefined; steps++) {
+        expect(steps).toBeLessThan(VIP_UPGRADES.length);
+        node = getVip(node.parent);
+      }
+    }
+  });
+
+  it('se desbloquea con el padre en nivel 1 o más', () => {
+    expect(vipUnlocked({}, def('feline_legacy'))).toBe(true);
+    expect(vipUnlocked({}, def('high_roller'))).toBe(false);
+    expect(vipUnlocked({ better_rate: 1 }, def('high_roller'))).toBe(true);
   });
 });
 
@@ -52,6 +88,15 @@ describe('Tienda VIP: efectos', () => {
       lotDiscount: 0,
       autoOpen: false,
       cosmic: false,
+      clickPower: 0,
+      goldenMult: 1,
+      eggChance: 0,
+      critChance: 0,
+      comboMax: 0,
+      autoClicks: 0,
+      sweepRarities: 0,
+      chipFrequency: 1,
+      dealerFrequency: 1,
     });
     expect(startingMoney({}).eq(0)).toBe(true);
   });
@@ -80,6 +125,23 @@ describe('Tienda VIP: efectos', () => {
     expect(both.luck).toBe(5);
     expect(both.barMult).toBeCloseTo(0.93 * 0.9);
     expect(both.clickPower).toBe(shop.clickPower);
+  });
+
+  it('los nodos nuevos se suman a la Tienda con sus topes (crítico ≤ 1, Barredora ≤ 3)', () => {
+    const shop = upgradeModifiers({ crit_swipe: 25, sweeping_paw: 3, chip_magnet: 1 });
+    const vip = vipModifiers({
+      sharp_claw: 10,
+      inherited_sweep: 3,
+      golden_lure: 2,
+      generous_nest: 3,
+      high_roller: 2,
+    });
+    const both = withVip(shop, vip);
+    expect(both.critChance).toBeLessThanOrEqual(1);
+    expect(both.sweepRarities).toBe(3);
+    expect(both.chipFrequency).toBeCloseTo(1.1 * 1.15 ** 2);
+    expect(both.eggsPerBar).toBeCloseTo(shop.eggsPerBar + 0.6);
+    expect(vip.moneyMult.toNumber()).toBe(4); // Gran Apostador ×2 por nivel
   });
 
   it('el tooltip muestra el antes y el después del próximo nivel', () => {

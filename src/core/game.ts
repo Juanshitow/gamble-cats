@@ -45,6 +45,7 @@ import {
 } from './upgrades.ts';
 import {
   quoteVip,
+  vipUnlocked,
   startingMoney,
   vipModifiers,
   withVip,
@@ -156,7 +157,10 @@ export interface GameCore {
   vipModifiers(): VipModifiers;
   vipLevel(id: string): number;
   quoteVip(id: string): VipQuote;
-  /** Compra un nivel de una mejora VIP con fichas. `false` si no alcanza o ya está al máximo. */
+  /**
+   * Compra un nivel de una mejora VIP con fichas. `false` si no alcanza, ya está al máximo o falta
+   * su nodo padre.
+   */
   buyVip(id: string): boolean;
 }
 
@@ -191,7 +195,8 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
   const between = (min: number, max: number): number => min + eventRng.next() * (max - min);
   const rollChipWait = (): number =>
     between(GOLDEN_CHIP.minIntervalMs, GOLDEN_CHIP.maxIntervalMs) / mods().chipFrequency;
-  const rollDealerWait = (): number => between(DEALER.minIntervalMs, DEALER.maxIntervalMs);
+  const rollDealerWait = (): number =>
+    between(DEALER.minIntervalMs, DEALER.maxIntervalMs) / vipMods().dealerFrequency;
   let chipWait = 0;
   let dealerWait = 0;
   const resetEvents = (): void => {
@@ -216,6 +221,12 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
   const required = (): number => clicksRequired(state.momLevel, mods().barMult);
   const power = (): number => mods().clickPower * buffMult('clickPower');
   const perBar = (): number => mods().eggsPerBar;
+  /** Huevos de esta barra: la parte decimal de `perBar` es la probabilidad de uno de más. */
+  const eggsThisBar = (): number => {
+    const n = perBar();
+    const whole = Math.floor(n);
+    return n > whole && rng.next() < n - whole ? whole + 1 : whole;
+  };
   const capacity = (): number => BASE_BASKET_CAPACITY;
   const rollOptions = (): RollOptions => {
     const m = mods();
@@ -265,7 +276,8 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
         state.barProgress = required();
         return;
       }
-      for (let i = 0; i < Math.min(perBar(), free); i++) dropEgg();
+      const count = Math.min(eggsThisBar(), free);
+      for (let i = 0; i < count; i++) dropEgg();
       state.barProgress -= required();
     }
   };
@@ -703,14 +715,14 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     quoteVip(id) {
       const def = getVip(id);
       if (!def) throw new Error(`Mejora VIP desconocida: ${id}`);
-      return quoteVip(def, state.vip[id] ?? 0, state.chips);
+      return quoteVip(def, state.vip[id] ?? 0, state.chips, !vipUnlocked(state.vip, def));
     },
 
     buyVip(id) {
       const def = getVip(id);
       if (!def) return false;
       const level = state.vip[id] ?? 0;
-      const quote = quoteVip(def, level, state.chips);
+      const quote = quoteVip(def, level, state.chips, !vipUnlocked(state.vip, def));
       if (quote.maxed || !quote.affordable) return false;
       const moneyBefore = startingMoney(state.vip);
       state.chips -= quote.cost;

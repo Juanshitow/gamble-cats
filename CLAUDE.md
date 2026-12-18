@@ -52,8 +52,9 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   habilidades, inglés) y su juice (`game-accesorio`, `game-combo`, `game-hora-feliz`, `game-lluvia`,
   `game-habilidades`), la Patita Barredora y la columna de últimos gatos (`game-barrido`, `game-columna`),
   los eventos (`game-crupier`, `game-rueda*`, `game-ficha*`, `game-frenesi`, `game-logro*`,
-  `game-catdex-logros`, `game-en-rueda`), el renacer (`game-renacer*`: botón, canje, confirmación, Tienda
-  VIP; `renacer-tira.png`: la animación; `game-en-renacer*`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
+  `game-catdex-logros`, `game-en-rueda`), el renacer (`game-renacer*`: botón, canje, confirmación, Salón
+  tras renacer; `renacer-tira.png`: la animación; `game-en-renacer*`), el Salón VIP (`game-salon*`: árbol, nodo,
+  compras, bloqueado; `salon-tira.png`: la transición; `game-en-salon`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
   Las escenas publican puntos clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`,
   `shopDemo()` (Tienda comprada), `readyAbilities()`, `spawnChip()`, `summonDealer()`, `freeSpin()`, `eventBuffs()`,
   `readyRebirth()` (inventario para ~160 fichas) o `richChips()` (+5000 fichas)

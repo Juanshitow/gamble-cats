@@ -215,7 +215,8 @@ Tienen botón grande con cooldown circular; al estar listas laten y hacen "ding"
   entre sí** (Hora Feliz + Frenesí = ×49). Si sale el mismo buff otra vez, vuelve a empezar su tiempo.
   Cada uno tiene su cartel con cuenta regresiva arriba del escenario.
 - **Botín**: el ingreso estimado = lo ganado en los últimos 5 min de juego (mínimo 1 min medido),
-  llevado a los minutos del premio; nunca menos de $50.
+  llevado a los minutos del premio; nunca menos de $50. Ese ingreso se guarda: al recargar la página se parte
+  del último conocido.
 - **Rueda de la Fortuna**: cada casilla ocupa en la rueda **lo mismo que su probabilidad** (lo que ves es
   lo que hay), y la tabla está al lado.
 
@@ -232,8 +233,8 @@ Tienen botón grande con cooldown circular; al estar listas laten y hacen "ding"
 
   No se cierra sin girar (es gratis, no hay nada que perder). Lo que salió se guarda antes de la
   animación: recargar la página a mitad del giro no cambia el premio.
-- **Crupier**: cruza por la baranda detrás de Mamá en 12 s con un globo "¡Giro gratis!"; clickearlo da un
-  giro en la Rueda (hasta que haya minijuegos, Hito 8).
+- **Crupier**: cruza por la baranda detrás de Mamá en 12 s con un globo que dice qué regala: una jugada en una
+  de tus mesas al azar ("¡Rasca y Gana gratis!", §8) o, si todavía no tienes ninguna, un giro en la Rueda.
 
 ---
 
@@ -290,8 +291,8 @@ cada `N` copias de **una misma especie** forman un **lote**.
 ### 7.4 Salón VIP (permanente, se paga con fichas)
 La Tienda VIP es un **árbol** (rediseño del Hito 7, sobre el boceto del dueño): cuatro ramas, una por palo,
 que salen del aro de una ruleta cósmica que gira detrás de Mamá. Un nodo se puede comprar cuando su padre
-tiene al menos un nivel (las raíces, siempre). La punta de cada rama es una **mesa del Hito 8**, con candado
-y "Próximamente".
+tiene al menos un nivel (las raíces, siempre). Cerca de la punta de cada rama hay una **mesa del casino**
+(§8); las que todavía no están hechas aparecen con candado y "Próximamente".
 
 | Rama | id | ES | EN | Padre | Efecto | Costo base | Crec. | Máx |
 |---|---|---|---|---|---|---:|---:|---:|
@@ -300,6 +301,7 @@ y "Próximamente".
 | ♦ | better_rate | Mejor Tasa | Better Rate | feline_legacy | −1 copia por lote (mín. 1) | 100 | 3.0 | 5 |
 | ♦ | high_roller | Gran Apostador | High Roller | better_rate | dinero ×2 por nivel | 300 | 3.0 | 5 |
 | ♦ | slots_table | Tragamonedas | Slot Machine | seed_money | mesa (Hito 8) | – | – | – |
+| ♦ | deep_pockets | Bolsillos Profundos | Deep Pockets | high_roller | +50% al tope de las apuestas por nivel | 120 | 2.0 | 4 |
 | ♠ clicks | veteran_mom | Mamá Veterana | Veteran Mom | – | la barra pide 10% menos clicks por nivel (×0,9ⁿ) | 40 | 2.2 | 10 |
 | ♠ | feline_strength | Fuerza Felina | Feline Strength | veteran_mom | +1 de fuerza de click por nivel | 50 | 2.0 | 10 |
 | ♠ | sharp_claw | Garra Afilada | Sharp Claw | veteran_mom | +2% de crítico por nivel | 40 | 1.8 | 10 |
@@ -310,12 +312,13 @@ y "Próximamente".
 | ♥ | golden_glow | Brillo Dorado | Golden Glow | generous_nest | dorados ×1,25 más seguido por nivel | 40 | 2.0 | 10 |
 | ♥ | auto_opener | Abrelatas | Can Opener | generous_nest | los huevos hasta Épico se abren solos tras 3 s | 150 | – | 1 |
 | ♥ | inherited_sweep | Escoba Heredada | Inherited Broom | auto_opener | Patita Barredora desde el inicio: +1 rareza por nivel | 60 | 4.0 | 3 |
-| ♥ | scratch_table | Rasca y Gana | Scratch Card | golden_glow | mesa (Hito 8) | – | – | – |
+| ♥ | scratch_table | Rasca y Gana | Scratch Card | golden_glow | abre la mesa de Rasca y Gana (§8) | 60 | – | 1 |
 | ♣ suerte | born_lucky | Suerte de Nacimiento | Born Lucky | – | +2 niveles de suerte por nivel | 40 | 2.0 | 20 |
 | ♣ | golden_lure | Señuelo Dorado | Golden Lure | born_lucky | Ficha Dorada ×1,15 más seguido por nivel | 40 | 2.0 | 10 |
 | ♣ | regular_client | Cliente Habitual | Regular | born_lucky | Crupier ×1,15 más seguido por nivel | 50 | 2.2 | 8 |
 | ♣ | telescope | Telescopio | Telescope | golden_lure | desbloquea rareza Cósmica | 400 | – | 1 |
 | ♣ | dice_table | Dados | Dice | regular_client | mesa (Hito 8) | – | – | – |
+| ♣ | friendly_dealer | Crupier Amigo | Friendly Dealer | dice_table | propina: +2% sobre lo que pagan las mesas, por nivel | 120 | 2.0 | 5 |
 
 Precios del Hito 7 (escala de 150+ fichas por renacer; validados con `npm run sim`, §11). Notas:
 - Los efectos de las ramas ♠ ♥ ♣ se **suman a la Tienda de la partida** (fuerza de click, crítico, combo,
@@ -326,38 +329,35 @@ Precios del Hito 7 (escala de 150+ fichas por renacer; validados con `npm run si
 - **Abrelatas**: Legendario o más esperan tu click, porque esa revelación es el premio.
 - **Mamá Veterana** era "empezar con Mamá nivel +2": era una trampa, porque cada nivel de Mamá sube la
   barra ×1,6 (pedía más clicks por huevo).
-- Las mesas se activan en el **Hito 8**, junto con sus minijuegos (sin mesas no hacen nada); ahí también
-  entran la Ruleta (la quinta mesa: falta decidir su lugar en el árbol), **Bolsillos Profundos** y **Crupier Amigo**.
-
----|---|---|---|---:|---:|---:|
-| feline_legacy | Herencia Felina | Feline Legacy | dinero ×1.5 por nivel, permanente | 60 | 2.0 | ∞ |
-| born_lucky | Suerte de Nacimiento | Born Lucky | +2 niveles de suerte por nivel | 40 | 2.0 | 20 |
-| seed_money | Capital Inicial | Seed Money | empezar con $ = 100 × 10^nivel | 20 | 2.5 | 10 |
-| veteran_mom | Mamá Veterana | Veteran Mom | la barra pide 10% menos clicks por nivel (×0,9ⁿ) | 40 | 2.2 | 10 |
-| better_rate | Mejor Tasa | Better Rate | −1 copia por lote (mín. 1) | 100 | 3.0 | 5 |
-| auto_opener | Abrelatas | Can Opener | los huevos hasta Épico se abren solos tras 3 s | 150 | – | 1 |
-| telescope | Telescopio | Telescope | desbloquea rareza Cósmica | 400 | – | 1 |
-
-Precios del Hito 7 (escala de 150+ fichas por renacer; validados con `npm run sim`, §11). Notas:
-- **Capital Inicial** comprado a mitad de partida da la diferencia en el acto (de $1K a $10K: +$9K).
-- **Abrelatas**: Legendario o más esperan tu click, porque esa revelación es el premio.
-- **Mamá Veterana** era "empezar con Mamá nivel +2": era una trampa, porque cada nivel de Mamá sube la
-  barra ×1,6 (pedía más clicks por huevo).
-- Las 5 mesas del casino, **Bolsillos Profundos** y **Crupier Amigo** se suman a la Tienda VIP en el
-  **Hito 8**, junto con sus minijuegos (sin mesas no hacen nada).
+- Las mesas se activan en el **Hito 8**, una por PR junto con su minijuego. La **Ruleta** (la quinta) será el
+  cero verde en el aro de la ruleta gigante: se desbloquea al tener 2 mesas.
+- **Rasca y Gana** cuesta 60 para que el primer renacer (150 fichas) alcance justo para el camino entero:
+  Nido Generoso 50 + Brillo Dorado 40 + la mesa 60.
+- **Crupier Amigo** depende de los Dados: se puede comprar cuando lleguen.
 
 ---
 
 ## 8. Minijuegos de casino
 Reglas comunes:
-- Se apuesta **dinero del juego**: botones 10% / 25% / 50% / TODO del dinero actual, con tope
-  `apuestaMáx = ingresos estimados de 10 min × multBolsillos`. Nunca se apuestan fichas ni gatos.
-- Retorno teórico (RTP) base **97%**; "Crupier Amigo" lo sube hasta 107%. Mostrar la tabla de pagos.
-- **Cooldown por mesa** (decidido 2026-11-29): como el RTP puede pasar de 100%, cada mesa tiene una espera
-  entre jugadas para que el casino dé premios grandes y emocionantes sin volverse una granja infinita de
-  dinero que reemplace al clicker. Duración exacta y su visualización (reloj/ficha que se recarga) en el Hito 8.
-- Se abren como modal sobre el escenario (la mesa aparece en el casino al desbloquearse; click en la mesa = jugar).
-- Lógica pura en `src/core/minigames/`, con tests que verifiquen el RTP por simulación (1M de jugadas con semilla).
+- Se apuesta **dinero del juego**: botones 10% / 25% / 50% / TODO. El tope es
+  `apuestaMáx = ingresos de 10 min × (1 + 0,5 × Bolsillos Profundos)` (mínimo $100) y las fracciones son de
+  `mín(dinero, tope)`; si manda el tope, el último botón dice "MÁX". Nunca se apuestan fichas ni gatos. Lo que
+  se gana en el casino no sube el tope (solo cuentan los ingresos del juego).
+- Retorno teórico (RTP) base **97%**. **Crupier Amigo** es una *propina*: +2% por nivel sobre lo que paga la
+  mesa (hasta ~107%), sin tocar las probabilidades. La ventana muestra siempre la tabla de pagos con las
+  probabilidades reales y el retorno a la larga.
+- **Espera por mesa, proporcional a la apuesta**: 30 s por cada minuto de ingresos apostado (mínimo 10 s; la
+  apuesta máxima sin Bolsillos espera 5 min). Con una espera fija convenía apostar siempre el máximo y el
+  casino reemplazaba al clicker. Cada botón muestra la espera que dejaría.
+- **Jugada gratis** (Crupier, §6): la casa pone 10 min de ingresos, sin Bolsillos. No hace esperar, se puede
+  usar con la mesa cerrada y sobrevive al renacer.
+- El resultado se decide y se guarda **al apostar**; la animación solo lo muestra. Cerrar la ventana a mitad de
+  la jugada la cobra igual, y si recargas la página, la jugada sigue donde estaba.
+- Cada mesa comprada es un **puesto en el escenario** que reemplaza una tragamonedas del fondo: abierto con
+  luces cuando está lista, con la persiana baja y la cuenta regresiva mientras espera, y con un cartel
+  "¡GRATIS!" si hay una jugada regalada. Click = jugar, en una ventana sobre el escenario.
+- Lógica pura en `src/core/minigames/`, con tests que verifican el RTP exacto y por simulación (10M de sorteos
+  con semilla: con 1M, el premio de ×50 solo ya mueve el resultado más de ±0,5%).
 
 | Minijuego | Reglas resumidas | Juice clave |
 |---|---|---|
@@ -366,6 +366,22 @@ Reglas comunes:
 | **Dados (Doble o Nada)** | Tira 2d6 vs el crupier. Si ganas puedes cobrar o arriesgar todo por el doble (hasta 5 veces). | Dados con rebote, tensión creciente, música que sube |
 | **Ruleta** | Europea (0–36). Rojo/Negro 1:1, Par/Impar 1:1, Docena 2:1, Número 35:1. | Bola que gira y rebota, cámara que se acerca |
 | **Blackjack** | Pedir / Plantarse / Doblar. Crupier se planta en 17. Blackjack paga 3:2. | Cartas que se voltean, el crupier es un gato con cara de póker |
+
+**Rasca y Gana** (hecho, PR 1 del Hito 8). Tres símbolos iguales pagan (nunca hay dos tríos en una tarjeta):
+
+| Símbolo | Pescado | Ovillo | Huella | Campana | 7 | Mamá | Nada |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Paga | ×1 | ×2 | ×3 | ×7 | ×20 | ×50 | – |
+| Probabilidad | 19% | 11% | 5% | 2% | 0,6% | 0,3% | 62,1% |
+
+La lámina se raspa de verdad, arrastrando la moneda o a clicks; con casi la mitad de la casilla limpia, salta
+el símbolo. Al aparecer el tercero igual se abre el resto y se cobra; "RASPAR TODO" lo hace por ti. Con dos
+campanas, sietes o Mamás a la vista suena el corazón. Las tarjetas sin premio se arman al azar, sin "casi
+aciertos" a propósito (diseño responsable). Recuperar la apuesta (×1) no se festeja como un premio.
+
+Reglas ya decididas para las que faltan: en los **Dados**, empatar en 7 lo gana la casa y los demás empates se
+repiten (96,96% pagando ×2 exacto; cada "doble o nada" posterior es 50/50); la **Ruleta** europea da 97,30%; el
+**Blackjack** con estas reglas da 98,9% jugando perfecto (unos 98,6% con una estrategia simple) y se acepta así.
 
 ---
 
@@ -426,9 +442,10 @@ Reglas comunes:
 
 ## 10. Interfaz (640×360)
 **Mamá es la protagonista y el escenario usa todo el ancho** (decidido en el Hito 1). Nada de paneles
-fijos a los lados: la Tienda, el Catdex, Renacer y las Mesas son **botones en los bordes** que despliegan
+fijos a los lados: la Tienda, el Catdex y Renacer son **botones en los bordes** que despliegan
 su menú (un cajón que entra deslizándose desde ese borde y se cierra con el mismo botón o con ✕);
-Renacer abre el Salón VIP a pantalla completa.
+Renacer abre el Salón VIP a pantalla completa. Las mesas del casino no tienen botón: son puestos en el
+escenario que se clickean (§8).
 La tarjeta de revelación es una **ventana emergente** sobre el escenario (fondo oscurecido con tramado).
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
@@ -438,8 +455,7 @@ La tarjeta de revelación es una **ventana emergente** sobre el escenario (fondo
 │Catdex                                                              Tienda│
 │                               ★ MAMÁ ★ (96×96)           ◆ 52/150  [♻]│
 │                              (cojín sobre fieltro)                Renacer│
-│                                                                     [🎲]│
-│                                                                    Mesas│
+│              tragamonedas · puestos de las mesas (§8)                    │
 │                         ▓▓▓▓▓▓▓▓▓▓░░░░░  34/50                           │
 │                              combo x1.4 🔥                               │
 │                      🥚   🥚   🥚   🥚   🥚   🥚                            │
@@ -474,8 +490,8 @@ frontal, o para una mesa o modo especial): fondo en `art/backgrounds/casinoTop.t
 ---
 
 ## 11. Ritmo objetivo (validar con `npm run sim`)
-| Momento | Objetivo | Sim (Hito 5, con revelación rápida) | Sim (Hito 6, con eventos) | Sim (Hito 7, 3 renaceres) || Sim (Hito 7, árbol VIP) |
-|---|---|---|---|---|
+| Momento | Objetivo | Sim (Hito 5, con revelación rápida) | Sim (Hito 6, con eventos) | Sim (Hito 7, 3 renaceres) | Sim (Hito 7, árbol VIP) |
+|---|---|---|---|---|---|
 | Primer huevo | < 10 s | 1,5 s | 1,5 s | 1,5 s | 1,5 s |
 | Primera mejora | < 30 s | 22 s | 22 s | 22 s | 22 s |
 | Primer Épico | 3–6 min | 4,6 min | 5,8 min | 5,8 min | 5,8 min |
@@ -495,6 +511,21 @@ Con el árbol del Salón VIP (requisitos de padre y 10 nodos nuevos) el simulado
 con su padre. En la partida 1 compra: tras el 1.º renacer Mamá Veterana, Fuerza Felina y Herencia Felina;
 tras el 2.º Mejor Tasa; tras el 3.º otra Herencia. El segundo renacer baja a 15,5 min y el tercero queda en
 12,7 (antes 10,3): el árbol reparte las fichas entre más nodos.
+
+**Casino (Hito 8, Rasca y Gana).** Sin jugar en el casino, los números no cambian (25,4 → 15,5 → 12,7 min).
+Con `--casino=X` el simulado compra la mesa con sus primeras fichas y apuesta esa parte de su dinero cuando
+vale al menos 1 min de ingresos (5 s por jugada). Medianas de 20 partidas de 80 min:
+
+| Jugador | 2.º renacer | 3.er renacer | Ganancia neta del casino / dinero total |
+|---|---:|---:|---:|
+| No juega (fichas en lo que más rinde) | 15,5 min | 12,7 min | – |
+| Compra la mesa y solo usa las jugadas gratis | 20,0 min | 14,8 min | 18,5% |
+| Apuesta 25% | 21,4 min | 14,7 min | 16,8% |
+| Apuesta TODO | 23,1 min | 16,7 min | 5,0% |
+
+Ir derecho a la mesa en el primer renacer es elegir diversión antes que velocidad: casi toda la diferencia son
+las 150 fichas que no fueron a mejoras que rinden. Para el tercer renacer la distancia ya es de unos 2–4 min. La
+ganancia neta es casi toda de las jugadas gratis del Crupier; apostar, a la larga, pierde un 3%.
 
 Desde el Hito 6 el jugador simulado también atiende los eventos: clickea el 90% de las Fichas Doradas
 (tarda 1,5 s en reaccionar), siempre acepta al Crupier y gira la Rueda (5,5 s). Con
@@ -626,3 +657,10 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-18 | Neón del Salón con los colores que ya había (cian `rare_special`, rosa `rare_mythic`) | No hicieron falta colores nuevos en la paleta |
 | 2026-12-18 | **Fuerza Felina** base 50 fichas (no 30) | A 30 el simulado la compraba primero y el segundo renacer bajaba de 15 min |
 | 2026-12-15 | Las descripciones de los gatos ocupan **como mucho 2 líneas** en la tarjeta (un test lo comprueba); se acortaron las de Basurín y Ramis | La tercera línea pisaba el "+$X" |
+| 2026-12-18 | Hito 8 (aprobado por el dueño): la **espera de cada mesa es proporcional a la apuesta** (30 s por minuto de ingresos, mín. 10 s) | Con una espera fija el casino rendía entre +70% y +210% del ingreso apostando siempre el máximo |
+| 2026-12-18 | **Crupier Amigo** = propina (+2% por nivel sobre lo que paga la mesa), no cambia las probabilidades | La tabla de pagos que se muestra es siempre la verdadera |
+| 2026-12-18 | Las mesas son **puestos en el escenario** que reemplazan una tragamonedas del fondo; sin botón 🎲 | El casino crece a la vista y no se suma otro botón al borde |
+| 2026-12-18 | Con una mesa comprada, el **Crupier** regala una jugada en ella (10 min de ingresos); sin mesas, un giro de la Rueda | Lo que pedía el §6 desde el principio |
+| 2026-12-18 | Se guardan los **ingresos por minuto** (guardado v6): al recargar, el tope de las apuestas y el Botín parten de ahí | Antes, recién recargada la página, el Botín caía a su mínimo |
+| 2026-12-18 | El RTP se prueba con **10M** de sorteos, no 1M | Con 1M, el azar del premio ×50 ya pasa el ±0,5% |
+| 2026-12-18 | Ruleta (PR 4) = el cero verde de la ruleta gigante del Salón, al tener 2 mesas; Dados: el empate en 7 es de la casa; Blackjack 98,9% | Aprobado por el dueño en el plan del Hito 8 |

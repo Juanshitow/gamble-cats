@@ -9,7 +9,7 @@
  * - Arriba: la cinta del título y ✕. Cerrar a mitad de una jugada la cobra igual: nunca se pierde.
  */
 import type { Scene } from 'phaser';
-import { ATLAS, BACKGROUNDS, frameName } from '../../art/assetKeys';
+import { ATLAS, BACKGROUNDS, frameName, type SfxId } from '../../art/assetKeys';
 import { SCREEN } from '../../art/backgrounds/casinoLayout';
 import { WHEEL_RIBBON } from '../../art/backgrounds/wheelLayout';
 import { paletteInt, type PaletteName } from '../../art/palette';
@@ -20,7 +20,7 @@ import type { BetChoice } from '../core/game';
 import type { Rng } from '../core/rng';
 import { BASE_RTP, BET_CAP_MINUTES, BET_FRACTIONS, type TableId } from '../data/minigames';
 import { registerSnapPoint, removeSnapPoints } from '../debug/snapHooks';
-import { effectsReduced } from '../fx/effects';
+import { effectsReduced, flash, shake } from '../fx/effects';
 import type { Pt } from '../fx/math';
 import type { Particles } from '../fx/particles';
 import { getLang, t } from '../i18n';
@@ -29,6 +29,11 @@ import { makeButton } from '../ui/button';
 import { panel, pixelText } from '../ui/pixel';
 
 export const CENTER_X = SCREEN.width / 2;
+/** Debajo del juego: el botón propio de cada mesa y el cartel del premio. */
+export const BELOW_Y = 276;
+/** Desde cuánto pagan los premios que se festejan en grande, y los enormes. */
+const BIG_MULT = 7;
+const HUGE_MULT = 20;
 const TITLE_Y = Math.round((WHEEL_RIBBON.bandTop + WHEEL_RIBBON.bandBottom) / 2) + 1;
 const CLOSE = { x: SCREEN.width - 16, y: 16, size: 22 } as const;
 const BETS = { x: 8, y: 50, w: 184, h: 186, pad: 8, top: 38, btnH: 26, gap: 4 } as const;
@@ -60,6 +65,14 @@ export interface PayRow {
   icon: string;
   mult: number;
   chance: number;
+  /** Aclaración al lado del símbolo, si no hacen falta tantos como dice `goal` ("par"). */
+  note?: string | undefined;
+}
+
+/** Dónde es la fiesta: el centro del juego y su borde de arriba. `sound`: en vez del de siempre. */
+export interface Party extends Pt {
+  top: number;
+  sound?: SfxId | undefined;
 }
 
 interface BetButton {
@@ -91,6 +104,7 @@ export abstract class TableModal {
   private freeStake: Phaser.GameObjects.BitmapText | null = null;
   private rows: Phaser.GameObjects.Rectangle[] = [];
   private blink: Phaser.Time.TimerEvent | null = null;
+  private banner: Phaser.GameObjects.Container | null = null;
   private readonly onEsc = (): void => this.close();
 
   constructor(protected readonly deps: TableModalDeps) {
@@ -160,6 +174,7 @@ export abstract class TableModal {
     this.bets = [];
     this.rows = [];
     this.blink = null;
+    this.banner = null;
     this.free = null;
     removeSnapPoints('table_ui_');
     this.deps.onToggle(false);
@@ -198,6 +213,57 @@ export abstract class TableModal {
     if (!row) return;
     row.setVisible(true);
     if (!effectsReduced()) this.blink = this.every(220, () => row.setVisible(!row.visible));
+  }
+
+  // ---- El premio -----------------------------------------------------------------------------------
+
+  /** El cartel debajo del juego: qué salió y cuánto paga. */
+  protected showBanner(title: string, money: string, mult: number): void {
+    const s = this.scene;
+    this.clearBanner();
+    const top = pixelText(s, 0, -13, title, mult > 1 ? 'gold_4' : 'cream').setOrigin(0.5, 0.5);
+    const amount = pixelText(s, 0, 6, money, 'gold_3', 2).setOrigin(0.5, 0.5);
+    const w = Math.ceil(Math.max(top.width, amount.width, 110)) + 28;
+    const banner = s.add
+      .container(CENTER_X, BELOW_Y + 6, [panel(s, -Math.round(w / 2), -24, w, 48), top, amount])
+      .setDepth(this.depth + 3)
+      .setScale(0);
+    this.banner = this.own(banner);
+    s.tweens.add({ targets: banner, scale: 1, duration: 260, ease: 'Back.easeOut' });
+  }
+
+  protected clearBanner(): void {
+    if (!this.banner) return;
+    this.scene.tweens.killTweensOf(this.banner);
+    this.banner.destroy();
+    this.banner = null;
+  }
+
+  /** Cuanto más paga, más fiesta. Recuperar la apuesta (×1) no se festeja como un premio. */
+  protected celebrate(mult: number, at: Party): void {
+    const s = this.scene;
+    if (mult <= 1) {
+      sfx().play('symbol_pop', { pitch: 0.8, vary: false });
+      return;
+    }
+    const sound = at.sound ?? (mult >= HUGE_MULT ? 'reveal_legendary' : 'wheel_win');
+    sfx().play(sound, { vary: false });
+    this.particles.burst('confetti', at.x, at.top, mult >= BIG_MULT ? 40 : 16, {
+      tint: [paletteInt('gold_3'), paletteInt('rare_mythic'), paletteInt('rare_special')],
+    });
+    if (mult < BIG_MULT) return;
+    flash(s, 160, 'gold_4');
+    shake(s, 2, 220);
+    this.particles.burst('ring', at.x, at.y, 1);
+    this.particles.burst('star', at.x, at.y, 18, { tint: paletteInt('gold_3') });
+    if (mult < HUGE_MULT) return;
+    // Premio mayor: lluvia de monedas de lado a lado.
+    for (let i = 0; i < 12; i++) {
+      this.after(i * 90, () =>
+        this.particles.burst('coin', this.rng.int(40, s.scale.width - 40), -8, 5),
+      );
+    }
+    this.after(260, () => shake(s, 3, 300));
   }
 
   // ---- Partes comunes ----------------------------------------------------------------------------
@@ -324,6 +390,7 @@ export abstract class TableModal {
         right(116, rowY + 4, `×${this.session.number(row.mult)}`, 'gold_3', 2),
         right(w - pad, rowY + 10, formatPercent(row.chance, lang), 'cream'),
       );
+      if (row.note) items.push(pixelText(s, pad + 38, rowY + 10, row.note, 'grey_2'));
       rowY += rowH;
     }
     rowY += 4;

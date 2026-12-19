@@ -356,14 +356,14 @@
     "lose": "No prize",
     "rtp": "Long-run return: {pct}",
     "tip": "Dealer tip: +{pct}",
+    "upTo": "UP TO ×{mult}",
+    "pick": "Pick your bet",
     "betBack": "You get your bet back",
     "stake": "You bet {money}"
   },
   "scratch": {
     "title": "SCRATCH & WIN",
-    "upTo": "UP TO ×{mult}",
     "goal": "3 of a kind",
-    "pick": "Pick your bet",
     "hint": "Scratch to find 3 of a kind!",
     "all": "SCRATCH ALL",
     "win": {
@@ -373,6 +373,24 @@
       "bell": "3 BELLS!",
       "seven": "3 SEVENS!",
       "mom": "3 MOMS!!"
+    }
+  },
+  "slots": {
+    "title": "SLOT MACHINE",
+    "goal": "3 of a kind",
+    "pair": "pair",
+    "wild": "Mom is wild: she matches anything",
+    "spinning": "Good luck!",
+    "hurry": "Click: stop now (same result)",
+    "jackpot": "JACKPOT!",
+    "win": {
+      "fish2": "2 FISH",
+      "fish": "3 FISH!",
+      "yarn": "3 YARN BALLS!",
+      "paw": "3 PAWS!",
+      "bell": "3 BELLS!",
+      "seven": "JACKPOT: 3 SEVENS!!",
+      "mom": "JACKPOT: 3 MOMS!!"
     }
   },
   "lounge": {
@@ -510,7 +528,8 @@
       "desc": "The Dealer visits you ×1.15 more often per level."
     },
     "slots_table": {
-      "name": "Slot Machine"
+      "name": "Slot Machine",
+      "desc": "Opens the Slot Machine in the VIP Room: line up 3 of a kind (Mom is wild) and win up to ×100 your bet."
     },
     "blackjack_table": {
       "name": "Blackjack"

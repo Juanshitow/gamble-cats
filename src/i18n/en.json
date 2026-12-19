@@ -86,7 +86,7 @@
     "oddsCats": "Cats",
     "oddsEach": "each",
     "variantsTitle": "Variants (any cat)",
-    "lockedNote": "* Cosmic unlocks with the Telescope (VIP Shop).",
+    "lockedNote": "* Cosmic unlocks with the Telescope (Cosmic Tree).",
     "oddsNote": "Real odds, with your current luck.",
     "tabAchievements": "Achievements"
   },
@@ -375,10 +375,23 @@
       "mom": "3 MOMS!!"
     }
   },
+  "lounge": {
+    "title": "VIP ROOM",
+    "back": "BACK",
+    "play": "PLAY",
+    "soon": "Coming soon",
+    "closed": "Opens with your first table: buy it in the Cosmic Tree.",
+    "table": {
+      "scratch": "SCRATCH & WIN",
+      "roulette": "ROULETTE",
+      "blackjack": "BLACKJACK",
+      "dice": "DICE",
+      "slots": "SLOTS"
+    }
+  },
   "rebirth": {
     "title": "Rebirth",
     "tabExchange": "Exchange",
-    "tabVip": "VIP Shop",
     "ifNow": "If you rebirth: {n} chips",
     "minimum": "min. {n}",
     "yourChips": "Your chips: {n}",
@@ -407,9 +420,9 @@
       "tableTip": "tip {value}"
     },
     "confirmTitle": "Rebirth?",
-    "confirmGain": "You will get {n} chips for the VIP Shop.",
+    "confirmGain": "You will get {n} chips for the Cosmic Tree.",
     "confirmLose": "You lose: money, upgrades, abilities, Mom's level and the cats in your inventory.",
-    "confirmKeep": "You keep: chips, VIP Shop, Catdex, achievements and stats.",
+    "confirmKeep": "You keep: chips, Cosmic Tree, Catdex, achievements and stats.",
     "confirmEggsOne": "You have an unopened egg! It doesn't count for the exchange: open it first.",
     "confirmEggs": "You have {n} unopened eggs! They don't count for the exchange: open them first.",
     "confirmYes": "Rebirth!",
@@ -447,7 +460,7 @@
       "name": "Telescope",
       "desc": "Look beyond the stars: unlocks the Cosmic rarity."
     },
-    "title": "VIP Lounge",
+    "title": "Cosmic Tree",
     "buy": "Buy",
     "max": "MAX",
     "exchange": "Exchange: +{n}",
@@ -504,7 +517,7 @@
     },
     "scratch_table": {
       "name": "Scratch Card",
-      "desc": "Opens the Scratch Card table in your casino: match 3 of a kind and win up to ×50 your bet."
+      "desc": "Opens the Scratch Card table in the VIP Room: match 3 of a kind and win up to ×50 your bet."
     },
     "dice_table": {
       "name": "Dice"

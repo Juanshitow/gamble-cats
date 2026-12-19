@@ -33,12 +33,15 @@ export const BACKGROUNDS = {
   wheelBurst: { key: 'bg_wheel_burst', image: 'bg_wheel_burst.png' },
   /** Cinta del título de la Rueda (300×36). */
   wheelRibbon: { key: 'bg_wheel_ribbon', image: 'bg_wheel_ribbon.png' },
-  /** El Salón VIP (art/backgrounds/vipSalon.ts): el tapete, el aro fijo y la tira de la ruleta. */
+  /** El Árbol Cósmico (art/backgrounds/vipSalon.ts): el tapete, el aro fijo y la tira de la ruleta. */
   vip: { key: 'bg_vip', image: 'bg_vip.png' },
   vipRim: { key: 'bg_vip_rim', image: 'bg_vip_rim.png' },
   vipSpin: { key: 'bg_vip_spin', image: 'bg_vip_spin.png' },
   /** La tarjeta de Rasca y Gana (160×196, art/backgrounds/scratchCard.ts). */
   scratchCard: { key: 'bg_scratch_card', image: 'bg_scratch_card.png' },
+  /** La Sala VIP y media cortina del cambio de pantalla (art/backgrounds/lounge.ts). */
+  lounge: { key: 'bg_lounge', image: 'bg_lounge.png' },
+  loungeCurtain: { key: 'bg_lounge_curtain', image: 'bg_lounge_curtain.png' },
 } as const;
 
 /**
@@ -83,6 +86,7 @@ export const SFX_IDS = [
   'scratch',
   'symbol_pop',
   'table_lose',
+  'curtain',
 ] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 

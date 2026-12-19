@@ -8414,28 +8414,319 @@
       "repeat": 0
     },
     {
-      "key": "table_scratch/open",
+      "key": "lounge_door/closed",
       "type": "frame",
       "frames": [
         {
           "key": "sprites",
-          "frame": "table_scratch/open/0"
+          "frame": "lounge_door/closed/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "lounge_door/opening",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "lounge_door/opening/0"
         },
         {
           "key": "sprites",
-          "frame": "table_scratch/open/1"
+          "frame": "lounge_door/opening/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "lounge_door/opening/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "lounge_door/opening/3"
+        },
+        {
+          "key": "sprites",
+          "frame": "lounge_door/opening/4"
+        },
+        {
+          "key": "sprites",
+          "frame": "lounge_door/opening/5"
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "lounge_door/open",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "lounge_door/open/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "lounge_title/on",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "lounge_title/on/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "lounge_title/on/1"
         }
       ],
       "frameRate": 3,
       "repeat": -1
     },
     {
-      "key": "table_scratch/closed",
+      "key": "lounge_sign/off",
       "type": "frame",
       "frames": [
         {
           "key": "sprites",
-          "frame": "table_scratch/closed/0"
+          "frame": "lounge_sign/off/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "lounge_sign/on",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "lounge_sign/on/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "lounge_sign/on/1"
+        }
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "lounge_sign/flicker",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "lounge_sign/flicker/0",
+          "duration": 70
+        },
+        {
+          "key": "sprites",
+          "frame": "lounge_sign/flicker/1",
+          "duration": 160
+        },
+        {
+          "key": "sprites",
+          "frame": "lounge_sign/flicker/2",
+          "duration": 60
+        },
+        {
+          "key": "sprites",
+          "frame": "lounge_sign/flicker/3",
+          "duration": 220
+        },
+        {
+          "key": "sprites",
+          "frame": "lounge_sign/flicker/4",
+          "duration": 120
+        },
+        {
+          "key": "sprites",
+          "frame": "lounge_sign/flicker/5",
+          "duration": 60
+        },
+        {
+          "key": "sprites",
+          "frame": "lounge_sign/flicker/6",
+          "duration": 200
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "lounge_lamp/off",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "lounge_lamp/off/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "lounge_lamp/ready",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "lounge_lamp/ready/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "lounge_lamp/waiting",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "lounge_lamp/waiting/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "lounge_lamp/free",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "lounge_lamp/free/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "lounge_lamp/free/1"
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "lounge_beam/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "lounge_beam/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "station_scratch_back/open",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "station_scratch_back/open/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "station_scratch_back/closed",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "station_scratch_back/closed/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "station_scratch/open",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "station_scratch/open/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "station_scratch/open/1"
+        }
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "station_scratch/closed",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "station_scratch/closed/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "cover_roulette/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cover_roulette/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "cover_blackjack/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cover_blackjack/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "cover_dice/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cover_dice/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "cover_slots/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cover_slots/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "cover_scratch/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cover_scratch/default/0"
         }
       ],
       "frameRate": 1,

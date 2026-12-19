@@ -2,11 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { FONT_SMALL } from '../../art/assetKeys';
 import { measureText, validateFont } from '../../art/fonts/dsl';
 import gcSmall from '../../art/fonts/gc_small';
-import { FRONT, TABLE_SPOTS, TABLE_STAND } from '../../art/backgrounds/casinoLayout';
+import { FRONT, SLOT_MACHINE } from '../../art/backgrounds/casinoLayout';
+import {
+  DOOR,
+  DOOR_LAMPS,
+  SCRATCH_STATION,
+  STATION_COVERS,
+  STATION_SPOTS,
+} from '../../art/backgrounds/loungeLayout';
 import { ALL_BACKGROUNDS, ALL_FONTS, ALL_SPRITES } from '../../art/index';
 import { PixelCanvas } from '../../art/sprites/canvas';
 import { validateSprite } from '../../art/sprites/dsl';
-import { CASINO_SYMBOLS, TABLES } from '../../src/data/minigames';
+import { CASINO_SYMBOLS, LOUNGE_STATIONS, TABLES } from '../../src/data/minigames';
 
 // Valida TODO el arte registrado: si alguien rompe un sprite, CI lo detecta aunque nadie
 // haya corrido `npm run art`.
@@ -32,15 +39,35 @@ describe('arte registrado', () => {
     expect(ALL_SPRITES.find((s) => s.id === 'mom')?.size).toEqual([96, 96]);
   });
 
-  it('cada mesa del casino tiene su puesto y cada símbolo su dibujo', () => {
+  it('cada mesa del casino tiene su mueble y cada símbolo su dibujo', () => {
     const byId = new Map(ALL_SPRITES.map((s) => [s.id, s]));
+    const layouts = { scratch: SCRATCH_STATION };
     for (const { id } of TABLES) {
-      const stand = byId.get(`table_${id}`);
-      expect(stand?.size, id).toEqual([TABLE_STAND.w, TABLE_STAND.h]);
-      expect(Object.keys(stand?.animations ?? {}).sort(), id).toEqual(['closed', 'open']);
-      expect(FRONT.slotMachines[TABLE_SPOTS[id]], id).toBeDefined();
+      const station = byId.get(`station_${id}`);
+      expect(station?.size, id).toEqual([layouts[id].w, layouts[id].h]);
+      expect(Object.keys(station?.animations ?? {}).sort(), id).toEqual(['closed', 'open']);
     }
     for (const symbol of CASINO_SYMBOLS) expect(byId.has(`sym_${symbol}`), symbol).toBe(true);
+  });
+
+  it('cada lugar de la Sala VIP tiene su tela, su luz en la puerta y entra sin tapar a otro', () => {
+    const byId = new Map(ALL_SPRITES.map((s) => [s.id, s]));
+    expect(DOOR_LAMPS).toHaveLength(LOUNGE_STATIONS.length);
+    let right = 0;
+    for (const id of LOUNGE_STATIONS) {
+      const { w, h } = STATION_COVERS[id];
+      expect(byId.get(`cover_${id}`)?.size, id).toEqual([w, h]);
+      expect(STATION_SPOTS[id].x - w / 2, id).toBeGreaterThanOrEqual(right);
+      right = STATION_SPOTS[id].x + w / 2;
+    }
+    expect(right).toBeLessThanOrEqual(640);
+  });
+
+  it('la puerta de la Sala VIP no tapa ninguna tragamonedas', () => {
+    for (const m of FRONT.slotMachines) {
+      const apart = m.x + SLOT_MACHINE.w <= DOOR.x || m.x >= DOOR.x + DOOR.w;
+      expect(apart, `máquina en x=${m.x}`).toBe(true);
+    }
   });
 
   it('cada gato tiene su ícono del Catdex', () => {

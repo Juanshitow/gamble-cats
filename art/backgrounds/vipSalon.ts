@@ -1,5 +1,5 @@
 /**
- * Salón VIP (Hito 7): el escenario en que se transforma el casino al abrir la Tienda VIP.
+ * Árbol Cósmico (Hito 7): el escenario en que se transforma el casino al abrirlo.
  *
  * - `bg_vip` (640×360): tapete de terciopelo borgoña con rombos, una galaxia tramada detrás de la
  *   ruleta, la cenefa de arriba y un marco dorado. El juego le hace copias tramadas para que

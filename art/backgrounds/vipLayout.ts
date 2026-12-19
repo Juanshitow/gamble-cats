@@ -1,5 +1,5 @@
 /**
- * Dónde va cada cosa del Salón VIP (640×360). Lo comparten el arte (`npm run art`) y la escena
+ * Dónde va cada cosa del Árbol Cósmico (640×360). Lo comparten el arte (`npm run art`) y la escena
  * (src/scenes/VipScene.ts), así la ruleta dibujada y los nodos del juego coinciden.
  *
  * La ruleta se centra en el cuerpo de Mamá (que se queda en su lugar del casino). Cada rama ocupa

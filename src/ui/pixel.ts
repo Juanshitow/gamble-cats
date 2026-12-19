@@ -46,6 +46,31 @@ export function panel(
 }
 
 /**
+ * Texto curvo: cada letra baja `drop(dx)` px según su distancia al centro (carteles en arco). Las
+ * letras no se giran, así los píxeles quedan enteros. `x`, `y` = centro del texto.
+ */
+export function curvedText(
+  scene: Scene,
+  x: number,
+  y: number,
+  value: string,
+  color: PaletteName,
+  scale: number,
+  drop: (dx: number) => number,
+): Phaser.GameObjects.Container {
+  const measure = scene.add.bitmapText(0, 0, FONT_SMALL.key, value, FONT_SMALL.size * scale);
+  const total = measure.width;
+  const letters = [...value].map((ch, i) => {
+    const start = i === 0 ? 0 : measure.setText(value.slice(0, i)).width + scale;
+    const letter = pixelText(scene, 0, 0, ch, color, scale).setOrigin(0, 0.5);
+    const left = Math.round(start - total / 2);
+    return letter.setPosition(left, drop(left + letter.width / 2));
+  });
+  measure.destroy();
+  return scene.add.container(Math.round(x), Math.round(y), letters);
+}
+
+/**
  * Texto con contorno de 1 px (por la escala) alrededor de cada letra: se lee sobre fondos claros,
  * como el oro del renacer y sus rayos. `originX`/`originY` como en `setOrigin`.
  */

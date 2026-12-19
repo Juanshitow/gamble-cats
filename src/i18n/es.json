@@ -86,7 +86,7 @@
     "oddsCats": "Gatos",
     "oddsEach": "c/u",
     "variantsTitle": "Variantes (cualquier gato)",
-    "lockedNote": "* El Cósmico se desbloquea con el Telescopio (Tienda VIP).",
+    "lockedNote": "* El Cósmico se desbloquea con el Telescopio (Árbol Cósmico).",
     "oddsNote": "Probabilidades reales, con tu suerte actual.",
     "tabAchievements": "Logros"
   },
@@ -375,10 +375,23 @@
       "mom": "¡¡3 MAMÁS!!"
     }
   },
+  "lounge": {
+    "title": "SALA VIP",
+    "back": "VOLVER",
+    "play": "JUGAR",
+    "soon": "Próximamente",
+    "closed": "Se abre con tu primera mesa: cómprala en el Árbol Cósmico.",
+    "table": {
+      "scratch": "RASCA Y GANA",
+      "roulette": "RULETA",
+      "blackjack": "BLACKJACK",
+      "dice": "DADOS",
+      "slots": "TRAGAMONEDAS"
+    }
+  },
   "rebirth": {
     "title": "Renacer",
     "tabExchange": "Canje",
-    "tabVip": "Tienda VIP",
     "ifNow": "Si renaces: {n} fichas",
     "minimum": "mín. {n}",
     "yourChips": "Tus fichas: {n}",
@@ -407,9 +420,9 @@
       "tableTip": "propina {value}"
     },
     "confirmTitle": "¿Renacer?",
-    "confirmGain": "Ganarás {n} fichas para la Tienda VIP.",
+    "confirmGain": "Ganarás {n} fichas para el Árbol Cósmico.",
     "confirmLose": "Pierdes: dinero, mejoras, habilidades, nivel de Mamá y los gatos del inventario.",
-    "confirmKeep": "Conservas: fichas, Tienda VIP, Catdex, logros y estadísticas.",
+    "confirmKeep": "Conservas: fichas, Árbol Cósmico, Catdex, logros y estadísticas.",
     "confirmEggsOne": "¡Tienes un huevo sin abrir! No cuenta para el canje: ábrelo antes.",
     "confirmEggs": "¡Tienes {n} huevos sin abrir! No cuentan para el canje: ábrelos antes.",
     "confirmYes": "¡Renacer!",
@@ -447,7 +460,7 @@
       "name": "Telescopio",
       "desc": "Mira más allá de las estrellas: desbloquea la rareza Cósmica."
     },
-    "title": "Salón VIP",
+    "title": "Árbol Cósmico",
     "buy": "Comprar",
     "max": "MÁX",
     "exchange": "Canje: +{n}",
@@ -504,7 +517,7 @@
     },
     "scratch_table": {
       "name": "Rasca y Gana",
-      "desc": "Abre la mesa de Rasca y Gana en tu casino: junta 3 iguales y gana hasta ×50 tu apuesta."
+      "desc": "Abre la mesa de Rasca y Gana en la Sala VIP: junta 3 iguales y gana hasta ×50 tu apuesta."
     },
     "dice_table": {
       "name": "Dados"

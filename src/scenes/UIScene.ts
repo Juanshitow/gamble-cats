@@ -36,6 +36,7 @@ import { BuffBanner } from '../ui/buffBanner';
 import { GoldenChipView } from '../ui/goldenChip';
 import { showPrize } from '../ui/prizePopup';
 import { rewardName, rewardResult } from '../ui/rewardText';
+import { Lounge } from '../minigames/lounge';
 import { ScratchModal } from '../minigames/scratchModal';
 import type { TableModal, TableModalDeps } from '../minigames/tableModal';
 import { WheelModal, type WheelClaim } from '../minigames/wheelModal';
@@ -69,7 +70,9 @@ const DEPTH = {
   chip: 110,
   drawer: 150,
   prize: 160,
-  // Las mesas del casino van por debajo de la revelación: un gato nuevo se ve igual.
+  // La Sala VIP tapa el HUD; las ventanas de sus mesas van encima, y por debajo de la revelación: un
+  // gato nuevo se ve igual.
+  lounge: 1800,
   table: 1900,
   // La revelación: fondo, rayos y el huevo que sube; encima la tarjeta y el banner.
   backdrop: 1990,
@@ -174,6 +177,7 @@ export class UIScene extends Scene {
   private wheel!: WheelModal;
   private notices!: AchievementPopups;
   private tables!: Record<TableId, TableModal>;
+  private lounge!: Lounge;
   private moneyPanel!: ReturnType<typeof panel>;
   private wheelTimer: Phaser.Time.TimerEvent | null = null;
   private rebirth!: RebirthButton;
@@ -184,10 +188,11 @@ export class UIScene extends Scene {
     super('UI');
   }
 
-  /** Cada frame: la espera de las habilidades y la cuenta de los buffs. */
+  /** Cada frame: la espera de las habilidades, la cuenta de los buffs y la Sala VIP. */
   override update(): void {
     this.abilities.update();
     this.buffBanner.update();
+    this.lounge.update();
   }
 
   create(): void {
@@ -233,7 +238,11 @@ export class UIScene extends Scene {
       particles: this.particles,
       rng: this.fxRng,
       covered: () => this.busy,
-      onToggle: (open) => this.onTableToggle(open),
+      onToggle: (open) => {
+        this.raiseMoney();
+        // Si mientras tanto se ganó un giro, la Rueda espera a que cierres la mesa.
+        if (!open) this.openWheelSoon(WHEEL_OPEN_DELAY_MS);
+      },
       onBet: (at) => this.coins.fly(COIN_TARGET, at, BET_COINS, () => undefined),
       onPaid: (result, at, mult) => {
         const n = Math.round(TABLE_COINS.base + mult * TABLE_COINS.perMult);
@@ -241,6 +250,17 @@ export class UIScene extends Scene {
       },
     };
     this.tables = { scratch: new ScratchModal(tableDeps) };
+    this.lounge = new Lounge({
+      scene: this,
+      session: this.session,
+      depth: DEPTH.lounge,
+      particles: this.particles,
+      rng: this.fxRng,
+      onToggle: () => this.raiseMoney(),
+      onPlay: (id) => this.openTable(id),
+      onShop: () => this.openSalon(),
+      covered: () => this.tableOpen || this.wheel.isOpen || this.busy,
+    });
     this.notices = new AchievementPopups(this, DEPTH.notice, this.particles, (count) => ({
       icon: 'icon_trophy',
       title: t('achievements.unlocked'),
@@ -252,12 +272,14 @@ export class UIScene extends Scene {
       this.eggSpots.set(e.eggId, { x: e.x, y: e.y });
     };
     const onRebirthRevealed = (e: { chips: number }): void => this.onRebirthRevealed(e.chips);
-    const onOpenTable = (e: { table: TableId }): void => this.openTable(e.table);
-    this.game.events.on(FX_EVENTS.openTable, onOpenTable);
+    const onOpenLounge = (): void => {
+      if (!this.tableOpen && !this.wheel.isOpen && !this.busy) this.lounge.enter();
+    };
+    this.game.events.on(FX_EVENTS.openLounge, onOpenLounge);
     this.game.events.on(FX_EVENTS.eggOpened, onEggOpened);
     this.game.events.on(FX_EVENTS.rebirthRevealed, onRebirthRevealed);
     this.events.once(Scenes.Events.SHUTDOWN, () => {
-      this.game.events.off(FX_EVENTS.openTable, onOpenTable);
+      this.game.events.off(FX_EVENTS.openLounge, onOpenLounge);
       this.game.events.off(FX_EVENTS.eggOpened, onEggOpened);
       this.game.events.off(FX_EVENTS.rebirthRevealed, onRebirthRevealed);
     });
@@ -350,7 +372,7 @@ export class UIScene extends Scene {
 
   // ---- Renacer -------------------------------------------------------------------------------
 
-  /** El botón ♻: el Salón VIP se abre encima de todo (el juego sigue corriendo atrás). */
+  /** El botón ♻: el Árbol Cósmico se abre encima de todo (el juego sigue corriendo atrás). */
   private openSalon(): void {
     if (this.scene.isActive('Vip')) return;
     sfx().play('click_pop', { pitch: 1.4, vary: false });
@@ -359,7 +381,7 @@ export class UIScene extends Scene {
 
   /**
    * El oro se retiró: las fichas del canje vuelan de Mamá al contador (cada una suma y hace
-   * "clac", cada vez más agudo) y después se abre el Salón VIP.
+   * "clac", cada vez más agudo) y después se abre el Árbol Cósmico.
    */
   private onRebirthRevealed(chips: number): void {
     const from = { x: FRONT.mom.x, y: FRONT.mom.y - REBIRTH_CHIPS.fromAboveMom };
@@ -815,12 +837,10 @@ export class UIScene extends Scene {
     this.tables[id].open();
   }
 
-  /** Con una mesa abierta, el contador de dinero queda a la vista por encima del oscurecido. */
-  private onTableToggle(open: boolean): void {
-    const depth = open ? DEPTH.table + 5 : DEPTH.hud;
+  /** En la Sala VIP o con una mesa abierta, el contador de dinero queda a la vista, encima de todo. */
+  private raiseMoney(): void {
+    const depth = this.tableOpen || this.lounge.isOpen ? DEPTH.table + 5 : DEPTH.hud;
     for (const obj of [this.moneyPanel, this.coinIcon, this.moneyText]) obj.setDepth(depth);
-    // Si mientras tanto se ganó un giro, la Rueda espera a que cierres la mesa.
-    if (!open) this.openWheelSoon(WHEEL_OPEN_DELAY_MS);
   }
 
   /** Abre la Rueda si hay giros y nada más en pantalla (una tarjeta espera su turno). */

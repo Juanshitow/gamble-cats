@@ -4,6 +4,7 @@
  * Añadir un logro = un objeto aquí + sus textos `achievement.<id>.name` y `.desc` en i18n. Una
  * condición de tipo nuevo necesita código en src/core/achievements.ts (con su test).
  */
+import { DICE_MAX_DOUBLES } from './minigames.ts';
 import type { RarityId } from './rarities.ts';
 import type { VariantId } from './variants.ts';
 
@@ -27,6 +28,8 @@ export type AchievementCondition =
   | { kind: 'rebirths'; count: number }
   /** Jackpots en la Tragamonedas (tres 7 o tres Mamás). */
   | { kind: 'jackpots'; count: number }
+  /** Dobles ganados seguidos en los Dados (cobrándolos). */
+  | { kind: 'diceDoubles'; count: number }
   /** Depende de algo que llega en otro hito (renacer, casino): se ve como "Próximamente". */
   | { kind: 'comingSoon' };
 
@@ -56,7 +59,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: 'rebirths_10', condition: { kind: 'rebirths', count: 10 } },
   { id: 'slots_jackpot', condition: { kind: 'jackpots', count: 1 } },
   { id: 'blackjack_natural', condition: { kind: 'comingSoon' } },
-  { id: 'dice_doubles_5', condition: { kind: 'comingSoon' } },
+  { id: 'dice_doubles_5', condition: { kind: 'diceDoubles', count: DICE_MAX_DOUBLES } },
   { id: 'roulette_exact', condition: { kind: 'comingSoon' } },
 ];
 

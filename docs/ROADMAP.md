@@ -96,11 +96,11 @@ Uno por PR, en este orden: Rasca y Gana → Sala VIP → Tragamonedas → Dados 
 Cada mesa: lógica pura con test de RTP por simulación (semilla fija), su mueble en la Sala VIP al desbloquearla,
 ventana con juice propio y su nodo en el Salón VIP.
 - [x] Base común: apuesta, espera proporcional, jugada gratis del Crupier y ventana (GDD §8).
-- [x] Rasca y Gana, Bolsillos Profundos y Crupier Amigo (este se puede comprar cuando lleguen los Dados).
+- [x] Rasca y Gana, Bolsillos Profundos y Crupier Amigo (este se compra después de los Dados).
 - [x] Sala VIP (boceto del dueño): la puerta en el escenario, la sala con telón, el puesto grande del Rasca y
   Gana y las otras 4 mesas tapadas con su candado.
 - [x] Tragamonedas: rodillos con tiras reales, palanca, suspenso, jackpot con su logro y Maneki arriba de la máquina.
-- [ ] Dados (Doble o Nada).
+- [x] Dados (Doble o Nada): Dadito es la casa, escalera de dobles hasta ×64, último dado con suspenso y su logro.
 - [ ] Ruleta (el cero verde del Salón VIP).
 - [ ] Blackjack.
 **Terminado cuando:** los 5 minijuegos funcionan y sus RTP coinciden con el GDD ±0.5%.

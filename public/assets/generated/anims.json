@@ -8773,6 +8773,34 @@
       "repeat": 0
     },
     {
+      "key": "station_dice/open",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "station_dice/open/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "station_dice/open/1"
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "station_dice/closed",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "station_dice/closed/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "cover_roulette/default",
       "type": "frame",
       "frames": [
@@ -8919,6 +8947,234 @@
       ],
       "frameRate": 1,
       "repeat": 0
+    },
+    {
+      "key": "die_you/face",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "die_you/face/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_you/face/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_you/face/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_you/face/3"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_you/face/4"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_you/face/5"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "die_you/roll",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "die_you/roll/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_you/roll/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_you/roll/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_you/roll/3"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_you/roll/4"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_you/roll/5"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_you/roll/6"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_you/roll/7"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_you/roll/8"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_you/roll/9"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_you/roll/10"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_you/roll/11"
+        }
+      ],
+      "frameRate": 24,
+      "repeat": -1
+    },
+    {
+      "key": "die_house/face",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "die_house/face/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_house/face/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_house/face/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_house/face/3"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_house/face/4"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_house/face/5"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "die_house/roll",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "die_house/roll/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_house/roll/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_house/roll/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_house/roll/3"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_house/roll/4"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_house/roll/5"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_house/roll/6"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_house/roll/7"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_house/roll/8"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_house/roll/9"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_house/roll/10"
+        },
+        {
+          "key": "sprites",
+          "frame": "die_house/roll/11"
+        }
+      ],
+      "frameRate": 24,
+      "repeat": -1
+    },
+    {
+      "key": "die_shadow/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "die_shadow/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "dice_step/off",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "dice_step/off/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "dice_step/on",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "dice_step/on/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "dice_step/next",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "dice_step/next/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "dice_step/next/1"
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
     },
     {
       "key": "fx_heart/default",

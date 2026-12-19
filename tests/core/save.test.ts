@@ -15,6 +15,7 @@ import {
   writeSave,
   type SaveStorage,
 } from '../../src/core/save';
+import type { DiceThrow } from '../../src/core/minigames/dice';
 import { DEFAULT_VOLUME, createInitialState, type GameState } from '../../src/core/state';
 
 const NOW = 1_764_700_000_000;
@@ -49,6 +50,7 @@ function sampleState(): GameState {
     rebirths: 2,
     chipsEarned: 410,
     jackpots: 1,
+    diceDoubles: 3,
   };
   s.chips = 37;
   s.vip = { feline_legacy: 3, telescope: 1 };
@@ -270,6 +272,47 @@ describe('migraciones', () => {
     for (const stops of [[0, 0], [0, 0, 20], [0, 'x', 0], [0, 0, 0, 0], null]) {
       file.state.slots.stops = stops;
       expect(deserializeState(JSON.stringify(file))).toMatchObject({ slots: null, momLevel: 3 });
+    }
+  });
+
+  it('v7 → v8: un guardado de la Tragamonedas recibe los Dados sin perder nada', () => {
+    const v7 = JSON.parse(serializeState(sampleState(), NOW));
+    v7.version = 7;
+    delete v7.state.dice;
+    delete v7.state.stats.diceDoubles;
+    const back = deserializeState(JSON.stringify(v7));
+    expect(back).toMatchObject({ dice: null, chips: 37, momLevel: 3 });
+    expect(back.stats).toMatchObject({ diceDoubles: 0, jackpots: 1, momClicks: 321 });
+  });
+
+  it('Dados: la partida sin terminar vuelve igual; una con tiradas imposibles se descarta', () => {
+    const state = sampleState();
+    const tie = { house: [3, 4], you: [5, 2] };
+    const win = { house: [1, 2], you: [6, 5] };
+    state.dice = {
+      stake: new Decimal('5e30'),
+      free: true,
+      doubles: 3,
+      throws: [tie, win] as DiceThrow[],
+      payout: new Decimal('8e31'),
+    };
+    const file = JSON.parse(serializeState(state, NOW));
+    const back = deserializeState(JSON.stringify(file));
+    expect(back.dice).toMatchObject({ free: true, doubles: 3, throws: [tie, win] });
+    expect(back.dice?.payout.eq(state.dice.payout)).toBe(true);
+    const broken: [number, unknown][] = [
+      [3, []],
+      [3, null],
+      [3, [tie]], // sin la tirada que decide
+      [3, [win, tie]],
+      [3, [win, win]],
+      [3, [{ house: [0, 7], you: [6, 5] }]],
+      [3, [{ house: [1, 2, 3], you: [6, 5] }]],
+      [6, [win]],
+    ];
+    for (const [doubles, throws] of broken) {
+      file.state.dice = { ...file.state.dice, doubles, throws };
+      expect(deserializeState(JSON.stringify(file))).toMatchObject({ dice: null, momLevel: 3 });
     }
   });
 

@@ -295,7 +295,16 @@ export const VIP_UPGRADES: readonly VipDef[] = [
     costGrowth: 1,
     maxLevel: 1,
   },
-  // Cuelga de la mesa de Dados: se puede comprar cuando esa mesa llegue.
+  {
+    id: 'dice_table',
+    suit: 'clubs',
+    parent: 'regular_client',
+    effect: 'table',
+    perLevel: 1,
+    baseCost: 120,
+    costGrowth: 1,
+    maxLevel: 1,
+  },
   {
     id: 'friendly_dealer',
     suit: 'clubs',
@@ -317,7 +326,6 @@ export interface VipSoonDef {
 
 export const VIP_COMING_SOON: readonly VipSoonDef[] = [
   { id: 'blackjack_table', suit: 'spades', parent: 'eternal_combo' },
-  { id: 'dice_table', suit: 'clubs', parent: 'regular_client' },
 ];
 
 /** El nodo padre de cualquier nodo del árbol (también de las mesas que todavía no llegaron). */

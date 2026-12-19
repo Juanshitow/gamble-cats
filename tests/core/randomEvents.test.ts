@@ -302,13 +302,13 @@ describe('Visita del Crupier', () => {
 
   it('con varias mesas abiertas, elige una al azar', () => {
     const game = newGame();
-    game.state.vip = { scratch_table: 1, slots_table: 1 };
+    game.state.vip = { scratch_table: 1, slots_table: 1, dice_table: 1 };
     const offers = new Set<string>();
     for (let i = 0; i < 40; i++) {
       game.summonDealer();
       offers.add(game.activeDealer()!.offer);
     }
-    expect([...offers].sort()).toEqual(['scratch', 'slots']);
+    expect([...offers].sort()).toEqual(['dice', 'scratch', 'slots']);
   });
 });
 

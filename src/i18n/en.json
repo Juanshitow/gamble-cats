@@ -393,6 +393,30 @@
       "mom": "JACKPOT: 3 MOMS!!"
     }
   },
+  "dice": {
+    "title": "DOUBLE OR NOTHING",
+    "goal": "Reach",
+    "first": "Win",
+    "oneDouble": "1 double",
+    "doubles": "{n} doubles",
+    "each": "Each double",
+    "house": "HOUSE",
+    "you": "YOU",
+    "pot": "AT STAKE {money}",
+    "won": "YOU WIN {money}!",
+    "hint": "Highest sum wins. 7 to 7: the house",
+    "needs": "You need {n} or more!",
+    "needsSix": "You need a 6!",
+    "tie": "Tie: roll again!",
+    "houseTie": "Tie at {n}: the house wins",
+    "lost": "The house wins",
+    "hurry": "Click: hurry up (same result)",
+    "cash": "CASH OUT",
+    "risk": "DOUBLE OR NOTHING",
+    "odds": "Fifty-fifty: double it all or lose it",
+    "cashed": "CASHED OUT ×{mult}!",
+    "max": "5 DOUBLES IN A ROW!!"
+  },
   "lounge": {
     "title": "VIP ROOM",
     "back": "BACK",
@@ -539,7 +563,8 @@
       "desc": "Opens the Scratch Card table in the VIP Room: match 3 of a kind and win up to ×50 your bet."
     },
     "dice_table": {
-      "name": "Dice"
+      "name": "Dice",
+      "desc": "Opens the Dice in the VIP Room: beat the house and cash out, or risk it all for double up to 5 times (×64)."
     },
     "deep_pockets": {
       "name": "Deep Pockets",

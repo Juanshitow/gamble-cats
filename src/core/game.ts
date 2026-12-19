@@ -30,6 +30,7 @@ import {
 import { achievementMult, newAchievements } from './achievements.ts';
 import { EventBus, type GameEvents, type TableResult } from './events.ts';
 import { createIncomeMeter } from './income.ts';
+import { canDouble, diceMult, diceWon, rollDice } from './minigames/dice.ts';
 import { rollScratch, scratchPrize } from './minigames/scratch.ts';
 import { rollSlots, slotsLine, slotsPrize } from './minigames/slots.ts';
 import { betCap, quoteBet, tablePayout, type BetQuote } from './minigames/table.ts';
@@ -38,7 +39,7 @@ import type { RewardOutcome } from './rewards.ts';
 import { rollEgg, type RollOptions } from './rarity.ts';
 import { chipsOf, rebirthState, type ChipsSummary } from './rebirth.ts';
 import { createRng, type Rng } from './rng.ts';
-import type { Buff, Egg, GameState, ScratchCard, SlotsSpin } from './state.ts';
+import type { Buff, DiceGame, Egg, GameState, ScratchCard, SlotsSpin } from './state.ts';
 import {
   accrueAutoClicks,
   advanceBuffs,
@@ -182,6 +183,15 @@ export interface GameCore {
   playSlots(choice: BetChoice): SlotsSpin | null;
   /** Cobra la tirada en curso (y anota el jackpot, si fue). `null` si no había. */
   claimSlots(): TableResult | null;
+  /**
+   * Dados: cobra la apuesta y tira la primera vez (queda en `state.dice`). Si se gana, se cobra con
+   * `claimDice` o se arriesga con `doubleDice`. `null` igual que arriba.
+   */
+  playDice(choice: BetChoice): DiceGame | null;
+  /** Arriesga todo lo ganado por el doble y vuelve a tirar. `null` si no hay nada que arriesgar. */
+  doubleDice(): DiceGame | null;
+  /** Termina la partida de Dados: paga lo ganado (o nada, si ganó la casa) y anota la racha. */
+  claimDice(): TableResult | null;
   /** Suma un giro gratis a la Rueda (lo usa el crupier; también la depuración). */
   grantFreeSpin(): void;
   /**
@@ -545,6 +555,14 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     checkAchievements();
   };
 
+  /** Una ronda de Dados, ya decidida. La propina se suma una sola vez, sobre lo que se cobraría. */
+  const rollDiceRound = (stake: Decimal, free: boolean, doubles: number): DiceGame => {
+    const throws = rollDice(eventRng, doubles);
+    const mult = diceWon(throws, doubles) ? diceMult(doubles) : 0;
+    const payout = tablePayout(stake, mult, vipMods().tableTip);
+    return { stake, free, doubles, throws, payout };
+  };
+
   /** Cuenta regresiva de la Ficha y del crupier: aparecen, y se van si nadie los clickea. */
   const advanceEvents = (dt: number): void => {
     if (chip) {
@@ -808,6 +826,33 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
       payTable(result);
       return result;
     },
+
+    playDice(choice) {
+      if (state.dice) return null;
+      const stake = placeBet('dice', choice);
+      if (!stake) return null;
+      state.dice = rollDiceRound(stake, choice === 'free', 0);
+      return state.dice;
+    },
+    doubleDice() {
+      const game = state.dice;
+      if (!game || !canDouble(game.doubles) || !diceWon(game.throws, game.doubles)) return null;
+      state.dice = rollDiceRound(game.stake, game.free, game.doubles + 1);
+      return state.dice;
+    },
+    claimDice() {
+      const game = state.dice;
+      if (!game) return null;
+      state.dice = null;
+      const { stake, free, payout, doubles, throws } = game;
+      if (diceWon(throws, doubles)) {
+        state.stats.diceDoubles = Math.max(state.stats.diceDoubles, doubles);
+      }
+      const result: TableResult = { table: 'dice', stake, free, payout };
+      payTable(result);
+      return result;
+    },
+
     grantFreeSpin: grantSpin,
 
     spinWheel() {

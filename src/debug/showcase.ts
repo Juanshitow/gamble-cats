@@ -113,6 +113,13 @@ export function casinoDemoState(lang: Lang): GameState {
   return s;
 }
 
+/** Lo mismo, con los Dados también comprados. */
+export function diceDemoState(lang: Lang): GameState {
+  const s = casinoDemoState(lang);
+  s.vip = { ...s.vip, born_lucky: 1, regular_client: 1, dice_table: 1 };
+  return s;
+}
+
 /** Lo mismo, con la Tragamonedas también comprada. */
 export function slotsDemoState(lang: Lang): GameState {
   const s = casinoDemoState(lang);

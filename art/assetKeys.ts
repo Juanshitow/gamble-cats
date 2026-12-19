@@ -41,6 +41,8 @@ export const BACKGROUNDS = {
   scratchCard: { key: 'bg_scratch_card', image: 'bg_scratch_card.png' },
   /** La Tragamonedas grande, con los huecos de los rodillos (176×202, art/backgrounds/slotsMachine.ts). */
   slotsMachine: { key: 'bg_slots_machine', image: 'bg_slots_machine.png' },
+  /** La mesa de Dados grande (244×178, art/backgrounds/diceTable.ts). */
+  diceTable: { key: 'bg_dice_table', image: 'bg_dice_table.png' },
   /** La Sala VIP y media cortina del cambio de pantalla (art/backgrounds/lounge.ts). */
   lounge: { key: 'bg_lounge', image: 'bg_lounge.png' },
   loungeCurtain: { key: 'bg_lounge_curtain', image: 'bg_lounge_curtain.png' },
@@ -93,6 +95,10 @@ export const SFX_IDS = [
   'slots_spin',
   'reel_stop',
   'slots_jackpot',
+  'dice_roll',
+  'dice_land',
+  'dice_step',
+  'dice_risk',
 ] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 

@@ -6,11 +6,17 @@
  * - `station_scratch_back`: el fondo del puesto de Rasca y Gana, para que el vendedor quede adentro.
  * - `cover_<id>`: la tela que tapa las mesas que todavía no son tuyas, con la forma de cada una.
  */
-import { SCRATCH_STATION, SLOTS_STATION, STATION_COVERS } from '../backgrounds/loungeLayout.ts';
+import {
+  DICE_STATION,
+  SCRATCH_STATION,
+  SLOTS_STATION,
+  STATION_COVERS,
+} from '../backgrounds/loungeLayout.ts';
 import { mod } from '../backgrounds/pieces.ts';
 import type { PaletteName } from '../palette.ts';
-import type { PixelCanvas } from './canvas.ts';
+import { PixelCanvas } from './canvas.ts';
 import { dimmed, drawn, inkOutline } from './canvasSprite.ts';
+import { DIE_HOUSE, DIE_YOU, drawDie, restingDie, type DieColors } from './cube.ts';
 import type { Rows, SpriteDef } from './dsl.ts';
 import { canvasSprite, still } from './lounge.ts';
 
@@ -253,6 +259,80 @@ function slotsFront(phase: Phase): Rows {
   });
 }
 
+// ---- Dados ---------------------------------------------------------------------------------------------
+const { w: DW, h: DH } = DICE_STATION;
+/** Donde empieza el tapete y donde empieza el frente de la mesa. */
+const FELT_Y = 58;
+const APRON_Y = 73;
+
+/** Una pila de fichas de casino vista de costado. */
+function chipStack(c: PixelCanvas, x: number, base: number, n: number, color: PaletteName): void {
+  for (let i = 0; i < n; i++) {
+    const y = base - 3 - i * 3;
+    c.rect(x, y, 10, 4, 'ink');
+    c.rect(x + 1, y + 1, 8, 2, color);
+    c.rect(x + 3 + (i % 2) * 2, y + 1, 2, 2, 'white');
+  }
+  c.hline(x + 1, base - n * 3, 8, 'cream');
+}
+
+function diceFront(phase: Phase): Rows {
+  // Los dados se dibujan aparte para que su contorno quede por encima de lo que tienen atrás.
+  const die = (c: PixelCanvas, cx: number, cy: number, value: number, colors: DieColors): void => {
+    const size = 24;
+    const layer = new PixelCanvas(size, size);
+    drawDie(layer, size / 2, size / 2, 13, restingDie(value), colors);
+    inkOutline(layer);
+    layer.forEach((x, y, color) => {
+      if (color !== null) c.set(cx - size / 2 + x, cy - size / 2 + y, color);
+    });
+  };
+  return drawn(DW, DH, (c) => {
+    for (const x of [9, DW - 15]) post(c, x, 20, FELT_Y - 12);
+    // Tapete en perspectiva con su baranda dorada.
+    for (let y = FELT_Y; y < APRON_Y; y++) {
+      const inset = Math.round(((APRON_Y - y) / (APRON_Y - FELT_Y)) * 7);
+      c.hline(inset, y, DW - inset * 2, 'ink');
+      c.hline(inset + 1, y, DW - inset * 2 - 2, y < FELT_Y + 3 ? 'velvet_3' : 'velvet_2');
+      if (y >= FELT_Y + 3) c.hline(inset + 6, y, DW - inset * 2 - 12, 'felt_2');
+    }
+    c.hline(7, FELT_Y, DW - 14, 'ink');
+    c.ditherOver(13, FELT_Y + 3, DW - 26, 3, 'felt_1', 9);
+    c.ditherEllipse(DW / 2, FELT_Y + 11, 30, 5, 'felt_3', 7);
+    chipStack(c, 14, FELT_Y + 11, 4, 'rare_special');
+    chipStack(c, 23, FELT_Y + 14, 3, 'rare_mythic');
+    die(c, 74, FELT_Y + 4, 5, DIE_HOUSE);
+    die(c, 87, FELT_Y + 8, 2, DIE_YOU);
+
+    // Frente de terciopelo abotonado, con su moldura de bombitas.
+    c.rect(0, APRON_Y, DW, DH - APRON_Y - 5, 'ink');
+    c.rect(1, APRON_Y + 1, DW - 2, 8, 'gold_2');
+    c.rect(1, APRON_Y + 1, DW - 2, 2, 'gold_4');
+    c.hline(1, APRON_Y + 8, DW - 2, 'gold_1');
+    for (let i = 0; i < 11; i++)
+      c.rect(5 + i * 9, APRON_Y + 4, 2, 2, i % 2 === phase ? 'white' : 'neon_orange');
+    const y0 = APRON_Y + 10;
+    const y1 = DH - 9;
+    c.rect(2, y0, DW - 4, y1 - y0, 'velvet_2');
+    c.vline(2, y0, y1 - y0, 'velvet_3');
+    c.ditherOver(2, y0, DW - 4, 3, 'ink', 8);
+    c.ditherOver(2, y1 - 5, DW - 4, 5, 'velvet_1', 8);
+    for (const x of [8, 18, DW - 20, DW - 10]) {
+      for (const y of [y0 + 7, y0 + 17]) {
+        c.rect(x - 1, y - 1, 4, 4, 'velvet_1');
+        c.rect(x, y, 2, 2, 'gold_3');
+      }
+    }
+    playPlate(c, DICE_STATION.play.x, DICE_STATION.play.y, 54, 18);
+    // Zócalo.
+    c.rect(3, DH - 9, DW - 6, 9, 'ink');
+    c.rect(4, DH - 8, DW - 8, 7, 'gold_2');
+    c.hline(4, DH - 8, DW - 8, 'gold_4');
+    c.hline(4, DH - 2, DW - 8, 'gold_1');
+    drawMarquee(c, 6, 0, DW - 12, 25, phase);
+  });
+}
+
 // ---- Telas ------------------------------------------------------------------------------------------------
 type CoverId = keyof typeof STATION_COVERS;
 
@@ -365,6 +445,7 @@ function cover(id: CoverId): Rows {
 
 const open = scratchFront(0);
 const slotsOpen = slotsFront(0);
+const diceOpen = diceFront(0);
 
 export const STATION_SPRITES: readonly SpriteDef[] = [
   canvasSprite('station_scratch_back', [SW, SH], {
@@ -378,6 +459,10 @@ export const STATION_SPRITES: readonly SpriteDef[] = [
   canvasSprite('station_slots', [MW, MH], {
     open: { fps: 4, loop: true, frames: [slotsOpen, slotsFront(1)] },
     closed: still(dimmed(slotsOpen)),
+  }),
+  canvasSprite('station_dice', [DW, DH], {
+    open: { fps: 4, loop: true, frames: [diceOpen, diceFront(1)] },
+    closed: still(dimmed(diceOpen)),
   }),
   ...(Object.keys(STATION_COVERS) as CoverId[]).map((id) =>
     canvasSprite(`cover_${id}`, [STATION_COVERS[id].w, STATION_COVERS[id].h], {

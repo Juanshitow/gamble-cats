@@ -7,6 +7,7 @@ import {
   DOOR,
   DOOR_LAMPS,
   SCRATCH_STATION,
+  DICE_STATION,
   SLOTS_STATION,
   STATION_COVERS,
   STATION_SPOTS,
@@ -42,7 +43,7 @@ describe('arte registrado', () => {
 
   it('cada mesa del casino tiene su mueble y cada símbolo su dibujo', () => {
     const byId = new Map(ALL_SPRITES.map((s) => [s.id, s]));
-    const layouts = { scratch: SCRATCH_STATION, slots: SLOTS_STATION };
+    const layouts = { scratch: SCRATCH_STATION, slots: SLOTS_STATION, dice: DICE_STATION };
     for (const { id } of TABLES) {
       const station = byId.get(`station_${id}`);
       expect(station?.size, id).toEqual([layouts[id].w, layouts[id].h]);

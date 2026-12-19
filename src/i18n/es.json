@@ -393,6 +393,30 @@
       "mom": "¡¡JACKPOT: 3 MAMÁS!!"
     }
   },
+  "dice": {
+    "title": "DOBLE O NADA",
+    "goal": "Llegar a",
+    "first": "Ganar",
+    "oneDouble": "1 doble",
+    "doubles": "{n} dobles",
+    "each": "Cada doble",
+    "house": "LA CASA",
+    "you": "TÚ",
+    "pot": "EN JUEGO {money}",
+    "won": "¡GANAS {money}!",
+    "hint": "Gana la suma mayor. 7 a 7: la casa",
+    "needs": "¡Necesitas {n} o más!",
+    "needsSix": "¡Necesitas un 6!",
+    "tie": "Empate: ¡otra vez!",
+    "houseTie": "Empate en {n}: gana la casa",
+    "lost": "Gana la casa",
+    "hurry": "Click: apurar (el resultado no cambia)",
+    "cash": "COBRAR",
+    "risk": "DOBLE O NADA",
+    "odds": "Mitad y mitad: doblas todo o lo pierdes",
+    "cashed": "¡COBRASTE ×{mult}!",
+    "max": "¡¡5 DOBLES SEGUIDOS!!"
+  },
   "lounge": {
     "title": "SALA VIP",
     "back": "VOLVER",
@@ -539,7 +563,8 @@
       "desc": "Abre la mesa de Rasca y Gana en la Sala VIP: junta 3 iguales y gana hasta ×50 tu apuesta."
     },
     "dice_table": {
-      "name": "Dados"
+      "name": "Dados",
+      "desc": "Abre los Dados en la Sala VIP: gánale a la casa y cobra, o arriesga todo por el doble hasta 5 veces (×64)."
     },
     "deep_pockets": {
       "name": "Bolsillos Profundos",

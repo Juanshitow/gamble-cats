@@ -139,6 +139,12 @@ async function leaveLounge(page: Page): Promise<void> {
   await page.waitForTimeout(1300);
 }
 
+/** Espera a que frenen los rodillos de la Tragamonedas, y un poco más para ver el festejo. */
+async function waitForReels(page: Page): Promise<void> {
+  await waitForPoint(page, 'table_ui_machine', false);
+  await page.waitForTimeout(500);
+}
+
 /** Entra a la sala y abre la mesa de Rasca y Gana. */
 async function openScratch(page: Page): Promise<void> {
   await enterLounge(page);
@@ -265,6 +271,7 @@ const SECTIONS = [
   'renacer',
   'casino',
   'rasca',
+  'tragamonedas',
   'juice',
   'secuencias',
   'galeria',
@@ -833,6 +840,95 @@ async function main(): Promise<void> {
       await rs.close();
     }
 
+    if (wants('tragamonedas')) {
+      // ---- Tragamonedas (Hito 8) --------------------------------------------------------------
+      const sl = await open(1);
+      const clock = () =>
+        sl.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
+      const openSlots = async (): Promise<void> => {
+        await clickGamePoint(sl, 'lounge_ui_slots');
+        await sl.waitForTimeout(600);
+      };
+      const closeTable = async (): Promise<void> => {
+        await clickGamePoint(sl, 'table_ui_close');
+        await sl.waitForTimeout(250);
+      };
+      await act(sl, 'slotsDemo');
+      await waitForScene(sl);
+      // Su nodo en el Árbol Cósmico.
+      await clickGamePoint(sl, 'rebirth');
+      await waitForPoint(sl, 'vip_node_slots_table');
+      await sl.waitForTimeout(300);
+      await clickGamePoint(sl, 'vip_node_slots_table');
+      await sl.waitForTimeout(300);
+      await shot(sl, 'game-salon-tragamonedas');
+      await clickGamePoint(sl, 'vip_close');
+      await waitForPoint(sl, 'vip_node_slots_table', false);
+      await sl.waitForTimeout(800);
+      await enterLounge(sl);
+      await shot(sl, 'game-sala-tragamonedas');
+      await openSlots();
+      await shot(sl, 'game-tragamonedas');
+      // Apostar de verdad: la palanca, los rodillos girando y frenando.
+      await clickGamePoint(sl, 'table_ui_bet_25');
+      const spin0 = await clock();
+      await saveStrip(
+        await framesAt(sl, spin0, [60, 160, 420, 700, 1050, 1300, 1750, 2300]),
+        4,
+        'tragamonedas-tira',
+      );
+      await waitForReels(sl);
+      const paid = await sl.evaluate(
+        () =>
+          (window as unknown as { __gc: SnapHooks }).__gc.points['table_ui_machine'] === undefined,
+      );
+      if (!paid) errors.push('[tragamonedas] la tirada no se cobró');
+      await closeTable();
+      await shot(sl, 'game-sala-tragamonedas-espera');
+      // Tres tiradas a medias que la ventana retoma: nada, suspenso (dos campanas) y jackpot.
+      await act(sl, 'slotsLose');
+      await openSlots();
+      await waitForReels(sl);
+      await shot(sl, 'game-tragamonedas-nada');
+      await closeTable();
+      await act(sl, 'slotsTension');
+      await openSlots();
+      await sl.waitForTimeout(2100);
+      await shot(sl, 'game-tragamonedas-suspenso');
+      await waitForReels(sl);
+      await shot(sl, 'game-tragamonedas-campanas');
+      await closeTable();
+      // El jackpot, apurado con un click en la máquina.
+      await act(sl, 'slotsJackpot');
+      await openSlots();
+      await clickGamePoint(sl, 'table_ui_machine');
+      const hurried0 = await clock();
+      await waitForPoint(sl, 'table_ui_machine', false);
+      if ((await clock()) - hurried0 > 1600) errors.push('[tragamonedas] el click no apuró');
+      const win0 = await clock();
+      await saveStrip(
+        await framesAt(sl, win0, [60, 200, 400, 700, 1000, 1400, 2000, 2800]),
+        4,
+        'tragamonedas-jackpot-tira',
+      );
+      await shot(sl, 'game-tragamonedas-jackpot');
+      await closeTable();
+      await sl.waitForTimeout(3500); // se va el cartel del logro
+      // La jugada gratis, en inglés (los textos más largos).
+      await act(sl, 'slotsFree');
+      await leaveLounge(sl);
+      await clickGamePoint(sl, 'settings');
+      await sl.waitForTimeout(400);
+      await clickGamePoint(sl, 'settings_lang_en');
+      await waitForScene(sl);
+      await clickGamePoint(sl, 'settings_close');
+      await sl.waitForTimeout(400);
+      await enterLounge(sl);
+      await openSlots();
+      await shot(sl, 'game-en-tragamonedas');
+      await sl.close();
+    }
+
     if (wants('juice')) {
       // ---- Juice ------------------------------------------------------------------------------
       const juice = await open(2);
@@ -939,7 +1035,8 @@ async function main(): Promise<void> {
       await gallery.waitForFunction(
         () => (window as unknown as { __galleryReady?: boolean }).__galleryReady === true,
         undefined,
-        { timeout: 15_000 },
+        // Son cientos de sprites: con otra sección corriendo a la vez tarda más de 15 s.
+        { timeout: 45_000 },
       );
       await gallery.waitForTimeout(200);
       // Borra las partes de una corrida anterior (la galería pudo ser más larga).

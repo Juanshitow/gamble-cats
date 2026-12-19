@@ -99,7 +99,7 @@ ventana con juice propio y su nodo en el Salón VIP.
 - [x] Rasca y Gana, Bolsillos Profundos y Crupier Amigo (este se puede comprar cuando lleguen los Dados).
 - [x] Sala VIP (boceto del dueño): la puerta en el escenario, la sala con telón, el puesto grande del Rasca y
   Gana y las otras 4 mesas tapadas con su candado.
-- [ ] Tragamonedas.
+- [x] Tragamonedas: rodillos con tiras reales, palanca, suspenso, jackpot con su logro y Maneki arriba de la máquina.
 - [ ] Dados (Doble o Nada).
 - [ ] Ruleta (el cero verde del Salón VIP).
 - [ ] Blackjack.

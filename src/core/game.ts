@@ -31,13 +31,14 @@ import { achievementMult, newAchievements } from './achievements.ts';
 import { EventBus, type GameEvents, type TableResult } from './events.ts';
 import { createIncomeMeter } from './income.ts';
 import { rollScratch, scratchPrize } from './minigames/scratch.ts';
+import { rollSlots, slotsLine, slotsPrize } from './minigames/slots.ts';
 import { betCap, quoteBet, tablePayout, type BetQuote } from './minigames/table.ts';
 import { rollWheel } from './minigames/wheel.ts';
 import type { RewardOutcome } from './rewards.ts';
 import { rollEgg, type RollOptions } from './rarity.ts';
 import { chipsOf, rebirthState, type ChipsSummary } from './rebirth.ts';
 import { createRng, type Rng } from './rng.ts';
-import type { Buff, Egg, GameState, ScratchCard } from './state.ts';
+import type { Buff, Egg, GameState, ScratchCard, SlotsSpin } from './state.ts';
 import {
   accrueAutoClicks,
   advanceBuffs,
@@ -174,6 +175,13 @@ export interface GameCore {
   playScratch(choice: BetChoice): ScratchCard | null;
   /** Cobra la tarjeta en curso. `null` si no había. */
   claimScratch(): TableResult | null;
+  /**
+   * Tira de la palanca de la Tragamonedas: cobra la apuesta y sortea dónde frena cada rodillo (queda
+   * en `state.slots`). Se paga con `claimSlots` cuando terminan de girar. `null` igual que arriba.
+   */
+  playSlots(choice: BetChoice): SlotsSpin | null;
+  /** Cobra la tirada en curso (y anota el jackpot, si fue). `null` si no había. */
+  claimSlots(): TableResult | null;
   /** Suma un giro gratis a la Rueda (lo usa el crupier; también la depuración). */
   grantFreeSpin(): void;
   /**
@@ -776,6 +784,27 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
       state.scratch = null;
       const { stake, free, payout } = card;
       const result: TableResult = { table: 'scratch', stake, free, payout };
+      payTable(result);
+      return result;
+    },
+
+    playSlots(choice) {
+      if (state.slots) return null;
+      const stake = placeBet('slots', choice);
+      if (!stake) return null;
+      const stops = rollSlots(eventRng);
+      const mult = slotsPrize(slotsLine(stops))?.mult ?? 0;
+      const payout = tablePayout(stake, mult, vipMods().tableTip);
+      state.slots = { stake, free: choice === 'free', stops, payout };
+      return state.slots;
+    },
+    claimSlots() {
+      const spin = state.slots;
+      if (!spin) return null;
+      state.slots = null;
+      const { stake, free, payout, stops } = spin;
+      if (slotsPrize(slotsLine(stops))?.jackpot) state.stats.jackpots++;
+      const result: TableResult = { table: 'slots', stake, free, payout };
       payTable(result);
       return result;
     },

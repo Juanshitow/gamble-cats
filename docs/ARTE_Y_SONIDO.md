@@ -349,7 +349,15 @@ que todos lo tengan).*
   perspectiva. Los haces de los focos (`lounge_beam`) son sprites tramados que se prenden con cada mesa.
   **Telón** (`bg_lounge_curtain`): media cortina; la otra mitad es su espejo.
 - **Una mesa nueva** = `station_<id>` (`open` con bombitas corriendo, `closed` con `dimmed`) en
-  `art/sprites/stations.ts`, apoyada en su `STATION_SPOTS`. Si la atiende un gato desde adentro, además
-  `station_<id>_back`. Su tela `cover_<id>` ya está: tiene la forma de lo que tapa.
+  `art/sprites/stations.ts`, apoyada en su `STATION_SPOTS`. El gato va detrás de la mesa (`cat`); si la atiende desde
+  adentro (`inside: true`), además `station_<id>_back`. Su tela `cover_<id>` ya está: tiene la forma de lo que tapa.
 - **Sonido nuevo**: `curtain` (terciopelo que se corre): telón, puerta y telas.
-- El atlas creció a **2044×1568** (178 sprites).
+- **Tragamonedas grande** (`bg_slots_machine`, 176×202, medidas en `art/backgrounds/slotsLayout.ts`): gabinete rojo con
+  molduras doradas y **tres huecos transparentes**. Los símbolos giran por detrás y el gabinete tapa lo que sobra, así no
+  hace falta recortar nada; la sombra de arriba y abajo, tramada sobre el hueco, los hace ver como cilindros. Sueltas van la
+  palanca (`slots_lever`: `idle` · `pull`) y las bombitas (`slots_bulb`), una por punto de `SLOTS_BULBS`.
+- **Símbolos borrosos**: cada `sym_<id>` tiene su `blur` (el dibujo desdoblado línea por medio) para cuando el rodillo va
+  rápido. Se genera solo a partir del símbolo.
+- **Sonidos de la Tragamonedas**: `slots_lever` (cla-chunk), `slots_spin` (trinquete, se repite mientras giran), `reel_stop`
+  (clac, más agudo en cada rodillo) y `slots_jackpot` (campana de casino con fanfarria).
+- El atlas mide **2044×1584** (181 sprites).

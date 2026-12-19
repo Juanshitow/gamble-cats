@@ -30,12 +30,12 @@ import {
   type TableId,
 } from '../data/minigames';
 import { registerSnapPoint, removeSnapPoint } from '../debug/snapHooks';
-import { effectsReduced, flash, shake } from '../fx/effects';
+import { effectsReduced } from '../fx/effects';
 import type { Pt } from '../fx/math';
 import { t, tKey } from '../i18n';
 import { makeButton } from '../ui/button';
 import { panel, pixelText } from '../ui/pixel';
-import { CENTER_X, TableModal, type PayRow } from './tableModal';
+import { BELOW_Y, CENTER_X, TableModal, type PayRow } from './tableModal';
 
 const CARD = { x: CENTER_X - SCRATCH_CARD.w / 2, y: 46 } as const;
 const FOIL_KEY = 'scratch_foil_canvas';
@@ -53,9 +53,6 @@ const AUTO_STEP_MS = 130;
 const REST_STEP_MS = 60;
 /** Los símbolos que pagan esto o más hacen suspenso cuando ya hay dos. */
 const TENSION_MULT = 7;
-const BIG_MULT = 7;
-const HUGE_MULT = 20;
-const BELOW_Y = 276;
 const ALL_BUTTON = { w: 120, h: 26 } as const;
 
 /** Esperando apuesta, raspando, abriéndose sola, o ya cobrada (a la vista hasta la próxima). */
@@ -74,7 +71,6 @@ export class ScratchModal extends TableModal {
   private coin: Phaser.GameObjects.Image | null = null;
   private footer: Phaser.GameObjects.BitmapText | null = null;
   private allButton: Phaser.GameObjects.Container | null = null;
-  private banner: Phaser.GameObjects.Container | null = null;
   private last: Pt | null = null;
   private lastSound = -Infinity;
 
@@ -111,7 +107,7 @@ export class ScratchModal extends TableModal {
         s,
         SCRATCH_CARD.w / 2,
         SCRATCH_HEADER.y + SCRATCH_HEADER.h / 2,
-        t('scratch.upTo', { mult: best }),
+        t('casino.upTo', { mult: best }),
         'gold_3',
         2,
       ).setOrigin(0.5, 0.5),
@@ -178,7 +174,6 @@ export class ScratchModal extends TableModal {
     this.coin = null;
     this.footer = null;
     this.allButton = null;
-    this.banner = null;
     this.last = null;
     // La textura queda en memoria (es chica) y se rehace al volver a abrir.
     this.foil = null;
@@ -188,7 +183,7 @@ export class ScratchModal extends TableModal {
   private setPhase(phase: Phase): void {
     this.phase = phase;
     this.playing = phase === 'scratching' || phase === 'resolving';
-    if (phase === 'idle') this.footer?.setText(t('scratch.pick'));
+    if (phase === 'idle') this.footer?.setText(t('casino.pick'));
     if (phase === 'scratching') this.footer?.setText(t('scratch.hint'));
     this.allButton?.setVisible(phase === 'scratching');
     if (phase === 'scratching') {
@@ -249,9 +244,7 @@ export class ScratchModal extends TableModal {
   private deal(card: ScratchCard): void {
     this.cells = card.cells;
     this.highlightRow(null);
-    if (this.banner) this.scene.tweens.killTweensOf(this.banner);
-    this.banner?.destroy();
-    this.banner = null;
+    this.clearBanner();
     this.symbols.forEach((image, i) => {
       this.scene.tweens.killTweensOf(image);
       const p = scratchCell(i);
@@ -451,50 +444,13 @@ export class ScratchModal extends TableModal {
       `+${this.session.money(result.payout)}`,
       prize.mult,
     );
-    this.celebrate(prize.mult);
+    this.celebrate(prize.mult, {
+      x: CENTER_X,
+      y: CARD.y + SCRATCH_CARD.h / 2,
+      top: CARD.y + 20,
+    });
     this.deps.onPaid(result, { x: CENTER_X, y: BELOW_Y + 12 }, prize.mult);
     this.refresh();
-  }
-
-  /** El cartel debajo de la tarjeta: qué salió y cuánto paga. */
-  private showBanner(title: string, money: string, mult: number): void {
-    const s = this.scene;
-    const top = pixelText(s, 0, -13, title, mult > 1 ? 'gold_4' : 'cream').setOrigin(0.5, 0.5);
-    const amount = pixelText(s, 0, 6, money, 'gold_3', 2).setOrigin(0.5, 0.5);
-    const w = Math.ceil(Math.max(top.width, amount.width, 110)) + 28;
-    const banner = s.add
-      .container(CENTER_X, BELOW_Y + 6, [panel(s, -Math.round(w / 2), -24, w, 48), top, amount])
-      .setDepth(this.depth + 3)
-      .setScale(0);
-    this.banner = this.own(banner);
-    s.tweens.add({ targets: banner, scale: 1, duration: 260, ease: 'Back.easeOut' });
-  }
-
-  /** Cuanto más paga, más fiesta. Recuperar la apuesta (×1) no se festeja como un premio. */
-  private celebrate(mult: number): void {
-    const s = this.scene;
-    const y = CARD.y + SCRATCH_CARD.h / 2;
-    if (mult <= 1) {
-      sfx().play('symbol_pop', { pitch: 0.8, vary: false });
-      return;
-    }
-    sfx().play(mult >= HUGE_MULT ? 'reveal_legendary' : 'wheel_win', { vary: false });
-    this.particles.burst('confetti', CENTER_X, CARD.y + 20, mult >= BIG_MULT ? 40 : 16, {
-      tint: [paletteInt('gold_3'), paletteInt('rare_mythic'), paletteInt('rare_special')],
-    });
-    if (mult < BIG_MULT) return;
-    flash(s, 160, 'gold_4');
-    shake(s, 2, 220);
-    this.particles.burst('ring', CENTER_X, y, 1);
-    this.particles.burst('star', CENTER_X, y, 18, { tint: paletteInt('gold_3') });
-    if (mult < HUGE_MULT) return;
-    // Premio mayor: lluvia de monedas de lado a lado.
-    for (let i = 0; i < 12; i++) {
-      this.after(i * 90, () =>
-        this.particles.burst('coin', this.rng.int(40, s.scale.width - 40), -8, 5),
-      );
-    }
-    this.after(260, () => shake(s, 3, 300));
   }
 
   protected settle(): void {

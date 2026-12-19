@@ -300,7 +300,7 @@ tiene al menos un nivel (las raíces, siempre). Cerca de la punta de cada rama h
 | ♦ | seed_money | Capital Inicial | Seed Money | feline_legacy | empezar con $ = 100 × 10^nivel | 20 | 2.5 | 10 |
 | ♦ | better_rate | Mejor Tasa | Better Rate | feline_legacy | −1 copia por lote (mín. 1) | 100 | 3.0 | 5 |
 | ♦ | high_roller | Gran Apostador | High Roller | better_rate | dinero ×2 por nivel | 300 | 3.0 | 5 |
-| ♦ | slots_table | Tragamonedas | Slot Machine | seed_money | mesa (Hito 8) | – | – | – |
+| ♦ | slots_table | Tragamonedas | Slot Machine | seed_money | abre la Tragamonedas (§8) | 100 | – | 1 |
 | ♦ | deep_pockets | Bolsillos Profundos | Deep Pockets | high_roller | +50% al tope de las apuestas por nivel | 120 | 2.0 | 4 |
 | ♠ clicks | veteran_mom | Mamá Veterana | Veteran Mom | – | la barra pide 10% menos clicks por nivel (×0,9ⁿ) | 40 | 2.2 | 10 |
 | ♠ | feline_strength | Fuerza Felina | Feline Strength | veteran_mom | +1 de fuerza de click por nivel | 50 | 2.0 | 10 |
@@ -333,6 +333,7 @@ Precios del Hito 7 (escala de 150+ fichas por renacer; validados con `npm run si
   cero verde en el aro de la ruleta gigante: se desbloquea al tener 2 mesas.
 - **Rasca y Gana** cuesta 60 para que el primer renacer (150 fichas) alcance justo para el camino entero:
   Nido Generoso 50 + Brillo Dorado 40 + la mesa 60.
+- **Tragamonedas** cuesta 100: con Herencia Felina 60 y Capital Inicial 20 son 180, la mesa del segundo renacer.
 - **Crupier Amigo** depende de los Dados: se puede comprar cuando lleguen.
 
 ---
@@ -373,7 +374,7 @@ Reglas comunes:
 | Minijuego | Reglas resumidas | Juice clave |
 |---|---|---|
 | **Rasca y Gana** | Tarjeta 3×3; rascas arrastrando/clickeando; 3 símbolos iguales = premio según símbolo. | Partículas de "raspado", revelación casilla a casilla |
-| **Tragamonedas** | 3 rodillos, símbolos: pescado, ovillo, huella, campana, 7 dorado, Mamá (comodín). Pagos por tabla. | Rodillos con desaceleración, luces que corren, lluvia de monedas en jackpot |
+| **Tragamonedas** | 3 rodillos y una línea: pescado, ovillo, huella, campana, 7 dorado, Mamá (comodín). Pagos por tabla. | Rodillos con desaceleración, luces que corren, lluvia de monedas en jackpot |
 | **Dados (Doble o Nada)** | Tira 2d6 vs el crupier. Si ganas puedes cobrar o arriesgar todo por el doble (hasta 5 veces). | Dados con rebote, tensión creciente, música que sube |
 | **Ruleta** | Europea (0–36). Rojo/Negro 1:1, Par/Impar 1:1, Docena 2:1, Número 35:1. | Bola que gira y rebota, cámara que se acerca |
 | **Blackjack** | Pedir / Plantarse / Doblar. Crupier se planta en 17. Blackjack paga 3:2. | Cartas que se voltean, el crupier es un gato con cara de póker |
@@ -389,6 +390,20 @@ La lámina se raspa de verdad, arrastrando la moneda o a clicks; con casi la mit
 el símbolo. Al aparecer el tercero igual se abre el resto y se cobra; "RASPAR TODO" lo hace por ti. Con dos
 campanas, sietes o Mamás a la vista suena el corazón. Las tarjetas sin premio se arman al azar, sin "casi
 aciertos" a propósito (diseño responsable). Recuperar la apuesta (×1) no se festeja como un premio.
+
+**Tragamonedas** (hecho, PR 3 del Hito 8). Paga la línea del medio, en cualquier orden; Mamá vale por cualquiera:
+
+| Línea | 2 pescados | 3 pescados | 3 ovillos | 3 huellas | 3 campanas | 3 sietes | 3 Mamás | Nada |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Paga | ×1 | ×2 | ×3 | ×5 | ×12 | ×50 | ×100 | – |
+| Probabilidad | 23,85% | 4,4% | 4,1% | 2,15% | 1,15% | 0,35% | 0,1% | 63,9% |
+
+Cada rodillo es una tira fija de 20 símbolos (`SLOTS_REELS`) y todas las paradas valen igual: las probabilidades salen
+de contar las 8.000 combinaciones (97% justo) y lo que se ve girar es la tira de verdad, sin "casi aciertos" armados.
+Premia casi tan seguido como el Rasca y Gana, con premios mayores más grandes. **Jackpot** = tres 7 o tres Mamás
+(0,45%, una de cada 220): da el logro "¡Jackpot!". Los rodillos frenan de izquierda a derecha (unos 2 s); si los dos primeros
+van para campana o mejor, el último frena de a poco con el corazón. Un click en la máquina los frena ya: no cambia el
+resultado, y la ventana lo dice.
 
 Reglas ya decididas para las que faltan: en los **Dados**, empatar en 7 lo gana la casa y los demás empates se
 repiten (96,96% pagando ×2 exacto; cada "doble o nada" posterior es 50/50); la **Ruleta** europea da 97,30%; el
@@ -538,6 +553,9 @@ Ir derecho a la mesa en el primer renacer es elegir diversión antes que velocid
 las 150 fichas que no fueron a mejoras que rinden. Para el tercer renacer la distancia ya es de unos 2–4 min. La
 ganancia neta es casi toda de las jugadas gratis del Crupier; apostar, a la larga, pierde un 3%.
 
+La **Tragamonedas** no mueve nada de esto: los números sin casino son idénticos (25,4 → 15,5 → 12,7 min), devuelve el mismo
+97% y el Crupier regala la misma cantidad de jugadas, repartidas al azar entre las mesas que tengas.
+
 Desde el Hito 6 el jugador simulado también atiende los eventos: clickea el 90% de las Fichas Doradas
 (tarda 1,5 s en reaccionar), siempre acepta al Crupier y gira la Rueda (5,5 s). Con
 el balance del Hito 5, los eventos y los logros adelantaban todo: Hora Feliz a los 4,8 min, Renacer a los 12 y Mítico
@@ -562,7 +580,7 @@ Cada logro: +2% dinero permanente.
 
 *(Hito 6)* Los +2% se **suman** (10 logros = ×1,20). Se ven en la pestaña **Logros** del Catdex: los
 conseguidos con su trofeo y los que faltan en silueta con la condición; los de renacer y minijuegos dicen
-"Próximamente" hasta su hito. Al conseguir uno baja un cartel arriba; si se juntan más de 3 esperando, se
+"Próximamente" hasta que llega su mesa (el de la Tragamonedas ya se puede conseguir). Al conseguir uno baja un cartel arriba; si se juntan más de 3 esperando, se
 muestran juntos en un solo cartel ("¡10 logros nuevos!"). Mamá también avisa cada 10 niveles (cartel de hito).
 
 ---
@@ -678,4 +696,7 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-18 | Con una mesa comprada, el **Crupier** regala una jugada en ella (10 min de ingresos); sin mesas, un giro de la Rueda | Lo que pedía el §6 desde el principio |
 | 2026-12-18 | Se guardan los **ingresos por minuto** (guardado v6): al recargar, el tope de las apuestas y el Botín parten de ahí | Antes, recién recargada la página, el Botín caía a su mínimo |
 | 2026-12-18 | El RTP se prueba con **10M** de sorteos, no 1M | Con 1M, el azar del premio ×50 ya pasa el ±0,5% |
+| 2026-12-19 | Tragamonedas: tabla de pagos de §8, 100 fichas, jackpot = tres 7 o tres Mamás, Maneki saluda arriba de la máquina | Aprobado por el dueño en el plan del PR. Solo con tres Mamás el jackpot sería una de cada 1.000 tiradas |
+| 2026-12-19 | Los rodillos son tiras reales y las probabilidades se cuentan; el click que apura avisa que no cambia el resultado | Diseño responsable: ni "casi aciertos" fabricados ni ilusión de control |
+| 2026-12-19 | Guardado **v7**: la tirada sin cobrar y la cuenta de jackpots | Recargar a mitad del giro no la pierde ni la cambia |
 | 2026-12-18 | Ruleta (PR 4) = el cero verde de la ruleta gigante del Salón, al tener 2 mesas; Dados: el empate en 7 es de la casa; Blackjack 98,9% | Aprobado por el dueño en el plan del Hito 8 |

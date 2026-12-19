@@ -356,14 +356,14 @@
     "lose": "Sin premio",
     "rtp": "A la larga devuelve {pct}",
     "tip": "Propina del Crupier: +{pct}",
+    "upTo": "HASTA ×{mult}",
+    "pick": "Elige tu apuesta",
     "betBack": "Recuperas tu apuesta",
     "stake": "Apostaste {money}"
   },
   "scratch": {
     "title": "RASCA Y GANA",
-    "upTo": "HASTA ×{mult}",
     "goal": "3 iguales",
-    "pick": "Elige tu apuesta",
     "hint": "¡Raspa y busca 3 iguales!",
     "all": "RASPAR TODO",
     "win": {
@@ -373,6 +373,24 @@
       "bell": "¡3 CAMPANAS!",
       "seven": "¡3 SIETES!",
       "mom": "¡¡3 MAMÁS!!"
+    }
+  },
+  "slots": {
+    "title": "TRAGAMONEDAS",
+    "goal": "3 iguales",
+    "pair": "par",
+    "wild": "Mamá es comodín: vale por cualquiera",
+    "spinning": "¡Suerte!",
+    "hurry": "Click: frenar ya (el resultado no cambia)",
+    "jackpot": "¡JACKPOT!",
+    "win": {
+      "fish2": "2 PESCADOS",
+      "fish": "¡3 PESCADOS!",
+      "yarn": "¡3 OVILLOS!",
+      "paw": "¡3 HUELLAS!",
+      "bell": "¡3 CAMPANAS!",
+      "seven": "¡¡JACKPOT: 3 SIETES!!",
+      "mom": "¡¡JACKPOT: 3 MAMÁS!!"
     }
   },
   "lounge": {
@@ -510,7 +528,8 @@
       "desc": "El Crupier te visita ×1,15 más seguido por nivel."
     },
     "slots_table": {
-      "name": "Tragamonedas"
+      "name": "Tragamonedas",
+      "desc": "Abre la Tragamonedas en la Sala VIP: alinea 3 iguales (Mamá es comodín) y gana hasta ×100 tu apuesta."
     },
     "blackjack_table": {
       "name": "Blackjack"
@@ -615,7 +634,7 @@
     },
     "slots_jackpot": {
       "name": "¡Jackpot!",
-      "desc": "Saca el jackpot en la tragamonedas."
+      "desc": "Saca 3 sietes o 3 Mamás en la tragamonedas."
     },
     "blackjack_natural": {
       "name": "Blackjack natural",

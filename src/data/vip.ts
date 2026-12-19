@@ -144,6 +144,16 @@ export const VIP_UPGRADES: readonly VipDef[] = [
     costGrowth: 2,
     maxLevel: 4,
   },
+  {
+    id: 'slots_table',
+    suit: 'diamonds',
+    parent: 'seed_money',
+    effect: 'table',
+    perLevel: 1,
+    baseCost: 100,
+    costGrowth: 1,
+    maxLevel: 1,
+  },
   // ♠ Clicks y críticos. Mamá Veterana (rediseñada el 2026-12-18): con la barra ×1.6 por nivel de
   // Mamá, empezar con niveles de más hacía la partida más lenta. Es una Barra Exprés que no se pierde.
   {
@@ -306,7 +316,6 @@ export interface VipSoonDef {
 }
 
 export const VIP_COMING_SOON: readonly VipSoonDef[] = [
-  { id: 'slots_table', suit: 'diamonds', parent: 'seed_money' },
   { id: 'blackjack_table', suit: 'spades', parent: 'eternal_combo' },
   { id: 'dice_table', suit: 'clubs', parent: 'regular_client' },
 ];

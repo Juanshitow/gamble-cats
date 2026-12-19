@@ -20,7 +20,8 @@ import { createInitialState, detectLang, type Lang, type Volume } from './core/s
 import { CATS } from './data/cats';
 import { WHEEL_SLICES } from './data/events';
 import { registerDebugAction } from './debug/snapHooks';
-import { casinoDemoState, shopDemoState, showcaseState } from './debug/showcase';
+import { slotsLine, slotsPrize } from './core/minigames/slots';
+import { casinoDemoState, shopDemoState, showcaseState, slotsDemoState } from './debug/showcase';
 import { setLang } from './i18n';
 
 /** Cada cuánto se guarda solo (regla de arquitectura #7). */
@@ -164,6 +165,20 @@ function createSession(storage: SaveStorage): Session {
   registerDebugAction('tableWaiting', () => {
     core.state.tables.scratch = { cooldownMs: 83_000, totalMs: 150_000 };
   });
+  // Tragamonedas: con las dos mesas compradas. Las tiradas quedan a medias y la ventana las retoma:
+  // tres 7 (con una Mamá), dos campanas que no llegan a tres, y nada.
+  registerDebugAction('slotsDemo', () => replace(slotsDemoState(core.state.settings.lang)));
+  registerDebugAction('slotsFree', () => {
+    core.state.freePlays.slots = 1;
+  });
+  const riggedSpin = (stops: number[]): void => {
+    const { bet } = core.quoteBet(0.5);
+    const mult = slotsPrize(slotsLine(stops))?.mult ?? 0;
+    core.state.slots = { stake: bet, free: false, stops, payout: bet.mul(mult) };
+  };
+  registerDebugAction('slotsJackpot', () => riggedSpin([10, 6, 8]));
+  registerDebugAction('slotsTension', () => riggedSpin([7, 3, 5]));
+  registerDebugAction('slotsLose', () => riggedSpin([2, 3, 6]));
   registerDebugAction('luckyCard', () => {
     const { bet } = core.quoteBet(0.5);
     core.state.scratch = {

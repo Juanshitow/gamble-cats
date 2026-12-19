@@ -188,5 +188,25 @@
     "id": "curtain",
     "description": "Las cortinas de la Sala VIP se corren: \"fsshh\" de terciopelo, suave y largo.",
     "ms": 430
+  },
+  {
+    "id": "slots_lever",
+    "description": "La palanca de la Tragamonedas baja: \"cla-chunk\" con resorte.",
+    "ms": 320
+  },
+  {
+    "id": "slots_spin",
+    "description": "Los rodillos a toda velocidad: \"trrrr\" de trinquete (se repite mientras giran).",
+    "ms": 201
+  },
+  {
+    "id": "reel_stop",
+    "description": "Un rodillo se traba en su lugar: \"¡clac!\" pesado y metálico (sube en cada uno).",
+    "ms": 108
+  },
+  {
+    "id": "slots_jackpot",
+    "description": "¡Jackpot!: campana de casino que no para, fanfarria y lluvia de monedas.",
+    "ms": 1400
   }
 ]

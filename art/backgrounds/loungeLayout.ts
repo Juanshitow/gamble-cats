@@ -77,8 +77,11 @@ export interface StationLayout {
   h: number;
   sign: Point;
   play: Point;
-  /** El gato que atiende (sprite y apoyo): va entre `station_<id>_back` y `station_<id>`. */
-  cat?: Point & { sprite: string };
+  /**
+   * El gato que atiende (sprite y apoyo): va detrás de `station_<id>`. `inside`: está adentro del
+   * puesto, así que además hay un fondo detrás de él (`station_<id>_back`).
+   */
+  cat?: Point & { sprite: string; inside?: boolean };
 }
 
 /** Rasca y Gana: un puesto con toldo; el vendedor asoma por la ventana, detrás del mostrador. */
@@ -87,7 +90,16 @@ export const SCRATCH_STATION = {
   h: 142,
   sign: { x: 56, y: 14 },
   play: { x: 56, y: 119 },
-  cat: { x: 56, y: 102, sprite: 'cat_trebol' },
+  cat: { x: 56, y: 102, sprite: 'cat_trebol', inside: true },
+} as const satisfies StationLayout;
+
+/** Tragamonedas: una máquina alta con su palanca; Maneki saluda sentado arriba. */
+export const SLOTS_STATION = {
+  w: 102,
+  h: 150,
+  sign: { x: 48, y: 58 },
+  play: { x: 48, y: 120 },
+  cat: { x: 48, y: 47, sprite: 'cat_maneki' },
 } as const satisfies StationLayout;
 
 /** Las telas que tapan las mesas bloqueadas: w×h, y la altura del candado desde abajo. */

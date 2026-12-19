@@ -44,7 +44,7 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
 - `npm run typecheck` · `npm run lint` · `npm run test` — deben pasar antes de cada commit.
   `lint` = ESLint + `prettier --check`; `npm run format` arregla el formato.
 - `npm run snap` — (`-- --only=casino,juice` corre solo esas secciones; son independientes y se pueden correr
-  varias a la vez en procesos separados, de a dos: base, tienda, eventos, renacer, casino, rasca, juice, secuencias, galeria)
+  varias a la vez en procesos separados, de a dos: base, tienda, eventos, renacer, casino, rasca, tragamonedas, juice, secuencias, galeria)
   capturas con Playwright en `screenshots/`: el bucle completo a 1× y 2× (clicks,
   huevo, tarjeta; comprueba que la tarjeta espera el click), recarga (y comprueba que se guardó), partida
   de muestra con huevos de cada rareza, canasta llena (100 huevos), inglés, guardado corrupto, el juice
@@ -59,11 +59,14 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   compras, bloqueado; `salon-tira.png`: la transición; `game-en-salon`), la Sala VIP (sección casino: `game-puerta-cerrada`,
   `puerta-tira.png`: se abre al comprar la primera mesa; `sala-tira.png`: el telón y la tela que vuela; `game-sala*`: lista, espera, gratis;
   `game-casino*`: las luces de la puerta; `game-en-sala`), el Rasca y Gana (sección rasca: `game-rasca*`: ventana, raspando, resultado, premio;
-  `rasca-tira.png`; `game-casino-crupier`; `game-en-rasca`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
+  `rasca-tira.png`; `game-casino-crupier`; `game-en-rasca`), la Tragamonedas (sección tragamonedas: `game-tragamonedas*`: ventana,
+  nada, suspenso, campanas, jackpot; `tragamonedas-tira.png` y `tragamonedas-jackpot-tira.png`; `game-sala-tragamonedas*`;
+  `game-salon-tragamonedas`; `game-en-tragamonedas`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
   Las escenas publican puntos clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`,
   `shopDemo()` (Tienda comprada), `readyAbilities()`, `spawnChip()`, `summonDealer()`, `freeSpin()`, `eventBuffs()`,
   `readyRebirth()` (inventario para ~160 fichas), `richChips()` (+5000 fichas), `casinoDemo()` (Rasca y Gana comprado),
-  `freePlay()`, `tableWaiting()` o `luckyCard()` (tarjeta con tres 7)
+  `freePlay()`, `tableWaiting()` o `luckyCard()` (tarjeta con tres 7), `slotsDemo()` (las dos mesas compradas), `slotsFree()`,
+  `slotsJackpot()`, `slotsTension()` o `slotsLose()` (tiradas a medias: se retoman al abrir la Tragamonedas)
   (`src/debug/snapHooks.ts`, `src/debug/showcase.ts`).
 - `npm run art` — valida el arte de `art/` y regenera atlas, animaciones, siluetas, fondos y fuentes en
   `public/assets/generated/`. Si hay errores no escribe nada. Galería: http://localhost:8080/tools/gallery.html

@@ -112,3 +112,10 @@ export function casinoDemoState(lang: Lang): GameState {
   s.vip = { ...s.vip, generous_nest: 1, golden_glow: 1, scratch_table: 1 };
   return s;
 }
+
+/** Lo mismo, con la Tragamonedas también comprada. */
+export function slotsDemoState(lang: Lang): GameState {
+  const s = casinoDemoState(lang);
+  s.vip = { ...s.vip, feline_legacy: 1, seed_money: 1, slots_table: 1 };
+  return s;
+}

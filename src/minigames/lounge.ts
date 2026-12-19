@@ -18,6 +18,7 @@ import {
   LOUNGE_LAMP_Y,
   LOUNGE_TITLE,
   SCRATCH_STATION,
+  SLOTS_STATION,
   STATION_COVERS,
   STATION_SPOTS,
   signDrop,
@@ -38,7 +39,10 @@ import { makeButton } from '../ui/button';
 import { curvedText, panel, pixelText } from '../ui/pixel';
 
 /** El dibujo de cada mesa que ya está en el juego. */
-const LAYOUTS: Readonly<Record<TableId, StationLayout>> = { scratch: SCRATCH_STATION };
+const LAYOUTS: Readonly<Record<TableId, StationLayout>> = {
+  scratch: SCRATCH_STATION,
+  slots: SLOTS_STATION,
+};
 
 /** Capas, sumadas a la profundidad de la sala (las mesas de adelante tapan a las de atrás). */
 const LAYER = { bg: 0, beam: 2, cat: 4, table: 6, cover: 14, label: 18, curtain: 40 } as const;
@@ -328,13 +332,15 @@ export class Lounge {
     let back: Phaser.GameObjects.Sprite | null = null;
     let cat: Phaser.GameObjects.Sprite | null = null;
     const catY = layout.cat ? y + layout.cat.y : 0;
-    if (layout.cat) {
+    if (layout.cat?.inside) {
       back = this.own(
         s.add
           .sprite(x, y, ATLAS.key)
           .setOrigin(0, 0)
           .setDepth(depth + LAYER.cat),
       );
+    }
+    if (layout.cat) {
       cat = this.own(
         s.add
           .sprite(x + layout.cat.x, catY, ATLAS.key)

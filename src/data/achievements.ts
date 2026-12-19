@@ -25,6 +25,8 @@ export type AchievementCondition =
   | { kind: 'maxCombo'; count: number }
   /** Veces que se renació. */
   | { kind: 'rebirths'; count: number }
+  /** Jackpots en la Tragamonedas (tres 7 o tres Mamás). */
+  | { kind: 'jackpots'; count: number }
   /** Depende de algo que llega en otro hito (renacer, casino): se ve como "Próximamente". */
   | { kind: 'comingSoon' };
 
@@ -52,7 +54,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: 'combo_50', condition: { kind: 'maxCombo', count: 50 } },
   { id: 'first_rebirth', condition: { kind: 'rebirths', count: 1 } },
   { id: 'rebirths_10', condition: { kind: 'rebirths', count: 10 } },
-  { id: 'slots_jackpot', condition: { kind: 'comingSoon' } },
+  { id: 'slots_jackpot', condition: { kind: 'jackpots', count: 1 } },
   { id: 'blackjack_natural', condition: { kind: 'comingSoon' } },
   { id: 'dice_doubles_5', condition: { kind: 'comingSoon' } },
   { id: 'roulette_exact', condition: { kind: 'comingSoon' } },

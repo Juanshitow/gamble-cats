@@ -4,6 +4,7 @@
  * monedas. Las bombitas, la palanca y los símbolos los pone el juego (src/minigames/slotsModal.ts).
  */
 import { defineBackground, type PixelCanvas } from '../sprites/canvas.ts';
+import { roundedBox } from './pieces.ts';
 import {
   SLOTS_DISPLAY,
   SLOTS_LINE_Y,
@@ -12,29 +13,11 @@ import {
   SLOTS_WINDOW,
 } from './slotsLayout.ts';
 
-/** Caja con las esquinas recortadas `r` px y contorno de tinta; devuelve el hueco de adentro. */
-function box(
-  c: PixelCanvas,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number,
-  row: (y: number, x: number, w: number) => void,
-): void {
-  for (let i = 0; i < h; i++) {
-    const edge = Math.min(i, h - 1 - i);
-    const cut = edge < r ? Math.round(r - Math.sqrt(r * r - (r - edge) * (r - edge))) : 0;
-    c.hline(x + cut, y + i, w - cut * 2, 'ink');
-    if (edge > 0) row(y + i, x + cut + 1, w - cut * 2 - 2);
-  }
-}
-
 function drawCabinet(c: PixelCanvas): void {
   const { w, h } = SLOTS_MACHINE;
   const top = 24;
   // Gabinete: rojo, con luz a la izquierda, sombra a la derecha y cantos dorados.
-  box(c, 0, top, w, h - top - 8, 12, (y, x, rw) => {
+  roundedBox(c, 0, top, w, h - top - 8, 12, (y, x, rw) => {
     c.hline(x, y, rw, 'velvet_2');
     c.hline(x, y, 3, 'gold_3');
     c.hline(x + 3, y, 1, 'gold_1');
@@ -56,7 +39,7 @@ function drawCabinet(c: PixelCanvas): void {
 
 function drawMarqueeBox(c: PixelCanvas): void {
   const { x, y, w, h } = SLOTS_MARQUEE;
-  box(c, x, y, w, h, 9, (ry, rx, rw) => {
+  roundedBox(c, x, y, w, h, 9, (ry, rx, rw) => {
     const t = ry - y;
     c.hline(rx, ry, rw, t < 3 ? 'gold_4' : t < h - 4 ? 'gold_2' : 'gold_1');
     c.set(rx, ry, 'gold_3');

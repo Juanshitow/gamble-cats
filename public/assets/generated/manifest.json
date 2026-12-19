@@ -9392,6 +9392,45 @@
       "silhouette": null
     },
     {
+      "id": "station_dice",
+      "group": "sala vip",
+      "size": [
+        104,
+        118
+      ],
+      "animations": [
+        {
+          "name": "open",
+          "key": "station_dice/open",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "station_dice/open/0",
+              "ms": 250
+            },
+            {
+              "name": "station_dice/open/1",
+              "ms": 250
+            }
+          ]
+        },
+        {
+          "name": "closed",
+          "key": "station_dice/closed",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "station_dice/closed/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "cover_roulette",
       "group": "sala vip",
       "size": [
@@ -9442,7 +9481,7 @@
       "group": "sala vip",
       "size": [
         104,
-        108
+        120
       ],
       "animations": [
         {
@@ -9610,6 +9649,278 @@
             {
               "name": "slots_bulb/on/0",
               "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "die_you",
+      "group": "sala vip",
+      "size": [
+        44,
+        44
+      ],
+      "animations": [
+        {
+          "name": "face",
+          "key": "die_you/face",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "die_you/face/0",
+              "ms": 1000
+            },
+            {
+              "name": "die_you/face/1",
+              "ms": 1000
+            },
+            {
+              "name": "die_you/face/2",
+              "ms": 1000
+            },
+            {
+              "name": "die_you/face/3",
+              "ms": 1000
+            },
+            {
+              "name": "die_you/face/4",
+              "ms": 1000
+            },
+            {
+              "name": "die_you/face/5",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "roll",
+          "key": "die_you/roll",
+          "fps": 24,
+          "loop": true,
+          "frames": [
+            {
+              "name": "die_you/roll/0",
+              "ms": 42
+            },
+            {
+              "name": "die_you/roll/1",
+              "ms": 42
+            },
+            {
+              "name": "die_you/roll/2",
+              "ms": 42
+            },
+            {
+              "name": "die_you/roll/3",
+              "ms": 42
+            },
+            {
+              "name": "die_you/roll/4",
+              "ms": 42
+            },
+            {
+              "name": "die_you/roll/5",
+              "ms": 42
+            },
+            {
+              "name": "die_you/roll/6",
+              "ms": 42
+            },
+            {
+              "name": "die_you/roll/7",
+              "ms": 42
+            },
+            {
+              "name": "die_you/roll/8",
+              "ms": 42
+            },
+            {
+              "name": "die_you/roll/9",
+              "ms": 42
+            },
+            {
+              "name": "die_you/roll/10",
+              "ms": 42
+            },
+            {
+              "name": "die_you/roll/11",
+              "ms": 42
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "die_house",
+      "group": "sala vip",
+      "size": [
+        44,
+        44
+      ],
+      "animations": [
+        {
+          "name": "face",
+          "key": "die_house/face",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "die_house/face/0",
+              "ms": 1000
+            },
+            {
+              "name": "die_house/face/1",
+              "ms": 1000
+            },
+            {
+              "name": "die_house/face/2",
+              "ms": 1000
+            },
+            {
+              "name": "die_house/face/3",
+              "ms": 1000
+            },
+            {
+              "name": "die_house/face/4",
+              "ms": 1000
+            },
+            {
+              "name": "die_house/face/5",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "roll",
+          "key": "die_house/roll",
+          "fps": 24,
+          "loop": true,
+          "frames": [
+            {
+              "name": "die_house/roll/0",
+              "ms": 42
+            },
+            {
+              "name": "die_house/roll/1",
+              "ms": 42
+            },
+            {
+              "name": "die_house/roll/2",
+              "ms": 42
+            },
+            {
+              "name": "die_house/roll/3",
+              "ms": 42
+            },
+            {
+              "name": "die_house/roll/4",
+              "ms": 42
+            },
+            {
+              "name": "die_house/roll/5",
+              "ms": 42
+            },
+            {
+              "name": "die_house/roll/6",
+              "ms": 42
+            },
+            {
+              "name": "die_house/roll/7",
+              "ms": 42
+            },
+            {
+              "name": "die_house/roll/8",
+              "ms": 42
+            },
+            {
+              "name": "die_house/roll/9",
+              "ms": 42
+            },
+            {
+              "name": "die_house/roll/10",
+              "ms": 42
+            },
+            {
+              "name": "die_house/roll/11",
+              "ms": 42
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "die_shadow",
+      "group": "sala vip",
+      "size": [
+        32,
+        12
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "die_shadow/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "die_shadow/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "dice_step",
+      "group": "sala vip",
+      "size": [
+        34,
+        18
+      ],
+      "animations": [
+        {
+          "name": "off",
+          "key": "dice_step/off",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "dice_step/off/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "on",
+          "key": "dice_step/on",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "dice_step/on/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "next",
+          "key": "dice_step/next",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "dice_step/next/0",
+              "ms": 250
+            },
+            {
+              "name": "dice_step/next/1",
+              "ms": 250
             }
           ]
         }
@@ -10061,6 +10372,14 @@
       "size": [
         176,
         202
+      ]
+    },
+    {
+      "id": "bg_dice_table",
+      "image": "bg_dice_table.png",
+      "size": [
+        244,
+        178
       ]
     },
     {

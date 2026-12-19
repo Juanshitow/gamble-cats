@@ -6,10 +6,10 @@
 import type { Scene } from 'phaser';
 import { SCREEN } from '../../art/backgrounds/casinoLayout';
 import type { PaletteName } from '../../art/palette';
+import { formatClock } from '../core/format';
 import type { Buff } from '../core/state';
 import { tKey } from '../i18n';
 import type { Session } from '../session';
-import { clock } from './abilityBar';
 import { pixelText } from './pixel';
 
 const TOP_Y = 44;
@@ -47,7 +47,7 @@ export class BuffBanner {
       const buff = buffs.find((b) => b.source === style.source) as Buff;
       const text = tKey(style.key, {
         mult: this.session.number(buff.mult),
-        time: clock(buff.msLeft),
+        time: formatClock(buff.msLeft),
       });
       const y = TOP_Y + i * LINE_H;
       let line = this.lines.find((l) => l.source === style.source);

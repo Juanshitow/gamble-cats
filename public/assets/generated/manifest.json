@@ -7873,6 +7873,52 @@
       "silhouette": null
     },
     {
+      "id": "vip_deep_pockets",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_deep_pockets/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_deep_pockets/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_friendly_dealer",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_friendly_dealer/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_friendly_dealer/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "vip_node",
       "group": "renacer",
       "size": [
@@ -8722,6 +8768,229 @@
       "silhouette": "icon_trophy/silhouette"
     },
     {
+      "id": "sym_fish",
+      "group": "casino",
+      "size": [
+        32,
+        32
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "sym_fish/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "sym_fish/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "sym_yarn",
+      "group": "casino",
+      "size": [
+        32,
+        32
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "sym_yarn/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "sym_yarn/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "sym_paw",
+      "group": "casino",
+      "size": [
+        32,
+        32
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "sym_paw/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "sym_paw/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "sym_bell",
+      "group": "casino",
+      "size": [
+        32,
+        32
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "sym_bell/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "sym_bell/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "sym_seven",
+      "group": "casino",
+      "size": [
+        32,
+        32
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "sym_seven/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "sym_seven/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "sym_mom",
+      "group": "casino",
+      "size": [
+        32,
+        32
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "sym_mom/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "sym_mom/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "scratch_foil",
+      "group": "casino",
+      "size": [
+        40,
+        40
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "scratch_foil/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "scratch_foil/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "scratch_coin",
+      "group": "casino",
+      "size": [
+        18,
+        18
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "scratch_coin/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "scratch_coin/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "table_scratch",
+      "group": "casino",
+      "size": [
+        44,
+        84
+      ],
+      "animations": [
+        {
+          "name": "open",
+          "key": "table_scratch/open",
+          "fps": 3,
+          "loop": true,
+          "frames": [
+            {
+              "name": "table_scratch/open/0",
+              "ms": 333
+            },
+            {
+              "name": "table_scratch/open/1",
+              "ms": 333
+            }
+          ]
+        },
+        {
+          "name": "closed",
+          "key": "table_scratch/closed",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "table_scratch/closed/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "fx_heart",
       "group": "efectos",
       "size": [
@@ -9150,6 +9419,14 @@
       "size": [
         1456,
         182
+      ]
+    },
+    {
+      "id": "bg_scratch_card",
+      "image": "bg_scratch_card.png",
+      "size": [
+        160,
+        196
       ]
     }
   ],

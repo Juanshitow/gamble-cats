@@ -92,6 +92,12 @@ export function formatMoney(value: DecimalSource, opts: FormatOptions): string {
   return `$${formatNumber(d, opts)}`;
 }
 
+/** Tiempo que falta, en minutos y segundos (redondeado hacia arriba): `4:07`. */
+export function formatClock(ms: number): string {
+  const s = Math.ceil(Math.max(0, ms) / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
 /** Porcentaje para tablas de probabilidad: `60%`, `0,9%`, `0,01%`. */
 export function formatPercent(fraction: number, lang: Lang): string {
   const p = fraction * 100;

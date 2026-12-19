@@ -83,6 +83,34 @@ async function clickGamePoint(page: Page, pointName: string): Promise<void> {
   await page.mouse.click(x, y);
 }
 
+/**
+ * Clickea al Crupier hasta que acepte: como camina, un click puede caer justo cuando pasa por detrás
+ * de Mamá (que está adelante y se lo queda). Si ya se fue (compu muy cargada), lo vuelve a llamar.
+ */
+async function catchDealer(page: Page): Promise<void> {
+  for (let i = 0; i < 16; i++) {
+    const here = await page.evaluate(
+      () => 'dealer' in ((window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {}),
+    );
+    if (!here) {
+      await act(page, 'summonDealer');
+      await page.waitForTimeout(1200);
+    }
+    await clickGamePoint(page, 'dealer');
+    await page.waitForTimeout(350);
+    const thanked = await page.evaluate(() => {
+      const gc = (window as unknown as { __gc?: SnapHooks }).__gc;
+      return (
+        !gc ||
+        !('dealer' in gc.points) ||
+        Object.keys(gc.points).some((p) => p === 'wheel_button' || p === 'table_ui_close')
+      );
+    });
+    if (thanked) return;
+  }
+  throw new Error('No se pudo clickear al Crupier');
+}
+
 /** Pasa el mouse por encima (para los tooltips). */
 async function hoverGamePoint(page: Page, pointName: string): Promise<void> {
   const { x, y } = await pagePoint(page, pointName);
@@ -192,6 +220,36 @@ async function saveStrip(frames: Buffer[], cols: number, name: string): Promise<
   console.log(`  ✓ ${file}`);
 }
 
+/**
+ * Partes independientes: `npm run snap -- --only=casino,juice` corre solo esas (cada proceso usa su
+ * propio servidor y navegador, así que se pueden correr varias a la vez). Sin `--only`, todas.
+ */
+const SECTIONS = [
+  'base',
+  'tienda',
+  'eventos',
+  'renacer',
+  'casino',
+  'juice',
+  'secuencias',
+  'galeria',
+] as const;
+type Section = (typeof SECTIONS)[number];
+
+const ONLY = process.argv
+  .find((arg) => arg.startsWith('--only='))
+  ?.slice('--only='.length)
+  .split(',');
+const unknown = ONLY?.filter((name) => !(SECTIONS as readonly string[]).includes(name)) ?? [];
+if (unknown.length > 0) {
+  console.error(`No existe la sección ${unknown.join(', ')}. Hay: ${SECTIONS.join(', ')}`);
+  process.exit(1);
+}
+
+function wants(section: Section): boolean {
+  return !ONLY || ONLY.includes(section);
+}
+
 async function main(): Promise<void> {
   await mkdir(OUT_DIR, { recursive: true });
 
@@ -229,468 +287,597 @@ async function main(): Promise<void> {
       }
     };
 
-    // 1× — exactamente la resolución base del juego, píxel por píxel.
-    const page1x = await open(1);
-    await shot(page1x, 'game-1x');
-    // Los 12 efectos de sonido tienen que haber cargado.
-    const audio = await page1x.evaluate(
-      () => (window as unknown as { __gc?: SnapHooks }).__gc?.audio ?? [],
-    );
-    const missing = SFX_IDS.filter((id) => !audio.includes(id));
-    if (missing.length > 0) errors.push(`[sonido] no cargaron: ${missing.join(', ')}`);
-    await page1x.close();
-
-    // 2× — escala entera, como se vería en una pantalla 1280×720. El bucle completo:
-    const page = await open(2);
-    await shot(page, 'game');
-    await clicks(page, 'mom', 3);
-    await shot(page, 'game-click'); // en pleno "juice" (squash + textos flotantes)
-    await clicks(page, 'mom', 7);
-    await page.waitForTimeout(900);
-    await shot(page, 'game-huevo'); // cayó el primer huevo
-    await openFirstEgg(page);
-    await waitForCard(page);
-    await shot(page, 'game-revelacion');
-    // La tarjeta no se cierra sola: sigue abierta varios segundos después, hasta el click.
-    await page.waitForTimeout(4500);
-    const stillOpen = await page.evaluate(
-      () => 'card' in ((window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {}),
-    );
-    if (!stillOpen) errors.push('[tarjeta] se cerró sola antes del click');
-    await clickGamePoint(page, 'card');
-    await page.waitForTimeout(200);
-
-    // Recargar la página: la partida tiene que seguir donde estaba.
-    await page.reload();
-    await waitForScene(page);
-    await shot(page, 'game-recarga');
-    const saved = await page.evaluate(() => localStorage.getItem('gamble-cats/save'));
-    const stats = saved
-      ? (JSON.parse(saved) as { state: { stats: Record<string, number> } }).state.stats
-      : null;
-    if (stats?.eggsOpened !== 1 || stats.momClicks !== 10) {
-      errors.push(
-        `[guardado] tras recargar se esperaban 10 clicks y 1 huevo: ${JSON.stringify(stats)}`,
+    if (wants('base')) {
+      // 1× — exactamente la resolución base del juego, píxel por píxel.
+      const page1x = await open(1);
+      await shot(page1x, 'game-1x');
+      // Los 12 efectos de sonido tienen que haber cargado.
+      const audio = await page1x.evaluate(
+        () => (window as unknown as { __gc?: SnapHooks }).__gc?.audio ?? [],
       );
-    }
+      const missing = SFX_IDS.filter((id) => !audio.includes(id));
+      if (missing.length > 0) errors.push(`[sonido] no cargaron: ${missing.join(', ')}`);
+      await page1x.close();
 
-    // Partida de muestra (solo en desarrollo): un huevo de cada rareza alta, dinero grande.
-    await act(page, 'showcase');
-    await page.waitForTimeout(400);
-    await shot(page, 'game-muestra');
-    await clickGamePoint(page, 'egg_4'); // legendario: 2 toques
-    await page.waitForTimeout(150);
-    await shot(page, 'game-grieta');
-    await clickGamePoint(page, 'egg_4');
-    await waitForCard(page);
-    await shot(page, 'game-carta-legendario');
-    await clickGamePoint(page, 'card');
-    await page.waitForTimeout(300);
-    await clicks(page, 'egg_5', 3, 120); // mítico holográfico: 3 toques
-    await waitForCard(page);
-    await shot(page, 'game-carta-mitico-holo');
-    await clickGamePoint(page, 'card');
-    await page.waitForTimeout(300);
+      // 2× — escala entera, como se vería en una pantalla 1280×720. El bucle completo:
+      const page = await open(2);
+      await shot(page, 'game');
+      await clicks(page, 'mom', 3);
+      await shot(page, 'game-click'); // en pleno "juice" (squash + textos flotantes)
+      await clicks(page, 'mom', 7);
+      await page.waitForTimeout(900);
+      await shot(page, 'game-huevo'); // cayó el primer huevo
+      await openFirstEgg(page);
+      await waitForCard(page);
+      await shot(page, 'game-revelacion');
+      // La tarjeta no se cierra sola: sigue abierta varios segundos después, hasta el click.
+      await page.waitForTimeout(4500);
+      const stillOpen = await page.evaluate(
+        () => 'card' in ((window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {}),
+      );
+      if (!stillOpen) errors.push('[tarjeta] se cerró sola antes del click');
+      await clickGamePoint(page, 'card');
+      await page.waitForTimeout(200);
 
-    // Catdex: grilla por rareza, desplazada hasta el final, la ficha de un gato (y la de uno sin
-    // descubrir) y la tabla de probabilidades.
-    await clickGamePoint(page, 'catdex');
-    await page.waitForTimeout(400);
-    await shot(page, 'game-catdex');
-    await clicks(page, 'catdex_scroll_down', 8, 60);
-    await page.waitForTimeout(100);
-    await shot(page, 'game-catdex-abajo');
-    await clickGamePoint(page, 'catdex_cell_luna');
-    await page.waitForTimeout(200);
-    await clickGamePoint(page, 'catdex_variant_holo');
-    await page.waitForTimeout(250);
-    await shot(page, 'game-catdex-ficha');
-    await clickGamePoint(page, 'catdex_detail_close');
-    await page.waitForTimeout(100);
-    await clickGamePoint(page, 'catdex_cell_big_bang');
-    await page.waitForTimeout(200);
-    await shot(page, 'game-catdex-ficha-oculta');
-    await clickGamePoint(page, 'catdex_tab_odds');
-    await page.waitForTimeout(200);
-    await shot(page, 'game-catdex-prob');
-    await clickGamePoint(page, 'catdex_tab_cats');
-    await clickGamePoint(page, 'catdex_close');
-    await page.waitForTimeout(300);
-
-    // Canasta llena (100 huevos repartidos al azar por el fieltro): "¡Abre tus huevos!".
-    await act(page, 'fillBasket');
-    await page.waitForTimeout(1200);
-    await shot(page, 'game-canasta-llena');
-
-    // Cambiar a inglés desde el cajón de ajustes (queda abierto: se ve traducido).
-    await clickGamePoint(page, 'settings');
-    await page.waitForTimeout(400);
-    await clickGamePoint(page, 'settings_lang_en');
-    await waitForScene(page);
-    await page.waitForTimeout(300);
-    await shot(page, 'game-en');
-    // El Catdex en inglés, en la tabla de probabilidades (la de textos más justos).
-    await clickGamePoint(page, 'settings_close');
-    await clickGamePoint(page, 'catdex');
-    await page.waitForTimeout(400);
-    await clickGamePoint(page, 'catdex_tab_odds');
-    await page.waitForTimeout(200);
-    await shot(page, 'game-en-catdex');
-    // La Tienda en inglés (los textos más largos), en modo MAX.
-    await clickGamePoint(page, 'catdex_close');
-    await page.waitForTimeout(300);
-    await clickGamePoint(page, 'shop');
-    await page.waitForTimeout(400);
-    await clickGamePoint(page, 'shop_mode_max');
-    await page.waitForTimeout(200);
-    await shot(page, 'game-en-tienda');
-    // La Rueda en inglés.
-    await clickGamePoint(page, 'shop_close');
-    await act(page, 'freeSpin');
-    await page.waitForTimeout(1500);
-    await clickGamePoint(page, 'wheel_odds');
-    await page.waitForTimeout(300);
-    await shot(page, 'game-en-rueda');
-    await page.close();
-
-    // ---- Tienda (Hito 5) --------------------------------------------------------------------
-    // Partida con mejoras compradas: Patita Mecánica, combo, botones de habilidades y gorro.
-    const shop = await open(2);
-    await act(shop, 'shopDemo');
-    await shop.waitForTimeout(1200);
-    await shot(shop, 'game-tienda-escenario');
-    await clickGamePoint(shop, 'shop');
-    await shop.waitForTimeout(400);
-    await shot(shop, 'game-tienda');
-    await hoverGamePoint(shop, 'shop_row_chip_magnet');
-    await shop.waitForTimeout(250);
-    await shot(shop, 'game-tienda-tooltip');
-    await clickGamePoint(shop, 'shop_mode_10');
-    await shop.waitForTimeout(200);
-    await shot(shop, 'game-tienda-x10');
-    await clickGamePoint(shop, 'shop_mode_1');
-    await clickGamePoint(shop, 'shop_tab_abilities');
-    await shop.waitForTimeout(250);
-    await shot(shop, 'game-tienda-habilidades');
-    await clickGamePoint(shop, 'shop_close');
-    await shop.waitForTimeout(300);
-    // Mamá sube al nivel 15 con el próximo huevo (repetido: sin tarjeta, se festeja al instante):
-    // estrena la fedora, que cae con estrellas y aviso.
-    await act(shop, 'almostLevelUp');
-    await openAndCollect(shop);
-    await shop.waitForTimeout(900);
-    await shot(shop, 'game-accesorio');
-    // Ráfaga de clicks (unos 8 por segundo): el combo se llena (llama y ×) y salen críticos.
-    await clicks(shop, 'mom', 32, 110);
-    await shot(shop, 'game-combo');
-    await shop.waitForTimeout(2600); // el combo se pierde: la barrita se vacía
-    // Hora Feliz (cartel con cuenta regresiva) y Lluvia de Huevos (caen escalonados).
-    await clickGamePoint(shop, 'ability_happy_hour');
-    await shop.waitForTimeout(500);
-    await shot(shop, 'game-hora-feliz');
-    await clickGamePoint(shop, 'ability_egg_rain');
-    await shop.waitForTimeout(350);
-    await shot(shop, 'game-lluvia');
-    // Patita Barredora: pasar el mouse en zigzag por el fieltro abre los Comunes sin clickear; los
-    // repetidos entran en la columna de últimos gatos y sus monedas salen del huevo.
-    await shop.waitForTimeout(1500);
-    const sweepRows = [262, 290, 318, 346];
-    for (const [i, y] of sweepRows.entries()) {
-      const [from, to] = i % 2 === 0 ? [16, 624] : [624, 16];
-      await shop.mouse.move(2 * from, 2 * y);
-      await shop.mouse.move(2 * to, 2 * y, { steps: 30 });
-      if (i === 1) await shot(shop, 'game-barrido');
-    }
-    await shop.waitForTimeout(250);
-    await shot(shop, 'game-columna');
-    // Los tres botones esperando (reloj tramado) y el tooltip del que se recarga.
-    await shop.waitForTimeout(1500);
-    await hoverGamePoint(shop, 'ability_all_on_red');
-    await shop.waitForTimeout(250);
-    await shot(shop, 'game-habilidades');
-    await shop.close();
-
-    // ---- Eventos (Hito 6) --------------------------------------------------------------------
-    const ev = await open(2);
-    await act(ev, 'shopDemo');
-    await ev.waitForTimeout(1000);
-    // El Crupier cruza por la baranda con su globo; clickearlo da un giro y abre la Rueda.
-    await act(ev, 'summonDealer');
-    await ev.waitForTimeout(2500);
-    await shot(ev, 'game-crupier');
-    await clickGamePoint(ev, 'dealer');
-    await ev.waitForTimeout(1600);
-    await shot(ev, 'game-rueda');
-    await clickGamePoint(ev, 'wheel_odds');
-    await ev.waitForTimeout(300);
-    await shot(ev, 'game-rueda-prob');
-    await clickGamePoint(ev, 'wheel_odds');
-    await ev.waitForTimeout(150);
-    await clickGamePoint(ev, 'wheel_button');
-    await ev.waitForTimeout(1200);
-    await shot(ev, 'game-rueda-girando');
-    await ev.waitForTimeout(4000);
-    await shot(ev, 'game-rueda-premio');
-    await clickGamePoint(ev, 'wheel_button');
-    await ev.waitForTimeout(700);
-    await shot(ev, 'game-rueda-cobrada');
-    // La Ficha Dorada (al doble, con brillitos) y lo que pasa al agarrarla.
-    await ev.waitForTimeout(2000);
-    await act(ev, 'spawnChip');
-    await ev.waitForTimeout(700);
-    await shot(ev, 'game-ficha');
-    await clickGamePoint(ev, 'chip');
-    await ev.waitForTimeout(450);
-    await shot(ev, 'game-ficha-premio');
-    await ev.waitForTimeout(2500);
-    // Hora Feliz, Frenesí y Clic Furioso a la vez: tres carteles con su cuenta.
-    await act(ev, 'eventBuffs');
-    await clickGamePoint(ev, 'ability_happy_hour');
-    await ev.waitForTimeout(600);
-    await shot(ev, 'game-frenesi');
-    // Abrir un huevo cumple varios logros de golpe: el primero y después el resumen.
-    await openAndCollect(ev);
-    await ev.waitForTimeout(300);
-    await shot(ev, 'game-logro');
-    await ev.waitForTimeout(3200);
-    await shot(ev, 'game-logros-resumen');
-    await clickGamePoint(ev, 'catdex');
-    await ev.waitForTimeout(400);
-    await clickGamePoint(ev, 'catdex_tab_achievements');
-    await ev.waitForTimeout(250);
-    await shot(ev, 'game-catdex-logros');
-    await ev.close();
-
-    // ---- Renacer y Salón VIP (Hito 7) -------------------------------------------------------
-    // A 1×: el Salón tiene mucho texto chico y así se ve píxel por píxel.
-    const rb = await open(1);
-    await act(rb, 'readyRebirth');
-    // Un huevo sin abrir en el piso: la confirmación avisa que no cuenta para el canje.
-    await clicks(rb, 'mom', 12);
-    await rb.waitForTimeout(800);
-    await shot(rb, 'game-renacer-boton');
-    // Al abrirlo: el casino se oscurece, aparece el tapete, crece la ruleta y salen las ramas.
-    await clickGamePoint(rb, 'rebirth');
-    const st0 = await rb.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
-    await saveStrip(
-      await framesAt(rb, st0, [60, 200, 340, 480, 620, 760, 900, 1150, 1400, 1800]),
-      5,
-      'salon-tira',
-    );
-    await rb.waitForTimeout(300);
-    await shot(rb, 'game-salon');
-    await clickGamePoint(rb, 'vip_node_feline_legacy');
-    await rb.waitForTimeout(250);
-    await shot(rb, 'game-salon-nodo');
-    await clickGamePoint(rb, 'vip_blank');
-    await clickGamePoint(rb, 'vip_exchange');
-    await rb.waitForTimeout(300);
-    await shot(rb, 'game-renacer-canje');
-    await clicks(rb, 'exchange_scroll_down', 8, 60);
-    await rb.waitForTimeout(150);
-    await shot(rb, 'game-renacer-canje-abajo');
-    await clickGamePoint(rb, 'exchange_action');
-    await rb.waitForTimeout(300);
-    await shot(rb, 'game-renacer-confirmacion');
-    // La animación: oro tramado, Mamá brillando, fichas al contador y el Salón VIP otra vez.
-    await clickGamePoint(rb, 'rebirth_confirm_yes');
-    const rt0 = await rb.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
-    await saveStrip(
-      await framesAt(rb, rt0, [60, 170, 280, 700, 1500, 2380, 2490, 2600, 2750, 3200, 3700, 4400]),
-      4,
-      'renacer-tira',
-    );
-    await rb.waitForTimeout(2800);
-    await shot(rb, 'game-renacer-salon');
-    // Con fichas de sobra (el truco rehace las escenas: se cierra y se vuelve a abrir el Salón):
-    // comprar en tres ramas y mirar un nodo bloqueado.
-    await clickGamePoint(rb, 'vip_close');
-    await rb.waitForTimeout(1000);
-    await act(rb, 'richChips');
-    await waitForScene(rb);
-    await clickGamePoint(rb, 'rebirth');
-    await rb.waitForTimeout(2000);
-    for (const [id, times] of [
-      ['feline_legacy', 3],
-      ['seed_money', 2],
-      ['veteran_mom', 1],
-      ['feline_strength', 2],
-      ['generous_nest', 1],
-    ] as const) {
-      await clickGamePoint(rb, `vip_node_${id}`);
-      await rb.waitForTimeout(150);
-      await clicks(rb, 'vip_buy', times, 150);
-    }
-    await rb.waitForTimeout(900);
-    await clickGamePoint(rb, 'vip_node_inherited_paw');
-    await rb.waitForTimeout(250);
-    await shot(rb, 'game-salon-compra');
-    await clickGamePoint(rb, 'vip_node_eternal_combo');
-    await rb.waitForTimeout(250);
-    await shot(rb, 'game-salon-bloqueado');
-    // En inglés: el Salón, el Canje y la confirmación (los textos más largos).
-    await clickGamePoint(rb, 'vip_close');
-    await rb.waitForTimeout(1000);
-    await clickGamePoint(rb, 'settings');
-    await rb.waitForTimeout(400);
-    await clickGamePoint(rb, 'settings_lang_en');
-    await waitForScene(rb);
-    await rb.waitForTimeout(300);
-    // Los ajustes se cierran deslizándose y tapan el botón de Renacer mientras tanto.
-    await clickGamePoint(rb, 'settings_close');
-    await rb.waitForTimeout(400);
-    await act(rb, 'readyRebirth');
-    await waitForScene(rb);
-    await clickGamePoint(rb, 'rebirth');
-    await rb.waitForTimeout(2000);
-    await clickGamePoint(rb, 'vip_node_golden_glow');
-    await rb.waitForTimeout(250);
-    await shot(rb, 'game-en-salon');
-    await clickGamePoint(rb, 'vip_blank');
-    await clickGamePoint(rb, 'vip_exchange');
-    await rb.waitForTimeout(300);
-    await shot(rb, 'game-en-renacer-canje');
-    await clickGamePoint(rb, 'exchange_action');
-    await rb.waitForTimeout(300);
-    await shot(rb, 'game-en-renacer-confirmacion');
-    await rb.close();
-
-    // ---- Juice ------------------------------------------------------------------------------
-    const juice = await open(2);
-    // Ráfaga de 9 clicks rápidos: corazones, "+1", y estrellas cuando la racha sube.
-    const region = { x: 2 * 200, y: 2 * 96, width: 2 * 240, height: 2 * 196 };
-    const frames: Buffer[] = [];
-    for (let i = 0; i < 8; i++) {
-      await clickGamePoint(juice, 'mom');
-      frames.push(await juice.screenshot({ clip: region }));
-    }
-    await saveStrip(frames, 4, 'juice-tira');
-    await clickGamePoint(juice, 'mom');
-    await shot(juice, 'game-racha');
-    await clickGamePoint(juice, 'mom'); // el décimo: cae el huevo
-    await juice.waitForTimeout(900);
-    // El huevo al abrirse (humo, cascarón, destellos, anillo), fotograma a fotograma y de cerca.
-    const egg = await juice.evaluate(
-      () => (window as unknown as { __gc?: SnapHooks }).__gc?.points.egg ?? null,
-    );
-    if (!egg) throw new Error('No cayó el huevo');
-    const near = {
-      x: 2 * Math.min(Math.max(egg.x - 50, 0), GAME.width - 100),
-      y: 2 * Math.min(Math.max(egg.y - 50, 0), GAME.height - 90),
-      width: 200,
-      height: 180,
-    };
-    await clickGamePoint(juice, 'egg');
-    const eggFrames: Buffer[] = [];
-    for (let i = 0; i < 4; i++) eggFrames.push(await juice.screenshot({ clip: near }));
-    await saveStrip(eggFrames, 4, 'juice-huevo');
-    await openFirstEgg(juice); // por si salió una rareza alta, que pide más toques
-    await waitForCard(juice);
-    await clickGamePoint(juice, 'card');
-    await juice.waitForTimeout(260);
-    await shot(juice, 'game-monedas'); // las monedas vuelan al contador
-    await juice.waitForTimeout(1000);
-    await shot(juice, 'game-cobrado');
-
-    // Subida de nivel: se festeja al cobrar el gato (o al abrirlo, si es repetido y no tiene
-    // tarjeta): confeti, destello, Mamá salta.
-    await act(juice, 'almostLevelUp');
-    await clicks(juice, 'mom', 10, 60);
-    await juice.waitForTimeout(900);
-    await openAndCollect(juice);
-    await juice.waitForTimeout(950);
-    await shot(juice, 'game-nivel');
-
-    // Ajustes, y una ráfaga con "Reducir efectos" (menos partículas, sin destellos ni temblores).
-    await juice.waitForTimeout(1200);
-    await clickGamePoint(juice, 'settings');
-    await juice.waitForTimeout(400);
-    await shot(juice, 'game-ajustes');
-    await clickGamePoint(juice, 'settings_reduce');
-    await clickGamePoint(juice, 'settings_close');
-    await juice.waitForTimeout(300);
-    await clicks(juice, 'mom', 6, 60);
-    await shot(juice, 'game-reducir-efectos');
-    const reduced = await juice.evaluate(() => {
-      const saved = localStorage.getItem('gamble-cats/save');
-      return saved
-        ? (JSON.parse(saved) as { state: { settings: { reduceEffects: boolean } } }).state.settings
-            .reduceEffects
+      // Recargar la página: la partida tiene que seguir donde estaba.
+      await page.reload();
+      await waitForScene(page);
+      await shot(page, 'game-recarga');
+      const saved = await page.evaluate(() => localStorage.getItem('gamble-cats/save'));
+      const stats = saved
+        ? (JSON.parse(saved) as { state: { stats: Record<string, number> } }).state.stats
         : null;
-    });
-    if (reduced !== true) errors.push('[ajustes] "Reducir efectos" no quedó guardado');
-    await juice.close();
+      if (stats?.eggsOpened !== 1 || stats.momClicks !== 10) {
+        errors.push(
+          `[guardado] tras recargar se esperaban 10 clicks y 1 huevo: ${JSON.stringify(stats)}`,
+        );
+      }
 
-    // ---- Secuencias de revelación ----------------------------------------------------------
-    // A 1×, 8 fotogramas: el suspenso (4), el estallido (2) y la tarjeta (2).
-    const seq = await open(1);
-    for (const { name, point, rarity, taps } of SEQUENCES) {
-      await act(seq, 'showcase');
-      await seq.waitForTimeout(600);
-      await clicks(seq, point, taps - 1, 120);
-      await clickGamePoint(seq, point);
-      const t0 = await seq.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
-      const { burstAtMs: burst, cardAtMs: card } = revealTier(rarity);
-      const times = [
-        ...[0.08, 0.35, 0.65, 0.92].map((k) => Math.round(burst * k)),
-        burst + 60,
-        Math.round((burst + card) / 2),
-        card + CARD_POP_MS + 60,
-        card + CARD_POP_MS + 700,
-      ];
-      await saveStrip(await framesAt(seq, t0, times), 4, name);
-      await waitForCard(seq);
-      await clickGamePoint(seq, 'card');
-      await seq.waitForTimeout(500);
+      // Partida de muestra (solo en desarrollo): un huevo de cada rareza alta, dinero grande.
+      await act(page, 'showcase');
+      await page.waitForTimeout(400);
+      await shot(page, 'game-muestra');
+      await clickGamePoint(page, 'egg_4'); // legendario: 2 toques
+      await page.waitForTimeout(150);
+      await shot(page, 'game-grieta');
+      await clickGamePoint(page, 'egg_4');
+      await waitForCard(page);
+      await shot(page, 'game-carta-legendario');
+      await clickGamePoint(page, 'card');
+      await page.waitForTimeout(300);
+      await clicks(page, 'egg_5', 3, 120); // mítico holográfico: 3 toques
+      await waitForCard(page);
+      await shot(page, 'game-carta-mitico-holo');
+      await clickGamePoint(page, 'card');
+      await page.waitForTimeout(300);
+
+      // Catdex: grilla por rareza, desplazada hasta el final, la ficha de un gato (y la de uno sin
+      // descubrir) y la tabla de probabilidades.
+      await clickGamePoint(page, 'catdex');
+      await page.waitForTimeout(400);
+      await shot(page, 'game-catdex');
+      await clicks(page, 'catdex_scroll_down', 8, 60);
+      await page.waitForTimeout(100);
+      await shot(page, 'game-catdex-abajo');
+      await clickGamePoint(page, 'catdex_cell_luna');
+      await page.waitForTimeout(200);
+      await clickGamePoint(page, 'catdex_variant_holo');
+      await page.waitForTimeout(250);
+      await shot(page, 'game-catdex-ficha');
+      await clickGamePoint(page, 'catdex_detail_close');
+      await page.waitForTimeout(100);
+      await clickGamePoint(page, 'catdex_cell_big_bang');
+      await page.waitForTimeout(200);
+      await shot(page, 'game-catdex-ficha-oculta');
+      await clickGamePoint(page, 'catdex_tab_odds');
+      await page.waitForTimeout(200);
+      await shot(page, 'game-catdex-prob');
+      await clickGamePoint(page, 'catdex_tab_cats');
+      await clickGamePoint(page, 'catdex_close');
+      await page.waitForTimeout(300);
+
+      // Canasta llena (100 huevos repartidos al azar por el fieltro): "¡Abre tus huevos!".
+      await act(page, 'fillBasket');
+      await page.waitForTimeout(1200);
+      await shot(page, 'game-canasta-llena');
+
+      // Cambiar a inglés desde el cajón de ajustes (queda abierto: se ve traducido).
+      await clickGamePoint(page, 'settings');
+      await page.waitForTimeout(400);
+      await clickGamePoint(page, 'settings_lang_en');
+      await waitForScene(page);
+      await page.waitForTimeout(300);
+      await shot(page, 'game-en');
+      // El Catdex en inglés, en la tabla de probabilidades (la de textos más justos).
+      await clickGamePoint(page, 'settings_close');
+      await clickGamePoint(page, 'catdex');
+      await page.waitForTimeout(400);
+      await clickGamePoint(page, 'catdex_tab_odds');
+      await page.waitForTimeout(200);
+      await shot(page, 'game-en-catdex');
+      // La Tienda en inglés (los textos más largos), en modo MAX.
+      await clickGamePoint(page, 'catdex_close');
+      await page.waitForTimeout(300);
+      await clickGamePoint(page, 'shop');
+      await page.waitForTimeout(400);
+      await clickGamePoint(page, 'shop_mode_max');
+      await page.waitForTimeout(200);
+      await shot(page, 'game-en-tienda');
+      // La Rueda en inglés.
+      await clickGamePoint(page, 'shop_close');
+      await act(page, 'freeSpin');
+      await page.waitForTimeout(1500);
+      await clickGamePoint(page, 'wheel_odds');
+      await page.waitForTimeout(300);
+      await shot(page, 'game-en-rueda');
+      await page.close();
+
+      // Guardado corrupto: el juego no se rompe, carga el respaldo y avisa.
+      const damaged = await browser.newPage({
+        viewport: { width: GAME.width * 2, height: GAME.height * 2 },
+        locale: 'es-ES',
+      });
+      watchErrors(damaged);
+      await damaged.addInitScript((backup) => {
+        localStorage.setItem('gamble-cats/save', '{"game":"gamble-cats","version":1,"sta');
+        if (backup) localStorage.setItem('gamble-cats/save-backup', backup);
+      }, saved);
+      await damaged.goto(url);
+      await waitForScene(damaged);
+      await damaged.waitForTimeout(1200);
+      await shot(damaged, 'game-respaldo');
+      await damaged.close();
     }
-    await seq.close();
 
-    // Guardado corrupto: el juego no se rompe, carga el respaldo y avisa.
-    const damaged = await browser.newPage({
-      viewport: { width: GAME.width * 2, height: GAME.height * 2 },
-      locale: 'es-ES',
-    });
-    watchErrors(damaged);
-    await damaged.addInitScript((backup) => {
-      localStorage.setItem('gamble-cats/save', '{"game":"gamble-cats","version":1,"sta');
-      if (backup) localStorage.setItem('gamble-cats/save-backup', backup);
-    }, saved);
-    await damaged.goto(url);
-    await waitForScene(damaged);
-    await damaged.waitForTimeout(1200);
-    await shot(damaged, 'game-respaldo');
-    await damaged.close();
-
-    // Galería de arte (tools/gallery.html): todos los sprites a 1×/4×/8×, página completa.
-    // La galería se captura por partes: Chromium sin ventana no dibuja más de ~8192 px de alto en
-    // una sola captura (más abajo repite el principio de la página).
-    const gallery = await browser.newPage({ viewport: { width: 1280, height: GALLERY_PART_PX } });
-    watchErrors(gallery);
-    await gallery.goto(new URL('tools/gallery.html', url).href);
-    await gallery.waitForFunction(
-      () => (window as unknown as { __galleryReady?: boolean }).__galleryReady === true,
-      undefined,
-      { timeout: 15_000 },
-    );
-    await gallery.waitForTimeout(200);
-    // Borra las partes de una corrida anterior (la galería pudo ser más larga).
-    for (const old of await readdir(OUT_DIR)) {
-      if (/^gallery(-\d+)?\.png$/.test(old)) await rm(path.join(OUT_DIR, old));
+    if (wants('tienda')) {
+      // ---- Tienda (Hito 5) --------------------------------------------------------------------
+      // Partida con mejoras compradas: Patita Mecánica, combo, botones de habilidades y gorro.
+      const shop = await open(2);
+      await act(shop, 'shopDemo');
+      await shop.waitForTimeout(1200);
+      await shot(shop, 'game-tienda-escenario');
+      await clickGamePoint(shop, 'shop');
+      await shop.waitForTimeout(400);
+      await shot(shop, 'game-tienda');
+      await hoverGamePoint(shop, 'shop_row_chip_magnet');
+      await shop.waitForTimeout(250);
+      await shot(shop, 'game-tienda-tooltip');
+      await clickGamePoint(shop, 'shop_mode_10');
+      await shop.waitForTimeout(200);
+      await shot(shop, 'game-tienda-x10');
+      await clickGamePoint(shop, 'shop_mode_1');
+      await clickGamePoint(shop, 'shop_tab_abilities');
+      await shop.waitForTimeout(250);
+      await shot(shop, 'game-tienda-habilidades');
+      await clickGamePoint(shop, 'shop_close');
+      await shop.waitForTimeout(300);
+      // Mamá sube al nivel 15 con el próximo huevo (repetido: sin tarjeta, se festeja al instante):
+      // estrena la fedora, que cae con estrellas y aviso.
+      await act(shop, 'almostLevelUp');
+      await openAndCollect(shop);
+      await shop.waitForTimeout(900);
+      await shot(shop, 'game-accesorio');
+      // Ráfaga de clicks (unos 8 por segundo): el combo se llena (llama y ×) y salen críticos.
+      await clicks(shop, 'mom', 32, 110);
+      await shot(shop, 'game-combo');
+      await shop.waitForTimeout(2600); // el combo se pierde: la barrita se vacía
+      // Hora Feliz (cartel con cuenta regresiva) y Lluvia de Huevos (caen escalonados).
+      await clickGamePoint(shop, 'ability_happy_hour');
+      await shop.waitForTimeout(500);
+      await shot(shop, 'game-hora-feliz');
+      await clickGamePoint(shop, 'ability_egg_rain');
+      await shop.waitForTimeout(350);
+      await shot(shop, 'game-lluvia');
+      // Patita Barredora: pasar el mouse en zigzag por el fieltro abre los Comunes sin clickear; los
+      // repetidos entran en la columna de últimos gatos y sus monedas salen del huevo.
+      await shop.waitForTimeout(1500);
+      const sweepRows = [262, 290, 318, 346];
+      for (const [i, y] of sweepRows.entries()) {
+        const [from, to] = i % 2 === 0 ? [16, 624] : [624, 16];
+        await shop.mouse.move(2 * from, 2 * y);
+        await shop.mouse.move(2 * to, 2 * y, { steps: 30 });
+        if (i === 1) await shot(shop, 'game-barrido');
+      }
+      await shop.waitForTimeout(250);
+      await shot(shop, 'game-columna');
+      // Los tres botones esperando (reloj tramado) y el tooltip del que se recarga.
+      await shop.waitForTimeout(1500);
+      await hoverGamePoint(shop, 'ability_all_on_red');
+      await shop.waitForTimeout(250);
+      await shot(shop, 'game-habilidades');
+      await shop.close();
     }
-    const total = await gallery.evaluate(() => document.documentElement.scrollHeight);
-    for (let part = 0, top = 0; top < total; part++, top += GALLERY_PART_PX) {
-      // Al final, el navegador no baja más allá del fondo: se recorta lo que ya salió en la anterior.
-      const scrolled = await gallery.evaluate((y) => {
-        window.scrollTo(0, y);
-        return window.scrollY;
-      }, top);
-      await gallery.waitForTimeout(100);
-      let img = decodePng(await gallery.screenshot());
-      const skip = top - scrolled;
-      if (skip > 0) img = cropImage(img, 0, skip, img.width, img.height - skip);
-      const file = path.join(OUT_DIR, `gallery-${part + 1}.png`);
-      await writeFile(file, encodePng(img));
-      console.log(`  ✓ ${file}`);
+
+    if (wants('eventos')) {
+      // ---- Eventos (Hito 6) --------------------------------------------------------------------
+      const ev = await open(2);
+      await act(ev, 'shopDemo');
+      await ev.waitForTimeout(1000);
+      // El Crupier cruza por la baranda con su globo; clickearlo da un giro y abre la Rueda.
+      await act(ev, 'summonDealer');
+      await ev.waitForTimeout(2500);
+      await shot(ev, 'game-crupier');
+      await catchDealer(ev);
+      await ev.waitForTimeout(1600);
+      await shot(ev, 'game-rueda');
+      await clickGamePoint(ev, 'wheel_odds');
+      await ev.waitForTimeout(300);
+      await shot(ev, 'game-rueda-prob');
+      await clickGamePoint(ev, 'wheel_odds');
+      await ev.waitForTimeout(150);
+      await clickGamePoint(ev, 'wheel_button');
+      await ev.waitForTimeout(1200);
+      await shot(ev, 'game-rueda-girando');
+      await ev.waitForTimeout(4000);
+      await shot(ev, 'game-rueda-premio');
+      await clickGamePoint(ev, 'wheel_button');
+      await ev.waitForTimeout(700);
+      await shot(ev, 'game-rueda-cobrada');
+      // La Ficha Dorada (al doble, con brillitos) y lo que pasa al agarrarla.
+      await ev.waitForTimeout(2000);
+      await act(ev, 'spawnChip');
+      await ev.waitForTimeout(700);
+      await shot(ev, 'game-ficha');
+      await clickGamePoint(ev, 'chip');
+      await ev.waitForTimeout(450);
+      await shot(ev, 'game-ficha-premio');
+      await ev.waitForTimeout(2500);
+      // Hora Feliz, Frenesí y Clic Furioso a la vez: tres carteles con su cuenta.
+      await act(ev, 'eventBuffs');
+      await clickGamePoint(ev, 'ability_happy_hour');
+      await ev.waitForTimeout(600);
+      await shot(ev, 'game-frenesi');
+      // Abrir un huevo cumple varios logros de golpe: el primero y después el resumen.
+      await openAndCollect(ev);
+      await ev.waitForTimeout(300);
+      await shot(ev, 'game-logro');
+      await ev.waitForTimeout(3200);
+      await shot(ev, 'game-logros-resumen');
+      await clickGamePoint(ev, 'catdex');
+      await ev.waitForTimeout(400);
+      await clickGamePoint(ev, 'catdex_tab_achievements');
+      await ev.waitForTimeout(250);
+      await shot(ev, 'game-catdex-logros');
+      await ev.close();
+    }
+
+    if (wants('renacer')) {
+      // ---- Renacer y Salón VIP (Hito 7) -------------------------------------------------------
+      // A 1×: el Salón tiene mucho texto chico y así se ve píxel por píxel.
+      const rb = await open(1);
+      await act(rb, 'readyRebirth');
+      // Un huevo sin abrir en el piso: la confirmación avisa que no cuenta para el canje.
+      await clicks(rb, 'mom', 12);
+      await rb.waitForTimeout(800);
+      await shot(rb, 'game-renacer-boton');
+      // Al abrirlo: el casino se oscurece, aparece el tapete, crece la ruleta y salen las ramas.
+      await clickGamePoint(rb, 'rebirth');
+      const st0 = await rb.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
+      await saveStrip(
+        await framesAt(rb, st0, [60, 200, 340, 480, 620, 760, 900, 1150, 1400, 1800]),
+        5,
+        'salon-tira',
+      );
+      await rb.waitForTimeout(300);
+      await shot(rb, 'game-salon');
+      await clickGamePoint(rb, 'vip_node_feline_legacy');
+      await rb.waitForTimeout(250);
+      await shot(rb, 'game-salon-nodo');
+      await clickGamePoint(rb, 'vip_blank');
+      await clickGamePoint(rb, 'vip_exchange');
+      await rb.waitForTimeout(300);
+      await shot(rb, 'game-renacer-canje');
+      await clicks(rb, 'exchange_scroll_down', 8, 60);
+      await rb.waitForTimeout(150);
+      await shot(rb, 'game-renacer-canje-abajo');
+      await clickGamePoint(rb, 'exchange_action');
+      await rb.waitForTimeout(300);
+      await shot(rb, 'game-renacer-confirmacion');
+      // La animación: oro tramado, Mamá brillando, fichas al contador y el Salón VIP otra vez.
+      await clickGamePoint(rb, 'rebirth_confirm_yes');
+      const rt0 = await rb.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
+      await saveStrip(
+        await framesAt(
+          rb,
+          rt0,
+          [60, 170, 280, 700, 1500, 2380, 2490, 2600, 2750, 3200, 3700, 4400],
+        ),
+        4,
+        'renacer-tira',
+      );
+      await rb.waitForTimeout(2800);
+      await shot(rb, 'game-renacer-salon');
+      // Con fichas de sobra (el truco rehace las escenas: se cierra y se vuelve a abrir el Salón):
+      // comprar en tres ramas y mirar un nodo bloqueado.
+      await clickGamePoint(rb, 'vip_close');
+      await rb.waitForTimeout(1000);
+      await act(rb, 'richChips');
+      await waitForScene(rb);
+      await clickGamePoint(rb, 'rebirth');
+      await rb.waitForTimeout(2000);
+      for (const [id, times] of [
+        ['feline_legacy', 3],
+        ['seed_money', 2],
+        ['veteran_mom', 1],
+        ['feline_strength', 2],
+        ['generous_nest', 1],
+      ] as const) {
+        await clickGamePoint(rb, `vip_node_${id}`);
+        await rb.waitForTimeout(150);
+        await clicks(rb, 'vip_buy', times, 150);
+      }
+      await rb.waitForTimeout(900);
+      await clickGamePoint(rb, 'vip_node_inherited_paw');
+      await rb.waitForTimeout(250);
+      await shot(rb, 'game-salon-compra');
+      await clickGamePoint(rb, 'vip_node_eternal_combo');
+      await rb.waitForTimeout(250);
+      await shot(rb, 'game-salon-bloqueado');
+      // En inglés: el Salón, el Canje y la confirmación (los textos más largos).
+      await clickGamePoint(rb, 'vip_close');
+      await rb.waitForTimeout(1000);
+      await clickGamePoint(rb, 'settings');
+      await rb.waitForTimeout(400);
+      await clickGamePoint(rb, 'settings_lang_en');
+      await waitForScene(rb);
+      await rb.waitForTimeout(300);
+      // Los ajustes se cierran deslizándose y tapan el botón de Renacer mientras tanto.
+      await clickGamePoint(rb, 'settings_close');
+      await rb.waitForTimeout(400);
+      await act(rb, 'readyRebirth');
+      await waitForScene(rb);
+      await clickGamePoint(rb, 'rebirth');
+      await rb.waitForTimeout(2000);
+      await clickGamePoint(rb, 'vip_node_golden_glow');
+      await rb.waitForTimeout(250);
+      await shot(rb, 'game-en-salon');
+      await clickGamePoint(rb, 'vip_blank');
+      await clickGamePoint(rb, 'vip_exchange');
+      await rb.waitForTimeout(300);
+      await shot(rb, 'game-en-renacer-canje');
+      await clickGamePoint(rb, 'exchange_action');
+      await rb.waitForTimeout(300);
+      await shot(rb, 'game-en-renacer-confirmacion');
+      await rb.close();
+    }
+
+    if (wants('casino')) {
+      // ---- Casino: Rasca y Gana (Hito 8) ------------------------------------------------------
+      const cs = await open(1);
+      // Comprar la mesa de verdad: el camino entero en el Salón y, al cerrarlo, el puesto cae del techo.
+      await act(cs, 'shopDemo');
+      await waitForScene(cs);
+      await act(cs, 'richChips');
+      await waitForScene(cs);
+      await clickGamePoint(cs, 'rebirth');
+      await cs.waitForTimeout(2000);
+      for (const id of ['generous_nest', 'golden_glow', 'scratch_table']) {
+        await clickGamePoint(cs, `vip_node_${id}`);
+        await cs.waitForTimeout(250);
+        if (id === 'scratch_table') await shot(cs, 'game-salon-mesa');
+        await clickGamePoint(cs, 'vip_buy');
+        await cs.waitForTimeout(300);
+      }
+      await clickGamePoint(cs, 'vip_close');
+      const st0 = await cs.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
+      await saveStrip(
+        await framesAt(cs, st0, [400, 700, 900, 1000, 1150, 1300, 1500, 1800]),
+        4,
+        'puesto-tira',
+      );
+      await act(cs, 'casinoDemo');
+      await waitForScene(cs);
+      await cs.waitForTimeout(500);
+      await hoverGamePoint(cs, 'table_stand_scratch');
+      await cs.waitForTimeout(250);
+      await shot(cs, 'game-casino');
+      await clickGamePoint(cs, 'table_stand_scratch');
+      await cs.waitForTimeout(700);
+      await shot(cs, 'game-rasca');
+      // Apostar y raspar de verdad: arrastrar la moneda por las dos primeras casillas.
+      await clickGamePoint(cs, 'table_ui_bet_25');
+      await cs.waitForTimeout(600);
+      const from = await pagePoint(cs, 'table_ui_cell_0');
+      await cs.mouse.move(from.x - 14, from.y + 8);
+      await cs.mouse.down();
+      for (const [dx, dy] of [
+        [10, -10],
+        [16, 8],
+        [44, -8],
+        [52, 8],
+        [66, -4],
+      ] as const) {
+        await cs.mouse.move(from.x + dx, from.y + dy, { steps: 4 });
+      }
+      await shot(cs, 'game-rasca-raspando');
+      await cs.mouse.up();
+      // "Raspar todo" abre lo que falta y cobra.
+      await clickGamePoint(cs, 'table_ui_all');
+      await cs.waitForTimeout(2300);
+      await shot(cs, 'game-rasca-resultado');
+      const claimed = await cs.evaluate(
+        () => 'table_ui_all' in ((window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {}),
+      );
+      if (claimed) errors.push('[rasca] la tarjeta no se terminó de raspar');
+      await clickGamePoint(cs, 'table_ui_close');
+      await cs.waitForTimeout(400);
+      await shot(cs, 'game-casino-espera');
+      // El Crupier, con una mesa comprada, regala una jugada en ella.
+      await act(cs, 'summonDealer');
+      await cs.waitForTimeout(2500);
+      await shot(cs, 'game-casino-crupier');
+      await catchDealer(cs);
+      await cs.waitForTimeout(1500);
+      await shot(cs, 'game-rasca-crupier');
+      await clickGamePoint(cs, 'table_ui_close');
+      await cs.waitForTimeout(300);
+      // Una tarjeta con premio grande sin cobrar: la ventana la retoma y lo festeja.
+      await act(cs, 'casinoDemo');
+      await waitForScene(cs);
+      await act(cs, 'luckyCard');
+      await clickGamePoint(cs, 'table_stand_scratch');
+      await cs.waitForTimeout(700);
+      await clickGamePoint(cs, 'table_ui_all');
+      const win0 = await cs.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
+      await saveStrip(
+        await framesAt(cs, win0, [300, 700, 1150, 1450, 1600, 1800, 2200, 2900]),
+        4,
+        'rasca-tira',
+      );
+      await shot(cs, 'game-rasca-premio');
+      await clickGamePoint(cs, 'table_ui_close');
+      await cs.waitForTimeout(300);
+      // El Crupier puede ofrecer una jugada gratis: cartel en el puesto y botón dorado en la ventana.
+      await act(cs, 'freePlay');
+      await act(cs, 'tableWaiting');
+      await cs.waitForTimeout(400);
+      await shot(cs, 'game-casino-gratis');
+      await clickGamePoint(cs, 'table_stand_scratch');
+      await cs.waitForTimeout(700);
+      await shot(cs, 'game-rasca-gratis');
+      await clickGamePoint(cs, 'table_ui_close');
+      await cs.waitForTimeout(300);
+      // En inglés (los textos más largos).
+      await clickGamePoint(cs, 'settings');
+      await cs.waitForTimeout(400);
+      await clickGamePoint(cs, 'settings_lang_en');
+      await waitForScene(cs);
+      await clickGamePoint(cs, 'settings_close');
+      await cs.waitForTimeout(400);
+      await clickGamePoint(cs, 'table_stand_scratch');
+      await cs.waitForTimeout(700);
+      await shot(cs, 'game-en-rasca');
+      await cs.close();
+    }
+
+    if (wants('juice')) {
+      // ---- Juice ------------------------------------------------------------------------------
+      const juice = await open(2);
+      // Ráfaga de 9 clicks rápidos: corazones, "+1", y estrellas cuando la racha sube.
+      const region = { x: 2 * 200, y: 2 * 96, width: 2 * 240, height: 2 * 196 };
+      const frames: Buffer[] = [];
+      for (let i = 0; i < 8; i++) {
+        await clickGamePoint(juice, 'mom');
+        frames.push(await juice.screenshot({ clip: region }));
+      }
+      await saveStrip(frames, 4, 'juice-tira');
+      await clickGamePoint(juice, 'mom');
+      await shot(juice, 'game-racha');
+      await clickGamePoint(juice, 'mom'); // el décimo: cae el huevo
+      await juice.waitForTimeout(900);
+      // El huevo al abrirse (humo, cascarón, destellos, anillo), fotograma a fotograma y de cerca.
+      const egg = await juice.evaluate(
+        () => (window as unknown as { __gc?: SnapHooks }).__gc?.points.egg ?? null,
+      );
+      if (!egg) throw new Error('No cayó el huevo');
+      const near = {
+        x: 2 * Math.min(Math.max(egg.x - 50, 0), GAME.width - 100),
+        y: 2 * Math.min(Math.max(egg.y - 50, 0), GAME.height - 90),
+        width: 200,
+        height: 180,
+      };
+      await clickGamePoint(juice, 'egg');
+      const eggFrames: Buffer[] = [];
+      for (let i = 0; i < 4; i++) eggFrames.push(await juice.screenshot({ clip: near }));
+      await saveStrip(eggFrames, 4, 'juice-huevo');
+      await openFirstEgg(juice); // por si salió una rareza alta, que pide más toques
+      await waitForCard(juice);
+      await clickGamePoint(juice, 'card');
+      await juice.waitForTimeout(260);
+      await shot(juice, 'game-monedas'); // las monedas vuelan al contador
+      await juice.waitForTimeout(1000);
+      await shot(juice, 'game-cobrado');
+
+      // Subida de nivel: se festeja al cobrar el gato (o al abrirlo, si es repetido y no tiene
+      // tarjeta): confeti, destello, Mamá salta.
+      await act(juice, 'almostLevelUp');
+      await clicks(juice, 'mom', 10, 60);
+      await juice.waitForTimeout(900);
+      await openAndCollect(juice);
+      await juice.waitForTimeout(950);
+      await shot(juice, 'game-nivel');
+
+      // Ajustes, y una ráfaga con "Reducir efectos" (menos partículas, sin destellos ni temblores).
+      await juice.waitForTimeout(1200);
+      await clickGamePoint(juice, 'settings');
+      await juice.waitForTimeout(400);
+      await shot(juice, 'game-ajustes');
+      await clickGamePoint(juice, 'settings_reduce');
+      await clickGamePoint(juice, 'settings_close');
+      await juice.waitForTimeout(300);
+      await clicks(juice, 'mom', 6, 60);
+      await shot(juice, 'game-reducir-efectos');
+      const reduced = await juice.evaluate(() => {
+        const saved = localStorage.getItem('gamble-cats/save');
+        return saved
+          ? (JSON.parse(saved) as { state: { settings: { reduceEffects: boolean } } }).state
+              .settings.reduceEffects
+          : null;
+      });
+      if (reduced !== true) errors.push('[ajustes] "Reducir efectos" no quedó guardado');
+      await juice.close();
+    }
+
+    if (wants('secuencias')) {
+      // ---- Secuencias de revelación ----------------------------------------------------------
+      // A 1×, 8 fotogramas: el suspenso (4), el estallido (2) y la tarjeta (2).
+      const seq = await open(1);
+      for (const { name, point, rarity, taps } of SEQUENCES) {
+        await act(seq, 'showcase');
+        await seq.waitForTimeout(600);
+        await clicks(seq, point, taps - 1, 120);
+        await clickGamePoint(seq, point);
+        const t0 = await seq.evaluate(() =>
+          (window as unknown as { __gc: SnapHooks }).__gc.clock(),
+        );
+        const { burstAtMs: burst, cardAtMs: card } = revealTier(rarity);
+        const times = [
+          ...[0.08, 0.35, 0.65, 0.92].map((k) => Math.round(burst * k)),
+          burst + 60,
+          Math.round((burst + card) / 2),
+          card + CARD_POP_MS + 60,
+          card + CARD_POP_MS + 700,
+        ];
+        await saveStrip(await framesAt(seq, t0, times), 4, name);
+        await waitForCard(seq);
+        await clickGamePoint(seq, 'card');
+        await seq.waitForTimeout(500);
+      }
+      await seq.close();
+    }
+
+    if (wants('galeria')) {
+      // Galería de arte (tools/gallery.html): todos los sprites a 1×/4×/8×, página completa.
+      // La galería se captura por partes: Chromium sin ventana no dibuja más de ~8192 px de alto en
+      // una sola captura (más abajo repite el principio de la página).
+      const gallery = await browser.newPage({ viewport: { width: 1280, height: GALLERY_PART_PX } });
+      watchErrors(gallery);
+      await gallery.goto(new URL('tools/gallery.html', url).href);
+      await gallery.waitForFunction(
+        () => (window as unknown as { __galleryReady?: boolean }).__galleryReady === true,
+        undefined,
+        { timeout: 15_000 },
+      );
+      await gallery.waitForTimeout(200);
+      // Borra las partes de una corrida anterior (la galería pudo ser más larga).
+      for (const old of await readdir(OUT_DIR)) {
+        if (/^gallery(-\d+)?\.png$/.test(old)) await rm(path.join(OUT_DIR, old));
+      }
+      const total = await gallery.evaluate(() => document.documentElement.scrollHeight);
+      for (let part = 0, top = 0; top < total; part++, top += GALLERY_PART_PX) {
+        // Al final, el navegador no baja más allá del fondo: se recorta lo que ya salió en la anterior.
+        const scrolled = await gallery.evaluate((y) => {
+          window.scrollTo(0, y);
+          return window.scrollY;
+        }, top);
+        await gallery.waitForTimeout(100);
+        let img = decodePng(await gallery.screenshot());
+        const skip = top - scrolled;
+        if (skip > 0) img = cropImage(img, 0, skip, img.width, img.height - skip);
+        const file = path.join(OUT_DIR, `gallery-${part + 1}.png`);
+        await writeFile(file, encodePng(img));
+        console.log(`  ✓ ${file}`);
+      }
     }
   } finally {
     await browser.close();

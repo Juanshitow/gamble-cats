@@ -93,9 +93,14 @@ Marca las casillas a medida que avances (Claude Code las actualiza).
 
 ## Hito 8 — Casino  `v0.8.0`
 Uno por PR, en este orden: Rasca y Gana → Tragamonedas → Dados → Ruleta → Blackjack.
-- [ ] Lógica pura con test de RTP por simulación (semilla fija, 1M jugadas).
-- [ ] Mesa visible en el escenario al desbloquear; modal con juice propio.
-- [ ] Tienda VIP: las 5 mesas, Bolsillos Profundos y Crupier Amigo (movidos del Hito 7, GDD §7.4).
+Cada mesa: lógica pura con test de RTP por simulación (semilla fija), puesto en el escenario al desbloquearla,
+ventana con juice propio y su nodo en el Salón VIP.
+- [x] Base común: apuesta, espera proporcional, jugada gratis del Crupier, ventana y puestos (GDD §8).
+- [x] Rasca y Gana, Bolsillos Profundos y Crupier Amigo (este se puede comprar cuando lleguen los Dados).
+- [ ] Tragamonedas.
+- [ ] Dados (Doble o Nada).
+- [ ] Ruleta (el cero verde del Salón VIP).
+- [ ] Blackjack.
 **Terminado cuando:** los 5 minijuegos funcionan y sus RTP coinciden con el GDD ±0.5%.
 
 ## Hito 9 — Pulido  `v0.9.0`

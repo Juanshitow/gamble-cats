@@ -9,8 +9,8 @@
  * en art/sprites/vip.ts + su lugar en art/backgrounds/vipLayout.ts. Un efecto de tipo nuevo necesita
  * código en src/core/vip.ts (con su test).
  *
- * Las mesas del casino llegan con el Hito 8: por ahora son la punta de cada rama, con candado y
- * "Próximamente" (VIP_COMING_SOON).
+ * Las mesas del casino (Hito 8, data/minigames.ts) son la punta de cada rama. Las que todavía no
+ * llegaron se ven con candado y "Próximamente" (VIP_COMING_SOON).
  */
 import type { RarityId } from './rarities.ts';
 
@@ -47,7 +47,13 @@ export type VipEffect =
   /** × frecuencia de la Ficha Dorada (multiplicativo). */
   | 'chipFrequency'
   /** × frecuencia de las visitas del Crupier (multiplicativo). */
-  | 'dealerFrequency';
+  | 'dealerFrequency'
+  /** Abre una mesa del casino (cuál: `vip` en data/minigames.ts). */
+  | 'table'
+  /** + perLevel al multiplicador del tope de las apuestas (Bolsillos Profundos). */
+  | 'betCap'
+  /** + perLevel de propina sobre lo que devuelven las mesas (Crupier Amigo: 0,02 = +2%). */
+  | 'tableTip';
 
 /** Las ramas del árbol: ♦ dinero, ♠ clicks y críticos, ♥ huevos y mutaciones, ♣ suerte y eventos. */
 export type VipSuit = 'diamonds' | 'spades' | 'hearts' | 'clubs';
@@ -59,7 +65,7 @@ export interface VipDef {
   /** Nodo que hay que tener (nivel ≥ 1) para poder comprar este. Sin `parent`: raíz de su rama. */
   parent?: string;
   effect: VipEffect;
-  /** Lo que suma o multiplica cada nivel (en seedMoney, autoOpen y cosmic no se usa). */
+  /** Lo que suma o multiplica cada nivel (en seedMoney, autoOpen, cosmic y table no se usa). */
   perLevel: number;
   /** Costo en fichas del primer nivel. El nivel `n` (desde 0) cuesta `baseCost × costGrowth^n`. */
   baseCost: number;
@@ -127,6 +133,16 @@ export const VIP_UPGRADES: readonly VipDef[] = [
     baseCost: 300,
     costGrowth: 3,
     maxLevel: 5,
+  },
+  {
+    id: 'deep_pockets',
+    suit: 'diamonds',
+    parent: 'high_roller',
+    effect: 'betCap',
+    perLevel: 0.5,
+    baseCost: 120,
+    costGrowth: 2,
+    maxLevel: 4,
   },
   // ♠ Clicks y críticos. Mamá Veterana (rediseñada el 2026-12-18): con la barra ×1.6 por nivel de
   // Mamá, empezar con niveles de más hacía la partida más lenta. Es una Barra Exprés que no se pierde.
@@ -219,6 +235,16 @@ export const VIP_UPGRADES: readonly VipDef[] = [
     costGrowth: 4,
     maxLevel: 3,
   },
+  {
+    id: 'scratch_table',
+    suit: 'hearts',
+    parent: 'golden_glow',
+    effect: 'table',
+    perLevel: 1,
+    baseCost: 60,
+    costGrowth: 1,
+    maxLevel: 1,
+  },
   // ♣ Suerte y eventos
   {
     id: 'born_lucky',
@@ -259,6 +285,17 @@ export const VIP_UPGRADES: readonly VipDef[] = [
     costGrowth: 1,
     maxLevel: 1,
   },
+  // Cuelga de la mesa de Dados: se puede comprar cuando esa mesa llegue.
+  {
+    id: 'friendly_dealer',
+    suit: 'clubs',
+    parent: 'dice_table',
+    effect: 'tableTip',
+    perLevel: 0.02,
+    baseCost: 120,
+    costGrowth: 2,
+    maxLevel: 5,
+  },
 ];
 
 /** Las mesas del casino (Hito 8): la punta de cada rama, con candado hasta que lleguen. */
@@ -271,9 +308,13 @@ export interface VipSoonDef {
 export const VIP_COMING_SOON: readonly VipSoonDef[] = [
   { id: 'slots_table', suit: 'diamonds', parent: 'seed_money' },
   { id: 'blackjack_table', suit: 'spades', parent: 'eternal_combo' },
-  { id: 'scratch_table', suit: 'hearts', parent: 'golden_glow' },
   { id: 'dice_table', suit: 'clubs', parent: 'regular_client' },
 ];
+
+/** El nodo padre de cualquier nodo del árbol (también de las mesas que todavía no llegaron). */
+export function vipParent(id: string): string | undefined {
+  return getVip(id)?.parent ?? VIP_COMING_SOON.find((s) => s.id === id)?.parent;
+}
 
 const BY_ID = new Map(VIP_UPGRADES.map((v) => [v.id, v]));
 

@@ -11,7 +11,14 @@ import {
   withVip,
 } from '../../src/core/vip';
 import { upgradeModifiers } from '../../src/core/upgrades';
-import { VIP_COMING_SOON, VIP_SUITS, VIP_UPGRADES, getVip, type VipDef } from '../../src/data/vip';
+import {
+  VIP_COMING_SOON,
+  VIP_SUITS,
+  VIP_UPGRADES,
+  getVip,
+  vipParent,
+  type VipDef,
+} from '../../src/data/vip';
 
 const def = (id: string): VipDef => {
   const d = getVip(id);
@@ -55,7 +62,9 @@ describe('Tienda VIP: el árbol', () => {
       expect(nodes.filter((d) => d.parent === undefined)).toHaveLength(1);
       for (const d of nodes) {
         if (d.parent === undefined) continue;
-        expect(getVip(d.parent)?.suit).toBe(suit);
+        // El padre puede ser una mesa que todavía no llegó (Crupier Amigo cuelga de los Dados).
+        const parent = getVip(d.parent) ?? VIP_COMING_SOON.find((s) => s.id === d.parent);
+        expect(parent?.suit).toBe(suit);
       }
     }
     for (const soon of VIP_COMING_SOON) expect(getVip(soon.parent)?.suit).toBe(soon.suit);
@@ -63,10 +72,10 @@ describe('Tienda VIP: el árbol', () => {
 
   it('sin ciclos: desde cualquier nodo se llega a la raíz', () => {
     for (const d of VIP_UPGRADES) {
-      let node: VipDef | undefined = d;
-      for (let steps = 0; node?.parent !== undefined; steps++) {
+      let parent = vipParent(d.id);
+      for (let steps = 0; parent !== undefined; steps++) {
         expect(steps).toBeLessThan(VIP_UPGRADES.length);
-        node = getVip(node.parent);
+        parent = vipParent(parent);
       }
     }
   });

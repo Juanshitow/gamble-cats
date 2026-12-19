@@ -3,6 +3,7 @@
  * estado lo cambia core/game.ts al comprar.
  */
 import Decimal from 'break_eternity.js';
+import { BET_CAP_MINUTES } from '../data/minigames.ts';
 import {
   SEED_MONEY_BASE,
   SEED_MONEY_GROWTH,
@@ -67,6 +68,10 @@ export interface VipModifiers {
   chipFrequency: number;
   /** Divide la espera entre visitas del Crupier (Cliente Habitual). */
   dealerFrequency: number;
+  /** Multiplica el tope de las apuestas (Bolsillos Profundos). */
+  betCapMult: number;
+  /** Propina sobre lo que devuelven las mesas: 0,1 = +10% (Crupier Amigo). */
+  tableTip: number;
 }
 
 export function vipModifiers(levels: Readonly<Record<string, number>>): VipModifiers {
@@ -76,7 +81,16 @@ export function vipModifiers(levels: Readonly<Record<string, number>>): VipModif
   let lotDiscount = 0;
   let autoOpen = false;
   let cosmic = false;
-  const add = { clickPower: 0, eggChance: 0, critChance: 0, comboMax: 0, autoClicks: 0, sweep: 0 };
+  const add = {
+    clickPower: 0,
+    eggChance: 0,
+    critChance: 0,
+    comboMax: 0,
+    autoClicks: 0,
+    sweep: 0,
+    betCap: 0,
+    tableTip: 0,
+  };
   const mult = { goldenMult: 1, chipFrequency: 1, dealerFrequency: 1 };
   for (const def of VIP_UPGRADES) {
     const level = levels[def.id] ?? 0;
@@ -102,13 +116,17 @@ export function vipModifiers(levels: Readonly<Record<string, number>>): VipModif
       case 'cosmic':
         cosmic = true;
         break;
+      // El dinero inicial y las mesas se leen directo de los niveles.
       case 'seedMoney':
+      case 'table':
         break;
       case 'clickPower':
       case 'eggChance':
       case 'critChance':
       case 'comboMax':
       case 'autoClicks':
+      case 'betCap':
+      case 'tableTip':
         add[def.effect] += sum;
         break;
       case 'sweepRarities':
@@ -137,6 +155,8 @@ export function vipModifiers(levels: Readonly<Record<string, number>>): VipModif
     sweepRarities: add.sweep,
     chipFrequency: mult.chipFrequency,
     dealerFrequency: mult.dealerFrequency,
+    betCapMult: 1 + add.betCap,
+    tableTip: Number(add.tableTip.toFixed(6)),
   };
 }
 
@@ -177,7 +197,8 @@ export function withVip(mods: Modifiers, vip: VipModifiers): Modifiers {
  * - moneyMult, goldenMult, chipFrequency, dealerFrequency: el multiplicador de este nodo
  * - seedMoney: dinero inicial · barMult: clicks que pide la barra ahora (con todo lo demás)
  * - los aditivos (suerte, poder de click, probabilidades, combo, auto-clicks, rarezas barridas,
- *   copias de menos por lote): lo que suma este nodo · autoOpen / cosmic: 1 si está comprado
+ *   copias de menos por lote, propina): lo que suma este nodo · betCap: el tope en minutos de ingresos
+ * - autoOpen / cosmic / table: 1 si está comprado
  */
 export function vipStat(state: GameState, def: VipDef, level: number): number | Decimal {
   const levels = { ...state.vip, [def.id]: level };
@@ -196,7 +217,10 @@ export function vipStat(state: GameState, def: VipDef, level: number): number | 
     case 'comboMax':
     case 'autoClicks':
     case 'sweepRarities':
+    case 'tableTip':
       return def.perLevel * level;
+    case 'betCap':
+      return BET_CAP_MINUTES * mods.betCapMult;
     case 'seedMoney':
       return startingMoney(levels);
     case 'barMult':
@@ -209,6 +233,7 @@ export function vipStat(state: GameState, def: VipDef, level: number): number | 
       return def.perLevel * level;
     case 'autoOpen':
     case 'cosmic':
+    case 'table':
       return level > 0 ? 1 : 0;
   }
 }

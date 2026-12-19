@@ -168,5 +168,20 @@
     "id": "chip_drop",
     "description": "Cae una ficha del renacer en el contador: \"clac\" seco de ficha de casino.",
     "ms": 82
+  },
+  {
+    "id": "scratch",
+    "description": "Raspar la lámina con la moneda: \"rrsh\" corto y áspero (se repite al arrastrar).",
+    "ms": 98
+  },
+  {
+    "id": "symbol_pop",
+    "description": "Aparece un símbolo en la tarjeta: \"plin\" redondito (sube de tono en cada casilla).",
+    "ms": 135
+  },
+  {
+    "id": "table_lose",
+    "description": "La jugada no ganó nada: dos notitas que bajan, sin dramatismo.",
+    "ms": 420
   }
 ]

@@ -1,7 +1,7 @@
 /**
  * Medidor de ingresos: anota el dinero que dan los gatos y estima cuánto se gana por minuto, para
- * el Botín de la Ficha Dorada y de la Rueda (docs/GDD.md §6). No se guarda: al recargar empieza de
- * cero (y el Botín cae a su mínimo hasta que haya algo medido).
+ * el Botín de la Ficha Dorada y de la Rueda (docs/GDD.md §6) y para el tope de las apuestas (§8). Lo
+ * medido no se guarda, solo el último ritmo (`state.incomePerMin`): al recargar se arranca de ahí.
  */
 import Decimal from 'break_eternity.js';
 import { INCOME_MIN_SPAN_MS, INCOME_WINDOW_MS } from '../data/events.ts';
@@ -11,6 +11,8 @@ export interface IncomeMeter {
   add(now: number, amount: Decimal): void;
   /** Dinero estimado en `minutes` minutos al ritmo de la ventana reciente. */
   estimate(now: number, minutes: number): Decimal;
+  /** Empieza como si la ventana anterior hubiera ido a `perMinute` (al cargar una partida). */
+  seed(now: number, perMinute: Decimal): void;
   reset(): void;
 }
 
@@ -40,6 +42,17 @@ export function createIncomeMeter(
       const span = Math.max(minSpanMs, Math.min(windowMs, now - startedAt));
       const sum = entries.reduce((acc, e) => acc.add(e.amount), new Decimal(0));
       return sum.mul((minutes * 60_000) / span);
+    },
+    seed(now, perMinute) {
+      entries = [];
+      startedAt = null;
+      if (perMinute.lte(0)) return;
+      // Repartido por minutos: lo viejo se va yendo de la ventana mientras entra lo nuevo.
+      startedAt = now - windowMs;
+      const minutes = Math.max(1, Math.round(windowMs / 60_000));
+      const step = windowMs / minutes;
+      const amount = perMinute.mul(step / 60_000);
+      for (let i = 0; i < minutes; i++) entries.push({ t: startedAt + (i + 0.5) * step, amount });
     },
     reset() {
       entries = [];

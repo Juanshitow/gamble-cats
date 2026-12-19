@@ -1,6 +1,12 @@
 import Decimal from 'break_eternity.js';
 import { describe, expect, it } from 'vitest';
-import { formatMoney, formatNumber, formatPercent, suffixForGroup } from '../../src/core/format';
+import {
+  formatClock,
+  formatMoney,
+  formatNumber,
+  formatPercent,
+  suffixForGroup,
+} from '../../src/core/format';
 
 const es = { lang: 'es' } as const;
 const en = { lang: 'en' } as const;
@@ -83,5 +89,14 @@ describe('formatMoney y formatPercent', () => {
     expect(formatPercent(1 / 1024, 'en')).toBe('0.098%');
     expect(formatPercent(0.0625, 'es')).toBe('6,3%');
     expect(formatPercent(0.15, 'es')).toBe('15%');
+  });
+});
+
+describe('formatClock', () => {
+  it('muestra minutos y segundos, redondeando hacia arriba y sin negativos', () => {
+    expect(formatClock(247_000)).toBe('4:07');
+    expect(formatClock(9_001)).toBe('0:10');
+    expect(formatClock(0)).toBe('0:00');
+    expect(formatClock(-50)).toBe('0:00');
   });
 });

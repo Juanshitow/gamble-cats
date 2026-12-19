@@ -7786,6 +7786,30 @@
       "repeat": 0
     },
     {
+      "key": "vip_deep_pockets/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_deep_pockets/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_friendly_dealer/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_friendly_dealer/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "vip_node/diamonds",
       "type": "frame",
       "frames": [
@@ -8288,6 +8312,130 @@
         {
           "key": "sprites",
           "frame": "icon_trophy/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "sym_fish/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "sym_fish/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "sym_yarn/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "sym_yarn/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "sym_paw/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "sym_paw/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "sym_bell/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "sym_bell/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "sym_seven/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "sym_seven/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "sym_mom/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "sym_mom/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "scratch_foil/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "scratch_foil/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "scratch_coin/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "scratch_coin/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "table_scratch/open",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "table_scratch/open/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "table_scratch/open/1"
+        }
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "table_scratch/closed",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "table_scratch/closed/0"
         }
       ],
       "frameRate": 1,

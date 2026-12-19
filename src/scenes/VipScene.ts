@@ -26,7 +26,14 @@ import { sfx } from '../audio';
 import Decimal from 'break_eternity.js';
 import { createRng, randomSeed } from '../core/rng';
 import { registerSnapPoint, removeSnapPoints } from '../debug/snapHooks';
-import { VIP_COMING_SOON, VIP_UPGRADES, getVip, type VipDef, type VipSuit } from '../data/vip';
+import {
+  VIP_COMING_SOON,
+  VIP_UPGRADES,
+  getVip,
+  vipParent,
+  type VipDef,
+  type VipSuit,
+} from '../data/vip';
 import { CoinFlight } from '../fx/coinFlight';
 import { ditherKeys, ditherTile } from '../fx/dither';
 import { effectsReduced } from '../fx/effects';
@@ -42,6 +49,8 @@ import { SUIT_TEXT, VipPopup } from '../ui/vipPopup';
 import { listen } from './listen';
 import { MomAccessoryView } from './momAccessory';
 
+/** Hasta qué altura un nodo tiene lugar para su precio debajo, sin pisar el marco. */
+const LABEL_BELOW_MAX_Y = 324;
 const DEPTH = {
   blocker: 0,
   dark: 1,
@@ -331,8 +340,8 @@ export class VipScene extends Scene {
 
   private buildTree(): void {
     const tierOf = (id: string): number => {
-      const def = getVip(id);
-      return def?.parent ? tierOf(def.parent) + 1 : 0;
+      const parent = vipParent(id);
+      return parent ? tierOf(parent) + 1 : 0;
     };
     const add = (id: string, suit: VipSuit, soon: boolean, parent?: string): void => {
       const at = vipNodePoint(id, suit);
@@ -355,6 +364,11 @@ export class VipScene extends Scene {
     const icon = this.add.image(0, 0, ATLAS.key, frameName(`vip_${id}`, 'default', 0));
     const lock = this.add.image(8, 8, ATLAS.key, frameName('vip_lock', 'default', 0));
     const label = pixelText(this, 0, 15, '', 'gold_3').setOrigin(0.5, 0);
+    if (at.y > LABEL_BELOW_MAX_Y) {
+      // Muy abajo, el precio caería sobre el marco: va al costado de afuera (adentro pasa la cinta).
+      const left = at.x < VIP_CENTER.x;
+      label.setPosition(left ? -18 : 18, -5).setOrigin(left ? 1 : 0, 0);
+    }
     const container = this.add
       .container(at.x, at.y, [ring, chip, icon, lock, label])
       .setDepth(DEPTH.nodes)

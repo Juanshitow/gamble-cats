@@ -337,7 +337,43 @@
   },
   "dealer": {
     "offer": "¡Giro gratis!",
-    "thanks": "¡Suerte!"
+    "thanks": "¡Suerte!",
+    "offerTable": "¡{name} gratis!"
+  },
+  "casino": {
+    "bet": "TU APUESTA",
+    "all": "TODO",
+    "max": "MÁX",
+    "wait": "espera {time}",
+    "ready": "Lista en {time}",
+    "noMoney": "Necesitas al menos $1",
+    "free": "¡GRATIS!",
+    "freePlay": "¡JUGADA GRATIS!",
+    "freeStake": "La casa pone {money}",
+    "cap": "Tope: {min} min de ganancias",
+    "pays": "Paga",
+    "chance": "Prob.",
+    "lose": "Sin premio",
+    "rtp": "A la larga devuelve {pct}",
+    "tip": "Propina del Crupier: +{pct}",
+    "betBack": "Recuperas tu apuesta",
+    "stake": "Apostaste {money}"
+  },
+  "scratch": {
+    "title": "RASCA Y GANA",
+    "upTo": "HASTA ×{mult}",
+    "goal": "3 iguales",
+    "pick": "Elige tu apuesta",
+    "hint": "¡Raspa y busca 3 iguales!",
+    "all": "RASPAR TODO",
+    "win": {
+      "fish": "¡3 PESCADOS!",
+      "yarn": "¡3 OVILLOS!",
+      "paw": "¡3 HUELLAS!",
+      "bell": "¡3 CAMPANAS!",
+      "seven": "¡3 SIETES!",
+      "mom": "¡¡3 MAMÁS!!"
+    }
   },
   "rebirth": {
     "title": "Renacer",
@@ -366,7 +402,9 @@
       "autoClicks": "{value} clicks/s",
       "sweepRarities": "barre hasta {value}",
       "chipFrequency": "fichas {value}",
-      "dealerFrequency": "Crupier {value}"
+      "dealerFrequency": "Crupier {value}",
+      "betCap": "tope {value} min",
+      "tableTip": "propina {value}"
     },
     "confirmTitle": "¿Renacer?",
     "confirmGain": "Ganarás {n} fichas para la Tienda VIP.",
@@ -465,10 +503,19 @@
       "name": "Blackjack"
     },
     "scratch_table": {
-      "name": "Rasca y Gana"
+      "name": "Rasca y Gana",
+      "desc": "Abre la mesa de Rasca y Gana en tu casino: junta 3 iguales y gana hasta ×50 tu apuesta."
     },
     "dice_table": {
       "name": "Dados"
+    },
+    "deep_pockets": {
+      "name": "Bolsillos Profundos",
+      "desc": "En las mesas del casino puedes apostar 5 min más de ganancias por nivel."
+    },
+    "friendly_dealer": {
+      "name": "Crupier Amigo",
+      "desc": "Las mesas del casino dan 2% de propina por nivel sobre lo que pagan."
     }
   },
   "achievements": {

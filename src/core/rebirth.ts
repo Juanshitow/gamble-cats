@@ -93,9 +93,10 @@ export interface RebirthResult {
  * llega al mínimo. No cambia `state` (devuelve uno nuevo).
  *
  * - Se pierde: dinero, barra, huevos del piso, nivel de Mamá, inventario, mejoras, habilidades,
- *   buffs y "Todo al Rojo".
- * - Se conserva: fichas, Tienda VIP, Catdex, logros, estadísticas, ajustes y los giros gratis de
- *   la Rueda sin usar (con el giro en curso, si lo hay).
+ *   buffs, "Todo al Rojo", las esperas de las mesas y una tarjeta de Rasca y Gana sin cobrar (su
+ *   dinero era de la partida que termina).
+ * - Se conserva: fichas, Tienda VIP, Catdex, logros, estadísticas, ajustes, las jugadas gratis del
+ *   Crupier y los giros gratis de la Rueda sin usar (con el giro en curso, si lo hay).
  * - La partida nueva empieza con el dinero del Capital Inicial.
  */
 export function rebirthState(state: GameState): RebirthResult | null {
@@ -112,6 +113,7 @@ export function rebirthState(state: GameState): RebirthResult | null {
     achievements: [...state.achievements],
     freeSpins: state.freeSpins,
     wheelResult: state.wheelResult,
+    freePlays: { ...state.freePlays },
     chips: state.chips + chips,
     vip: { ...state.vip },
     stats: {

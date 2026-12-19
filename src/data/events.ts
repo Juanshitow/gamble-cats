@@ -6,6 +6,7 @@
  * de un tipo que ya existe es solo un objeto aquí + su texto `reward.<id>` en i18n.
  */
 import type { BuffStat } from './abilities.ts';
+import type { TableId } from './minigames.ts';
 import type { RarityId } from './rarities.ts';
 
 const SECOND = 1000;
@@ -77,6 +78,9 @@ export const DEALER = {
   /** Lo que tarda en cruzar el escenario: mientras tanto se lo puede clickear. */
   visitMs: 12 * SECOND,
 } as const;
+
+/** Lo que regala el Crupier: un giro de la Rueda o, si tienes mesas, una jugada en una de ellas. */
+export type DealerOffer = 'wheel' | TableId;
 
 // ---- Rueda de la Fortuna (GDD §6) --------------------------------------------------------------
 /**

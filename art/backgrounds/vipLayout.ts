@@ -65,6 +65,7 @@ export const VIP_NODE_SLOT: Readonly<Record<string, VipSlot>> = {
   better_rate: 'B',
   slots_table: 'A2',
   high_roller: 'B2',
+  deep_pockets: 'X',
   veteran_mom: 'R',
   feline_strength: 'A',
   sharp_claw: 'B',
@@ -81,6 +82,7 @@ export const VIP_NODE_SLOT: Readonly<Record<string, VipSlot>> = {
   regular_client: 'B',
   telescope: 'A2',
   dice_table: 'B2',
+  friendly_dealer: 'X',
 };
 
 /** Centro de un nodo en la pantalla. */

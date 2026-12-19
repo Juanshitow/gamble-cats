@@ -12,6 +12,7 @@ import { COOLDOWN } from '../../art/sprites/ui';
 import { paletteInt } from '../../art/palette';
 import { sfx } from '../audio';
 import type { GameEvents } from '../core/events';
+import { formatClock } from '../core/format';
 import { registerSnapPoint, removeSnapPoints } from '../debug/snapHooks';
 import { ABILITIES, getAbility } from '../data/abilities';
 import { effectsReduced } from '../fx/effects';
@@ -145,7 +146,8 @@ export class AbilityBar {
     const def = getAbility(b.id);
     if (!def) return;
     const ms = this.session.core.state.abilities[b.id]?.cooldownMs ?? 0;
-    const status = ms > 0 ? t('abilities.cooling', { time: clock(ms) }) : t('abilities.ready');
+    const status =
+      ms > 0 ? t('abilities.cooling', { time: formatClock(ms) }) : t('abilities.ready');
     this.tooltip.show(
       [
         { text: tKey(`ability.${b.id}.name`), color: 'gold_3' },
@@ -197,12 +199,6 @@ export class AbilityBar {
     b.pulse = null;
     b.icon.setScale(1);
   }
-}
-
-/** "4:07" para los carteles y los tooltips. */
-export function clock(ms: number): string {
-  const s = Math.ceil(ms / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
 /** Lo que cabe en el botón: minutos ("12m") o, en el último minuto, segundos ("42s"). */

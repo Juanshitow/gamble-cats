@@ -792,6 +792,38 @@ export const SFX_PRESETS: Readonly<Record<SfxId, SfxPreset>> = {
     ],
   },
 
+  scratch: {
+    description: 'Raspar la lámina con la moneda: "rrsh" corto y áspero (se repite al arrastrar).',
+    peak: 0.35,
+    layers: [
+      {
+        at: 0,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.72,
+          p_freq_ramp: -0.12,
+          p_env_attack: ms(8),
+          p_env_sustain: ms(35),
+          p_env_decay: ms(55),
+          p_hpf_freq: 0.32,
+        },
+      },
+    ],
+  },
+
+  symbol_pop: {
+    description:
+      'Aparece un símbolo en la tarjeta: "plin" redondito (sube de tono en cada casilla).',
+    peak: 0.5,
+    layers: [note(0, N.C6, 14, 80, { p_duty: 0.5 }), { ...note(35, N.G6, 10, 90), gain: 0.5 }],
+  },
+
+  table_lose: {
+    description: 'La jugada no ganó nada: dos notitas que bajan, sin dramatismo.',
+    peak: 0.45,
+    layers: [note(0, N.E5, 60, 110, { p_duty: 0.4 }), note(130, N.C5, 90, 200, { p_duty: 0.4 })],
+  },
+
   wheel_tick: {
     description: 'La luz de la Rueda pasa al foco siguiente: "tic" seco y corto.',
     peak: 0.45,

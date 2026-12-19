@@ -102,7 +102,7 @@ multÁlbum  = 1 + 0.01 × especiesDescubiertasAlgunaVez
 | 5 | mythic | Mítico | Mythic | 0.5 | 0.005% (1 de 19.777) | $5,000 | `rare_mythic` rosa neón | 3 |
 | 6 | cosmic | Cósmico | Cosmic | 0.03 | 0.0003% (1 de 329.618) | $50,000 | arcoíris animado | 3 |
 
-- **Cósmico** está bloqueado hasta comprar "Telescopio" en la Tienda VIP (su peso es 0 antes).
+- **Cósmico** está bloqueado hasta comprar "Telescopio" en el Árbol Cósmico (su peso es 0 antes).
 - **Suerte**: `peso'[i] = peso[i] × (1 + 0.03 × nivelSuerte)^i` (era 0.05). Las rarezas altas suben más rápido.
   Mostrar en el Catdex la tabla de probabilidades **actual** (con la suerte aplicada).
 > **Re-balance aplicado (Hito 5, 2026-12-15, con `npm run sim`).** Dirección acordada el 2026-11-29:
@@ -277,19 +277,19 @@ cada `N` copias de **una misma especie** forman un **lote**.
 ### 7.3 Renacer
 - Requisito: que el canje dé **≥ 150 fichas** (era 5: con ~25 huevos por minuto los lotes se juntan rápido y a los
   20 min ya hay ~130 fichas; balance del Hito 5). El botón "RENACER" brilla cuando se puede.
-  Los precios de la Tienda VIP (§7.4) se re-balancearon en el Hito 7 para esta escala de fichas.
+  Los precios del Árbol Cósmico (§7.4) se re-balancearon en el Hito 7 para esta escala de fichas.
 - Confirmación con resumen: "Pierdes: dinero, mejoras, habilidades, nivel de Mamá y los gatos del
-  inventario. Conservas: fichas, Tienda VIP, Catdex, logros y estadísticas." (+ aviso de huevos sin abrir).
+  inventario. Conservas: fichas, Árbol Cósmico, Catdex, logros y estadísticas." (+ aviso de huevos sin abrir).
   También se conservan los giros gratis de la Rueda sin usar.
 - Animación de renacimiento (escena propia, encima de todo): la pantalla se funde en oro con un tramado
   (25/50/75/100%, sin transparencias), Mamá brilla con rayos y llueven fichas, aparece "+N fichas", el oro se
   retira y las fichas vuelan de Mamá al contador (cada una hace "clac", cada vez más agudo).
   El renacer de verdad (core + guardado) ocurre con la pantalla dorada: recargar en medio no pierde nada.
   Con "Reducir efectos": fundido más lento, menos fichas, sin saltos.
-- Luego se abre la **Tienda VIP** y empieza la partida nueva (con el Capital Inicial, si lo tienes).
+- Luego se abre el Árbol Cósmico y empieza la partida nueva (con el Capital Inicial, si lo tienes).
 
-### 7.4 Salón VIP (permanente, se paga con fichas)
-La Tienda VIP es un **árbol** (rediseño del Hito 7, sobre el boceto del dueño): cuatro ramas, una por palo,
+### 7.4 Árbol Cósmico (permanente, se paga con fichas)
+Antes "Tienda VIP" y "Salón VIP". Son (rediseño del Hito 7, sobre el boceto del dueño) cuatro ramas, una por palo,
 que salen del aro de una ruleta cósmica que gira detrás de Mamá. Un nodo se puede comprar cuando su padre
 tiene al menos un nivel (las raíces, siempre). Cerca de la punta de cada rama hay una **mesa del casino**
 (§8); las que todavía no están hechas aparecen con candado y "Próximamente".
@@ -353,9 +353,20 @@ Reglas comunes:
   usar con la mesa cerrada y sobrevive al renacer.
 - El resultado se decide y se guarda **al apostar**; la animación solo lo muestra. Cerrar la ventana a mitad de
   la jugada la cobra igual, y si recargas la página, la jugada sigue donde estaba.
-- Cada mesa comprada es un **puesto en el escenario** que reemplaza una tragamonedas del fondo: abierto con
-  luces cuando está lista, con la persiana baja y la cuenta regresiva mientras espera, y con un cartel
-  "¡GRATIS!" si hay una jugada regalada. Click = jugar, en una ventana sobre el escenario.
+- Las mesas están en la **Sala VIP** (boceto del dueño), detrás de una puerta a la derecha de Mamá:
+  - **La puerta**: un arco dorado con cortinas y el cartel "SALA VIP". Está cerrada y con el cartel apagado
+    hasta la primera mesa comprada; al volver del Árbol Cósmico el cartel parpadea, se prende y se corren las
+    cortinas. Sus **5 luces** son las 5 mesas: prendida = lista, reloj = esperando, apagada = no es tuya; titila
+    (y salta "¡GRATIS!") si hay una jugada regalada. Click cerrada: dice cómo abrirla.
+  - **La sala**: pantalla completa, con un telón que se cierra y se abre al entrar y al salir. De izquierda a
+    derecha: Rasca y Gana, Ruleta, Blackjack (en el centro, con el Crupier), Dados y Tragamonedas. Se ven el
+    dinero y "Volver" (o Esc).
+  - **Cada mesa**: lista, con su foco, las bombitas corriendo y su gato atendiendo; esperando, con las luces
+    apagadas, el gato de descanso y un reloj arriba; si no es tuya, tapada con una tela, con candado y su
+    precio en fichas (click = Árbol Cósmico) o "Próximamente". Al comprarla, la tela vuela cuando entras.
+    Click = jugar, en una ventana sobre la sala.
+  - Mientras estás adentro el juego sigue (Patita, huevos, esperas) y el combo se enfría, pero la **Ficha
+    Dorada y el Crupier esperan** a que salgas: ni llegan ni se van.
 - Lógica pura en `src/core/minigames/`, con tests que verifican el RTP exacto y por simulación (10M de sorteos
   con semilla: con 1M, el premio de ×50 solo ya mueve el resultado más de ±0,5%).
 
@@ -444,8 +455,8 @@ repiten (96,96% pagando ×2 exacto; cada "doble o nada" posterior es 50/50); la 
 **Mamá es la protagonista y el escenario usa todo el ancho** (decidido en el Hito 1). Nada de paneles
 fijos a los lados: la Tienda, el Catdex y Renacer son **botones en los bordes** que despliegan
 su menú (un cajón que entra deslizándose desde ese borde y se cierra con el mismo botón o con ✕);
-Renacer abre el Salón VIP a pantalla completa. Las mesas del casino no tienen botón: son puestos en el
-escenario que se clickean (§8).
+Renacer abre el Árbol Cósmico a pantalla completa. El casino no tiene botón: se entra por la puerta de la
+Sala VIP, en el escenario (§8).
 La tarjeta de revelación es una **ventana emergente** sobre el escenario (fondo oscurecido con tramado).
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
@@ -455,24 +466,24 @@ La tarjeta de revelación es una **ventana emergente** sobre el escenario (fondo
 │Catdex                                                              Tienda│
 │                               ★ MAMÁ ★ (96×96)           ◆ 52/150  [♻]│
 │                              (cojín sobre fieltro)                Renacer│
-│              tragamonedas · puestos de las mesas (§8)                    │
+│              tragamonedas              puerta de la SALA VIP (§8)         │
 │                         ▓▓▓▓▓▓▓▓▓▓░░░░░  34/50                           │
 │                              combo x1.4 🔥                               │
 │                      🥚   🥚   🥚   🥚   🥚   🥚                            │
 │[🍸][☁][●] ← habilidades              toasts                              │
 └──────────────────────────────────────────────────────────────────────────┘
    Botón [💰] → cajón de la Tienda desde la derecha (mejoras, x1/x10/MAX), sin tapar a Mamá.
-   Botón [♻] (Hito 7: a la derecha, debajo de la Tienda) → **Salón VIP** a pantalla completa (ver abajo).
+   Botón [♻] (Hito 7: a la derecha, debajo de la Tienda) → **Árbol Cósmico** a pantalla completa (ver abajo).
    Aparece cuando el canje ya daría alguna ficha; a su izquierda muestra el avance (`52/150`) y late al
    llegar al mínimo. El contador "◆ 37 fichas" aparece junto a ⚙ desde que tienes fichas.
-   **Salón VIP**: al abrirlo el casino se oscurece con un tramado y se convierte en un tapete borgoña con
+   **Árbol Cósmico**: al abrirlo el casino se oscurece con un tramado y se convierte en un tapete borgoña con
    marco dorado; Mamá se queda en su cojín y detrás de ella crece una ruleta que gira (8 fotogramas
    dibujados, sin rotar el sprite). Del aro salen cuatro cintas (una por palo) y los nodos aparecen
    uno tras otro como fichas de casino: dorada ♦, violeta ♠, rosa ♥ y verde ♣; gris con candado si
    falta el padre. Comprados llevan aro cian (doble aro dorado al máximo) y su cinta a los hijos se
    vuelve dorada. Click en un nodo → ventanita con nombre, nivel, descripción, "actual → siguiente",
    precio y Comprar. Arriba: tus fichas y ✕ (o Esc); abajo: [Canje: +N] (abre la Mesa de Canje encima)
-   y [¡RENACER!] (pide confirmación). El juego sigue corriendo atrás; al renacer, el Salón se vuelve
+   y [¡RENACER!] (pide confirmación). El juego sigue corriendo atrás; al renacer, el árbol se vuelve
    a abrir cuando las fichas llegan al contador.
    Los botones de habilidades (uno por habilidad comprada) van abajo a la izquierda; los huevos no caen
    ahí, ni sobre la Patita Mecánica ni sobre el combo.
@@ -502,12 +513,12 @@ frontal, o para una mesa o modo especial): fondo en `art/backgrounds/casinoTop.t
 | Primer Mítico | ~1–2 h | 1,1 h | 1,3 h | 1,6 h (1,3 h sin renacer) | 1,4 h |
 
 Desde el Hito 7 el jugador simulado renace en cuanto puede (el canje llega a 150) y gasta las fichas en la
-Tienda VIP en lo que más rinde por ficha (si algo no le alcanza, ahorra). En la mediana compra: tras el 1.º
+Árbol Cósmico en lo que más rinde por ficha (si algo no le alcanza, ahorra). En la mediana compra: tras el 1.º
 renacer Herencia Felina; tras el 2.º otra Herencia, Mejor Tasa y Capital Inicial; tras el 3.º Mamá Veterana
 y Suerte de Nacimiento. Con Herencia Felina a 30 fichas el segundo renacer llegaba a los 13,9 min (muy rápido);
 a 60 queda en 16,7. Con 8 renaceres las partidas bajan 26 → 17 → 10 → 9 → 9 → 8 → 7 → 7 min: se aplana, no se
 dispara. El Mítico llega más tarde en tiempo total porque cada renacer reinicia la suerte de la Tienda.
-Con el árbol del Salón VIP (requisitos de padre y 10 nodos nuevos) el simulado puntúa un nodo bloqueado junto
+Con el Árbol Cósmico (requisitos de padre y 10 nodos nuevos) el simulado puntúa un nodo bloqueado junto
 con su padre. En la partida 1 compra: tras el 1.º renacer Mamá Veterana, Fuerza Felina y Herencia Felina;
 tras el 2.º Mejor Tasa; tras el 3.º otra Herencia. El segundo renacer baja a 15,5 min y el tercero queda en
 12,7 (antes 10,3): el árbol reparte las fichas entre más nodos.
@@ -660,6 +671,10 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-18 | Hito 8 (aprobado por el dueño): la **espera de cada mesa es proporcional a la apuesta** (30 s por minuto de ingresos, mín. 10 s) | Con una espera fija el casino rendía entre +70% y +210% del ingreso apostando siempre el máximo |
 | 2026-12-18 | **Crupier Amigo** = propina (+2% por nivel sobre lo que paga la mesa), no cambia las probabilidades | La tabla de pagos que se muestra es siempre la verdadera |
 | 2026-12-18 | Las mesas son **puestos en el escenario** que reemplazan una tragamonedas del fondo; sin botón 🎲 | El casino crece a la vista y no se suma otro botón al borde |
+| 2026-12-18 | Las mesas pasan a la **Sala VIP**: una puerta en el escenario que se abre con la primera mesa y una pantalla con las 5 mesas en grande (reemplaza a los puestos del fondo). PR aparte, el 2 de 6 del Hito 8 | Pedido del dueño con boceto: detrás de Mamá las mesas casi no se notaban y el casino se sentía poco vivo |
+| 2026-12-18 | La puerta está cerrada hasta la primera mesa; adentro, las que faltan se ven tapadas con su precio | Junta las dos ideas del dueño: el momento de abrir la sala y ver qué queda por conseguir |
+| 2026-12-18 | El Salón VIP pasa a llamarse **Árbol Cósmico** | "Salón VIP" y "Sala VIP" se confundían |
+| 2026-12-18 | Dentro de la Sala VIP la Ficha Dorada y el Crupier quedan en pausa | Aparecen en el escenario, que está tapado: se perderían sin verlos |
 | 2026-12-18 | Con una mesa comprada, el **Crupier** regala una jugada en ella (10 min de ingresos); sin mesas, un giro de la Rueda | Lo que pedía el §6 desde el principio |
 | 2026-12-18 | Se guardan los **ingresos por minuto** (guardado v6): al recargar, el tope de las apuestas y el Botín parten de ahí | Antes, recién recargada la página, el Botín caía a su mínimo |
 | 2026-12-18 | El RTP se prueba con **10M** de sorteos, no 1M | Con 1M, el azar del premio ×50 ya pasa el ±0,5% |

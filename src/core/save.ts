@@ -77,7 +77,7 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   }),
   // v4 (Hito 6): logros y giros gratis de la Rueda.
   3: (s) => ({ ...s, achievements: [], freeSpins: 0, wheelResult: null }),
-  // v5 (Hito 7): fichas, Tienda VIP y estadísticas de renacer.
+  // v5 (Hito 7): fichas, Árbol Cósmico y estadísticas de renacer.
   4: (s) => ({
     ...s,
     chips: 0,

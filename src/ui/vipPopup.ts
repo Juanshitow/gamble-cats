@@ -1,5 +1,5 @@
 /**
- * La ventanita de un nodo del Salón VIP: nombre con su palo, nivel, descripción, "actual →
+ * La ventanita de un nodo del Árbol Cósmico: nombre con su palo, nivel, descripción, "actual →
  * siguiente", el precio en fichas y el botón Comprar. Sale al lado del nodo, hacia el centro.
  * Si el nodo está bloqueado dice qué falta; las mesas que no llegaron dicen "Próximamente".
  */

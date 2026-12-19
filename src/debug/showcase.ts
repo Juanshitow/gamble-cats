@@ -103,7 +103,7 @@ export function shopDemoState(lang: Lang): GameState {
   return s;
 }
 
-/** Partida de muestra con el Rasca y Gana comprado en el Salón VIP y dinero para apostar. */
+/** Partida de muestra con el Rasca y Gana comprado en el Árbol Cósmico y dinero para apostar. */
 export function casinoDemoState(lang: Lang): GameState {
   const s = shopDemoState(lang);
   s.eggs = [];

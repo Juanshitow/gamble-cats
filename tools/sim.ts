@@ -191,7 +191,7 @@ if (detail) {
   for (const p of r.purchases.filter((x) => !x.vip).slice(0, 60)) {
     console.log(`  ${pad(time(p.t), 10)} ${pad(p.id, 14)} → nivel ${p.level}`);
   }
-  console.log('\nTienda VIP de la partida 1:');
+  console.log('\nÁrbol Cósmico de la partida 1:');
   for (const p of r.purchases.filter((x) => x.vip)) {
     console.log(`  ${pad(time(p.t), 10)} ${pad(p.id, 14)} → nivel ${p.level}`);
   }

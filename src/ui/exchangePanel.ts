@@ -1,5 +1,5 @@
 /**
- * La Mesa de Canje (GDD §7.2), en vivo: un panel sobre el Salón VIP. Por rareza, cuántas especies
+ * La Mesa de Canje (GDD §7.2), en vivo: un panel sobre el Árbol Cósmico. Por rareza, cuántas especies
  * tienes y si completas el set (+25%); por especie, las copias, una barra con lo que falta para el
  * próximo lote y sus fichas. Abajo, el botón RENACER (brilla desde el mínimo).
  */

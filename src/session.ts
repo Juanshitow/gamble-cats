@@ -142,7 +142,7 @@ function createSession(storage: SaveStorage): Session {
     }
   });
 
-  // Renacer (Hito 7): un inventario que ya da ~170 fichas, y fichas de sobra para la Tienda VIP.
+  // Renacer (Hito 7): un inventario que ya da ~170 fichas, y fichas de sobra para el Árbol Cósmico.
   registerDebugAction('readyRebirth', () => {
     const s = core.state;
     const copies: Record<string, number> = { common: 24, uncommon: 17, special: 13, epic: 10 };

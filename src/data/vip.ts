@@ -1,8 +1,8 @@
 /**
- * Tienda VIP (docs/GDD.md §7.4): mejoras permanentes. Se pagan con fichas y sobreviven al renacer.
+ * Árbol Cósmico (docs/GDD.md §7.4): mejoras permanentes. Se pagan con fichas y sobreviven al renacer.
  *
  * Es un árbol con cuatro ramas, una por palo de la baraja: ♦ dinero, ♠ clicks, ♥ huevos y ♣ suerte.
- * Cada rama nace de una raíz junto a la ruleta del Salón VIP; un nodo se puede comprar cuando su
+ * Cada rama nace de una raíz junto a la ruleta del Árbol Cósmico; un nodo se puede comprar cuando su
  * `parent` tiene al menos un nivel.
  *
  * Añadir una = un objeto aquí + sus textos `vip.<id>.name` y `.desc` en i18n + su ícono `vip_<id>`

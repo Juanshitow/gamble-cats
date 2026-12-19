@@ -1,5 +1,5 @@
 /**
- * El Salón VIP (GDD §7.4): la Tienda VIP en forma de árbol, en su propia escena encima de todo.
+ * El Árbol Cósmico (GDD §7.4): las mejoras permanentes, en su propia escena encima de todo.
  *
  * Al abrirlo, el casino se oscurece con un tramado y se convierte en un tapete borgoña; Mamá se
  * queda en su lugar y detrás de ella crece una ruleta que gira despacio. Desde los medallones de los
@@ -329,7 +329,7 @@ export class VipScene extends Scene {
     this.time.delayedCall(after + DARK_LEVELS.length * step, () => this.scene.stop());
   }
 
-  /** Confirmado desde el Canje: el oro del renacer tapa el Salón (se cierra al reemplazarse). */
+  /** Confirmado desde el Canje: el oro del renacer tapa el árbol (se cierra al reemplazarse). */
   private startRebirth(): void {
     this.closing = true;
     this.popup.hide();
@@ -659,7 +659,7 @@ export class VipScene extends Scene {
       this.paintBar();
       this.exchange.refresh();
     });
-    // Renació (o se importó un guardado): el Salón ya quedó tapado; se cierra.
+    // Renació (o se importó un guardado): el árbol ya quedó tapado; se cierra.
     listen(this, bus, 'state:replaced', () => this.scene.stop());
   }
 

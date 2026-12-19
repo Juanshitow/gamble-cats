@@ -6,7 +6,7 @@
  * 2. Con la pantalla dorada se renace de verdad (core + guardado) y las escenas de abajo se rehacen.
  * 3. Mamá brilla al centro con rayos de luz, llueven fichas y aparece "+N fichas".
  * 4. El oro se retira (el tramado al revés) y avisa `FX_EVENTS.rebirthRevealed`: UIScene hace
- *    volar las fichas al contador y abre la Tienda VIP; Mamá festeja.
+ *    volar las fichas al contador y abre el Árbol Cósmico; Mamá festeja.
  *
  * Con "Reducir efectos" el fundido es más lento y caen menos fichas (no hay destellos ni temblores).
  */

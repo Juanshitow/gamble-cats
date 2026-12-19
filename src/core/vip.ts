@@ -1,5 +1,5 @@
 /**
- * Tienda VIP (docs/GDD.md §7.4): costos en fichas y lo que suman sus niveles. Funciones puras: el
+ * Árbol Cósmico (docs/GDD.md §7.4): costos en fichas y lo que suman sus niveles. Funciones puras: el
  * estado lo cambia core/game.ts al comprar.
  */
 import Decimal from 'break_eternity.js';
@@ -37,7 +37,7 @@ export function vipUnlocked(levels: Readonly<Record<string, number>>, def: VipDe
   return def.parent === undefined || (levels[def.parent] ?? 0) > 0;
 }
 
-/** Lo que costaría el próximo nivel (la Tienda VIP compra de a uno). */
+/** Lo que costaría el próximo nivel (el Árbol Cósmico compra de a uno). */
 export function quoteVip(def: VipDef, level: number, chips: number, locked = false): VipQuote {
   if (level >= def.maxLevel) return { cost: 0, affordable: false, maxed: true, locked };
   const cost = vipCost(def, level);

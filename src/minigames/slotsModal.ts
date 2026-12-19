@@ -37,6 +37,7 @@ import type { Pt } from '../fx/math';
 import { ReelMotion } from '../fx/reel';
 import { t, tKey } from '../i18n';
 import { panel, pixelText } from '../ui/pixel';
+import { BulbRing } from './bulbs';
 import { BELOW_Y, CENTER_X, TableModal, type PayRow } from './tableModal';
 
 const MACHINE = { x: CENTER_X - SLOTS_MACHINE.w / 2 - 4, y: 44 } as const;
@@ -54,17 +55,12 @@ const HURRY = { stepMs: 90, ms: 180 } as const;
 /** Por encima de esta velocidad (símbolos/s) se dibujan borrosos. */
 const BLUR_SPEED = 13;
 const SPIN_SOUND_MS = 210;
-/** Cada cuánto cambian las bombitas: quieta, girando y festejando. */
-const BULB_MS = { idle: 420, spin: 70, win: 110 } as const;
-const BULB_REDUCED_MS = 900;
-const WIN_LIGHTS_MS = 2600;
 /** Lo que se ve la primera vez que la abres. */
 const FIRST_STOPS = [0, 1, 3] as const;
 /** La pista de abajo: centro y alto de su panel. */
 const HINT = { y: BELOW_Y - 10, h: 20, pad: 9 } as const;
 
 type Phase = 'idle' | 'spinning' | 'done';
-type Lights = keyof typeof BULB_MS;
 
 interface Reel {
   motion: ReelMotion;
@@ -93,11 +89,7 @@ export class SlotsModal extends TableModal {
   private marquee: Phaser.GameObjects.BitmapText | null = null;
   private display: Phaser.GameObjects.BitmapText | null = null;
   private hint: Phaser.GameObjects.Container | null = null;
-  private bulbs: Phaser.GameObjects.Image[] = [];
-  private lights: Lights = 'idle';
-  private bulbStep = 0;
-  private nextBulb = 0;
-  private winUntil = 0;
+  private bulbs: BulbRing | null = null;
 
   protected title(): string {
     return t('slots.title');
@@ -134,9 +126,7 @@ export class SlotsModal extends TableModal {
     for (const part of [this.lever, cabinet]) {
       part.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.onMachine());
     }
-    this.bulbs = SLOTS_BULBS.map((p) =>
-      s.add.image(p.x, p.y, ATLAS.key, frameName('slots_bulb', 'off', 0)).setOrigin(0, 0),
-    );
+    this.bulbs = new BulbRing(s, SLOTS_BULBS);
     const label = (
       box: { x: number; y: number; w: number; h: number },
       color: PaletteName,
@@ -147,12 +137,11 @@ export class SlotsModal extends TableModal {
       );
     this.marquee = label(SLOTS_MARQUEE, 'gold_3', 2);
     this.display = label(SLOTS_DISPLAY, 'rare_special', 1);
-    root.add([this.lever, cabinet, ...this.bulbs, this.marquee, this.display]);
+    root.add([this.lever, cabinet, ...this.bulbs.images, this.marquee, this.display]);
     this.hint = this.own(s.add.container(CENTER_X, HINT.y).setDepth(this.depth + 1));
 
     s.events.on('update', this.onUpdate);
     this.reels.forEach((reel, i) => this.drawReel(reel, i));
-    this.lights = 'idle';
     this.setPhase('idle');
     root.setY(-SLOTS_MACHINE.h);
     s.tweens.add({ targets: root, y: MACHINE.y, duration: 320, ease: 'Back.easeOut' });
@@ -182,7 +171,7 @@ export class SlotsModal extends TableModal {
     this.display = null;
     this.hint = null;
     this.reels = [];
-    this.bulbs = [];
+    this.bulbs = null;
     this.spin = null;
     this.phase = 'idle';
   }
@@ -240,7 +229,7 @@ export class SlotsModal extends TableModal {
     for (const reel of this.reels) reel.started = false;
     this.lever?.play(animKey('slots_lever', 'pull'));
     sfx().play('slots_lever', { vary: false });
-    this.setLights('spin');
+    this.bulbs?.set('spin');
     this.setPhase('spinning');
   }
 
@@ -275,7 +264,7 @@ export class SlotsModal extends TableModal {
   }
 
   private readonly onUpdate = (_time: number, delta: number): void => {
-    this.runBulbs();
+    this.bulbs?.update();
     if (this.phase !== 'spinning' || !this.spin) return;
     const { stops } = this.spin;
     this.elapsed += delta;
@@ -396,13 +385,13 @@ export class SlotsModal extends TableModal {
     if (!prize) {
       sfx().play('table_lose', { vary: false });
       this.say(t('casino.lose'), 'grey_2');
-      this.setLights('idle');
+      this.bulbs?.set('idle');
       this.refresh();
       return;
     }
     this.highlightRow(SLOTS_PRIZES.indexOf(prize));
     this.say(prize.mult === 1 ? t('casino.betBack') : `×${prize.mult}`, 'gold_3');
-    this.setLights(prize.mult > 1 ? 'win' : 'idle');
+    this.bulbs?.set(prize.mult > 1 ? 'win' : 'idle');
     this.showBanner(
       tKey(`slots.win.${prize.id}`),
       `+${this.session.money(result.payout)}`,
@@ -458,29 +447,5 @@ export class SlotsModal extends TableModal {
     const prize = slotsPrize(slotsLine(stops));
     const result = this.session.core.claimSlots();
     if (result && prize) this.deps.onPaid(result, { x: CENTER_X, y: 160 }, prize.mult);
-  }
-
-  // ---- Luces ---------------------------------------------------------------------------------------
-
-  private setLights(lights: Lights): void {
-    this.lights = lights;
-    this.nextBulb = 0;
-    if (lights === 'win') this.winUntil = this.scene.time.now + WIN_LIGHTS_MS;
-  }
-
-  /** Quieta, alternan despacio; girando, corren; ganando, titilan. Con Reducir efectos, casi fijas. */
-  private runBulbs(): void {
-    const { now } = this.scene.time;
-    if (now < this.nextBulb) return;
-    if (this.lights === 'win' && now > this.winUntil) this.lights = 'idle';
-    const lights = effectsReduced() ? 'idle' : this.lights;
-    this.nextBulb = now + (effectsReduced() ? BULB_REDUCED_MS : BULB_MS[lights]);
-    this.bulbStep = (this.bulbStep + 1) % 4;
-    this.bulbs.forEach((bulb, i) => {
-      const chase = (i + 4 - this.bulbStep) % 4 < 2;
-      const blink = (i + this.bulbStep) % 2 === 0;
-      const on = lights === 'spin' ? chase : blink;
-      bulb.setFrame(frameName('slots_bulb', on ? 'on' : 'off', 0));
-    });
   }
 }

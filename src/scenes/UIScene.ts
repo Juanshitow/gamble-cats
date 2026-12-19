@@ -38,6 +38,7 @@ import { showPrize } from '../ui/prizePopup';
 import { rewardName, rewardResult } from '../ui/rewardText';
 import { Lounge } from '../minigames/lounge';
 import { ScratchModal } from '../minigames/scratchModal';
+import { DiceModal } from '../minigames/diceModal';
 import { SlotsModal } from '../minigames/slotsModal';
 import type { TableModal, TableModalDeps } from '../minigames/tableModal';
 import { WheelModal, type WheelClaim } from '../minigames/wheelModal';
@@ -250,7 +251,11 @@ export class UIScene extends Scene {
         this.payOut(result.payout, at, Math.min(TABLE_COINS.max, n));
       },
     };
-    this.tables = { scratch: new ScratchModal(tableDeps), slots: new SlotsModal(tableDeps) };
+    this.tables = {
+      scratch: new ScratchModal(tableDeps),
+      slots: new SlotsModal(tableDeps),
+      dice: new DiceModal(tableDeps),
+    };
     this.lounge = new Lounge({
       scene: this,
       session: this.session,
@@ -329,9 +334,9 @@ export class UIScene extends Scene {
     // Un giro sin usar de antes de recargar: la Rueda vuelve a abrirse (no en medio del renacer).
     if (pendingRebirthChips() === 0) {
       this.openWheelSoon(900);
-      // Una jugada pagada y sin cobrar (una tarjeta, una tirada): se sigue donde quedó.
-      const { scratch, slots } = this.session.core.state;
-      const pending: TableId | null = scratch ? 'scratch' : slots ? 'slots' : null;
+      // Una jugada pagada y sin cobrar (una tarjeta, una tirada, un doble): se sigue donde quedó.
+      const { state } = this.session.core;
+      const pending = (['scratch', 'slots', 'dice'] as const).find((id) => state[id] !== null);
       if (pending) this.time.delayedCall(600, () => this.openTable(pending));
     }
     setSnapClock(() => this.time.now);

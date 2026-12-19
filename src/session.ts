@@ -20,8 +20,15 @@ import { createInitialState, detectLang, type Lang, type Volume } from './core/s
 import { CATS } from './data/cats';
 import { WHEEL_SLICES } from './data/events';
 import { registerDebugAction } from './debug/snapHooks';
+import { diceMult, diceWon, type DiceThrow } from './core/minigames/dice';
 import { slotsLine, slotsPrize } from './core/minigames/slots';
-import { casinoDemoState, shopDemoState, showcaseState, slotsDemoState } from './debug/showcase';
+import {
+  casinoDemoState,
+  diceDemoState,
+  shopDemoState,
+  showcaseState,
+  slotsDemoState,
+} from './debug/showcase';
 import { setLang } from './i18n';
 
 /** Cada cuánto se guarda solo (regla de arquitectura #7). */
@@ -179,6 +186,28 @@ function createSession(storage: SaveStorage): Session {
   registerDebugAction('slotsJackpot', () => riggedSpin([10, 6, 8]));
   registerDebugAction('slotsTension', () => riggedSpin([7, 3, 5]));
   registerDebugAction('slotsLose', () => riggedSpin([2, 3, 6]));
+  // Dados: la mesa comprada, la jugada gratis y partidas a medias que la ventana retoma: ganada y
+  // sin cobrar (recién ganada, y con 4 dobles), el quinto doble ganado, 7 a 7, y un empate antes de
+  // perder el segundo doble.
+  registerDebugAction('diceDemo', () => replace(diceDemoState(core.state.settings.lang)));
+  registerDebugAction('diceFree', () => {
+    core.state.freePlays.dice = 1;
+  });
+  const riggedDice = (doubles: number, throws: DiceThrow[]): void => {
+    const { bet } = core.quoteBet(0.5);
+    const mult = diceWon(throws, doubles) ? diceMult(doubles) : 0;
+    core.state.dice = { stake: bet, free: false, doubles, throws, payout: bet.mul(mult) };
+  };
+  registerDebugAction('diceWin', () => riggedDice(0, [{ house: [3, 5], you: [4, 6] }]));
+  registerDebugAction('diceHot', () => riggedDice(4, [{ house: [2, 3], you: [4, 2] }]));
+  registerDebugAction('diceJackpot', () => riggedDice(5, [{ house: [5, 4], you: [4, 6] }]));
+  registerDebugAction('diceLose', () => riggedDice(0, [{ house: [3, 4], you: [2, 5] }]));
+  registerDebugAction('diceTie', () =>
+    riggedDice(2, [
+      { house: [3, 4], you: [1, 6] },
+      { house: [6, 5], you: [1, 3] },
+    ]),
+  );
   registerDebugAction('luckyCard', () => {
     const { bet } = core.quoteBet(0.5);
     core.state.scratch = {

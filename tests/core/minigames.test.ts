@@ -3,6 +3,17 @@ import { describe, expect, it } from 'vitest';
 import { createGame, type GameCore } from '../../src/core/game';
 import { createIncomeMeter } from '../../src/core/income';
 import {
+  diceMult,
+  diceNeeds,
+  diceReachChance,
+  diceRtp,
+  diceWinChance,
+  diceWon,
+  rollDice,
+  throwOutcome,
+  type DiceThrow,
+} from '../../src/core/minigames/dice';
+import {
   rollScratchPrize,
   scratchCells,
   scratchLoseChance,
@@ -26,6 +37,7 @@ import {
   BET_CAP_MINUTES,
   BET_FRACTIONS,
   CASINO_SYMBOLS,
+  DICE_MAX_DOUBLES,
   RTP_TOLERANCE,
   SCRATCH_CELLS,
   SCRATCH_PRIZES,
@@ -346,5 +358,184 @@ describe('Tragamonedas: jugar', () => {
     expect(game.state.achievements).toContain('slots_jackpot');
     spin('mom');
     expect(game.state.stats.jackpots).toBe(2);
+  });
+});
+
+describe('Dados: las reglas', () => {
+  it('contando las 1296 tiradas: 575 de 1186 la primera, 50/50 cada doble', () => {
+    expect(diceWinChance(0)).toBeCloseTo(575 / 1186, 12);
+    for (let d = 1; d <= DICE_MAX_DOUBLES; d++) expect(diceWinChance(d)).toBe(0.5);
+    expect(diceReachChance(0)).toBeCloseTo(0.4848, 4);
+    expect(diceReachChance(DICE_MAX_DOUBLES)).toBeCloseTo(0.01515, 5);
+    expect([0, 1, 2, 3, 4, 5].map(diceMult)).toEqual([2, 4, 8, 16, 32, 64]);
+  });
+
+  it('el RTP exacto es 96,96% arriesgues las veces que arriesgues (106,66% con toda la propina)', () => {
+    for (let d = 0; d <= DICE_MAX_DOUBLES; d++) {
+      expect(diceRtp(d)).toBeCloseTo(0.96965, 5);
+      expect(Math.abs(diceRtp(d) - BASE_RTP)).toBeLessThan(RTP_TOLERANCE);
+      expect(diceRtp(d, 0.1)).toBeCloseTo(1.06661, 5);
+    }
+  });
+
+  it('gana la suma mayor; el empate en 7 es de la casa solo en la primera tirada', () => {
+    const toss = (house: [number, number], you: [number, number]): DiceThrow => ({ house, you });
+    expect(throwOutcome(toss([3, 4], [4, 4]), 0)).toBe('win');
+    expect(throwOutcome(toss([6, 6], [6, 5]), 0)).toBe('lose');
+    expect(throwOutcome(toss([3, 4], [5, 2]), 0)).toBe('lose');
+    expect(throwOutcome(toss([3, 4], [5, 2]), 1)).toBe('tie');
+    expect(throwOutcome(toss([4, 4], [2, 6]), 0)).toBe('tie');
+    expect(throwOutcome(toss([1, 1], [1, 1]), 3)).toBe('tie');
+  });
+
+  it('cuánto tiene que salir el último dado, solo si todavía no está decidido', () => {
+    expect(diceNeeds(8, 4, 0)).toBe(5);
+    expect(diceNeeds(8, 2, 0)).toBeNull(); // ni un 6 alcanza: empata
+    expect(diceNeeds(7, 2, 0)).toBe(6);
+    expect(diceNeeds(12, 5, 0)).toBeNull();
+    expect(diceNeeds(5, 5, 0)).toBeNull(); // ya ganaste
+    expect(diceNeeds(4, 3, 1)).toBe(2);
+  });
+
+  it('cada ronda son empates y, al final, una tirada que decide', () => {
+    const rng = createRng(5);
+    let ties = 0;
+    for (let i = 0; i < 2000; i++) {
+      const doubles = i % (DICE_MAX_DOUBLES + 1);
+      const outcomes = rollDice(rng, doubles).map((t) => throwOutcome(t, doubles));
+      expect(outcomes.pop()).not.toBe('tie');
+      expect(outcomes.every((o) => o === 'tie')).toBe(true);
+      ties += outcomes.length;
+    }
+    expect(ties).toBeGreaterThan(100);
+  });
+
+  // Se prueban por separado: jugando siempre hasta el ×64, con 10M el azar solo ya mueve ±0,25%.
+  it.each([
+    { name: 'la primera tirada', doubles: 0, rtp: BASE_RTP },
+    { name: 'cada doble', doubles: 1, rtp: 1 },
+  ])(
+    '10M de sorteos con semilla, $name: RTP ±0,5%',
+    ({ doubles, rtp }) => {
+      const rng = createRng(8 + doubles);
+      const n = 10_000_000;
+      let wins = 0;
+      for (let i = 0; i < n; i++) if (diceWon(rollDice(rng, doubles), doubles)) wins++;
+      expect(Math.abs((wins * 2) / n - rtp)).toBeLessThan(RTP_TOLERANCE);
+      expect(Math.abs(wins / n - diceWinChance(doubles))).toBeLessThan(0.0007);
+    },
+    30_000,
+  );
+});
+
+describe('Dados: jugar', () => {
+  const WIN: DiceThrow = { house: [1, 2], you: [6, 5] };
+  const LOSE: DiceThrow = { house: [6, 5], you: [1, 2] };
+  /** Una partida a medias: ya arriesgó `doubles` veces y la última la ganó (o la perdió). */
+  const midGame = (game: GameCore, doubles: number, won = true): void => {
+    const stake = new Decimal(100);
+    game.state.dice = {
+      stake,
+      free: false,
+      doubles,
+      throws: [won ? WIN : LOSE],
+      payout: won ? stake.mul(diceMult(doubles)) : new Decimal(0),
+    };
+  };
+
+  it('cobra la apuesta, guarda la tirada y no deja apostar otra vez hasta terminarla', () => {
+    const game = newGame({ dice_table: 1 });
+    const { waitMs } = game.quoteBet(0.5);
+    const dice = game.playDice(0.5)!;
+    expect(game.state.money.toNumber()).toBe(1e6 - 5000);
+    expect(dice).toMatchObject({ doubles: 0, free: false });
+    expect(dice.payout.toNumber()).toBe(diceWon(dice.throws, 0) ? 10_000 : 0);
+    expect(game.tableStatus('dice')).toMatchObject({ waitMs, totalMs: waitMs });
+    game.readyTables();
+    game.tick(16);
+    expect(game.playDice(0.5)).toBeNull();
+    const before = game.state.money;
+    expect(game.claimDice()?.payout.eq(dice.payout)).toBe(true);
+    expect(game.state.money.eq(before.add(dice.payout))).toBe(true);
+    expect(game.claimDice()).toBeNull();
+    expect(game.playDice(0.5)).not.toBeNull();
+  });
+
+  it('arriesgar vuelve a tirar por todo: paga el doble o nada, sin tocar el dinero ni la espera', () => {
+    const seen = { win: 0, lose: 0 };
+    const game = newGame({ dice_table: 1 });
+    for (let i = 0; i < 40; i++) {
+      midGame(game, 1);
+      const money = game.state.money;
+      const next = game.doubleDice()!;
+      const won = diceWon(next.throws, 2);
+      seen[won ? 'win' : 'lose']++;
+      expect(next.doubles).toBe(2);
+      expect(next.payout.toNumber()).toBe(won ? 800 : 0);
+      expect(game.state.money.eq(money)).toBe(true);
+      expect(game.tableStatus('dice').waitMs).toBe(0);
+      if (!won) expect(game.doubleDice()).toBeNull();
+      game.claimDice();
+    }
+    expect(Math.min(seen.win, seen.lose)).toBeGreaterThan(5);
+  });
+
+  it('no se arriesga sin partida, después de perder ni más de 5 veces', () => {
+    const game = newGame({ dice_table: 1 });
+    expect(game.doubleDice()).toBeNull();
+    midGame(game, 0, false);
+    expect(game.doubleDice()).toBeNull();
+    expect(game.claimDice()?.payout.toNumber()).toBe(0);
+    midGame(game, DICE_MAX_DOUBLES);
+    expect(game.doubleDice()).toBeNull();
+    expect(game.claimDice()?.payout.toNumber()).toBe(6400);
+  });
+
+  it('el logro pide cobrar 5 dobles seguidos: ni 4, ni perder el quinto', () => {
+    const game = newGame({ dice_table: 1 });
+    midGame(game, 4);
+    game.claimDice();
+    midGame(game, DICE_MAX_DOUBLES, false);
+    game.claimDice();
+    expect(game.state.stats.diceDoubles).toBe(4);
+    expect(game.state.achievements).not.toContain('dice_doubles_5');
+    midGame(game, DICE_MAX_DOUBLES);
+    game.claimDice();
+    expect(game.state.achievements).toContain('dice_doubles_5');
+    midGame(game, 1);
+    game.claimDice();
+    expect(game.state.stats.diceDoubles).toBe(DICE_MAX_DOUBLES);
+  });
+
+  it('la propina de Crupier Amigo se suma una sola vez, también después de doblar', () => {
+    const game = newGame({ dice_table: 1, friendly_dealer: 5 });
+    for (let i = 0; i < 30; i++) {
+      midGame(game, 2);
+      const next = game.doubleDice()!;
+      if (next.payout.gt(0)) {
+        expect(next.payout.toNumber()).toBe(1760);
+        return;
+      }
+      game.claimDice();
+    }
+    throw new Error('nunca ganó un doble');
+  });
+
+  it('cerrada no se juega; la jugada gratis la pone la casa y también se puede doblar', () => {
+    expect(newGame().playDice(1)).toBeNull();
+    const game = newGame({ dice_table: 1 });
+    expect(game.playDice('free')).toBeNull();
+    for (let i = 0; i < 30; i++) {
+      game.state.freePlays = { dice: 1 };
+      const first = game.playDice('free')!;
+      expect(first.stake.toNumber()).toBe(RATE * 10);
+      expect(game.tableStatus('dice')).toMatchObject({ waitMs: 0, freePlays: 0 });
+      if (first.payout.gt(0)) {
+        expect(game.doubleDice()).toMatchObject({ free: true, doubles: 1 });
+        return;
+      }
+      game.claimDice();
+    }
+    throw new Error('nunca ganó la primera tirada');
   });
 });

@@ -100,3 +100,12 @@ describe('formatClock', () => {
     expect(formatClock(-50)).toBe('0:00');
   });
 });
+
+describe('probabilidades con un decimal (Dados)', () => {
+  it('48,5% no se redondea a 50%, y lo exacto va sin ceros de más', () => {
+    expect(formatPercent(575 / 1186, 'es', 1)).toBe('48,5%');
+    expect(formatPercent(575 / 1186, 'en', 1)).toBe('48.5%');
+    expect(formatPercent(0.5, 'es', 1)).toBe('50%');
+    expect(formatPercent(575 / 1186, 'es')).toBe('48%');
+  });
+});

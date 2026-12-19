@@ -7,6 +7,7 @@ import type { BuffStat } from '../data/abilities.ts';
 import type { CasinoSymbol, TableId } from '../data/minigames.ts';
 import type { RarityId } from '../data/rarities.ts';
 import type { VariantId } from '../data/variants.ts';
+import type { DiceThrow } from './minigames/dice.ts';
 
 export type Lang = 'es' | 'en';
 export const LANGS: readonly Lang[] = ['es', 'en'];
@@ -75,6 +76,22 @@ export interface SlotsSpin {
   payout: Decimal;
 }
 
+/**
+ * Una partida de Dados sin terminar: la tirada en curso ya está decidida. Si la ganaste, queda
+ * esperando a que cobres o arriesgues.
+ */
+export interface DiceGame {
+  /** Lo apostado (o lo que puso la casa, si es gratis). */
+  stake: Decimal;
+  free: boolean;
+  /** Cuántas veces arriesgaste ya (0 = la primera tirada). */
+  doubles: number;
+  /** Las tiradas de esta ronda: los empates que se repitieron y la que decide, al final. */
+  throws: DiceThrow[];
+  /** Lo que pagaría cobrar ahora, con la propina ya sumada (0 si la ronda la ganó la casa). */
+  payout: Decimal;
+}
+
 export interface Stats {
   momClicks: number;
   /** Clicks a Mamá que fueron crítico (manuales y automáticos). */
@@ -91,6 +108,8 @@ export interface Stats {
   chipsEarned: number;
   /** Jackpots en la Tragamonedas. */
   jackpots: number;
+  /** La mejor racha de dobles cobrada en los Dados (0–5). */
+  diceDoubles: number;
 }
 
 /** Volúmenes de 0 a 1. Un efecto suena a `master × sfx`; la música, a `master × music`. */
@@ -151,6 +170,8 @@ export interface GameState {
   scratch: ScratchCard | null;
   /** Tirada de la Tragamonedas sin cobrar (igual que la tarjeta). */
   slots: SlotsSpin | null;
+  /** Partida de Dados sin terminar: recargar no la pierde ni deja tirar otra vez. */
+  dice: DiceGame | null;
   /** Fichas sin gastar (la moneda del renacer). Sobreviven al renacer. */
   chips: number;
   /** Nivel de cada mejora VIP comprada (las que no están, nivel 0). Sobreviven al renacer. */
@@ -195,6 +216,7 @@ export function createInitialState(lang: Lang = 'es', reduceEffects = false): Ga
     freePlays: {},
     scratch: null,
     slots: null,
+    dice: null,
     chips: 0,
     vip: {},
     stats: {
@@ -207,6 +229,7 @@ export function createInitialState(lang: Lang = 'es', reduceEffects = false): Ga
       rebirths: 0,
       chipsEarned: 0,
       jackpots: 0,
+      diceDoubles: 0,
     },
     settings: { lang, notation: 'short', reduceEffects, volume: { ...DEFAULT_VOLUME } },
   };

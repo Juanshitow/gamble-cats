@@ -87,6 +87,18 @@ describe('Árbol Cósmico: el árbol', () => {
   });
 });
 
+describe('Árbol Cósmico: las mesas de la rama ♣', () => {
+  it('los Dados cuelgan de Cliente Habitual y abren Crupier Amigo', () => {
+    expect(vipUnlocked({ born_lucky: 1 }, def('dice_table'))).toBe(false);
+    expect(vipUnlocked({ born_lucky: 1, regular_client: 1 }, def('dice_table'))).toBe(true);
+    expect(vipUnlocked({ regular_client: 1 }, def('friendly_dealer'))).toBe(false);
+    expect(vipUnlocked({ dice_table: 1 }, def('friendly_dealer'))).toBe(true);
+    // El camino entero: la mesa del segundo renacer (unas 150 fichas cada uno).
+    const path = ['born_lucky', 'regular_client', 'dice_table'].map((id) => def(id).baseCost);
+    expect(path.reduce((a, b) => a + b, 0)).toBe(210);
+  });
+});
+
 describe('Árbol Cósmico: efectos', () => {
   it('sin nada comprado no cambia nada', () => {
     const m = vipModifiers({});

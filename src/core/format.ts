@@ -98,13 +98,16 @@ export function formatClock(ms: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-/** Porcentaje para tablas de probabilidad: `60%`, `0,9%`, `0,01%`. */
-export function formatPercent(fraction: number, lang: Lang): string {
+/**
+ * Porcentaje para tablas de probabilidad: `60%`, `0,9%`, `0,01%`. `decimals`: los que llevan los de
+ * 10% o más (los Dados necesitan uno: 48,5% no es 50%).
+ */
+export function formatPercent(fraction: number, lang: Lang, decimals = 0): string {
   const p = fraction * 100;
   if (p === 0) return '0%';
-  if (p >= 10) return `${fixedNearest(p, 0, lang)}%`;
+  if (p >= 10) return `${fixedNearest(p, decimals, lang)}%`;
   // Dos cifras significativas, redondeadas: las probabilidades chicas necesitan más decimales para
   // no mostrarse como 0% (1/64 = 1,5625% → "1,6%"; 1/1024 → "0,098%").
-  const decimals = Math.min(6, Math.max(1, -Math.floor(Math.log10(p)) + 1));
-  return `${fixedNearest(p, decimals, lang)}%`;
+  const digits = Math.min(6, Math.max(1, -Math.floor(Math.log10(p)) + 1));
+  return `${fixedNearest(p, digits, lang)}%`;
 }

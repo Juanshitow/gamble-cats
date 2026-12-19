@@ -30,6 +30,8 @@ export function conditionMet(state: GameState, condition: AchievementCondition):
       return state.stats.rebirths >= condition.count;
     case 'jackpots':
       return state.stats.jackpots >= condition.count;
+    case 'diceDoubles':
+      return state.stats.diceDoubles >= condition.count;
     case 'comingSoon':
       return false;
   }

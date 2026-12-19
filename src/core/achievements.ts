@@ -28,6 +28,8 @@ export function conditionMet(state: GameState, condition: AchievementCondition):
       return state.stats.maxCombo >= condition.count;
     case 'rebirths':
       return state.stats.rebirths >= condition.count;
+    case 'jackpots':
+      return state.stats.jackpots >= condition.count;
     case 'comingSoon':
       return false;
   }

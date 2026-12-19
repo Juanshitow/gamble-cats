@@ -64,6 +64,17 @@ export interface ScratchCard {
   payout: Decimal;
 }
 
+/** Una tirada de la Tragamonedas ya pagada y sin cobrar: dónde frena cada rodillo ya está decidido. */
+export interface SlotsSpin {
+  /** Lo apostado (o lo que puso la casa, si es gratis). */
+  stake: Decimal;
+  free: boolean;
+  /** La parada de cada rodillo: índice en su tira (SLOTS_REELS). */
+  stops: number[];
+  /** Lo que paga, con la propina ya sumada (0 si no salió nada). */
+  payout: Decimal;
+}
+
 export interface Stats {
   momClicks: number;
   /** Clicks a Mamá que fueron crítico (manuales y automáticos). */
@@ -78,6 +89,8 @@ export interface Stats {
   rebirths: number;
   /** Fichas ganadas en todos los renaceres (gastadas o no). */
   chipsEarned: number;
+  /** Jackpots en la Tragamonedas. */
+  jackpots: number;
 }
 
 /** Volúmenes de 0 a 1. Un efecto suena a `master × sfx`; la música, a `master × music`. */
@@ -136,6 +149,8 @@ export interface GameState {
   freePlays: Partial<Record<TableId, number>>;
   /** Tarjeta de Rasca y Gana sin cobrar: se guarda para que recargar no la pierda ni la cambie. */
   scratch: ScratchCard | null;
+  /** Tirada de la Tragamonedas sin cobrar (igual que la tarjeta). */
+  slots: SlotsSpin | null;
   /** Fichas sin gastar (la moneda del renacer). Sobreviven al renacer. */
   chips: number;
   /** Nivel de cada mejora VIP comprada (las que no están, nivel 0). Sobreviven al renacer. */
@@ -179,6 +194,7 @@ export function createInitialState(lang: Lang = 'es', reduceEffects = false): Ga
     tables: {},
     freePlays: {},
     scratch: null,
+    slots: null,
     chips: 0,
     vip: {},
     stats: {
@@ -190,6 +206,7 @@ export function createInitialState(lang: Lang = 'es', reduceEffects = false): Ga
       moneyEarned: new Decimal(0),
       rebirths: 0,
       chipsEarned: 0,
+      jackpots: 0,
     },
     settings: { lang, notation: 'short', reduceEffects, volume: { ...DEFAULT_VOLUME } },
   };

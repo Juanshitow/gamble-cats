@@ -9,6 +9,14 @@ import {
   scratchPrize,
   scratchRtp,
 } from '../../src/core/minigames/scratch';
+import {
+  rollSlots,
+  slotsChance,
+  slotsHope,
+  slotsLine,
+  slotsPrize,
+  slotsRtp,
+} from '../../src/core/minigames/slots';
 import { betCap, quoteBet, tablePayout } from '../../src/core/minigames/table';
 import { createRng } from '../../src/core/rng';
 import { createInitialState } from '../../src/core/state';
@@ -21,7 +29,11 @@ import {
   RTP_TOLERANCE,
   SCRATCH_CELLS,
   SCRATCH_PRIZES,
+  SLOTS_PRIZES,
+  SLOTS_REELS,
+  type CasinoSymbol,
   type ScratchPrize,
+  type SlotsPrize,
   TABLES,
   WAIT_MIN_MS,
   WAIT_MS_PER_BET_MINUTE,
@@ -227,5 +239,112 @@ describe('Rasca y Gana: jugar', () => {
     expect(game.state.scratch).toBeNull();
     expect(game.tableStatus('scratch')).toMatchObject({ waitMs: 0, freePlays: 2, unlocked: true });
     expect(game.betCap().toNumber()).toBe(BET_CAP_MIN);
+  });
+});
+
+describe('Tragamonedas: las reglas', () => {
+  it('el RTP exacto, contando las 8.000 combinaciones, es 97% (y 107% con la propina al máximo)', () => {
+    expect(SLOTS_REELS.map((strip) => strip.length)).toEqual([20, 20, 20]);
+    for (const symbol of SLOTS_REELS.flat()) expect(CASINO_SYMBOLS).toContain(symbol);
+    expect(slotsRtp()).toBeCloseTo(BASE_RTP, 6);
+    expect(slotsRtp(0.1)).toBeCloseTo(1.067, 6);
+    const all = [...SLOTS_PRIZES, null].reduce((sum, p) => sum + slotsChance(p), 0);
+    expect(all).toBeCloseTo(1, 10);
+  });
+
+  it('Mamá es comodín, gana el mejor premio y dos pescados devuelven la apuesta', () => {
+    const win = (line: string): string | undefined =>
+      slotsPrize(line.split(' ') as CasinoSymbol[])?.id;
+    expect(win('mom mom mom')).toBe('mom');
+    expect(win('seven seven seven')).toBe('seven');
+    expect(win('mom seven mom')).toBe('seven');
+    expect(win('bell mom bell')).toBe('bell');
+    expect(win('fish fish fish')).toBe('fish');
+    expect(win('fish yarn fish')).toBe('fish2');
+    expect(win('mom fish bell')).toBe('fish2');
+    expect(win('mom mom yarn')).toBe('yarn');
+    expect(win('mom yarn bell')).toBeUndefined();
+    expect(win('seven seven bell')).toBeUndefined();
+  });
+
+  it('el suspenso es solo cuando los dos primeros rodillos todavía pueden dar tres', () => {
+    expect(slotsHope(['bell', 'mom'])?.id).toBe('bell');
+    expect(slotsHope(['mom', 'mom'])?.id).toBe('mom');
+    expect(slotsHope(['fish', 'fish'])?.id).toBe('fish');
+    expect(slotsHope(['bell', 'seven'])).toBeNull();
+    expect(slotsHope(['bell'])).toBeNull();
+  });
+
+  // El premio de ×100 mueve el RTP ±0,12% (una desviación) con 10M: el margen son unas 4.
+  it('10M de tiradas con semilla: RTP ±0,5% y cada premio con su probabilidad', () => {
+    const rng = createRng(8);
+    const n = 10_000_000;
+    // Contar por parada y ver el premio al final: 8.000 combinaciones en vez de 10M de búsquedas.
+    const counts = new Uint32Array(20 * 20 * 20);
+    for (let i = 0; i < n; i++) {
+      const [a = 0, b = 0, c = 0] = rollSlots(rng);
+      const k = (a * 20 + b) * 20 + c;
+      counts[k] = (counts[k] ?? 0) + 1;
+    }
+    const hits = new Map<SlotsPrize | null, number>();
+    counts.forEach((count, k) => {
+      const prize = slotsPrize(slotsLine([Math.floor(k / 400), Math.floor(k / 20) % 20, k % 20]));
+      hits.set(prize, (hits.get(prize) ?? 0) + count);
+    });
+    let paid = 0;
+    for (const p of SLOTS_PRIZES) {
+      const count = hits.get(p) ?? 0;
+      paid += count * p.mult;
+      expect(Math.abs(count / n - slotsChance(p))).toBeLessThan(0.0007);
+    }
+    expect(Math.abs(paid / n - BASE_RTP)).toBeLessThan(RTP_TOLERANCE);
+  }, 30_000);
+});
+
+describe('Tragamonedas: jugar', () => {
+  const stopOf = (reel: number, symbol: CasinoSymbol): number => SLOTS_REELS[reel]!.indexOf(symbol);
+
+  it('cobra, guarda la tirada y paga recién al cobrarla; su espera es solo suya', () => {
+    const game = newGame({ slots_table: 1 });
+    const { bet, waitMs } = game.quoteBet(0.5);
+    const spin = game.playSlots(0.5)!;
+    expect(spin.stake.eq(bet)).toBe(true);
+    expect(game.state.money.toNumber()).toBe(1e6 - 5000);
+    const mult = slotsPrize(slotsLine(spin.stops))?.mult ?? 0;
+    expect(spin.payout.toNumber()).toBe(5000 * mult);
+    expect(game.tableStatus('slots')).toMatchObject({ waitMs, totalMs: waitMs });
+    expect(game.tableStatus('scratch').waitMs).toBe(0);
+    game.readyTables();
+    game.tick(16);
+    expect(game.playSlots(0.5)).toBeNull();
+    expect(game.claimSlots()).toMatchObject({ table: 'slots', free: false });
+    expect(game.claimSlots()).toBeNull();
+    expect(game.playSlots(0.5)).not.toBeNull();
+  });
+
+  it('cerrada no se juega; la jugada gratis la pone la casa', () => {
+    expect(newGame().playSlots(1)).toBeNull();
+    const game = newGame({ slots_table: 1 });
+    expect(game.playSlots('free')).toBeNull();
+    game.state.freePlays = { slots: 1 };
+    expect(game.playSlots('free')?.stake.toNumber()).toBe(RATE * 10);
+    expect(game.state.money.toNumber()).toBe(1e6);
+  });
+
+  it('tres 7 o tres Mamás cuentan como jackpot y dan el logro; una campana no', () => {
+    const game = newGame({ slots_table: 1 });
+    const spin = (symbol: CasinoSymbol): void => {
+      const stops = [0, 1, 2].map((reel) => stopOf(reel, symbol));
+      game.state.slots = { stake: new Decimal(1), free: false, stops, payout: new Decimal(1) };
+      game.claimSlots();
+    };
+    spin('bell');
+    expect(game.state.stats.jackpots).toBe(0);
+    expect(game.state.achievements).not.toContain('slots_jackpot');
+    spin('seven');
+    expect(game.state.stats.jackpots).toBe(1);
+    expect(game.state.achievements).toContain('slots_jackpot');
+    spin('mom');
+    expect(game.state.stats.jackpots).toBe(2);
   });
 });

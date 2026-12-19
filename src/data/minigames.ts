@@ -7,7 +7,7 @@
  * src/minigames/. Su lugar en la Sala VIP ya está (LOUNGE_STATIONS): hasta entonces, tapado.
  */
 
-export type TableId = 'scratch';
+export type TableId = 'scratch' | 'slots';
 
 export interface TableDef {
   id: TableId;
@@ -15,7 +15,10 @@ export interface TableDef {
   vip: string;
 }
 
-export const TABLES: readonly TableDef[] = [{ id: 'scratch', vip: 'scratch_table' }];
+export const TABLES: readonly TableDef[] = [
+  { id: 'scratch', vip: 'scratch_table' },
+  { id: 'slots', vip: 'slots_table' },
+];
 
 export function getTable(id: TableId): TableDef {
   const def = TABLES.find((table) => table.id === id);
@@ -88,3 +91,48 @@ export const SCRATCH_PRIZES: readonly ScratchPrize[] = [
 export const SCRATCH_CELLS = 9;
 /** Cuántos iguales hacen falta para ganar. */
 export const SCRATCH_MATCH = 3;
+
+// ---- Tragamonedas --------------------------------------------------------------------------------
+/** El comodín: vale por cualquier símbolo (tres juntos son su propio premio, el mayor). */
+export const SLOTS_WILD: CasinoSymbol = 'mom';
+
+export interface SlotsPrize {
+  /** Para los textos (`slots.win.<id>`). */
+  id: string;
+  symbol: CasinoSymbol;
+  /** Cuántos hacen falta en la línea del medio (los comodines cuentan). */
+  count: 2 | 3;
+  /** Cuánto paga: la apuesta × esto. */
+  mult: number;
+  /** Cuenta como jackpot: la fiesta grande y el logro "¡Jackpot!". */
+  jackpot?: boolean;
+}
+
+/** De menor a mayor. Las probabilidades no se escriben: salen de contar SLOTS_REELS. */
+export const SLOTS_PRIZES: readonly SlotsPrize[] = [
+  { id: 'fish2', symbol: 'fish', count: 2, mult: 1 },
+  { id: 'fish', symbol: 'fish', count: 3, mult: 2 },
+  { id: 'yarn', symbol: 'yarn', count: 3, mult: 3 },
+  { id: 'paw', symbol: 'paw', count: 3, mult: 5 },
+  { id: 'bell', symbol: 'bell', count: 3, mult: 12 },
+  { id: 'seven', symbol: 'seven', count: 3, mult: 50, jackpot: true },
+  { id: 'mom', symbol: 'mom', count: 3, mult: 100, jackpot: true },
+];
+
+const reel = (strip: string): readonly CasinoSymbol[] =>
+  strip.trim().split(/\s+/) as CasinoSymbol[];
+
+/**
+ * Las tiras de los tres rodillos, en el orden en que pasan. Cada parada tiene la misma
+ * probabilidad, así que lo que se ve girar es exactamente lo que se juega: con estas 20×20×20
+ * combinaciones el retorno da 97% justo (BASE_RTP). Cambiar un símbolo cambia el retorno: lo
+ * vigila el test.
+ */
+export const SLOTS_REELS: readonly (readonly CasinoSymbol[])[] = [
+  reel(`fish yarn paw fish mom yarn fish bell fish yarn
+        seven fish paw yarn fish mom paw fish bell yarn`),
+  reel(`fish paw yarn bell fish yarn mom paw fish bell
+        fish paw seven yarn fish mom bell fish paw yarn`),
+  reel(`yarn fish paw yarn bell mom yarn paw seven yarn
+        fish bell paw yarn mom bell yarn seven paw fish`),
+];

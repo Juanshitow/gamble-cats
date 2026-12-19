@@ -299,6 +299,17 @@ describe('Visita del Crupier', () => {
     expect(game.state.freeSpins).toBe(0);
     expect(game.tableStatus('scratch').freePlays).toBe(1);
   });
+
+  it('con varias mesas abiertas, elige una al azar', () => {
+    const game = newGame();
+    game.state.vip = { scratch_table: 1, slots_table: 1 };
+    const offers = new Set<string>();
+    for (let i = 0; i < 40; i++) {
+      game.summonDealer();
+      offers.add(game.activeDealer()!.offer);
+    }
+    expect([...offers].sort()).toEqual(['scratch', 'slots']);
+  });
 });
 
 describe('visitas en pausa (dentro de la Sala VIP)', () => {

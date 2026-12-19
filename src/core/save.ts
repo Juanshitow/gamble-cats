@@ -16,6 +16,7 @@ import { getRarity, isRarityId } from '../data/rarities.ts';
 import { WHEEL_SLICES } from '../data/events.ts';
 import {
   SCRATCH_CELLS,
+  SLOTS_REELS,
   TABLES,
   isCasinoSymbol,
   isTableId,
@@ -35,11 +36,12 @@ import {
   type Lang,
   type Notation,
   type ScratchCard,
+  type SlotsSpin,
   type TableState,
   type Volume,
 } from './state.ts';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 export const SAVE_GAME_ID = 'gamble-cats';
 
 export const SAVE_KEY = 'gamble-cats/save';
@@ -86,6 +88,12 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   }),
   // v6 (Hito 8): mesas del casino (esperas, jugadas gratis, tarjeta en curso) e ingreso medido.
   5: (s) => ({ ...s, incomePerMin: '0', tables: {}, freePlays: {}, scratch: null }),
+  // v7 (Hito 8): Tragamonedas (tirada en curso y jackpots).
+  6: (s) => ({
+    ...s,
+    slots: null,
+    stats: { ...(isObject(s.stats) ? s.stats : {}), jackpots: 0 },
+  }),
 };
 
 export type SaveErrorCode =
@@ -113,6 +121,11 @@ function stateToJson(state: GameState): Json {
       ...state.scratch,
       stake: state.scratch.stake.toString(),
       payout: state.scratch.payout.toString(),
+    },
+    slots: state.slots && {
+      ...state.slots,
+      stake: state.slots.stake.toString(),
+      payout: state.slots.payout.toString(),
     },
     stats: { ...state.stats, moneyEarned: state.stats.moneyEarned.toString() },
   };
@@ -327,6 +340,24 @@ function parseScratch(v: unknown): ScratchCard | null {
   };
 }
 
+/** Tirada de la Tragamonedas sin cobrar: una con paradas que no existen se descarta. */
+function parseSlots(v: unknown): SlotsSpin | null {
+  if (v === null || v === undefined) return null;
+  const spin = obj(v, 'state.slots');
+  const stops = Array.isArray(spin.stops) ? (spin.stops as unknown[]) : [];
+  const valid = SLOTS_REELS.every((strip, i) => {
+    const stop = stops[i];
+    return Number.isInteger(stop) && (stop as number) >= 0 && (stop as number) < strip.length;
+  });
+  if (!valid || stops.length !== SLOTS_REELS.length) return null;
+  return {
+    stake: money(spin.stake, 'state.slots.stake'),
+    free: spin.free === true,
+    stops: stops as number[],
+    payout: money(spin.payout, 'state.slots.payout'),
+  };
+}
+
 /** Valida un estado leído de JSON (ya migrado a la versión actual) y lo convierte en GameState. */
 export function parseState(raw: unknown): GameState {
   const s = obj(raw, 'state');
@@ -379,6 +410,7 @@ export function parseState(raw: unknown): GameState {
     tables: parseTables(s.tables),
     freePlays: parseFreePlays(s.freePlays),
     scratch: parseScratch(s.scratch),
+    slots: parseSlots(s.slots),
     chips: int(s.chips, 'state.chips'),
     vip: parseVip(s.vip),
     stats: {
@@ -390,6 +422,7 @@ export function parseState(raw: unknown): GameState {
       moneyEarned: money(stats.moneyEarned, 'state.stats.moneyEarned'),
       rebirths: int(stats.rebirths, 'state.stats.rebirths'),
       chipsEarned: int(stats.chipsEarned, 'state.stats.chipsEarned'),
+      jackpots: int(stats.jackpots, 'state.stats.jackpots'),
     },
     settings: {
       lang,

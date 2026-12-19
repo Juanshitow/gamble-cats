@@ -48,6 +48,7 @@ function sampleState(): GameState {
     moneyEarned: new Decimal(5000.5),
     rebirths: 2,
     chipsEarned: 410,
+    jackpots: 1,
   };
   s.chips = 37;
   s.vip = { feline_legacy: 3, telescope: 1 };
@@ -241,6 +242,35 @@ describe('migraciones', () => {
       chips: 37,
       momLevel: 3,
     });
+  });
+
+  it('v6 → v7: un guardado del Rasca y Gana recibe la Tragamonedas sin perder nada', () => {
+    const v6 = JSON.parse(serializeState(sampleState(), NOW));
+    v6.version = 6;
+    delete v6.state.slots;
+    delete v6.state.stats.jackpots;
+    v6.state.freePlays = { scratch: 1 };
+    const back = deserializeState(JSON.stringify(v6));
+    expect(back).toMatchObject({ slots: null, freePlays: { scratch: 1 }, chips: 37, momLevel: 3 });
+    expect(back.stats).toMatchObject({ jackpots: 0, momClicks: 321 });
+  });
+
+  it('Tragamonedas: la tirada sin cobrar vuelve igual; una con paradas raras se descarta', () => {
+    const state = sampleState();
+    state.slots = {
+      stake: new Decimal('5e30'),
+      free: true,
+      stops: [10, 0, 19],
+      payout: new Decimal('2.5e32'),
+    };
+    const file = JSON.parse(serializeState(state, NOW));
+    const back = deserializeState(JSON.stringify(file));
+    expect(back.slots).toMatchObject({ free: true, stops: [10, 0, 19] });
+    expect(back.slots?.payout.eq(state.slots.payout)).toBe(true);
+    for (const stops of [[0, 0], [0, 0, 20], [0, 'x', 0], [0, 0, 0, 0], null]) {
+      file.state.slots.stops = stops;
+      expect(deserializeState(JSON.stringify(file))).toMatchObject({ slots: null, momLevel: 3 });
+    }
   });
 
   it('casino: la tarjeta sin cobrar, las esperas y las jugadas gratis vuelven iguales', () => {

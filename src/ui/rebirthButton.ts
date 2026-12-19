@@ -1,5 +1,5 @@
 /**
- * El botón ♻ del borde derecho, debajo de la Tienda (GDD §10): abre el Salón VIP. Aparece cuando
+ * El botón ♻ del borde derecho, debajo de la Tienda (GDD §10): abre el Árbol Cósmico. Aparece cuando
  * el canje ya daría alguna ficha (o si ya renaciste) y a su izquierda muestra el avance (`52/150`);
  * late y suena "ding" cuando se puede renacer.
  */

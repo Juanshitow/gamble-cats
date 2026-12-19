@@ -36,7 +36,7 @@ export class PreloadScene extends Scene {
   create(): void {
     // La galaxia del Cósmico aparece en pasos tramados: sus copias se arman aquí, en memoria.
     addDitheredCopies(this.textures, BACKGROUNDS.galaxy.key);
-    // El Salón VIP aparece igual; su ruleta viene en una tira: cada fotograma es un cuadro con nombre.
+    // El Árbol Cósmico aparece igual; su ruleta viene en una tira: cada fotograma es un cuadro con nombre.
     addDitheredCopies(this.textures, BACKGROUNDS.vip.key);
     const spin = this.textures.get(BACKGROUNDS.vipSpin.key);
     for (let i = 0; i < VIP_ROULETTE.frames; i++)

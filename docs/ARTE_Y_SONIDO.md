@@ -334,3 +334,22 @@ que todos lo tengan).*
   `wheel_tick` (cada foco), `wheel_win` (fanfarria corta), `achievement` (tres notas que suben),
   `dealer_arrive` (dos toques de timbre).
 - El atlas sigue en **2048×1328** (129 sprites).
+
+## 14. Sala VIP y mesas (Hito 8)
+- **Muebles con el lienzo**: la puerta y las mesas son grandes para escribirlas letra por letra. Se dibujan con
+  `PixelCanvas` y `art/sprites/canvasSprite.ts` las convierte en sprites normales (`drawn`), con su validación y
+  en el mismo atlas. `dimmed` saca solo la versión con las luces apagadas: baja cada color a uno más oscuro de la
+  paleta, así no hay que dibujar dos veces cada mesa.
+- **Medidas** en `art/backgrounds/loungeLayout.ts`: la puerta (`DOOR`, `DOOR_SIGN`, `DOOR_LAMPS`), el lugar de
+  cada mesa (`STATION_SPOTS`), las telas (`STATION_COVERS`) y dónde van sus textos (`StationLayout`).
+- **Puerta** (`lounge_door`, 96×124): arco dorado, cortinas con 6 frames para abrirse y un pasillo iluminado.
+  **Cartel** (`lounge_sign`, 126×50; `lounge_title` es el mismo colgado adentro): cinta curva con bombitas. Los
+  carteles no llevan texto: lo escribe el juego en cada idioma; `curvedText` baja cada letra con la curva, sin girarla.
+- **Sala** (`bg_lounge`): paredes borgoña, nicho con columnas para el Crupier, fieltro y alfombra roja en
+  perspectiva. Los haces de los focos (`lounge_beam`) son sprites tramados que se prenden con cada mesa.
+  **Telón** (`bg_lounge_curtain`): media cortina; la otra mitad es su espejo.
+- **Una mesa nueva** = `station_<id>` (`open` con bombitas corriendo, `closed` con `dimmed`) en
+  `art/sprites/stations.ts`, apoyada en su `STATION_SPOTS`. Si la atiende un gato desde adentro, además
+  `station_<id>_back`. Su tela `cover_<id>` ya está: tiene la forma de lo que tapa.
+- **Sonido nuevo**: `curtain` (terciopelo que se corre): telón, puerta y telas.
+- El atlas creció a **2044×1568** (178 sprites).

@@ -92,11 +92,13 @@ Marca las casillas a medida que avances (Claude Code las actualiza).
 **Terminado cuando:** el segundo renacer se siente notablemente más rápido.
 
 ## Hito 8 — Casino  `v0.8.0`
-Uno por PR, en este orden: Rasca y Gana → Tragamonedas → Dados → Ruleta → Blackjack.
-Cada mesa: lógica pura con test de RTP por simulación (semilla fija), puesto en el escenario al desbloquearla,
+Uno por PR, en este orden: Rasca y Gana → Sala VIP → Tragamonedas → Dados → Ruleta → Blackjack.
+Cada mesa: lógica pura con test de RTP por simulación (semilla fija), su mueble en la Sala VIP al desbloquearla,
 ventana con juice propio y su nodo en el Salón VIP.
-- [x] Base común: apuesta, espera proporcional, jugada gratis del Crupier, ventana y puestos (GDD §8).
+- [x] Base común: apuesta, espera proporcional, jugada gratis del Crupier y ventana (GDD §8).
 - [x] Rasca y Gana, Bolsillos Profundos y Crupier Amigo (este se puede comprar cuando lleguen los Dados).
+- [x] Sala VIP (boceto del dueño): la puerta en el escenario, la sala con telón, el puesto grande del Rasca y
+  Gana y las otras 4 mesas tapadas con su candado.
 - [ ] Tragamonedas.
 - [ ] Dados (Doble o Nada).
 - [ ] Ruleta (el cero verde del Salón VIP).

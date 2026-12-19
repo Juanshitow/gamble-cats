@@ -112,6 +112,40 @@ async function catchDealer(page: Page): Promise<void> {
 }
 
 /** Pasa el mouse por encima (para los tooltips). */
+/** Espera a que un punto exista (terminó una transición) o a que deje de existir. */
+async function waitForPoint(page: Page, name: string, exists = true): Promise<void> {
+  await page.waitForFunction(
+    ([point, want]) =>
+      (point as string) in ((window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {}) ===
+      want,
+    [name, exists],
+  );
+}
+
+/** Espera a estar adentro de la Sala VIP (con el telón ya abierto) o de vuelta en el escenario. */
+function waitForLounge(page: Page, inside = true): Promise<void> {
+  return waitForPoint(page, 'lounge_ui_back', inside);
+}
+
+async function enterLounge(page: Page): Promise<void> {
+  await clickGamePoint(page, 'lounge_door');
+  await waitForLounge(page);
+  await page.waitForTimeout(300);
+}
+
+async function leaveLounge(page: Page): Promise<void> {
+  await clickGamePoint(page, 'lounge_ui_back');
+  await waitForLounge(page, false);
+  await page.waitForTimeout(1300);
+}
+
+/** Entra a la sala y abre la mesa de Rasca y Gana. */
+async function openScratch(page: Page): Promise<void> {
+  await enterLounge(page);
+  await clickGamePoint(page, 'lounge_ui_scratch');
+  await page.waitForTimeout(700);
+}
+
 async function hoverGamePoint(page: Page, pointName: string): Promise<void> {
   const { x, y } = await pagePoint(page, pointName);
   await page.mouse.move(x, y, { steps: 2 });
@@ -230,6 +264,7 @@ const SECTIONS = [
   'eventos',
   'renacer',
   'casino',
+  'rasca',
   'juice',
   'secuencias',
   'galeria',
@@ -542,8 +577,8 @@ async function main(): Promise<void> {
     }
 
     if (wants('renacer')) {
-      // ---- Renacer y Salón VIP (Hito 7) -------------------------------------------------------
-      // A 1×: el Salón tiene mucho texto chico y así se ve píxel por píxel.
+      // ---- Renacer y Árbol Cósmico (Hito 7) -------------------------------------------------------
+      // A 1×: el árbol tiene mucho texto chico y así se ve píxel por píxel.
       const rb = await open(1);
       await act(rb, 'readyRebirth');
       // Un huevo sin abrir en el piso: la confirmación avisa que no cuenta para el canje.
@@ -573,7 +608,7 @@ async function main(): Promise<void> {
       await clickGamePoint(rb, 'exchange_action');
       await rb.waitForTimeout(300);
       await shot(rb, 'game-renacer-confirmacion');
-      // La animación: oro tramado, Mamá brillando, fichas al contador y el Salón VIP otra vez.
+      // La animación: oro tramado, Mamá brillando, fichas al contador y el Árbol Cósmico otra vez.
       await clickGamePoint(rb, 'rebirth_confirm_yes');
       const rt0 = await rb.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
       await saveStrip(
@@ -587,7 +622,7 @@ async function main(): Promise<void> {
       );
       await rb.waitForTimeout(2800);
       await shot(rb, 'game-renacer-salon');
-      // Con fichas de sobra (el truco rehace las escenas: se cierra y se vuelve a abrir el Salón):
+      // Con fichas de sobra (el truco rehace las escenas: se cierra y se vuelve a abrir el árbol):
       // comprar en tres ramas y mirar un nodo bloqueado.
       await clickGamePoint(rb, 'vip_close');
       await rb.waitForTimeout(1000);
@@ -613,7 +648,7 @@ async function main(): Promise<void> {
       await clickGamePoint(rb, 'vip_node_eternal_combo');
       await rb.waitForTimeout(250);
       await shot(rb, 'game-salon-bloqueado');
-      // En inglés: el Salón, el Canje y la confirmación (los textos más largos).
+      // En inglés: el árbol, el Canje y la confirmación (los textos más largos).
       await clickGamePoint(rb, 'vip_close');
       await rb.waitForTimeout(1000);
       await clickGamePoint(rb, 'settings');
@@ -642,15 +677,20 @@ async function main(): Promise<void> {
     }
 
     if (wants('casino')) {
-      // ---- Casino: Rasca y Gana (Hito 8) ------------------------------------------------------
+      // ---- La Sala VIP (Hito 8): la puerta, el telón y las mesas ------------------------------
       const cs = await open(1);
-      // Comprar la mesa de verdad: el camino entero en el Salón y, al cerrarlo, el puesto cae del techo.
       await act(cs, 'shopDemo');
       await waitForScene(cs);
       await act(cs, 'richChips');
       await waitForScene(cs);
+      // Cerrada: las cortinas se sacuden y dice cómo abrirla.
+      await clickGamePoint(cs, 'lounge_door');
+      await cs.waitForTimeout(500);
+      await shot(cs, 'game-puerta-cerrada');
+      // Comprar la mesa de verdad: el camino entero en el árbol y, al cerrarlo, se abre la puerta.
       await clickGamePoint(cs, 'rebirth');
-      await cs.waitForTimeout(2000);
+      await waitForPoint(cs, 'vip_node_scratch_table');
+      await cs.waitForTimeout(300);
       for (const id of ['generous_nest', 'golden_glow', 'scratch_table']) {
         await clickGamePoint(cs, `vip_node_${id}`);
         await cs.waitForTimeout(250);
@@ -659,84 +699,48 @@ async function main(): Promise<void> {
         await cs.waitForTimeout(300);
       }
       await clickGamePoint(cs, 'vip_close');
-      const st0 = await cs.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
-      await saveStrip(
-        await framesAt(cs, st0, [400, 700, 900, 1000, 1150, 1300, 1500, 1800]),
-        4,
-        'puesto-tira',
+      const door0 = await cs.evaluate(() =>
+        (window as unknown as { __gc: SnapHooks }).__gc.clock(),
       );
+      await saveStrip(
+        await framesAt(cs, door0, [500, 900, 1300, 1700, 1900, 2100, 2350, 2700]),
+        4,
+        'puerta-tira',
+      );
+      // Entrar: se cierra el telón, se abre en la sala y la tela de la mesa nueva vuela.
+      await clickGamePoint(cs, 'lounge_door');
+      const room0 = await cs.evaluate(() =>
+        (window as unknown as { __gc: SnapHooks }).__gc.clock(),
+      );
+      await saveStrip(
+        await framesAt(cs, room0, [200, 320, 550, 700, 850, 1500, 1800, 2100]),
+        4,
+        'sala-tira',
+      );
+      await waitForLounge(cs);
+      await hoverGamePoint(cs, 'lounge_ui_dice');
+      await cs.waitForTimeout(700);
+      await shot(cs, 'game-sala');
+      await clickGamePoint(cs, 'lounge_ui_scratch');
+      await cs.waitForTimeout(700);
+      await shot(cs, 'game-sala-mesa');
+      await clickGamePoint(cs, 'table_ui_close');
+      await act(cs, 'tableWaiting');
+      await cs.waitForTimeout(600);
+      await shot(cs, 'game-sala-espera');
+      // De vuelta en el escenario: la luz de esa mesa es un reloj.
+      await leaveLounge(cs);
+      await shot(cs, 'game-casino-espera');
+      await act(cs, 'freePlay');
+      await cs.waitForTimeout(400);
+      await shot(cs, 'game-casino-gratis');
+      await enterLounge(cs);
+      await shot(cs, 'game-sala-gratis');
+      // Volver a cargar una partida con la sala abierta no la deja trabada.
       await act(cs, 'casinoDemo');
       await waitForScene(cs);
       await cs.waitForTimeout(500);
-      await hoverGamePoint(cs, 'table_stand_scratch');
-      await cs.waitForTimeout(250);
       await shot(cs, 'game-casino');
-      await clickGamePoint(cs, 'table_stand_scratch');
-      await cs.waitForTimeout(700);
-      await shot(cs, 'game-rasca');
-      // Apostar y raspar de verdad: arrastrar la moneda por las dos primeras casillas.
-      await clickGamePoint(cs, 'table_ui_bet_25');
-      await cs.waitForTimeout(600);
-      const from = await pagePoint(cs, 'table_ui_cell_0');
-      await cs.mouse.move(from.x - 14, from.y + 8);
-      await cs.mouse.down();
-      for (const [dx, dy] of [
-        [10, -10],
-        [16, 8],
-        [44, -8],
-        [52, 8],
-        [66, -4],
-      ] as const) {
-        await cs.mouse.move(from.x + dx, from.y + dy, { steps: 4 });
-      }
-      await shot(cs, 'game-rasca-raspando');
-      await cs.mouse.up();
-      // "Raspar todo" abre lo que falta y cobra.
-      await clickGamePoint(cs, 'table_ui_all');
-      await cs.waitForTimeout(2300);
-      await shot(cs, 'game-rasca-resultado');
-      const claimed = await cs.evaluate(
-        () => 'table_ui_all' in ((window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {}),
-      );
-      if (claimed) errors.push('[rasca] la tarjeta no se terminó de raspar');
-      await clickGamePoint(cs, 'table_ui_close');
-      await cs.waitForTimeout(400);
-      await shot(cs, 'game-casino-espera');
-      // El Crupier, con una mesa comprada, regala una jugada en ella.
-      await act(cs, 'summonDealer');
-      await cs.waitForTimeout(2500);
-      await shot(cs, 'game-casino-crupier');
-      await catchDealer(cs);
-      await cs.waitForTimeout(1500);
-      await shot(cs, 'game-rasca-crupier');
-      await clickGamePoint(cs, 'table_ui_close');
-      await cs.waitForTimeout(300);
-      // Una tarjeta con premio grande sin cobrar: la ventana la retoma y lo festeja.
-      await act(cs, 'casinoDemo');
-      await waitForScene(cs);
-      await act(cs, 'luckyCard');
-      await clickGamePoint(cs, 'table_stand_scratch');
-      await cs.waitForTimeout(700);
-      await clickGamePoint(cs, 'table_ui_all');
-      const win0 = await cs.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
-      await saveStrip(
-        await framesAt(cs, win0, [300, 700, 1150, 1450, 1600, 1800, 2200, 2900]),
-        4,
-        'rasca-tira',
-      );
-      await shot(cs, 'game-rasca-premio');
-      await clickGamePoint(cs, 'table_ui_close');
-      await cs.waitForTimeout(300);
-      // El Crupier puede ofrecer una jugada gratis: cartel en el puesto y botón dorado en la ventana.
-      await act(cs, 'freePlay');
-      await act(cs, 'tableWaiting');
-      await cs.waitForTimeout(400);
-      await shot(cs, 'game-casino-gratis');
-      await clickGamePoint(cs, 'table_stand_scratch');
-      await cs.waitForTimeout(700);
-      await shot(cs, 'game-rasca-gratis');
-      await clickGamePoint(cs, 'table_ui_close');
-      await cs.waitForTimeout(300);
       // En inglés (los textos más largos).
       await clickGamePoint(cs, 'settings');
       await cs.waitForTimeout(400);
@@ -744,10 +748,89 @@ async function main(): Promise<void> {
       await waitForScene(cs);
       await clickGamePoint(cs, 'settings_close');
       await cs.waitForTimeout(400);
-      await clickGamePoint(cs, 'table_stand_scratch');
-      await cs.waitForTimeout(700);
-      await shot(cs, 'game-en-rasca');
+      await enterLounge(cs);
+      await shot(cs, 'game-en-sala');
       await cs.close();
+    }
+
+    if (wants('rasca')) {
+      // ---- Rasca y Gana (Hito 8) --------------------------------------------------------------
+      const rs = await open(1);
+      await act(rs, 'casinoDemo');
+      await waitForScene(rs);
+      await openScratch(rs);
+      await shot(rs, 'game-rasca');
+      // Apostar y raspar de verdad: arrastrar la moneda por las dos primeras casillas.
+      await clickGamePoint(rs, 'table_ui_bet_25');
+      await rs.waitForTimeout(600);
+      const from = await pagePoint(rs, 'table_ui_cell_0');
+      await rs.mouse.move(from.x - 14, from.y + 8);
+      await rs.mouse.down();
+      for (const [dx, dy] of [
+        [10, -10],
+        [16, 8],
+        [44, -8],
+        [52, 8],
+        [66, -4],
+      ] as const) {
+        await rs.mouse.move(from.x + dx, from.y + dy, { steps: 4 });
+      }
+      await shot(rs, 'game-rasca-raspando');
+      await rs.mouse.up();
+      // "Raspar todo" abre lo que falta y cobra.
+      await clickGamePoint(rs, 'table_ui_all');
+      await rs.waitForTimeout(2300);
+      await shot(rs, 'game-rasca-resultado');
+      const claimed = await rs.evaluate(
+        () => 'table_ui_all' in ((window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {}),
+      );
+      if (claimed) errors.push('[rasca] la tarjeta no se terminó de raspar');
+      await clickGamePoint(rs, 'table_ui_close');
+      await rs.waitForTimeout(300);
+      await leaveLounge(rs);
+      // El Crupier, con una mesa comprada, regala una jugada en ella.
+      await act(rs, 'summonDealer');
+      await rs.waitForTimeout(2500);
+      await shot(rs, 'game-casino-crupier');
+      await catchDealer(rs);
+      await rs.waitForTimeout(1500);
+      await shot(rs, 'game-rasca-crupier');
+      await clickGamePoint(rs, 'table_ui_close');
+      await rs.waitForTimeout(300);
+      // Una tarjeta con premio grande sin cobrar: la ventana la retoma y lo festeja.
+      await act(rs, 'casinoDemo');
+      await waitForScene(rs);
+      await act(rs, 'luckyCard');
+      await openScratch(rs);
+      await clickGamePoint(rs, 'table_ui_all');
+      const win0 = await rs.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
+      await saveStrip(
+        await framesAt(rs, win0, [300, 700, 1150, 1450, 1600, 1800, 2200, 2900]),
+        4,
+        'rasca-tira',
+      );
+      await shot(rs, 'game-rasca-premio');
+      await clickGamePoint(rs, 'table_ui_close');
+      await rs.waitForTimeout(300);
+      // Con una jugada gratis se puede jugar aunque la mesa esté esperando.
+      await act(rs, 'freePlay');
+      await act(rs, 'tableWaiting');
+      await clickGamePoint(rs, 'lounge_ui_scratch');
+      await rs.waitForTimeout(700);
+      await shot(rs, 'game-rasca-gratis');
+      await clickGamePoint(rs, 'table_ui_close');
+      await rs.waitForTimeout(300);
+      await leaveLounge(rs);
+      // En inglés (los textos más largos).
+      await clickGamePoint(rs, 'settings');
+      await rs.waitForTimeout(400);
+      await clickGamePoint(rs, 'settings_lang_en');
+      await waitForScene(rs);
+      await clickGamePoint(rs, 'settings_close');
+      await rs.waitForTimeout(400);
+      await openScratch(rs);
+      await shot(rs, 'game-en-rasca');
+      await rs.close();
     }
 
     if (wants('juice')) {

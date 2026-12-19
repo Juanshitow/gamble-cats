@@ -1,5 +1,5 @@
 /**
- * Salón VIP (Hito 7, docs/GDD.md §7.4): las piezas del árbol de mejoras permanentes.
+ * Árbol Cósmico (Hito 7, docs/GDD.md §7.4): las piezas del árbol de mejoras permanentes.
  *
  * - `vip_node`: la ficha de casino de cada nodo (26×26), una animación por palo y `locked` (gris).
  *   El centro es oscuro para que el ícono de 16×16 de la mejora se lea encima.

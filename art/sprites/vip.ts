@@ -1,5 +1,5 @@
 /**
- * Renacer y Tienda VIP (Hito 7, docs/GDD.md §7): la ficha roja del renacer (distinta de la Ficha
+ * Renacer y Árbol Cósmico (Hito 7, docs/GDD.md §7): la ficha roja del renacer (distinta de la Ficha
  * Dorada de los eventos), el ícono del botón Renacer y los íconos de 16×16 de cada mejora VIP.
  *
  * Convención de nombres: `vip_<id>` (los ids de src/data/vip.ts). Igual que los íconos de la
@@ -117,7 +117,7 @@ const rebirthIcon = (() => {
   return outline(s);
 })();
 
-// ---- Íconos de la Tienda VIP -------------------------------------------------------------------
+// ---- Íconos del Árbol Cósmico -------------------------------------------------------------------
 
 /** Bolsillos Profundos: una bolsa de terciopelo rebosando monedas. */
 const deepPockets = outline(art`

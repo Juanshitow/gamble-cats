@@ -26,7 +26,7 @@ const def = (id: string): VipDef => {
   return d;
 };
 
-describe('Tienda VIP: costos (GDD §7.4)', () => {
+describe('Árbol Cósmico: costos (GDD §7.4)', () => {
   it('cada nivel cuesta base × crecimiento^nivel, en fichas enteras hacia arriba', () => {
     const d: VipDef = { ...def('seed_money'), baseCost: 20, costGrowth: 2.5 };
     expect([0, 1, 2].map((l) => vipCost(d, l))).toEqual([20, 50, 125]);
@@ -55,7 +55,7 @@ describe('Tienda VIP: costos (GDD §7.4)', () => {
   });
 });
 
-describe('Tienda VIP: el árbol', () => {
+describe('Árbol Cósmico: el árbol', () => {
   it('cada rama tiene una sola raíz y los padres existen en la misma rama', () => {
     for (const suit of VIP_SUITS) {
       const nodes = VIP_UPGRADES.filter((d) => d.suit === suit);
@@ -87,7 +87,7 @@ describe('Tienda VIP: el árbol', () => {
   });
 });
 
-describe('Tienda VIP: efectos', () => {
+describe('Árbol Cósmico: efectos', () => {
   it('sin nada comprado no cambia nada', () => {
     const m = vipModifiers({});
     expect(m.moneyMult.eq(1)).toBe(true);

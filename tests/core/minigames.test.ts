@@ -40,7 +40,7 @@ function newGame(vip: Record<string, number> = {}, eventSeed = 2): GameCore {
 }
 
 describe('mesas: apuesta, tope y espera', () => {
-  it('cada mesa tiene su nodo en el Salón VIP', () => {
+  it('cada mesa tiene su nodo en el Árbol Cósmico', () => {
     for (const table of TABLES) expect(getVip(table.vip)?.effect).toBe('table');
   });
 
@@ -160,7 +160,7 @@ describe('Rasca y Gana: jugar', () => {
     expect(game.playScratch(0.1)).not.toBeNull();
   });
 
-  it('cerrada (sin comprar en el Salón VIP) o sin dinero no se juega', () => {
+  it('cerrada (sin comprar en el Árbol Cósmico) o sin dinero no se juega', () => {
     const closed = newGame();
     closed.state.vip = {};
     expect(closed.playScratch(1)).toBeNull();

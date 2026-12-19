@@ -4,13 +4,12 @@
  * - `sym_<id>`: los 6 símbolos a 32×32 (pescado, ovillo, huella, campana, 7 y Mamá). Los usan el
  *   Rasca y Gana y los rodillos. Cada uno con su color, para reconocerlo de un vistazo.
  * - `scratch_foil` y `scratch_coin`: la lámina plateada de una casilla y la moneda con que se raspa.
- * - `table_<id>`: el puesto de cada mesa en el escenario (44×84). Tapa una tragamonedas del fondo.
- *   `open`: abierto, con las luces corriendo · `closed`: esperando, con la persiana baja.
+ *
+ * Los muebles de cada mesa están en stations.ts.
  */
 import {
   STD_LEGEND,
   art,
-  blank,
   defineSprite,
   ellipse,
   mirror,
@@ -456,136 +455,6 @@ const coin = (() => {
   return outline(c);
 })();
 
-// ---- Puestos del escenario -----------------------------------------------------------------------
-const STAND = { w: 44, h: 84 } as const;
-const rect = (w: number, h: number, ch: string): Rows =>
-  Array.from({ length: h }, () => ch.repeat(w));
-
-/** Boleto chiquito colgado en la vidriera (color de la banda y zona plateada). */
-const ticket = (ch: string): Rows => [`${ch.repeat(6)}`, 'CCCCCC', 'CsqsqC', 'CqsqsC', 'CCCCCC'];
-
-/** El mostrador de abajo, con un boleto grande pintado: es igual abierto o cerrado. */
-function standBase(): Rows {
-  let s = blank(STAND.w, STAND.h);
-  // Postes y frente.
-  s = overlay(s, rect(40, 64, 'k'), 2, 20);
-  s = overlay(s, rect(38, 26, 'r'), 3, 54);
-  s = overlay(s, rect(2, 26, 't'), 3, 54);
-  s = overlay(s, rect(3, 26, 'R'), 38, 54);
-  // Tabla del mostrador, que sobresale.
-  s = overlay(s, rect(44, 6, 'k'), 0, 50);
-  s = overlay(s, rect(42, 1, 'l'), 1, 51);
-  s = overlay(s, rect(42, 2, 'y'), 1, 52);
-  s = overlay(s, rect(42, 1, 'Y'), 1, 54);
-  // Boleto pintado en el frente.
-  s = overlay(s, rect(26, 18, 'k'), 9, 59);
-  s = overlay(s, rect(24, 16, 'C'), 10, 60);
-  s = overlay(s, rect(24, 4, 'y'), 10, 60);
-  s = overlay(s, rect(24, 1, 'l'), 10, 60);
-  for (let i = 0; i < 3; i++)
-    s = overlay(s, i < 2 ? rect(6, 8, 'q') : rect(6, 8, 'l'), 11 + i * 8, 66);
-  for (let i = 0; i < 2; i++)
-    s = overlay(
-      s,
-      art`
-    w.....
-    .w....
-    ..w...
-    ...s..
-    ....s.
-  `,
-      11 + i * 8,
-      67,
-    );
-  s = overlay(
-    s,
-    art`
-    tttt
-    ...t
-    ..t.
-    ..t.
-    .t..
-    .t..
-  `,
-    28,
-    67,
-  );
-  // Zócalo dorado.
-  s = overlay(s, rect(40, 4, 'Y'), 2, 80);
-  s = overlay(s, rect(40, 1, 'y'), 2, 80);
-  s = overlay(s, rect(40, 1, 'k'), 2, 83);
-  return s;
-}
-
-/** Cartel de arriba con tres huellas y bombitas alrededor; `phase` alterna cuáles están prendidas. */
-function standSign(s: Rows, phase: 0 | 1 | null): Rows {
-  s = overlay(s, rect(40, 18, 'k'), 2, 0);
-  s = overlay(s, rect(38, 16, 'Y'), 3, 1);
-  s = overlay(s, rect(38, 1, 'y'), 3, 1);
-  s = overlay(s, rect(32, 10, '1'), 6, 4);
-  const bulb = (i: number): string => (phase === null ? 'U' : i % 2 === phase ? 'w' : 'x');
-  for (let i = 0; i < 10; i++) {
-    s = overlay(s, [bulb(i)], 5 + i * 4 - (i === 9 ? 2 : 0), 2);
-    s = overlay(s, [bulb(i + 1)], 5 + i * 4 - (i === 9 ? 2 : 0), 15);
-  }
-  const on = phase === null ? '3' : 'm';
-  const print = ['..#.#..', '#.#.#.#', '#.....#', '..###..', '.#####.', '.##.##.'].map((row) =>
-    row.replaceAll('#', on),
-  );
-  for (let i = 0; i < 3; i++) s = overlay(s, print, 8 + i * 10, 6);
-  return s;
-}
-
-/** Toldo a rayas rojas y crema con festones. */
-function standAwning(s: Rows): Rows {
-  for (let i = 0; i < 11; i++) {
-    const light = i % 2 === 1;
-    const x = i * 4;
-    s = overlay(s, rect(4, 8, light ? 'C' : 't'), x, 18);
-    s = overlay(s, rect(4, 2, light ? 'c' : 'r'), x, 24);
-    s = overlay(s, [light ? '.CC.' : '.tt.'], x, 26);
-    s = overlay(s, ['.kk.'], x, 27);
-  }
-  s = overlay(s, rect(44, 1, 'k'), 0, 18);
-  return s;
-}
-
-function standOpen(phase: 0 | 1): Rows {
-  let s = standBase();
-  // Vidriera iluminada, con tiras de boletos colgando.
-  s = overlay(s, rect(38, 24, '2'), 3, 26);
-  s = overlay(s, rect(38, 7, '3'), 3, 43);
-  for (const [i, ch] of ['m', 'A', 'n', 'x'].entries()) {
-    const x = 6 + i * 9;
-    s = overlay(s, ticket(ch), x, 28);
-    s = overlay(s, ticket(ch), x, 34);
-    if (i % 2 === phase % 2) s = overlay(s, ['w'], x + 1, 28);
-  }
-  // Frasco de monedas sobre el mostrador.
-  s = overlay(
-    s,
-    art`
-    .kkkk.
-    kqwqqk
-    kyyyyk
-    klyyYk
-    kkkkkk
-  `,
-    33,
-    45,
-  );
-  return standSign(standAwning(s), phase);
-}
-
-function standClosed(): Rows {
-  let s = standBase();
-  // Persiana baja.
-  for (let y = 26; y < 50; y++)
-    s = overlay(s, rect(38, 1, (y - 26) % 4 === 3 ? 'k' : (y - 26) % 4 === 0 ? 's' : 'S'), 3, y);
-  s = overlay(s, rect(8, 2, 'k'), 18, 47);
-  return standSign(standAwning(s), null);
-}
-
 function sprite(id: string, size: [number, number], rows: Rows): SpriteDef {
   return defineSprite({
     id,
@@ -606,15 +475,4 @@ export const CASINO_SPRITES: readonly SpriteDef[] = [
   sprite('sym_mom', [SYM, SYM], mom),
   sprite('scratch_foil', [FOIL, FOIL], foil),
   sprite('scratch_coin', [COIN, COIN], coin),
-  defineSprite({
-    id: 'table_scratch',
-    group: GROUP,
-    size: [STAND.w, STAND.h],
-    legend: LEGEND,
-    allowOrphans: true,
-    animations: {
-      open: { fps: 3, loop: true, frames: [standOpen(0), standOpen(1)] },
-      closed: { fps: 1, loop: false, frames: [standClosed()] },
-    },
-  }),
 ];

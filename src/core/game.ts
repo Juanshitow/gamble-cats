@@ -151,6 +151,11 @@ export interface GameCore {
   acceptDealer(id: number): boolean;
   /** Hace llegar al crupier ya mismo (depuración y tests). */
   summonDealer(): void;
+  /**
+   * Con el escenario tapado (dentro de la Sala VIP), la Ficha Dorada y el crupier esperan: ni llegan
+   * ni se van, para que el jugador no se los pierda.
+   */
+  holdVisits(held: boolean): void;
   /** Mesas del casino: cuál está abierta, su espera y sus jugadas gratis. */
   tableStatus(id: TableId): TableStatus;
   /** El tope de una apuesta ahora mismo. */
@@ -245,6 +250,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     between(DEALER.minIntervalMs, DEALER.maxIntervalMs) / vipMods().dealerFrequency;
   let chipWait = 0;
   let dealerWait = 0;
+  let visitsHeld = false;
   const resetEvents = (): void => {
     chip = null;
     dealer = null;
@@ -252,7 +258,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     dealerWait = rollDealerWait();
   };
 
-  // Las mejoras de la Tienda con las de la Tienda VIP encima.
+  // Las mejoras de la Tienda con las del Árbol Cósmico encima.
   // Se recalcula solo si cambia el objeto de niveles (comprar VIP lo reemplaza, no lo muta).
   let vipCache: { levels: GameState['vip']; mods: VipModifiers } | null = null;
   const vipMods = (): VipModifiers => {
@@ -603,7 +609,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     for (const id of advanceCooldowns(state.tables, dt)) {
       events.emit('table:ready', { table: id as TableId });
     }
-    advanceEvents(dt);
+    if (!visitsHeld) advanceEvents(dt);
 
     const auto = accrueAutoClicks(autoClickCarry, mods().autoClicks, dt);
     autoClickCarry = auto.carry;
@@ -741,6 +747,9 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
       return true;
     },
     summonDealer,
+    holdVisits(held) {
+      visitsHeld = held;
+    },
 
     tableStatus,
     betCap: currentCap,

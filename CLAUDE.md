@@ -10,7 +10,7 @@ Documentos de referencia (léelos cuando la tarea los toque):
 Gamble Cats: juego clicker incremental 2D en pixel art, ambientado en un casino. Un solo escenario:
 una mamá gata en el centro; cada click llena una barra; al llenarse caen huevos; al abrirlos sale un
 gatito con rareza (común → cósmico) que da dinero. Dinero → tienda de mejoras. Colección de gatos →
-fichas → Renacer → Tienda VIP permanente. Minijuegos de casino (tragamonedas, dados, ruleta, blackjack,
+fichas → Renacer → Árbol Cósmico (mejoras permanentes). Minijuegos de casino (tragamonedas, dados, ruleta, blackjack,
 rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, números que crecen.
 
 ## Sobre el dueño del proyecto
@@ -44,7 +44,7 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
 - `npm run typecheck` · `npm run lint` · `npm run test` — deben pasar antes de cada commit.
   `lint` = ESLint + `prettier --check`; `npm run format` arregla el formato.
 - `npm run snap` — (`-- --only=casino,juice` corre solo esas secciones; son independientes y se pueden correr
-  varias a la vez en procesos separados: base, tienda, eventos, renacer, casino, juice, secuencias, galeria)
+  varias a la vez en procesos separados, de a dos: base, tienda, eventos, renacer, casino, rasca, juice, secuencias, galeria)
   capturas con Playwright en `screenshots/`: el bucle completo a 1× y 2× (clicks,
   huevo, tarjeta; comprueba que la tarjeta espera el click), recarga (y comprueba que se guardó), partida
   de muestra con huevos de cada rareza, canasta llena (100 huevos), inglés, guardado corrupto, el juice
@@ -54,10 +54,12 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   habilidades, inglés) y su juice (`game-accesorio`, `game-combo`, `game-hora-feliz`, `game-lluvia`,
   `game-habilidades`), la Patita Barredora y la columna de últimos gatos (`game-barrido`, `game-columna`),
   los eventos (`game-crupier`, `game-rueda*`, `game-ficha*`, `game-frenesi`, `game-logro*`,
-  `game-catdex-logros`, `game-en-rueda`), el renacer (`game-renacer*`: botón, canje, confirmación, Salón
-  tras renacer; `renacer-tira.png`: la animación; `game-en-renacer*`), el Salón VIP (`game-salon*`: árbol, nodo,
-  compras, bloqueado; `salon-tira.png`: la transición; `game-en-salon`), el casino (`game-casino*`: puesto, espera, gratis,
-  Crupier; `game-rasca*`: ventana, raspando, resultado, premio; `rasca-tira.png`; `puesto-tira.png`: el puesto cae al comprarlo; `game-en-rasca`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
+  `game-catdex-logros`, `game-en-rueda`), el renacer (`game-renacer*`: botón, canje, confirmación, Árbol
+  tras renacer; `renacer-tira.png`: la animación; `game-en-renacer*`), el Árbol Cósmico (`game-salon*`: árbol, nodo,
+  compras, bloqueado; `salon-tira.png`: la transición; `game-en-salon`), la Sala VIP (sección casino: `game-puerta-cerrada`,
+  `puerta-tira.png`: se abre al comprar la primera mesa; `sala-tira.png`: el telón y la tela que vuela; `game-sala*`: lista, espera, gratis;
+  `game-casino*`: las luces de la puerta; `game-en-sala`), el Rasca y Gana (sección rasca: `game-rasca*`: ventana, raspando, resultado, premio;
+  `rasca-tira.png`; `game-casino-crupier`; `game-en-rasca`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
   Las escenas publican puntos clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`,
   `shopDemo()` (Tienda comprada), `readyAbilities()`, `spawnChip()`, `summonDealer()`, `freeSpin()`, `eventBuffs()`,
   `readyRebirth()` (inventario para ~160 fichas), `richChips()` (+5000 fichas), `casinoDemo()` (Rasca y Gana comprado),
@@ -69,7 +71,7 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
 - `npm run sfx` — regenera los efectos de sonido (`.wav`) desde `tools/sfx-presets.ts`. Se escuchan en la galería.
 - `npm run sim` — simulador de balance: 20 partidas de jugadores simulados que compran lo que más rinde;
   imprime la mediana (y p10–p90) de cada hito de progreso del GDD §11 y si cumple el objetivo. Juega 3
-  renaceres comprando en la Tienda VIP; `--rebirths=N` cambia cuántos (0 = sin renacer), `--detail` muestra qué compró,
+  renaceres comprando en el Árbol Cósmico; `--rebirths=N` cambia cuántos (0 = sin renacer), `--detail` muestra qué compró,
   `--casino=0.25` juega al Rasca y Gana apostando el 25%. Usa la mitad de los núcleos (`tools/lib/sim-worker.ts`).
 
 ## Arquitectura
@@ -96,7 +98,7 @@ src/
   debug/                  # snapHooks (window.__gc para `npm run snap`), showcase (partida de muestra)
   ui/                     # componentes reutilizables: Button, Panel(9-slice), ScrollList, Tooltip, Modal, Toast, Tabs
   fx/                     # juice: floatingText, particles, screenShake, rollingCounter, revealSequence, flash
-  minigames/              # presentación de cada minijuego (modal sobre el mismo escenario)
+  minigames/              # presentación: la Sala VIP (lounge.ts) y la ventana de cada minijuego
   audio/                  # gestor de sonido (variación de tono, límites de voces, volumen)
   i18n/                   # es.json, en.json, t('clave', {vars})
 art/

@@ -300,3 +300,32 @@ describe('Visita del Crupier', () => {
     expect(game.tableStatus('scratch').freePlays).toBe(1);
   });
 });
+
+describe('visitas en pausa (dentro de la Sala VIP)', () => {
+  it('la Ficha y el crupier no llegan ni se van; al salir siguen donde estaban', () => {
+    const game = newGame();
+    game.spawnChip();
+    game.summonDealer();
+    advance(game, 2000);
+    const chip = game.activeChip()!.msLeft;
+    const dealer = game.activeDealer()!.msLeft;
+    game.holdVisits(true);
+    advance(game, 20 * 60_000);
+    expect(game.activeChip()!.msLeft).toBe(chip);
+    expect(game.activeDealer()!.msLeft).toBe(dealer);
+    game.holdVisits(false);
+    advance(game, 1000);
+    expect(game.activeChip()!.msLeft).toBe(chip - 1000);
+    expect(game.activeDealer()!.msLeft).toBe(dealer - 1000);
+  });
+
+  it('en pausa no aparece ninguna, y la espera de las mesas sigue corriendo', () => {
+    const game = newGame();
+    game.state.tables.scratch = { cooldownMs: 60_000, totalMs: 60_000 };
+    game.holdVisits(true);
+    advance(game, 30 * 60_000);
+    expect(game.activeChip()).toBeNull();
+    expect(game.activeDealer()).toBeNull();
+    expect(game.tableStatus('scratch').waitMs).toBe(0);
+  });
+});

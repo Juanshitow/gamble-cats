@@ -30,7 +30,7 @@ export interface RarityDef {
   aura: boolean;
   /** Toques necesarios para abrir el huevo. */
   taps: number;
-  /** Bloqueada hasta comprar algo (el Cósmico necesita el Telescopio de la Tienda VIP). */
+  /** Bloqueada hasta comprar algo (el Cósmico necesita el Telescopio del Árbol Cósmico). */
   locked: boolean;
 }
 

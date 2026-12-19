@@ -15,7 +15,7 @@ export const LUCK_PER_LEVEL = 0.03;
 /** Todo lo que cambia la tirada de un huevo. Lo usan el huevo y la tabla del Catdex. */
 export interface RollOptions {
   luckLevel: number;
-  /** El Cósmico solo puede salir con el Telescopio (Tienda VIP). */
+  /** El Cósmico solo puede salir con el Telescopio (Árbol Cósmico). */
   cosmicUnlocked: boolean;
   /** Multiplica la probabilidad de dorado (Toque de Midas). */
   goldenMult: number;

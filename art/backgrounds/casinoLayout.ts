@@ -21,15 +21,6 @@ export const EGG_SIZE = { w: 24, h: 30 } as const;
 export const SLOT_MACHINE = { w: 36, h: 82 } as const;
 export const SLOT_LIGHTS_OFFSET = { x: 4, y: 3 } as const;
 
-/**
- * Puestos de las mesas del casino (Hito 8): cuál de las tragamonedas del fondo (índice en
- * `FRONT.slotMachines`) reemplaza cada uno. A la izquierda solo hay lugar junto a Mamá: las primeras
- * quedan detrás de la columna de últimos gatos.
- */
-export const TABLE_SPOTS = { scratch: 5 } as const;
-/** Tamaño del puesto: un poco más ancho que la máquina (tapa su palanca) y apoyado en la baranda. */
-export const TABLE_STAND = { w: 44, h: 84 } as const;
-
 export interface Point {
   x: number;
   y: number;
@@ -129,8 +120,9 @@ const FRONT_ROBO_ZONE: Rect = {
 export const FRONT: StageLayout = {
   cushion: { x: STAGE_X, y: FRONT_CUSHION_Y },
   mom: { x: STAGE_X, y: FRONT_CUSHION_Y + CUSHION_SEAT },
-  // Simétricas alrededor de Mamá, con un hueco para ella y su cojín.
-  slotMachines: [26, 72, 118, 164, 210, 390, 436, 482, 528, 574].map((x) => ({
+  // Simétricas alrededor de Mamá, con un hueco para ella y su cojín, y otro a la derecha para la
+  // puerta de la Sala VIP (`DOOR` en loungeLayout.ts).
+  slotMachines: [26, 72, 118, 164, 210, 390, 528, 574].map((x) => ({
     x,
     y: RAIL_Y - SLOT_MACHINE.h,
   })),

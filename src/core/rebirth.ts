@@ -95,7 +95,7 @@ export interface RebirthResult {
  * - Se pierde: dinero, barra, huevos del piso, nivel de Mamá, inventario, mejoras, habilidades,
  *   buffs, "Todo al Rojo", las esperas de las mesas y una tarjeta de Rasca y Gana sin cobrar (su
  *   dinero era de la partida que termina).
- * - Se conserva: fichas, Tienda VIP, Catdex, logros, estadísticas, ajustes, las jugadas gratis del
+ * - Se conserva: fichas, Árbol Cósmico, Catdex, logros, estadísticas, ajustes, las jugadas gratis del
  *   Crupier y los giros gratis de la Rueda sin usar (con el giro en curso, si lo hay).
  * - La partida nueva empieza con el dinero del Capital Inicial.
  */

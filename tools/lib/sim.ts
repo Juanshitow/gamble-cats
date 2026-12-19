@@ -12,7 +12,7 @@
  *   todavía no le alcanza, ahorra para ella.
  * - Usa cada habilidad en cuanto está lista.
  * - Renace apenas el canje llega al mínimo (hasta `rebirths` veces) y gasta las fichas en la
- *   Tienda VIP: compra la mejora que más rinde por ficha (si no le alcanza, ahorra para ella).
+ *   Árbol Cósmico: compra la mejora que más rinde por ficha (si no le alcanza, ahorra para ella).
  * - Con el Abrelatas no toca los huevos hasta Épico: sigue clickeando a Mamá y se abren solos.
  * - Con `casino` > 0 compra primero el Rasca y Gana (y lo que lo desbloquea) y apuesta esa parte
  *   de su dinero cada vez que la mesa está lista.
@@ -75,7 +75,7 @@ export interface SimOptions {
   wheelMs: number;
   /** Cuántas veces renace (apenas puede). 0 = nunca, como antes del Hito 7. */
   rebirths: number;
-  /** Lo que tarda en renacer: confirmar, la animación y comprar en la Tienda VIP (ms). */
+  /** Lo que tarda en renacer: confirmar, la animación y comprar en el Árbol Cósmico (ms). */
   rebirthMs: number;
   /** Qué parte del dinero apuesta cada vez que la mesa está lista (0 = no juega en el casino). */
   casino: number;
@@ -164,7 +164,7 @@ export interface Purchase {
   t: number;
   id: string;
   level: number;
-  /** Comprada con fichas en la Tienda VIP, al terminar la partida número `vip`. */
+  /** Comprada con fichas en el Árbol Cósmico, al terminar la partida número `vip`. */
   vip?: number;
 }
 
@@ -659,7 +659,7 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
     if (result) casino.paid = casino.paid.add(result.payout);
   };
 
-  /** Renace, anota la partida y gasta las fichas en la Tienda VIP. */
+  /** Renace, anota la partida y gasta las fichas en el Árbol Cósmico. */
   const rebirth = (): void => {
     const lastCats = { ...game.state.cats };
     const eggs = game.state.stats.eggsOpened - runEggsStart;

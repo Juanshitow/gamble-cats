@@ -183,5 +183,10 @@
     "id": "table_lose",
     "description": "La jugada no ganó nada: dos notitas que bajan, sin dramatismo.",
     "ms": 420
+  },
+  {
+    "id": "curtain",
+    "description": "Las cortinas de la Sala VIP se corren: \"fsshh\" de terciopelo, suave y largo.",
+    "ms": 430
   }
 ]

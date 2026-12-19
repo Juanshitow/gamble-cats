@@ -12,9 +12,9 @@ export const FX_EVENTS = {
   eggLifted: 'fx:eggLifted',
   /**
    * RebirthScene retiró el oro: la partida nueva ya se ve (`{ chips }`). UIScene hace volar las
-   * fichas al contador y abre la Tienda VIP; Mamá festeja.
+   * fichas al contador y abre el Árbol Cósmico; Mamá festeja.
    */
   rebirthRevealed: 'fx:rebirthRevealed',
-  /** Click en el puesto de una mesa del casino (`{ table }`): UIScene abre su ventana. */
-  openTable: 'fx:openTable',
+  /** Click en la puerta de la Sala VIP: UIScene corre las cortinas y la muestra. */
+  openLounge: 'fx:openLounge',
 } as const;

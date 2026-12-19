@@ -8952,37 +8952,442 @@
       "silhouette": null
     },
     {
-      "id": "table_scratch",
-      "group": "casino",
+      "id": "lounge_door",
+      "group": "sala vip",
       "size": [
-        44,
-        84
+        96,
+        124
       ],
       "animations": [
         {
+          "name": "closed",
+          "key": "lounge_door/closed",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "lounge_door/closed/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "opening",
+          "key": "lounge_door/opening",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "lounge_door/opening/0",
+              "ms": 100
+            },
+            {
+              "name": "lounge_door/opening/1",
+              "ms": 100
+            },
+            {
+              "name": "lounge_door/opening/2",
+              "ms": 100
+            },
+            {
+              "name": "lounge_door/opening/3",
+              "ms": 100
+            },
+            {
+              "name": "lounge_door/opening/4",
+              "ms": 100
+            },
+            {
+              "name": "lounge_door/opening/5",
+              "ms": 100
+            }
+          ]
+        },
+        {
           "name": "open",
-          "key": "table_scratch/open",
+          "key": "lounge_door/open",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "lounge_door/open/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "lounge_title",
+      "group": "sala vip",
+      "size": [
+        126,
+        60
+      ],
+      "animations": [
+        {
+          "name": "on",
+          "key": "lounge_title/on",
           "fps": 3,
           "loop": true,
           "frames": [
             {
-              "name": "table_scratch/open/0",
+              "name": "lounge_title/on/0",
               "ms": 333
             },
             {
-              "name": "table_scratch/open/1",
+              "name": "lounge_title/on/1",
+              "ms": 333
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "lounge_sign",
+      "group": "sala vip",
+      "size": [
+        126,
+        50
+      ],
+      "animations": [
+        {
+          "name": "off",
+          "key": "lounge_sign/off",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "lounge_sign/off/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "on",
+          "key": "lounge_sign/on",
+          "fps": 3,
+          "loop": true,
+          "frames": [
+            {
+              "name": "lounge_sign/on/0",
+              "ms": 333
+            },
+            {
+              "name": "lounge_sign/on/1",
+              "ms": 333
+            }
+          ]
+        },
+        {
+          "name": "flicker",
+          "key": "lounge_sign/flicker",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "lounge_sign/flicker/0",
+              "ms": 70
+            },
+            {
+              "name": "lounge_sign/flicker/1",
+              "ms": 160
+            },
+            {
+              "name": "lounge_sign/flicker/2",
+              "ms": 60
+            },
+            {
+              "name": "lounge_sign/flicker/3",
+              "ms": 220
+            },
+            {
+              "name": "lounge_sign/flicker/4",
+              "ms": 120
+            },
+            {
+              "name": "lounge_sign/flicker/5",
+              "ms": 60
+            },
+            {
+              "name": "lounge_sign/flicker/6",
+              "ms": 200
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "lounge_lamp",
+      "group": "sala vip",
+      "size": [
+        11,
+        11
+      ],
+      "animations": [
+        {
+          "name": "off",
+          "key": "lounge_lamp/off",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "lounge_lamp/off/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "ready",
+          "key": "lounge_lamp/ready",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "lounge_lamp/ready/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "waiting",
+          "key": "lounge_lamp/waiting",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "lounge_lamp/waiting/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "free",
+          "key": "lounge_lamp/free",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "lounge_lamp/free/0",
+              "ms": 250
+            },
+            {
+              "name": "lounge_lamp/free/1",
+              "ms": 250
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "lounge_beam",
+      "group": "sala vip",
+      "size": [
+        120,
+        208
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "lounge_beam/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "lounge_beam/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "station_scratch_back",
+      "group": "sala vip",
+      "size": [
+        112,
+        142
+      ],
+      "animations": [
+        {
+          "name": "open",
+          "key": "station_scratch_back/open",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "station_scratch_back/open/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "closed",
+          "key": "station_scratch_back/closed",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "station_scratch_back/closed/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "station_scratch",
+      "group": "sala vip",
+      "size": [
+        112,
+        142
+      ],
+      "animations": [
+        {
+          "name": "open",
+          "key": "station_scratch/open",
+          "fps": 3,
+          "loop": true,
+          "frames": [
+            {
+              "name": "station_scratch/open/0",
+              "ms": 333
+            },
+            {
+              "name": "station_scratch/open/1",
               "ms": 333
             }
           ]
         },
         {
           "name": "closed",
-          "key": "table_scratch/closed",
+          "key": "station_scratch/closed",
           "fps": 1,
           "loop": false,
           "frames": [
             {
-              "name": "table_scratch/closed/0",
+              "name": "station_scratch/closed/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cover_roulette",
+      "group": "sala vip",
+      "size": [
+        104,
+        66
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cover_roulette/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cover_roulette/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cover_blackjack",
+      "group": "sala vip",
+      "size": [
+        148,
+        64
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cover_blackjack/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cover_blackjack/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cover_dice",
+      "group": "sala vip",
+      "size": [
+        104,
+        108
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cover_dice/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cover_dice/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cover_slots",
+      "group": "sala vip",
+      "size": [
+        92,
+        128
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cover_slots/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cover_slots/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "cover_scratch",
+      "group": "sala vip",
+      "size": [
+        120,
+        152
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cover_scratch/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cover_scratch/default/0",
               "ms": 1000
             }
           ]
@@ -9427,6 +9832,22 @@
       "size": [
         160,
         196
+      ]
+    },
+    {
+      "id": "bg_lounge",
+      "image": "bg_lounge.png",
+      "size": [
+        640,
+        360
+      ]
+    },
+    {
+      "id": "bg_lounge_curtain",
+      "image": "bg_lounge_curtain.png",
+      "size": [
+        332,
+        360
       ]
     }
   ],

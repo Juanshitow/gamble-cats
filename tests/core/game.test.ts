@@ -454,7 +454,7 @@ describe('habilidades (GDD §5.1)', () => {
   });
 });
 
-describe('renacer y Tienda VIP (Hito 7)', () => {
+describe('renacer y Árbol Cósmico (Hito 7)', () => {
   it('rebirth(): sin el mínimo no hace nada; con él da fichas, reinicia y avisa', () => {
     const game = newGame();
     expect(game.rebirth()).toBeNull();

@@ -3,15 +3,15 @@
  * esperar entre jugadas y los pagos de cada juego. Se apuesta solo dinero del juego.
  *
  * Añadir una mesa = su id aquí, sus reglas puras en src/core/minigames/ (con test de RTP), su nodo
- * en data/vip.ts, su puesto (`table_<id>`) en art/sprites/casino.ts, su lugar en TABLE_SPOTS
- * (art/backgrounds/casinoLayout.ts) y su ventana en src/minigames/.
+ * en data/vip.ts, su dibujo (`station_<id>`) en art/sprites/stations.ts y su ventana en
+ * src/minigames/. Su lugar en la Sala VIP ya está (LOUNGE_STATIONS): hasta entonces, tapado.
  */
 
 export type TableId = 'scratch';
 
 export interface TableDef {
   id: TableId;
-  /** Nodo del Salón VIP que la desbloquea. */
+  /** Nodo del Árbol Cósmico que la desbloquea. */
   vip: string;
 }
 
@@ -26,6 +26,13 @@ export function getTable(id: TableId): TableDef {
 export function isTableId(id: unknown): id is TableId {
   return TABLES.some((t) => t.id === id);
 }
+
+/**
+ * Los lugares de la Sala VIP, de izquierda a derecha. Los que todavía no están en TABLES se ven
+ * tapados con una tela y candado.
+ */
+export const LOUNGE_STATIONS = ['scratch', 'roulette', 'blackjack', 'dice', 'slots'] as const;
+export type StationId = (typeof LOUNGE_STATIONS)[number];
 
 // ---- Apuestas ----------------------------------------------------------------------------------
 /** Los botones de apuesta: fracción de lo máximo que puedes apostar (tu dinero, hasta el tope). */

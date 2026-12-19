@@ -2,7 +2,8 @@
  * Mesas del casino (Hito 8, docs/GDD.md §8):
  *
  * - `sym_<id>`: los 6 símbolos a 32×32 (pescado, ovillo, huella, campana, 7 y Mamá). Los usan el
- *   Rasca y Gana y los rodillos. Cada uno con su color, para reconocerlo de un vistazo.
+ *   Rasca y Gana y los rodillos. Cada uno con su color, para reconocerlo de un vistazo. `blur`: el
+ *   mismo, borroso, para cuando el rodillo gira rápido.
  * - `scratch_foil` y `scratch_coin`: la lámina plateada de una casilla y la moneda con que se raspa.
  *
  * Los muebles de cada mesa están en stations.ts.
@@ -455,6 +456,20 @@ const coin = (() => {
   return outline(c);
 })();
 
+/** Un símbolo girando rápido: se desdobla hacia arriba y hacia abajo, línea por medio. */
+function smear(rows: Rows): Rows {
+  return rows.map((_, y) => {
+    const ghost = rows[y + (y % 2 === 0 ? -5 : 5)];
+    return ghost ?? '.'.repeat(SYM);
+  });
+}
+
+function symbol(id: string, rows: Rows): SpriteDef {
+  const base = sprite(id, [SYM, SYM], rows);
+  const blur = { fps: 1, loop: false, frames: [smear(rows)] };
+  return { ...base, animations: { ...base.animations, blur } };
+}
+
 function sprite(id: string, size: [number, number], rows: Rows): SpriteDef {
   return defineSprite({
     id,
@@ -467,12 +482,12 @@ function sprite(id: string, size: [number, number], rows: Rows): SpriteDef {
 }
 
 export const CASINO_SPRITES: readonly SpriteDef[] = [
-  sprite('sym_fish', [SYM, SYM], fish),
-  sprite('sym_yarn', [SYM, SYM], yarn),
-  sprite('sym_paw', [SYM, SYM], paw),
-  sprite('sym_bell', [SYM, SYM], bell),
-  sprite('sym_seven', [SYM, SYM], seven),
-  sprite('sym_mom', [SYM, SYM], mom),
+  symbol('sym_fish', fish),
+  symbol('sym_yarn', yarn),
+  symbol('sym_paw', paw),
+  symbol('sym_bell', bell),
+  symbol('sym_seven', seven),
+  symbol('sym_mom', mom),
   sprite('scratch_foil', [FOIL, FOIL], foil),
   sprite('scratch_coin', [COIN, COIN], coin),
 ];

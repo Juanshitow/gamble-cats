@@ -6,7 +6,7 @@
  * - `station_scratch_back`: el fondo del puesto de Rasca y Gana, para que el vendedor quede adentro.
  * - `cover_<id>`: la tela que tapa las mesas que todavía no son tuyas, con la forma de cada una.
  */
-import { SCRATCH_STATION, STATION_COVERS } from '../backgrounds/loungeLayout.ts';
+import { SCRATCH_STATION, SLOTS_STATION, STATION_COVERS } from '../backgrounds/loungeLayout.ts';
 import { mod } from '../backgrounds/pieces.ts';
 import type { PaletteName } from '../palette.ts';
 import type { PixelCanvas } from './canvas.ts';
@@ -169,6 +169,90 @@ function scratchFront(phase: Phase): Rows {
   });
 }
 
+// ---- Tragamonedas --------------------------------------------------------------------------------------
+const { w: MW, h: MH } = SLOTS_STATION;
+/** El gabinete (sin la palanca ni el cartel); arriba, hasta `top`, va el gato. */
+const CAB = { x: 10, w: 76, top: 45 } as const;
+
+/** Un siete de 12×14 con brillo, para los rodillos de la máquina. */
+function seven(c: PixelCanvas, x: number, y: number): void {
+  const bar = (dx: number, dy: number, w: number, h: number): void => {
+    c.rect(x + dx - 1, y + dy - 1, w + 2, h + 2, 'ink');
+  };
+  const legs: [number, number, number, number][] = [
+    [0, 0, 11, 4],
+    [7, 4, 4, 2],
+    [5, 6, 4, 3],
+    [4, 9, 4, 5],
+  ];
+  for (const [dx, dy, w, h] of legs) bar(dx, dy, w, h);
+  for (const [dx, dy, w, h] of legs) c.rect(x + dx, y + dy, w, h, 'velvet_3');
+  c.hline(x, y, 11, 'pink');
+  c.vline(x + 4, y + 9, 5, 'pink');
+  c.hline(x + 1, y + 3, 6, 'velvet_2');
+}
+
+function slotsFront(phase: Phase): Rows {
+  return drawn(MW, MH, (c) => {
+    const { x: x0, w: bw } = CAB;
+    const top = CAB.top + 20;
+    // Palanca, atrás del gabinete: caja dorada, varilla y bola roja.
+    const lx = x0 + bw;
+    c.rect(lx - 2, 104, 9, 18, 'ink');
+    c.rect(lx - 2, 105, 8, 16, 'gold_2');
+    c.hline(lx - 2, 105, 8, 'gold_4');
+    c.hline(lx - 2, 120, 8, 'gold_1');
+    c.rect(lx + 5, 88, 5, 26, 'ink');
+    c.rect(lx + 6, 88, 3, 25, 'rare_common');
+    c.vline(lx + 6, 88, 25, 'white');
+    c.ellipse(lx + 7, 84, 7, 7, 'ink');
+    c.ellipse(lx + 7, 84, 6, 6, 'velvet_3');
+    c.ditherEllipse(lx + 9, 86, 4, 4, 'velvet_2', 9);
+    c.rect(lx + 4, 80, 2, 2, 'white');
+
+    // Gabinete rojo con cantos dorados.
+    c.rect(x0, top, bw, MH - top - 6, 'ink');
+    c.rect(x0 + 1, top, bw - 2, MH - top - 7, 'velvet_2');
+    c.rect(x0 + 1, top, 2, MH - top - 7, 'gold_3');
+    c.rect(x0 + bw - 3, top, 2, MH - top - 7, 'gold_1');
+    c.rect(x0 + 4, top, 2, MH - top - 7, 'velvet_3');
+    c.rect(x0 + bw - 7, top, 3, MH - top - 7, 'velvet_1');
+
+    // Los tres rodillos, en un marco dorado.
+    const wy = top + 9;
+    c.rect(x0 + 7, wy - 3, bw - 14, 32, 'ink');
+    c.rect(x0 + 8, wy - 2, bw - 16, 30, 'gold_2');
+    c.hline(x0 + 8, wy - 2, bw - 16, 'gold_4');
+    c.hline(x0 + 8, wy + 27, bw - 16, 'gold_1');
+    for (let i = 0; i < 3; i++) {
+      const rx = x0 + 10 + i * 19;
+      c.rect(rx, wy, 18, 26, 'ink');
+      c.rect(rx + 1, wy + 1, 16, 24, 'cream');
+      c.ditherOver(rx + 1, wy + 1, 16, 4, 'grey_2', 8);
+      c.ditherOver(rx + 1, wy + 21, 16, 4, 'grey_2', 8);
+      seven(c, rx + 3, wy + 6);
+    }
+
+    // Placa de JUGAR y la bandeja con monedas.
+    playPlate(c, SLOTS_STATION.play.x, SLOTS_STATION.play.y, 56, 18);
+    c.rect(x0 + 12, 132, bw - 24, 10, 'ink');
+    for (let i = 0; i < 6; i++) {
+      const cx = x0 + 19 + i * 8;
+      const cy = 138 - (i % 2);
+      c.ellipse(cx, cy, 4, 3, 'gold_3');
+      c.hline(cx - 1, cy - 2, 2, 'gold_4');
+      c.vline(cx + 3, cy - 1, 3, 'gold_1');
+    }
+    // Zócalo.
+    c.rect(x0 - 3, MH - 10, bw + 6, 10, 'ink');
+    c.rect(x0 - 2, MH - 9, bw + 4, 8, 'gold_2');
+    c.hline(x0 - 2, MH - 9, bw + 4, 'gold_4');
+    c.rect(x0 - 2, MH - 3, bw + 4, 2, 'gold_1');
+
+    drawMarquee(c, SLOTS_STATION.sign.x - 46, CAB.top, 92, 27, phase);
+  });
+}
+
 // ---- Telas ------------------------------------------------------------------------------------------------
 type CoverId = keyof typeof STATION_COVERS;
 
@@ -280,6 +364,7 @@ function cover(id: CoverId): Rows {
 }
 
 const open = scratchFront(0);
+const slotsOpen = slotsFront(0);
 
 export const STATION_SPRITES: readonly SpriteDef[] = [
   canvasSprite('station_scratch_back', [SW, SH], {
@@ -289,6 +374,10 @@ export const STATION_SPRITES: readonly SpriteDef[] = [
   canvasSprite('station_scratch', [SW, SH], {
     open: { fps: 3, loop: true, frames: [open, scratchFront(1)] },
     closed: still(dimmed(open)),
+  }),
+  canvasSprite('station_slots', [MW, MH], {
+    open: { fps: 4, loop: true, frames: [slotsOpen, slotsFront(1)] },
+    closed: still(dimmed(slotsOpen)),
   }),
   ...(Object.keys(STATION_COVERS) as CoverId[]).map((id) =>
     canvasSprite(`cover_${id}`, [STATION_COVERS[id].w, STATION_COVERS[id].h], {

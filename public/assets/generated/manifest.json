@@ -8786,6 +8786,18 @@
               "ms": 1000
             }
           ]
+        },
+        {
+          "name": "blur",
+          "key": "sym_fish/blur",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "sym_fish/blur/0",
+              "ms": 1000
+            }
+          ]
         }
       ],
       "silhouette": null
@@ -8806,6 +8818,18 @@
           "frames": [
             {
               "name": "sym_yarn/default/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "blur",
+          "key": "sym_yarn/blur",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "sym_yarn/blur/0",
               "ms": 1000
             }
           ]
@@ -8832,6 +8856,18 @@
               "ms": 1000
             }
           ]
+        },
+        {
+          "name": "blur",
+          "key": "sym_paw/blur",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "sym_paw/blur/0",
+              "ms": 1000
+            }
+          ]
         }
       ],
       "silhouette": null
@@ -8852,6 +8888,18 @@
           "frames": [
             {
               "name": "sym_bell/default/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "blur",
+          "key": "sym_bell/blur",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "sym_bell/blur/0",
               "ms": 1000
             }
           ]
@@ -8878,6 +8926,18 @@
               "ms": 1000
             }
           ]
+        },
+        {
+          "name": "blur",
+          "key": "sym_seven/blur",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "sym_seven/blur/0",
+              "ms": 1000
+            }
+          ]
         }
       ],
       "silhouette": null
@@ -8898,6 +8958,18 @@
           "frames": [
             {
               "name": "sym_mom/default/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "blur",
+          "key": "sym_mom/blur",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "sym_mom/blur/0",
               "ms": 1000
             }
           ]
@@ -9281,6 +9353,45 @@
       "silhouette": null
     },
     {
+      "id": "station_slots",
+      "group": "sala vip",
+      "size": [
+        102,
+        150
+      ],
+      "animations": [
+        {
+          "name": "open",
+          "key": "station_slots/open",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "station_slots/open/0",
+              "ms": 250
+            },
+            {
+              "name": "station_slots/open/1",
+              "ms": 250
+            }
+          ]
+        },
+        {
+          "name": "closed",
+          "key": "station_slots/closed",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "station_slots/closed/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "cover_roulette",
       "group": "sala vip",
       "size": [
@@ -9388,6 +9499,116 @@
           "frames": [
             {
               "name": "cover_scratch/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "slots_lever",
+      "group": "sala vip",
+      "size": [
+        26,
+        84
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "slots_lever/idle",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "slots_lever/idle/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "pull",
+          "key": "slots_lever/pull",
+          "fps": 22,
+          "loop": false,
+          "frames": [
+            {
+              "name": "slots_lever/pull/0",
+              "ms": 45
+            },
+            {
+              "name": "slots_lever/pull/1",
+              "ms": 45
+            },
+            {
+              "name": "slots_lever/pull/2",
+              "ms": 45
+            },
+            {
+              "name": "slots_lever/pull/3",
+              "ms": 45
+            },
+            {
+              "name": "slots_lever/pull/4",
+              "ms": 45
+            },
+            {
+              "name": "slots_lever/pull/5",
+              "ms": 45
+            },
+            {
+              "name": "slots_lever/pull/6",
+              "ms": 45
+            },
+            {
+              "name": "slots_lever/pull/7",
+              "ms": 45
+            },
+            {
+              "name": "slots_lever/pull/8",
+              "ms": 45
+            },
+            {
+              "name": "slots_lever/pull/9",
+              "ms": 45
+            },
+            {
+              "name": "slots_lever/pull/10",
+              "ms": 45
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "slots_bulb",
+      "group": "sala vip",
+      "size": [
+        4,
+        4
+      ],
+      "animations": [
+        {
+          "name": "off",
+          "key": "slots_bulb/off",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "slots_bulb/off/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "on",
+          "key": "slots_bulb/on",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "slots_bulb/on/0",
               "ms": 1000
             }
           ]
@@ -9832,6 +10053,14 @@
       "size": [
         160,
         196
+      ]
+    },
+    {
+      "id": "bg_slots_machine",
+      "image": "bg_slots_machine.png",
+      "size": [
+        176,
+        202
       ]
     },
     {

@@ -824,6 +824,96 @@ export const SFX_PRESETS: Readonly<Record<SfxId, SfxPreset>> = {
     layers: [note(0, N.E5, 60, 110, { p_duty: 0.4 }), note(130, N.C5, 90, 200, { p_duty: 0.4 })],
   },
 
+  slots_lever: {
+    description: 'La palanca de la Tragamonedas baja: "cla-chunk" con resorte.',
+    peak: 0.6,
+    layers: [
+      note(0, 220, 12, 60, { p_duty: 0.5, p_freq_ramp: -0.2 }),
+      {
+        at: 0,
+        gain: 0.4,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.4,
+          p_env_sustain: ms(14),
+          p_env_decay: ms(60),
+          p_hpf_freq: 0.1,
+        },
+      },
+      note(110, 130, 24, 110, { p_duty: 0.35, p_freq_ramp: -0.15 }),
+      {
+        at: 110,
+        gain: 0.6,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.28,
+          p_env_sustain: ms(18),
+          p_env_decay: ms(80),
+        },
+      },
+      {
+        ...note(150, 420, 20, 150, { p_duty: 0.2, p_freq_ramp: 0.18, p_vib_strength: 0.3 }),
+        gain: 0.25,
+      },
+    ],
+  },
+
+  slots_spin: {
+    description: 'Los rodillos a toda velocidad: "trrrr" de trinquete (se repite mientras giran).',
+    peak: 0.3,
+    layers: [0, 35, 70, 105, 140, 175].flatMap((at, i) => [
+      note(at, i % 2 === 0 ? 330 : 392, 4, 22, { p_duty: 0.5, p_hpf_freq: 0.1 }),
+      {
+        at,
+        gain: 0.25,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.7,
+          p_env_sustain: ms(3),
+          p_env_decay: ms(14),
+          p_hpf_freq: 0.3,
+        },
+      },
+    ]),
+  },
+
+  reel_stop: {
+    description: 'Un rodillo se traba en su lugar: "¡clac!" pesado y metálico (sube en cada uno).',
+    peak: 0.7,
+    layers: [
+      note(0, 175, 18, 90, { p_duty: 0.45, p_freq_ramp: -0.25, p_env_punch: 0.6 }),
+      { ...note(6, N.A5, 4, 70, { p_duty: 0.3 }), gain: 0.4 },
+      {
+        at: 0,
+        gain: 0.5,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.5,
+          p_env_sustain: ms(6),
+          p_env_decay: ms(45),
+          p_hpf_freq: 0.12,
+        },
+      },
+    ],
+  },
+
+  slots_jackpot: {
+    description: '¡Jackpot!: campana de casino que no para, fanfarria y lluvia de monedas.',
+    peak: 0.9,
+    layers: [
+      ...[0, 90, 180, 270, 360, 450, 540, 630].flatMap((at, i) =>
+        bell(at, i % 2 === 0 ? N.E6 : N.C6, 0.45),
+      ),
+      ...[N.C5, N.E5, N.G5].map((f, i) => note(i * 110, f, 70, 90)),
+      ...[N.C6, N.E6, N.G6].map((f) =>
+        note(360, f, 420, 620, { p_vib_strength: 0.14, p_vib_speed: 0.5 }),
+      ),
+      ...[N.E7, N.C7, N.G6, N.E7, N.C7, N.A6, N.E7, N.C7].map((f, i) =>
+        twinkle(520 + i * 95, f, 0.4),
+      ),
+    ],
+  },
+
   curtain: {
     description: 'Las cortinas de la Sala VIP se corren: "fsshh" de terciopelo, suave y largo.',
     peak: 0.4,

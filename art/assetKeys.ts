@@ -39,6 +39,8 @@ export const BACKGROUNDS = {
   vipSpin: { key: 'bg_vip_spin', image: 'bg_vip_spin.png' },
   /** La tarjeta de Rasca y Gana (160×196, art/backgrounds/scratchCard.ts). */
   scratchCard: { key: 'bg_scratch_card', image: 'bg_scratch_card.png' },
+  /** La Tragamonedas grande, con los huecos de los rodillos (176×202, art/backgrounds/slotsMachine.ts). */
+  slotsMachine: { key: 'bg_slots_machine', image: 'bg_slots_machine.png' },
   /** La Sala VIP y media cortina del cambio de pantalla (art/backgrounds/lounge.ts). */
   lounge: { key: 'bg_lounge', image: 'bg_lounge.png' },
   loungeCurtain: { key: 'bg_lounge_curtain', image: 'bg_lounge_curtain.png' },
@@ -87,6 +89,10 @@ export const SFX_IDS = [
   'symbol_pop',
   'table_lose',
   'curtain',
+  'slots_lever',
+  'slots_spin',
+  'reel_stop',
+  'slots_jackpot',
 ] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 

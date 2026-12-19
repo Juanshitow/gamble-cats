@@ -948,6 +948,92 @@ export const SFX_PRESETS: Readonly<Record<SfxId, SfxPreset>> = {
     ],
   },
 
+  dice_roll: {
+    description: 'Los dados salen del cubilete: "tracatraca" de madera que se abre al rodar.',
+    peak: 0.55,
+    layers: [0, 42, 78, 108, 150, 205, 275].flatMap((at, i) => [
+      note(at, [520, 610, 470, 660, 560, 500, 440][i] ?? 500, 4, 26, {
+        p_duty: 0.35,
+        p_freq_ramp: -0.2,
+        p_hpf_freq: 0.12,
+      }),
+      {
+        at,
+        gain: 0.45,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.55,
+          p_env_sustain: ms(4),
+          p_env_decay: ms(24),
+          p_hpf_freq: 0.18,
+        },
+      },
+    ]),
+  },
+
+  dice_land: {
+    description: 'Un dado golpea el tapete: "toc" corto y seco (más suave en cada rebote).',
+    peak: 0.6,
+    layers: [
+      note(0, 300, 6, 46, { p_duty: 0.4, p_freq_ramp: -0.28, p_env_punch: 0.5 }),
+      { ...note(0, 900, 2, 18, { p_duty: 0.3, p_hpf_freq: 0.15 }), gain: 0.4 },
+      {
+        at: 0,
+        gain: 0.4,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.35,
+          p_env_sustain: ms(5),
+          p_env_decay: ms(34),
+          p_lpf_freq: 0.5,
+        },
+      },
+    ],
+  },
+
+  dice_step: {
+    description: 'Un escalón más en la escalera de dobles: "¡ta-ding!" (más agudo en cada uno).',
+    peak: 0.7,
+    layers: [
+      note(0, N.G5, 24, 50),
+      ...bell(60, N.C6, 0.8),
+      note(60, N.E6, 50, 190, { p_duty: 0.3 }),
+      twinkle(150, N.G6, 0.4),
+    ],
+  },
+
+  dice_risk: {
+    description: '¡Doble o nada!: redoble grave y una nota que sube y queda en el aire.',
+    peak: 0.7,
+    layers: [
+      ...[0, 70, 130, 180, 222, 258].map((at, i) => ({
+        at,
+        gain: 0.5 + i * 0.08,
+        params: {
+          wave_type: WAVE.sine,
+          p_base_freq: hz(95 + i * 8),
+          p_freq_ramp: -0.12,
+          p_env_sustain: ms(16),
+          p_env_punch: 0.6,
+          p_env_decay: ms(70),
+        },
+      })),
+      {
+        at: 0,
+        gain: 0.45,
+        params: {
+          wave_type: WAVE.saw,
+          p_base_freq: hz(196),
+          p_freq_ramp: 0.16,
+          p_env_attack: ms(60),
+          p_env_sustain: ms(200),
+          p_env_decay: ms(160),
+          p_lpf_freq: 0.45,
+        },
+      },
+    ],
+  },
+
   wheel_tick: {
     description: 'La luz de la Rueda pasa al foco siguiente: "tic" seco y corto.',
     peak: 0.45,

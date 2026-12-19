@@ -208,5 +208,25 @@
     "id": "slots_jackpot",
     "description": "¡Jackpot!: campana de casino que no para, fanfarria y lluvia de monedas.",
     "ms": 1400
+  },
+  {
+    "id": "dice_roll",
+    "description": "Los dados salen del cubilete: \"tracatraca\" de madera que se abre al rodar.",
+    "ms": 305
+  },
+  {
+    "id": "dice_land",
+    "description": "Un dado golpea el tapete: \"toc\" corto y seco (más suave en cada rebote).",
+    "ms": 52
+  },
+  {
+    "id": "dice_step",
+    "description": "Un escalón más en la escalera de dobles: \"¡ta-ding!\" (más agudo en cada uno).",
+    "ms": 520
+  },
+  {
+    "id": "dice_risk",
+    "description": "¡Doble o nada!: redoble grave y una nota que sube y queda en el aire.",
+    "ms": 420
   }
 ]

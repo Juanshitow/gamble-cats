@@ -368,4 +368,21 @@ que todos lo tengan).*
   dibujos girando). Nada se rota en el juego. Las caras vistas muy de canto van sin puntos: en tan poco alto eran rayitas.
 - **Sonidos de los Dados**: `dice_roll` (tracatraca de madera), `dice_land` (toc, más suave en cada rebote), `dice_step`
   (escalón ganado, más agudo en cada doble) y `dice_risk` (redoble al arriesgar). El quinto doble usa `slots_jackpot`.
-- El atlas mide **2040×1652** (186 sprites).
+- **Mesa de Ruleta** (`bg_roulette_table`, 244×200, medidas en `art/backgrounds/rouletteLayout.ts`): la misma baranda y
+  fieltro que los Dados (`feltTable` en `pieces.ts`), el plato de madera con su pista y los 8 rombos dorados, el
+  marcador de la derecha y el tapete (0 a 36 en 3×12, docenas, Par / Rojo / Negro / Impar). Los números y las palabras
+  del tapete los escribe el juego, así se traducen. La Gata Ruleta va a la izquierda de la rueda.
+- **La rueda, píxel a píxel** (`bg_roulette_wheel`, hoja de 940×752 con **74 fotogramas** de 94×94): `npm run art`
+  pinta cada píxel según su ángulo (casillas rojas, negras y el 0 verde, separadores y aro dorados, cono de madera
+  tramado y 4 rayos). Cada fotograma gira medio bolsillo, así que la rueda frena con la casilla justa arriba sin rotar
+  nada en el juego. La bola (`roulette_ball`, 5×5) y la ficha del tapete (`roulette_chip`) van sueltas, en posiciones
+  enteras.
+- **Puesto de la Ruleta** (`station_roulette`): la Gata Ruleta detrás de una mesa baja con una ruedita en perspectiva
+  que gira en 2 fotogramas y un mini tapete. Las bombitas de las dos mesas grandes salen de `bulbsAround`
+  (`art/backgrounds/bulbPath.ts`).
+- **El cero verde del Árbol**: ficha `vip_node` · `zero` (verde con muescas crema), su insignia `vip_suit` · `zero` y el
+  ícono `vip_roulette_table` (una ruedita vista desde arriba con el 0 arriba).
+- **Sonidos de la Ruleta**: `roulette_throw` (la bola sale: zumbido y tic), `roulette_roll` (la bola rodando, se repite
+  más lento y grave mientras frena), `roulette_bounce` (tic seco en cada rebote) y `roulette_land` (cla-clac al quedar en
+  la casilla). En los rebotes suena el corazón de siempre.
+- El atlas mide **2044×1660** (190 sprites).

@@ -63,7 +63,7 @@ export interface TableModalDeps {
 export interface PayRow {
   /** Sprite de 32×32… */
   icon?: string;
-  /** …o, si no hace falta un dibujo, un texto ("2 dobles"). */
+  /** …o, si no hace falta un dibujo, un texto ("2 dobles"). Con `note`, la nota va debajo. */
   label?: string;
   mult: number;
   chance: number;
@@ -105,6 +105,9 @@ export abstract class TableModal {
   private free: Phaser.GameObjects.Container | null = null;
   private freeStake: Phaser.GameObjects.BitmapText | null = null;
   private rows: Phaser.GameObjects.Rectangle[] = [];
+  /** La fila de lo que elegiste (en la Ruleta, a qué apuestas): se ve fija, sin parpadear. */
+  private selectedRow: number | null = null;
+  private loseText: Phaser.GameObjects.BitmapText | null = null;
   private blink: Phaser.Time.TimerEvent | null = null;
   private banner: Phaser.GameObjects.Container | null = null;
   private readonly onEsc = (): void => this.close();
@@ -134,6 +137,12 @@ export abstract class TableModal {
   }
   /** Decimales de las probabilidades de 10% o más (en los Dados, 48,5% no es lo mismo que 50%). */
   protected readonly chanceDecimals: number = 0;
+  /** Lo que devuelve la mesa a la larga, sin la propina (la Ruleta europea da 36/37). */
+  protected rtp(): number {
+    return BASE_RTP;
+  }
+  /** Con cuántos decimales se muestra ese retorno (97% en casi todas; 97,3% en la Ruleta). */
+  protected readonly rtpDecimals: number = 0;
   /** Dibuja el juego en el centro (y retoma la jugada en curso, si quedó una sin cobrar). */
   protected abstract build(): void;
   /** Apuesta y empieza una jugada. `false` si no se pudo. */
@@ -185,6 +194,8 @@ export abstract class TableModal {
     this.parts = [];
     this.bets = [];
     this.rows = [];
+    this.selectedRow = null;
+    this.loseText = null;
     this.blink = null;
     this.banner = null;
     this.free = null;
@@ -216,15 +227,23 @@ export abstract class TableModal {
     return timer;
   }
 
-  /** Resalta (parpadeando) la fila del premio que salió, o ninguna. */
+  /** Resalta (parpadeando) la fila del premio que salió; con `null`, vuelve a la elegida. */
   protected highlightRow(index: number | null): void {
     this.blink?.remove();
     this.blink = null;
-    for (const row of this.rows) row.setVisible(false);
+    for (const row of this.rows) row.setVisible(false).setAlpha(1);
+    const chosen = this.selectedRow === null ? undefined : this.rows[this.selectedRow];
+    if (index === null) chosen?.setVisible(true).setAlpha(0.55);
     const row = index === null ? undefined : this.rows[index];
     if (!row) return;
     row.setVisible(true);
     if (!effectsReduced()) this.blink = this.every(220, () => row.setVisible(!row.visible));
+  }
+
+  /** Marca fija la fila de lo que elegiste (o ninguna). */
+  protected selectRow(index: number | null): void {
+    this.selectedRow = index;
+    if (!this.blink) this.highlightRow(null);
   }
 
   // ---- El premio -----------------------------------------------------------------------------------
@@ -405,8 +424,9 @@ export abstract class TableModal {
         const icon = frameName(row.icon, 'default', 0);
         items.push(s.add.image(pad + 2, rowY, ATLAS.key, icon).setOrigin(0, 0));
       }
-      if (row.label) items.push(pixelText(s, pad, rowY + 10, row.label, 'cream'));
-      if (row.note) items.push(pixelText(s, pad + 38, rowY + 10, row.note, 'grey_2'));
+      if (row.label) items.push(pixelText(s, pad, rowY + (row.note ? 4 : 10), row.label, 'cream'));
+      if (row.note && row.label) items.push(pixelText(s, pad, rowY + 16, row.note, 'grey_2'));
+      else if (row.note) items.push(pixelText(s, pad + 38, rowY + 10, row.note, 'grey_2'));
       rowY += rowH;
     }
     rowY += 4;
@@ -416,8 +436,13 @@ export abstract class TableModal {
       rowY += 13;
     };
     line(this.loseLabel(), 'grey_2', formatPercent(this.loseChance(), lang, this.chanceDecimals));
+    // Lo último agregado es la probabilidad de no ganar: se repinta si cambia (en la Ruleta, con la apuesta).
+    this.loseText = items[items.length - 1] as Phaser.GameObjects.BitmapText;
     for (const odds of this.extraOdds()) line(odds.label, 'grey_2', odds.value);
-    line(t('casino.rtp', { pct: formatPercent(BASE_RTP * (1 + tip), lang) }), 'grey_2');
+    line(
+      t('casino.rtp', { pct: formatPercent(this.rtp() * (1 + tip), lang, this.rtpDecimals) }),
+      'grey_2',
+    );
     if (tip > 0) line(t('casino.tip', { pct: formatPercent(tip, lang) }), 'rare_uncommon');
     box.add([panel(s, 0, 0, w, rowY + pad - 2), ...items]);
   }
@@ -476,6 +501,7 @@ export abstract class TableModal {
           ? t('casino.noMoney')
           : '',
     );
+    this.loseText?.setText(formatPercent(this.loseChance(), getLang(), this.chanceDecimals));
     this.free?.setVisible(status.freePlays > 0 && !this.playing);
     if (status.freePlays > 0) {
       this.freeStake?.setText(

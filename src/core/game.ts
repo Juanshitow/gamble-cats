@@ -13,7 +13,7 @@ import {
   type DealerOffer,
   type Reward,
 } from '../data/events.ts';
-import { FREE_PLAY_MINUTES, TABLES, type TableId } from '../data/minigames.ts';
+import { FREE_PLAY_MINUTES, TABLES, type RouletteBet, type TableId } from '../data/minigames.ts';
 import { getRarity, rarityIndex, type RarityId } from '../data/rarities.ts';
 import { getUpgrade } from '../data/upgrades.ts';
 import { AUTO_OPEN_MAX_RARITY, AUTO_OPEN_MS, getVip } from '../data/vip.ts';
@@ -31,6 +31,7 @@ import { achievementMult, newAchievements } from './achievements.ts';
 import { EventBus, type GameEvents, type TableResult } from './events.ts';
 import { createIncomeMeter } from './income.ts';
 import { canDouble, diceMult, diceWon, rollDice } from './minigames/dice.ts';
+import { roulettePayMult, rouletteWins, spinRoulette } from './minigames/roulette.ts';
 import { rollScratch, scratchPrize } from './minigames/scratch.ts';
 import { rollSlots, slotsLine, slotsPrize } from './minigames/slots.ts';
 import { betCap, quoteBet, tablePayout, type BetQuote } from './minigames/table.ts';
@@ -39,7 +40,15 @@ import type { RewardOutcome } from './rewards.ts';
 import { rollEgg, type RollOptions } from './rarity.ts';
 import { chipsOf, rebirthState, type ChipsSummary } from './rebirth.ts';
 import { createRng, type Rng } from './rng.ts';
-import type { Buff, DiceGame, Egg, GameState, ScratchCard, SlotsSpin } from './state.ts';
+import type {
+  Buff,
+  DiceGame,
+  Egg,
+  GameState,
+  RouletteSpin,
+  ScratchCard,
+  SlotsSpin,
+} from './state.ts';
 import {
   accrueAutoClicks,
   advanceBuffs,
@@ -192,6 +201,13 @@ export interface GameCore {
   doubleDice(): DiceGame | null;
   /** Termina la partida de Dados: paga lo ganado (o nada, si ganó la casa) y anota la racha. */
   claimDice(): TableResult | null;
+  /**
+   * Ruleta: cobra la apuesta y gira (el número queda en `state.roulette`). Se paga con
+   * `claimRoulette` cuando la bola se queda quieta. `null` igual que arriba.
+   */
+  playRoulette(choice: BetChoice, bet: RouletteBet): RouletteSpin | null;
+  /** Cobra la tirada en curso (y anota el número exacto, si fue). `null` si no había. */
+  claimRoulette(): TableResult | null;
   /** Suma un giro gratis a la Rueda (lo usa el crupier; también la depuración). */
   grantFreeSpin(): void;
   /**
@@ -849,6 +865,26 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
         state.stats.diceDoubles = Math.max(state.stats.diceDoubles, doubles);
       }
       const result: TableResult = { table: 'dice', stake, free, payout };
+      payTable(result);
+      return result;
+    },
+
+    playRoulette(choice, bet) {
+      if (state.roulette) return null;
+      const stake = placeBet('roulette', choice);
+      if (!stake) return null;
+      const number = spinRoulette(eventRng);
+      const payout = tablePayout(stake, roulettePayMult(bet, number), vipMods().tableTip);
+      state.roulette = { stake, free: choice === 'free', bet: { ...bet }, number, payout };
+      return state.roulette;
+    },
+    claimRoulette() {
+      const spin = state.roulette;
+      if (!spin) return null;
+      state.roulette = null;
+      const { stake, free, payout, bet } = spin;
+      if (bet.kind === 'number' && rouletteWins(bet, spin.number)) state.stats.rouletteNumbers++;
+      const result: TableResult = { table: 'roulette', stake, free, payout };
       payTable(result);
       return result;
     },

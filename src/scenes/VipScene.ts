@@ -32,7 +32,7 @@ import {
   getVip,
   vipParent,
   type VipDef,
-  type VipSuit,
+  type VipGroup,
 } from '../data/vip';
 import { CoinFlight } from '../fx/coinFlight';
 import { ditherKeys, ditherTile } from '../fx/dither';
@@ -85,7 +85,7 @@ const BUY_CHIPS = 5;
 
 interface NodeView {
   id: string;
-  suit: VipSuit;
+  suit: VipGroup;
   def?: VipDef;
   soon: boolean;
   at: Pt;
@@ -343,10 +343,12 @@ export class VipScene extends Scene {
       const parent = vipParent(id);
       return parent ? tierOf(parent) + 1 : 0;
     };
-    const add = (id: string, suit: VipSuit, soon: boolean, parent?: string): void => {
+    const add = (id: string, suit: VipGroup, soon: boolean, parent?: string): void => {
       const at = vipNodePoint(id, suit);
       const tier = parent ? tierOf(parent) + 1 : 0;
       this.nodes.set(id, this.createNode(id, suit, soon, at, tier));
+      // El cero verde está en el aro mismo: no le sale ninguna cinta.
+      if (suit === 'zero') return;
       const from = parent ? vipNodePoint(parent, suit) : suitBadgePoint(suit);
       this.ribbons.push({
         fromId: parent ?? null,
@@ -358,13 +360,16 @@ export class VipScene extends Scene {
     for (const soon of VIP_COMING_SOON) add(soon.id, soon.suit, true, soon.parent);
   }
 
-  private createNode(id: string, suit: VipSuit, soon: boolean, at: Pt, tier: number): NodeView {
+  private createNode(id: string, suit: VipGroup, soon: boolean, at: Pt, tier: number): NodeView {
     const ring = this.add.image(0, 0, ATLAS.key, frameName('vip_node_ring', 'owned', 0));
     const chip = this.add.image(0, 0, ATLAS.key, frameName('vip_node', suit, 0));
     const icon = this.add.image(0, 0, ATLAS.key, frameName(`vip_${id}`, 'default', 0));
     const lock = this.add.image(8, 8, ATLAS.key, frameName('vip_lock', 'default', 0));
     const label = pixelText(this, 0, 15, '', 'gold_3').setOrigin(0.5, 0);
-    if (at.y > LABEL_BELOW_MAX_Y) {
+    if (suit === 'zero') {
+      // Debajo está la ruleta: el precio va arriba.
+      label.setPosition(0, -27);
+    } else if (at.y > LABEL_BELOW_MAX_Y) {
       // Muy abajo, el precio caería sobre el marco: va al costado de afuera (adentro pasa la cinta).
       const left = at.x < VIP_CENTER.x;
       label.setPosition(left ? -18 : 18, -5).setOrigin(left ? 1 : 0, 0);

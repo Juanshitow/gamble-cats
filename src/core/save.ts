@@ -27,6 +27,7 @@ import { getUpgrade } from '../data/upgrades.ts';
 import { isVariantId } from '../data/variants.ts';
 import { getVip } from '../data/vip.ts';
 import { DIE_FACES, throwOutcome, type DicePair } from './minigames/dice.ts';
+import { isRouletteBet, ROULETTE_MAX } from './minigames/roulette.ts';
 import {
   DEFAULT_VOLUME,
   LANGS,
@@ -38,13 +39,14 @@ import {
   type GameState,
   type Lang,
   type Notation,
+  type RouletteSpin,
   type ScratchCard,
   type SlotsSpin,
   type TableState,
   type Volume,
 } from './state.ts';
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 export const SAVE_GAME_ID = 'gamble-cats';
 
 export const SAVE_KEY = 'gamble-cats/save';
@@ -103,6 +105,12 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     dice: null,
     stats: { ...(isObject(s.stats) ? s.stats : {}), diceDoubles: 0 },
   }),
+  // v9 (Hito 8): Ruleta (tirada sin cobrar y los números acertados).
+  8: (s) => ({
+    ...s,
+    roulette: null,
+    stats: { ...(isObject(s.stats) ? s.stats : {}), rouletteNumbers: 0 },
+  }),
 };
 
 export type SaveErrorCode =
@@ -140,6 +148,12 @@ function stateToJson(state: GameState): Json {
       ...state.dice,
       stake: state.dice.stake.toString(),
       payout: state.dice.payout.toString(),
+    },
+    roulette: state.roulette && {
+      ...state.roulette,
+      bet: { ...state.roulette.bet },
+      stake: state.roulette.stake.toString(),
+      payout: state.roulette.payout.toString(),
     },
     stats: { ...state.stats, moneyEarned: state.stats.moneyEarned.toString() },
   };
@@ -405,6 +419,22 @@ function parseDice(v: unknown): DiceGame | null {
   };
 }
 
+/** Tirada de la Ruleta sin cobrar: una con un número o una apuesta que no existen se descarta. */
+function parseRoulette(v: unknown): RouletteSpin | null {
+  if (v === null || v === undefined) return null;
+  const spin = obj(v, 'state.roulette');
+  const n = spin.number;
+  if (!isRouletteBet(spin.bet) || !Number.isInteger(n)) return null;
+  if ((n as number) < 0 || (n as number) > ROULETTE_MAX) return null;
+  return {
+    stake: money(spin.stake, 'state.roulette.stake'),
+    free: spin.free === true,
+    bet: { ...spin.bet },
+    number: n as number,
+    payout: money(spin.payout, 'state.roulette.payout'),
+  };
+}
+
 /** Valida un estado leído de JSON (ya migrado a la versión actual) y lo convierte en GameState. */
 export function parseState(raw: unknown): GameState {
   const s = obj(raw, 'state');
@@ -459,6 +489,7 @@ export function parseState(raw: unknown): GameState {
     scratch: parseScratch(s.scratch),
     slots: parseSlots(s.slots),
     dice: parseDice(s.dice),
+    roulette: parseRoulette(s.roulette),
     chips: int(s.chips, 'state.chips'),
     vip: parseVip(s.vip),
     stats: {
@@ -472,6 +503,7 @@ export function parseState(raw: unknown): GameState {
       chipsEarned: int(stats.chipsEarned, 'state.stats.chipsEarned'),
       jackpots: int(stats.jackpots, 'state.stats.jackpots'),
       diceDoubles: int(stats.diceDoubles, 'state.stats.diceDoubles'),
+      rouletteNumbers: int(stats.rouletteNumbers, 'state.stats.rouletteNumbers'),
     },
     settings: {
       lang,

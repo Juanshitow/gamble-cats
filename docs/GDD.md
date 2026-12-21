@@ -319,6 +319,7 @@ tiene al menos un nivel (las raíces, siempre). Cerca de la punta de cada rama h
 | ♣ | telescope | Telescopio | Telescope | golden_lure | desbloquea rareza Cósmica | 400 | – | 1 |
 | ♣ | dice_table | Dados | Dice | regular_client | abre los Dados (§8) | 120 | – | 1 |
 | ♣ | friendly_dealer | Crupier Amigo | Friendly Dealer | dice_table | propina: +2% sobre lo que pagan las mesas, por nivel | 120 | 2.0 | 5 |
+| 0 | roulette_table | Ruleta | Roulette | 2 mesas | abre la Ruleta (§8) | 150 | – | 1 |
 
 Precios del Hito 7 (escala de 150+ fichas por renacer; validados con `npm run sim`, §11). Notas:
 - Los efectos de las ramas ♠ ♥ ♣ se **suman a la Tienda de la partida** (fuerza de click, crítico, combo,
@@ -329,13 +330,15 @@ Precios del Hito 7 (escala de 150+ fichas por renacer; validados con `npm run si
 - **Abrelatas**: Legendario o más esperan tu click, porque esa revelación es el premio.
 - **Mamá Veterana** era "empezar con Mamá nivel +2": era una trampa, porque cada nivel de Mamá sube la
   barra ×1,6 (pedía más clicks por huevo).
-- Las mesas se activan en el **Hito 8**, una por PR junto con su minijuego. La **Ruleta** (la quinta) será el
-  cero verde en el aro de la ruleta gigante: se desbloquea al tener 2 mesas.
+- Las mesas se activan en el **Hito 8**, una por PR junto con su minijuego. La **Ruleta** es el cero verde en lo
+  alto del aro de la ruleta gigante (donde va el 0 de una de verdad): no tiene rama ni cinta y lleva candado hasta
+  tener **2 mesas** cualesquiera; la ventanita dice cuántas tienes.
 - **Rasca y Gana** cuesta 60 para que el primer renacer (150 fichas) alcance justo para el camino entero:
   Nido Generoso 50 + Brillo Dorado 40 + la mesa 60.
 - **Tragamonedas** cuesta 100: con Herencia Felina 60 y Capital Inicial 20 son 180, la mesa del segundo renacer.
 - **Dados** cuesta 120: con Suerte de Nacimiento 40 y Cliente Habitual 50 son 210, la mesa del segundo renacer si
   vas directo (o del cuarto, si antes compras las otras dos). Detrás queda **Crupier Amigo**, que ya se puede comprar.
+- **Ruleta** cuesta 150, un renacer entero, porque antes hay que pagar dos mesas (de 60 a 120 cada una).
 
 ---
 
@@ -423,7 +426,26 @@ cobra solo el ×64 y da el logro "Dobles de racha".
   más!"; si ya está ganada o perdida, cae normal. Un click en la mesa apura los dados y avisa que el resultado no cambia.
 - La propina del Crupier Amigo se suma una sola vez, al cobrar.
 
-Reglas ya decididas para las que faltan: la **Ruleta** europea da 97,30%; el **Blackjack** con estas reglas da 98,9% jugando perfecto (unos 98,6% con una estrategia simple) y se acepta así.
+**Ruleta europea** (hecho, PR 5 del Hito 8). Una sola apuesta por tirada: se elige en el tapete (0 a 36 en 3×12,
+las tres docenas y Par / Rojo / Negro / Impar; empieza en Rojo y se recuerda) y los botones ponen el monto y la hacen
+girar. La jugada gratis del Crupier usa lo elegido. La Gata Ruleta lanza la bola.
+
+| Apuesta | Rojo o Negro | Par o Impar | Docena | Número |
+|---|---:|---:|---:|---:|
+| Paga | ×2 (1 a 1) | ×2 (1 a 1) | ×3 (2 a 1) | ×36 (35 a 1) |
+| Probabilidad | 48,6% | 48,6% | 32,4% | 2,7% |
+
+- **El 0 pierde todo menos el 0** (2,7%): de ahí sale la ventaja de la casa, igual en todas las apuestas, **97,30%** (36/37).
+  La tabla marca la fila de lo elegido y la línea "No aciertas" cambia con la apuesta.
+- El número sale **al apostar** y se guarda: recargar a mitad del giro lo vuelve a girar y cae igual. Cerrar la ventana
+  cobra lo que haya.
+- La bola corre al revés por la pista unos 2,6 s, cae, rebota de 2 a 4 veces (sorteado **sin mirar tu apuesta**: no hay
+  "casi aciertos" armados) y la rueda frena con su casilla arriba (unos 5 s en total). En los rebotes la cámara se acerca
+  al doble y suena el corazón; con **Reducir efectos** no se mueve y la bola rebota solo 2 veces. Un click en la mesa apura
+  el giro, y la ventana dice que el resultado no cambia.
+- Acertar un **número** da el logro "Pleno".
+
+Reglas ya decididas para la que falta: el **Blackjack** con estas reglas da 98,9% jugando perfecto (unos 98,6% con una estrategia simple) y se acepta así.
 
 ---
 
@@ -591,12 +613,12 @@ hasta los 20 min, ~6 a los 30 y ~3 desde la hora), y los huevos por minuto pasan
 ## 12. Logros (iniciales)
 Primer huevo · 100 huevos · 10K huevos · Primer Épico/Legendario/Mítico/Cósmico · Primer dorado · Primer
 holográfico · Catdex 50% / 100% · $1M · $1B · $1T · Combo 50 · Primer renacer · 10 renaceres · Jackpot en
-tragamonedas · Blackjack natural · Ganar 5 dobles seguidos en dados · Número exacto en la ruleta.
+tragamonedas · Blackjack natural · Ganar 5 dobles seguidos en dados · Número exacto en la ruleta (Pleno).
 Cada logro: +2% dinero permanente.
 
 *(Hito 6)* Los +2% se **suman** (10 logros = ×1,20). Se ven en la pestaña **Logros** del Catdex: los
 conseguidos con su trofeo y los que faltan en silueta con la condición; los de renacer y minijuegos dicen
-"Próximamente" hasta que llega su mesa (el de la Tragamonedas ya se puede conseguir). Al conseguir uno baja un cartel arriba; si se juntan más de 3 esperando, se
+"Próximamente" hasta que llega su mesa (ya solo le pasa al del Blackjack). Al conseguir uno baja un cartel arriba; si se juntan más de 3 esperando, se
 muestran juntos en un solo cartel ("¡10 logros nuevos!"). Mamá también avisa cada 10 niveles (cartel de hito).
 
 ---
@@ -719,4 +741,8 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-19 | En los dobles se repiten **todos** los empates; el 7 a 7 de la casa vale solo en la primera tirada | Cada doble es 50/50 exacto: arriesgar no es peor ni mejor que cobrar, y la ventana lo dice |
 | 2026-12-19 | El último dado se hace rogar solo cuando decide la tirada | Diseño responsable: nada de suspenso falso sobre algo ya resuelto |
 | 2026-12-19 | Guardado **v8**: la partida de Dados sin terminar y la cuenta de 5 dobles | Recargar a mitad no la pierde ni da otra oportunidad |
+| 2026-12-21 | Ruleta: **una apuesta por tirada** elegida en el tapete (empieza en Rojo y se recuerda); 150 fichas al tener 2 mesas; la Gata Ruleta tira la bola | Aprobado por el dueño en el plan del PR. Varias apuestas a la vez llenaban la ventana y no cambian lo que devuelve |
+| 2026-12-21 | Ruleta: la cámara se acerca **×2** (entero) en los rebotes; la rueda son **74 fotogramas** pre-dibujados (medio bolsillo cada uno) | Zoom entero = píxeles limpios; rotar el sprite los rompe |
+| 2026-12-21 | Los rebotes de la bola se sortean sin mirar la apuesta y el número se decide al apostar | Diseño responsable: nada de "casi aciertos" fabricados |
+| 2026-12-21 | Guardado **v9**: la tirada de Ruleta sin cobrar y la cuenta de plenos | Recargar a mitad del giro no la pierde ni la cambia |
 | 2026-12-18 | Ruleta (PR 4) = el cero verde de la ruleta gigante del Salón, al tener 2 mesas; Dados: el empate en 7 es de la casa; Blackjack 98,9% | Aprobado por el dueño en el plan del Hito 8 |

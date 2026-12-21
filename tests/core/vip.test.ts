@@ -6,6 +6,7 @@ import {
   quoteVip,
   vipUnlocked,
   startingMoney,
+  tablesOwned,
   vipCost,
   vipModifiers,
   withVip,
@@ -68,6 +69,19 @@ describe('Árbol Cósmico: el árbol', () => {
       }
     }
     for (const soon of VIP_COMING_SOON) expect(getVip(soon.parent)?.suit).toBe(soon.suit);
+  });
+
+  it('el cero verde (la Ruleta) no tiene rama: se puede comprar al tener 2 mesas', () => {
+    const zero = def('roulette_table');
+    expect(zero).toMatchObject({ suit: 'zero', effect: 'table', tables: 2, baseCost: 150 });
+    expect(zero.parent).toBeUndefined();
+    expect(vipUnlocked({}, zero)).toBe(false);
+    expect(vipUnlocked({ scratch_table: 1, feline_legacy: 3 }, zero)).toBe(false);
+    expect(vipUnlocked({ scratch_table: 1, dice_table: 1 }, zero)).toBe(true);
+    expect(vipUnlocked({ slots_table: 1, dice_table: 0 }, zero)).toBe(false);
+    // Ella misma no cuenta como una de las dos.
+    expect(tablesOwned({ roulette_table: 1, slots_table: 1 }, 'roulette_table')).toBe(1);
+    expect(tablesOwned({ roulette_table: 1, slots_table: 1 })).toBe(2);
   });
 
   it('sin ciclos: desde cualquier nodo se llega a la raíz', () => {

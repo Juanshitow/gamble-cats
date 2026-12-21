@@ -8,11 +8,15 @@
  */
 import {
   DICE_STATION,
+  ROULETTE_STATION,
   SCRATCH_STATION,
   SLOTS_STATION,
   STATION_COVERS,
 } from '../backgrounds/loungeLayout.ts';
+import type { Point } from '../backgrounds/casinoLayout.ts';
 import { mod } from '../backgrounds/pieces.ts';
+import { rouletteColor } from '../../src/core/minigames/roulette.ts';
+import { ROULETTE_WHEEL } from '../../src/data/minigames.ts';
 import type { PaletteName } from '../palette.ts';
 import { PixelCanvas } from './canvas.ts';
 import { dimmed, drawn, inkOutline } from './canvasSprite.ts';
@@ -261,7 +265,7 @@ function slotsFront(phase: Phase): Rows {
 
 // ---- Dados ---------------------------------------------------------------------------------------------
 const { w: DW, h: DH } = DICE_STATION;
-/** Donde empieza el tapete y donde empieza el frente de la mesa. */
+/** Donde empieza el tapete y donde empieza el frente de las mesas bajas (Dados y Ruleta). */
 const FELT_Y = 58;
 const APRON_Y = 73;
 
@@ -274,6 +278,46 @@ function chipStack(c: PixelCanvas, x: number, base: number, n: number, color: Pa
     c.rect(x + 3 + (i % 2) * 2, y + 1, 2, 2, 'white');
   }
   c.hline(x + 1, base - n * 3, 8, 'cream');
+}
+
+/** Tapete en perspectiva con su baranda de terciopelo (de FELT_Y a APRON_Y), para las mesas bajas. */
+function lowTableFelt(c: PixelCanvas, w: number): void {
+  for (let y = FELT_Y; y < APRON_Y; y++) {
+    const inset = Math.round(((APRON_Y - y) / (APRON_Y - FELT_Y)) * 7);
+    c.hline(inset, y, w - inset * 2, 'ink');
+    c.hline(inset + 1, y, w - inset * 2 - 2, y < FELT_Y + 3 ? 'velvet_3' : 'velvet_2');
+    if (y >= FELT_Y + 3) c.hline(inset + 6, y, w - inset * 2 - 12, 'felt_2');
+  }
+  c.hline(7, FELT_Y, w - 14, 'ink');
+  c.ditherOver(13, FELT_Y + 3, w - 26, 3, 'felt_1', 9);
+}
+
+/** El frente de una mesa baja: terciopelo abotonado, moldura con bombitas, JUGAR y zócalo. */
+function lowTableFront(c: PixelCanvas, w: number, h: number, phase: Phase, play: Point): void {
+  c.rect(0, APRON_Y, w, h - APRON_Y - 5, 'ink');
+  c.rect(1, APRON_Y + 1, w - 2, 8, 'gold_2');
+  c.rect(1, APRON_Y + 1, w - 2, 2, 'gold_4');
+  c.hline(1, APRON_Y + 8, w - 2, 'gold_1');
+  for (let i = 0; i < 11; i++)
+    c.rect(5 + i * 9, APRON_Y + 4, 2, 2, i % 2 === phase ? 'white' : 'neon_orange');
+  const y0 = APRON_Y + 10;
+  const y1 = h - 9;
+  c.rect(2, y0, w - 4, y1 - y0, 'velvet_2');
+  c.vline(2, y0, y1 - y0, 'velvet_3');
+  c.ditherOver(2, y0, w - 4, 3, 'ink', 8);
+  c.ditherOver(2, y1 - 5, w - 4, 5, 'velvet_1', 8);
+  for (const x of [8, 18, w - 20, w - 10]) {
+    for (const y of [y0 + 7, y0 + 17]) {
+      c.rect(x - 1, y - 1, 4, 4, 'velvet_1');
+      c.rect(x, y, 2, 2, 'gold_3');
+    }
+  }
+  playPlate(c, play.x, play.y, 54, 18);
+  // Zócalo.
+  c.rect(3, h - 9, w - 6, 9, 'ink');
+  c.rect(4, h - 8, w - 8, 7, 'gold_2');
+  c.hline(4, h - 8, w - 8, 'gold_4');
+  c.hline(4, h - 2, w - 8, 'gold_1');
 }
 
 function diceFront(phase: Phase): Rows {
@@ -289,47 +333,74 @@ function diceFront(phase: Phase): Rows {
   };
   return drawn(DW, DH, (c) => {
     for (const x of [9, DW - 15]) post(c, x, 20, FELT_Y - 12);
-    // Tapete en perspectiva con su baranda dorada.
-    for (let y = FELT_Y; y < APRON_Y; y++) {
-      const inset = Math.round(((APRON_Y - y) / (APRON_Y - FELT_Y)) * 7);
-      c.hline(inset, y, DW - inset * 2, 'ink');
-      c.hline(inset + 1, y, DW - inset * 2 - 2, y < FELT_Y + 3 ? 'velvet_3' : 'velvet_2');
-      if (y >= FELT_Y + 3) c.hline(inset + 6, y, DW - inset * 2 - 12, 'felt_2');
-    }
-    c.hline(7, FELT_Y, DW - 14, 'ink');
-    c.ditherOver(13, FELT_Y + 3, DW - 26, 3, 'felt_1', 9);
+    lowTableFelt(c, DW);
     c.ditherEllipse(DW / 2, FELT_Y + 11, 30, 5, 'felt_3', 7);
     chipStack(c, 14, FELT_Y + 11, 4, 'rare_special');
     chipStack(c, 23, FELT_Y + 14, 3, 'rare_mythic');
     die(c, 74, FELT_Y + 4, 5, DIE_HOUSE);
     die(c, 87, FELT_Y + 8, 2, DIE_YOU);
 
-    // Frente de terciopelo abotonado, con su moldura de bombitas.
-    c.rect(0, APRON_Y, DW, DH - APRON_Y - 5, 'ink');
-    c.rect(1, APRON_Y + 1, DW - 2, 8, 'gold_2');
-    c.rect(1, APRON_Y + 1, DW - 2, 2, 'gold_4');
-    c.hline(1, APRON_Y + 8, DW - 2, 'gold_1');
-    for (let i = 0; i < 11; i++)
-      c.rect(5 + i * 9, APRON_Y + 4, 2, 2, i % 2 === phase ? 'white' : 'neon_orange');
-    const y0 = APRON_Y + 10;
-    const y1 = DH - 9;
-    c.rect(2, y0, DW - 4, y1 - y0, 'velvet_2');
-    c.vline(2, y0, y1 - y0, 'velvet_3');
-    c.ditherOver(2, y0, DW - 4, 3, 'ink', 8);
-    c.ditherOver(2, y1 - 5, DW - 4, 5, 'velvet_1', 8);
-    for (const x of [8, 18, DW - 20, DW - 10]) {
-      for (const y of [y0 + 7, y0 + 17]) {
-        c.rect(x - 1, y - 1, 4, 4, 'velvet_1');
-        c.rect(x, y, 2, 2, 'gold_3');
+    lowTableFront(c, DW, DH, phase, DICE_STATION.play);
+    drawMarquee(c, 6, 0, DW - 12, 25, phase);
+  });
+}
+
+// ---- Ruleta -------------------------------------------------------------------------------------------
+const { w: RW, h: RH } = ROULETTE_STATION;
+
+/**
+ * La rueda chica en perspectiva, sobre el tapete. `phase` la gira una casilla: con las dos fases
+ * corriendo, gira de verdad (el 0 verde avanza).
+ */
+function miniWheel(c: PixelCanvas, cx: number, cy: number, phase: Phase): void {
+  const rx = 19;
+  const ry = 6.5;
+  const pockets = ROULETTE_WHEEL.length;
+  for (let y = Math.floor(cy - ry - 1); y <= Math.ceil(cy + ry + 2); y++) {
+    for (let x = Math.floor(cx - rx - 1); x <= Math.ceil(cx + rx + 1); x++) {
+      const ex = (x + 0.5 - cx) / rx;
+      const ey = (y + 0.5 - cy) / ry;
+      const d = Math.hypot(ex, ey);
+      if (d > 1.05) continue;
+      let color: PaletteName;
+      if (d > 0.93) color = 'ink';
+      else if (d > 0.78) color = ey < 0 ? 'gold_3' : 'gold_2';
+      else if (d > 0.5) {
+        const a = mod(Math.atan2(ey, ex) + phase * ((Math.PI * 2) / pockets), Math.PI * 2);
+        const n = ROULETTE_WHEEL[Math.floor((a / (Math.PI * 2)) * pockets) % pockets] ?? 0;
+        const tone = rouletteColor(n);
+        color = tone === 'red' ? 'velvet_2' : tone === 'green' ? 'felt_3' : 'ink';
+      } else if (d > 0.4) color = 'gold_2';
+      else color = d < 0.2 ? 'gold_4' : 'gold_1';
+      c.set(x, y, color);
+    }
+  }
+  // La cruz del medio, que asoma hacia arriba.
+  c.rect(cx - 1, cy - 4, 2, 3, 'gold_3');
+  c.set(cx - 1, cy - 4, 'gold_4');
+  // La bolita, quieta en la pista.
+  c.set(Math.round(cx + rx * 0.62), Math.round(cy - ry * 0.55), 'white');
+}
+
+function rouletteFront(phase: Phase): Rows {
+  return drawn(RW, RH, (c) => {
+    for (const x of [9, RW - 15]) post(c, x, 20, FELT_Y - 12);
+    lowTableFelt(c, RW);
+    c.ditherEllipse(RW / 2 + 16, FELT_Y + 10, 24, 4, 'felt_3', 7);
+    // Un tapete chico: casillas rojas y negras, y una pila de fichas.
+    for (let col = 0; col < 7; col++) {
+      for (let row = 0; row < 2; row++) {
+        const x = 52 + col * 5;
+        const y = FELT_Y + 6 + row * 4;
+        c.rect(x, y, 4, 3, (col + row) % 2 === 0 ? 'velvet_2' : 'ink');
+        c.hline(x, y, 4, (col + row) % 2 === 0 ? 'velvet_3' : 'night_2');
       }
     }
-    playPlate(c, DICE_STATION.play.x, DICE_STATION.play.y, 54, 18);
-    // Zócalo.
-    c.rect(3, DH - 9, DW - 6, 9, 'ink');
-    c.rect(4, DH - 8, DW - 8, 7, 'gold_2');
-    c.hline(4, DH - 8, DW - 8, 'gold_4');
-    c.hline(4, DH - 2, DW - 8, 'gold_1');
-    drawMarquee(c, 6, 0, DW - 12, 25, phase);
+    c.rect(50, FELT_Y + 5, 2, 9, 'felt_3');
+    chipStack(c, RW - 23, FELT_Y + 13, 3, 'rare_special');
+    miniWheel(c, 30, FELT_Y + 8, phase);
+    lowTableFront(c, RW, RH, phase, ROULETTE_STATION.play);
+    drawMarquee(c, 6, 0, RW - 12, 25, phase);
   });
 }
 
@@ -339,15 +410,16 @@ type CoverId = keyof typeof STATION_COVERS;
 /** Perfil de lo que hay abajo: puntos (x, y) de 0 a 1 por donde pasa el borde de arriba de la tela. */
 const PROFILES: Readonly<Record<CoverId, readonly (readonly [number, number])[]>> = {
   roulette: [
-    [0, 0.5],
-    [0.06, 0.34],
-    [0.2, 0.22],
-    [0.31, 0.04],
-    [0.37, 0.04],
-    [0.48, 0.22],
-    [0.6, 0.34],
-    [0.94, 0.38],
-    [1, 0.52],
+    [0, 0.62],
+    [0.05, 0.55],
+    [0.14, 0.45],
+    [0.17, 0.09],
+    [0.26, 0.02],
+    [0.7, 0.03],
+    [0.83, 0.1],
+    [0.86, 0.45],
+    [0.95, 0.54],
+    [1, 0.62],
   ],
   blackjack: [
     [0, 0.5],
@@ -446,6 +518,7 @@ function cover(id: CoverId): Rows {
 const open = scratchFront(0);
 const slotsOpen = slotsFront(0);
 const diceOpen = diceFront(0);
+const rouletteOpen = rouletteFront(0);
 
 export const STATION_SPRITES: readonly SpriteDef[] = [
   canvasSprite('station_scratch_back', [SW, SH], {
@@ -463,6 +536,10 @@ export const STATION_SPRITES: readonly SpriteDef[] = [
   canvasSprite('station_dice', [DW, DH], {
     open: { fps: 4, loop: true, frames: [diceOpen, diceFront(1)] },
     closed: still(dimmed(diceOpen)),
+  }),
+  canvasSprite('station_roulette', [RW, RH], {
+    open: { fps: 4, loop: true, frames: [rouletteOpen, rouletteFront(1)] },
+    closed: still(dimmed(rouletteOpen)),
   }),
   ...(Object.keys(STATION_COVERS) as CoverId[]).map((id) =>
     canvasSprite(`cover_${id}`, [STATION_COVERS[id].w, STATION_COVERS[id].h], {

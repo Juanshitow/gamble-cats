@@ -20,6 +20,7 @@ import { BACKGROUND_SPRITES } from './sprites/background.ts';
 import { CASINO_SPRITES } from './sprites/casino.ts';
 import { LOUNGE_SPRITES } from './sprites/lounge.ts';
 import { DICE_SPRITES } from './sprites/dice.ts';
+import { ROULETTE_SPRITES } from './sprites/roulette.ts';
 import { SLOTS_SPRITES } from './sprites/slots.ts';
 import { STATION_SPRITES } from './sprites/stations.ts';
 import { loungeBackground, loungeCurtain } from './backgrounds/lounge.ts';
@@ -27,6 +28,7 @@ import { casinoBackground } from './backgrounds/casino.ts';
 import { scratchCardBackground } from './backgrounds/scratchCard.ts';
 import { slotsMachineBackground } from './backgrounds/slotsMachine.ts';
 import { diceTableBackground } from './backgrounds/diceTable.ts';
+import { rouletteTableBackground, rouletteWheelSheet } from './backgrounds/rouletteTable.ts';
 import { casinoTopBackground } from './backgrounds/casinoTop.ts';
 import { galaxyBackground } from './backgrounds/galaxy.ts';
 import { wheelBackground, wheelBurst, wheelRibbon } from './backgrounds/wheel.ts';
@@ -51,6 +53,7 @@ export const ALL_SPRITES: readonly SpriteDef[] = [
   ...STATION_SPRITES,
   ...SLOTS_SPRITES,
   ...DICE_SPRITES,
+  ...ROULETTE_SPRITES,
   ...FX_SPRITES,
   ...BACKGROUND_SPRITES,
 ];
@@ -68,6 +71,8 @@ export const ALL_BACKGROUNDS: readonly BackgroundDef[] = [
   scratchCardBackground,
   slotsMachineBackground,
   diceTableBackground,
+  rouletteTableBackground,
+  rouletteWheelSheet,
   loungeBackground,
   loungeCurtain,
 ];

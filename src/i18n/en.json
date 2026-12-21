@@ -417,6 +417,41 @@
     "cashed": "CASHED OUT ×{mult}!",
     "max": "5 DOUBLES IN A ROW!!"
   },
+  "roulette": {
+    "title": "ROULETTE",
+    "goal": "Bet on",
+    "colors": "Red or Black",
+    "parity": "Even or Odd",
+    "dozen": "Dozen",
+    "number": "Number",
+    "pays1": "pays 1 to 1",
+    "pays2": "pays 2 to 1",
+    "pays35": "pays 35 to 1",
+    "lost": "Miss",
+    "zero": "Zero (only 0 wins)",
+    "hint": "Pick on the felt, then bet",
+    "yourBet": "Your bet: {bet}",
+    "hurry": "Click: hurry up (same result)",
+    "spinning": "Spinning!",
+    "even": "EVEN",
+    "odd": "ODD",
+    "out": "{n} {color}",
+    "won": "{bet}! It's {n}",
+    "straight": "STRAIGHT UP ON {n}!",
+    "color": {
+      "red": "red",
+      "black": "black",
+      "green": "green"
+    },
+    "bet": {
+      "red": "Red",
+      "black": "Black",
+      "even": "Even",
+      "odd": "Odd",
+      "dozen": "{from} to {to}",
+      "number": "{n}"
+    }
+  },
   "lounge": {
     "title": "VIP ROOM",
     "back": "BACK",
@@ -509,6 +544,7 @@
     "rebirth": "REBIRTH!",
     "missing": "{n} to go",
     "needs": "Buy {name} first.",
+    "needsTables": "Opens once you own {total} casino tables (you have {n}).",
     "soon": "A brand-new casino table. Coming in a future update.",
     "soonTag": "Coming soon",
     "high_roller": {
@@ -565,6 +601,10 @@
     "dice_table": {
       "name": "Dice",
       "desc": "Opens the Dice in the VIP Room: beat the house and cash out, or risk it all for double up to 5 times (×64)."
+    },
+    "roulette_table": {
+      "name": "Roulette",
+      "desc": "Opens the Roulette in the VIP Room: red or black, even or odd, a dozen or one number (×36). It is this wheel's green zero."
     },
     "deep_pockets": {
       "name": "Deep Pockets",

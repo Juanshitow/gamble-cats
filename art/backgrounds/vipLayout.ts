@@ -6,7 +6,7 @@
  * una esquina: ♦ arriba a la izquierda, ♠ arriba a la derecha, ♥ abajo a la izquierda y ♣ abajo a
  * la derecha. Los nodos de las cuatro ramas usan los mismos lugares, espejados.
  */
-import type { VipSuit } from '../../src/data/vip.ts';
+import type { VipGroup, VipSuit } from '../../src/data/vip.ts';
 import { FRONT } from './casinoLayout.ts';
 
 export interface Pt {
@@ -85,8 +85,12 @@ export const VIP_NODE_SLOT: Readonly<Record<string, VipSlot>> = {
   friendly_dealer: 'X',
 };
 
+/** El cero verde (la Ruleta): arriba del aro, donde estaría el 0 de una ruleta de verdad. */
+export const VIP_ZERO: Pt = { x: VIP_CENTER.x, y: VIP_CENTER.y - (VIP_ROULETTE.rimOuter - 6) };
+
 /** Centro de un nodo en la pantalla. */
-export function vipNodePoint(id: string, suit: VipSuit): Pt {
+export function vipNodePoint(id: string, suit: VipGroup): Pt {
+  if (suit === 'zero') return VIP_ZERO;
   const slot = VIP_SLOTS[VIP_NODE_SLOT[id] ?? 'X'];
   const side = SUIT_SIDE[suit];
   return { x: VIP_CENTER.x + side.x * slot.x, y: VIP_CENTER.y + side.y * slot.y };

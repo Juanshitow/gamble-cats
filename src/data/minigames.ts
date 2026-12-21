@@ -7,7 +7,7 @@
  * src/minigames/. Su lugar en la Sala VIP ya está (LOUNGE_STATIONS): hasta entonces, tapado.
  */
 
-export type TableId = 'scratch' | 'slots' | 'dice';
+export type TableId = 'scratch' | 'slots' | 'dice' | 'roulette';
 
 export interface TableDef {
   id: TableId;
@@ -19,6 +19,7 @@ export const TABLES: readonly TableDef[] = [
   { id: 'scratch', vip: 'scratch_table' },
   { id: 'slots', vip: 'slots_table' },
   { id: 'dice', vip: 'dice_table' },
+  { id: 'roulette', vip: 'roulette_table' },
 ];
 
 export function getTable(id: TableId): TableDef {
@@ -148,3 +149,39 @@ export const DICE_MAX_DOUBLES = 5;
  * única ventaja de la mesa. En los dobles se repiten todos los empates, así que son 50/50.
  */
 export const DICE_HOUSE_TIE = 7;
+
+// ---- Ruleta (europea) ----------------------------------------------------------------------------
+/**
+ * Las 37 casillas de la rueda europea en el orden en que pasan, empezando por el 0 verde. Es el
+ * orden de las ruletas de verdad: lo que se ve girar es lo que se juega.
+ */
+export const ROULETTE_WHEEL: readonly number[] = [
+  0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14,
+  31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26,
+];
+/** Los números rojos (los demás, salvo el 0, son negros). */
+export const ROULETTE_RED: readonly number[] = [
+  1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36,
+];
+
+/** A qué se puede apostar: un color, par o impar, una docena o un número (0–36). */
+export type RouletteBet =
+  | { kind: 'red' | 'black' | 'even' | 'odd' }
+  | { kind: 'dozen'; dozen: 1 | 2 | 3 }
+  | { kind: 'number'; number: number };
+export type RouletteBetKind = RouletteBet['kind'];
+
+/**
+ * Cuánto paga acertar: la apuesta × esto (lo que en la ruleta se dice 1 a 1, 2 a 1 y 35 a 1). Con el
+ * 0 pierden todas menos la del 0, así que cada apuesta devuelve 36/37 (97,30%) a la larga.
+ */
+export const ROULETTE_PAYS: Readonly<Record<RouletteBetKind, number>> = {
+  red: 2,
+  black: 2,
+  even: 2,
+  odd: 2,
+  dozen: 3,
+  number: 36,
+};
+/** La apuesta con la que arranca el tapete. */
+export const ROULETTE_DEFAULT_BET: RouletteBet = { kind: 'red' };

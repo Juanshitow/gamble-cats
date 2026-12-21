@@ -10,10 +10,10 @@ import { SCREEN } from '../../art/backgrounds/casinoLayout';
 import { VIP_BAR } from '../../art/backgrounds/vipLayout';
 import { paletteInt, type PaletteName } from '../../art/palette';
 import { sfx } from '../audio';
-import { previewVip } from '../core/vip';
+import { previewVip, tablesOwned } from '../core/vip';
 import { registerSnapPoint, removeSnapPoints } from '../debug/snapHooks';
 import { RARITIES } from '../data/rarities';
-import { getVip, type VipEffect, type VipSuit } from '../data/vip';
+import { getVip, type VipEffect, type VipGroup } from '../data/vip';
 import { effectsReduced } from '../fx/effects';
 import { t, tKey } from '../i18n';
 import type { Session } from '../session';
@@ -28,16 +28,17 @@ const GAP = 20;
 const SHAKE = { px: 2, ms: 40, times: 3 } as const;
 
 /** El color de los textos de cada rama (el de la ficha, pero legible sobre el panel). */
-export const SUIT_TEXT: Record<VipSuit, PaletteName> = {
+export const SUIT_TEXT: Record<VipGroup, PaletteName> = {
   diamonds: 'gold_3',
   spades: 'pastel_lilac',
   hearts: 'pink',
   clubs: 'rare_uncommon',
+  zero: 'pastel_mint',
 };
 
 export interface PopupTarget {
   id: string;
-  suit: VipSuit;
+  suit: VipGroup;
   /** Centro del nodo en pantalla. */
   x: number;
   y: number;
@@ -150,12 +151,15 @@ export class VipPopup {
           ),
         );
       } else if (quote.locked) {
-        const parent = def.parent ? tKey(`vip.${def.parent}.name`) : '';
-        parts.push(
-          pixelText(s, PAD, y + 1, t('vip.needs', { name: parent }), 'grey_2').setMaxWidth(
-            W - PAD * 2,
-          ),
-        );
+        // El cero verde pide mesas; los demás, su nodo padre.
+        const why =
+          def.tables !== undefined
+            ? t('vip.needsTables', {
+                total: def.tables,
+                n: tablesOwned(core.state.vip, def.id),
+              })
+            : t('vip.needs', { name: def.parent ? tKey(`vip.${def.parent}.name`) : '' });
+        parts.push(pixelText(s, PAD, y + 1, why, 'grey_2').setMaxWidth(W - PAD * 2));
       } else {
         parts.push(s.add.image(PAD + 5, y + 9, ATLAS.key, frameName('lucky_chip', 'spin', 0)));
         parts.push(

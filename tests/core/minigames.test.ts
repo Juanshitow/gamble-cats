@@ -28,6 +28,15 @@ import {
   slotsPrize,
   slotsRtp,
 } from '../../src/core/minigames/slots';
+import {
+  isRouletteBet,
+  rouletteChance,
+  rouletteColor,
+  roulettePocket,
+  rouletteRtp,
+  rouletteWins,
+  spinRoulette,
+} from '../../src/core/minigames/roulette';
 import { betCap, quoteBet, tablePayout } from '../../src/core/minigames/table';
 import { createRng } from '../../src/core/rng';
 import { createInitialState } from '../../src/core/state';
@@ -38,7 +47,11 @@ import {
   BET_FRACTIONS,
   CASINO_SYMBOLS,
   DICE_MAX_DOUBLES,
+  ROULETTE_PAYS,
+  ROULETTE_RED,
+  ROULETTE_WHEEL,
   RTP_TOLERANCE,
+  type RouletteBet,
   SCRATCH_CELLS,
   SCRATCH_PRIZES,
   SLOTS_PRIZES,
@@ -537,5 +550,180 @@ describe('Dados: jugar', () => {
       game.claimDice();
     }
     throw new Error('nunca ganó la primera tirada');
+  });
+});
+
+const ROULETTE_BETS: readonly RouletteBet[] = [
+  { kind: 'red' },
+  { kind: 'black' },
+  { kind: 'even' },
+  { kind: 'odd' },
+  { kind: 'dozen', dozen: 1 },
+  { kind: 'dozen', dozen: 2 },
+  { kind: 'dozen', dozen: 3 },
+  ...Array.from({ length: 37 }, (_, number): RouletteBet => ({ kind: 'number', number })),
+];
+
+describe('Ruleta: las reglas', () => {
+  it('la rueda europea: 37 casillas del 0 al 36, una vez cada una, rojo y negro alternados', () => {
+    expect([...ROULETTE_WHEEL].sort((a, b) => a - b)).toEqual(
+      Array.from({ length: 37 }, (_, i) => i),
+    );
+    expect(ROULETTE_RED).toHaveLength(18);
+    expect(rouletteColor(0)).toBe('green');
+    for (let i = 2; i < ROULETTE_WHEEL.length; i++) {
+      expect(rouletteColor(ROULETTE_WHEEL[i]!)).not.toBe(rouletteColor(ROULETTE_WHEEL[i - 1]!));
+    }
+    expect(roulettePocket(0)).toBe(0);
+    expect(roulettePocket(26)).toBe(36);
+  });
+
+  it('el 0 hace perder todo menos al 0; docenas de 1–12, 13–24 y 25–36', () => {
+    for (const bet of ROULETTE_BETS) {
+      const zeroWins = bet.kind === 'number' && bet.number === 0;
+      expect(rouletteWins(bet, 0), JSON.stringify(bet)).toBe(zeroWins);
+    }
+    expect(rouletteWins({ kind: 'dozen', dozen: 1 }, 12)).toBe(true);
+    expect(rouletteWins({ kind: 'dozen', dozen: 2 }, 13)).toBe(true);
+    expect(rouletteWins({ kind: 'dozen', dozen: 3 }, 36)).toBe(true);
+    expect(rouletteWins({ kind: 'red' }, 19)).toBe(true);
+    expect(rouletteWins({ kind: 'black' }, 10)).toBe(true);
+    expect(rouletteWins({ kind: 'even' }, 36)).toBe(true);
+    expect(rouletteWins({ kind: 'odd' }, 35)).toBe(true);
+  });
+
+  it('el RTP exacto de cada apuesta es 36/37 (97,30%), y 107,03% con la propina al máximo', () => {
+    expect(rouletteChance({ kind: 'red' })).toBeCloseTo(18 / 37, 12);
+    expect(rouletteChance({ kind: 'dozen', dozen: 2 })).toBeCloseTo(12 / 37, 12);
+    expect(rouletteChance({ kind: 'number', number: 7 })).toBeCloseTo(1 / 37, 12);
+    for (const bet of ROULETTE_BETS) {
+      expect(rouletteRtp(bet), JSON.stringify(bet)).toBeCloseTo(36 / 37, 12);
+    }
+    const tip = getVip('friendly_dealer')!;
+    expect(rouletteRtp({ kind: 'odd' }, tip.perLevel * tip.maxLevel)).toBeCloseTo(
+      (36 / 37) * 1.1,
+      12,
+    );
+    expect(ROULETTE_PAYS).toMatchObject({ red: 2, dozen: 3, number: 36 });
+  });
+
+  it('10M de giros con semilla: cada número 1/37 y cada apuesta devuelve 97,30% ±0,5%', () => {
+    const rng = createRng(37);
+    const n = 10_000_000;
+    const counts = new Uint32Array(37);
+    for (let i = 0; i < n; i++) {
+      const k = spinRoulette(rng);
+      counts[k] = (counts[k] ?? 0) + 1;
+    }
+    for (const count of counts) expect(Math.abs(count / n - 1 / 37)).toBeLessThan(0.0003);
+    for (const bet of ROULETTE_BETS) {
+      let paid = 0;
+      counts.forEach((count, k) => {
+        if (rouletteWins(bet, k)) paid += count * ROULETTE_PAYS[bet.kind];
+      });
+      expect(Math.abs(paid / n - 36 / 37), JSON.stringify(bet)).toBeLessThan(RTP_TOLERANCE);
+    }
+  }, 30_000);
+
+  it('solo se leen apuestas que existen', () => {
+    for (const bet of ROULETTE_BETS) expect(isRouletteBet(bet)).toBe(true);
+    for (const bad of [
+      null,
+      3,
+      {},
+      { kind: 'green' },
+      { kind: 'dozen', dozen: 0 },
+      { kind: 'number', number: 37 },
+      { kind: 'number', number: 1.5 },
+    ]) {
+      expect(isRouletteBet(bad), JSON.stringify(bad)).toBe(false);
+    }
+  });
+});
+
+describe('Ruleta: jugar', () => {
+  const RED: RouletteBet = { kind: 'red' };
+
+  it('cobra, guarda el número y paga recién al cobrar; su espera es solo suya', () => {
+    const game = newGame({ dice_table: 1, roulette_table: 1 });
+    const { bet, waitMs } = game.quoteBet(0.5);
+    const spin = game.playRoulette(0.5, RED)!;
+    expect(spin).toMatchObject({ free: false, bet: RED });
+    expect(spin.stake.eq(bet)).toBe(true);
+    expect(game.state.money.toNumber()).toBe(1e6 - 5000);
+    expect(spin.payout.toNumber()).toBe(rouletteWins(RED, spin.number) ? 10_000 : 0);
+    expect(game.tableStatus('roulette')).toMatchObject({ waitMs, totalMs: waitMs });
+    expect(game.tableStatus('dice').waitMs).toBe(0);
+    game.readyTables();
+    game.tick(16);
+    expect(game.playRoulette(0.5, RED)).toBeNull();
+    expect(game.claimRoulette()).toMatchObject({ table: 'roulette', free: false });
+    expect(game.claimRoulette()).toBeNull();
+    expect(game.state.roulette).toBeNull();
+    expect(game.playRoulette(0.5, RED)).not.toBeNull();
+  });
+
+  it('la apuesta que se guarda es una copia: cambiar el tapete después no la toca', () => {
+    const game = newGame({ dice_table: 1, roulette_table: 1 });
+    const bet: RouletteBet = { kind: 'number', number: 4 };
+    game.playRoulette(0.1, bet);
+    (bet as { number: number }).number = 5;
+    expect(game.state.roulette?.bet).toEqual({ kind: 'number', number: 4 });
+  });
+
+  it('cerrada no se juega; la jugada gratis la pone la casa', () => {
+    expect(newGame({ dice_table: 1 }).playRoulette(1, RED)).toBeNull();
+    const game = newGame({ dice_table: 1, roulette_table: 1 });
+    expect(game.playRoulette('free', RED)).toBeNull();
+    game.state.freePlays = { roulette: 1 };
+    expect(game.playRoulette('free', RED)?.stake.toNumber()).toBe(RATE * 10);
+    expect(game.state.money.toNumber()).toBe(1e6);
+  });
+
+  it('el cero verde se compra con fichas recién al tener 2 mesas', () => {
+    const game = newGame();
+    game.state.chips = 500;
+    expect(game.quoteVip('roulette_table')).toMatchObject({ locked: true, affordable: false });
+    expect(game.buyVip('roulette_table')).toBe(false);
+    game.state.vip.slots_table = 1;
+    expect(game.quoteVip('roulette_table')).toMatchObject({
+      locked: false,
+      cost: 150,
+      affordable: true,
+    });
+    expect(game.buyVip('roulette_table')).toBe(true);
+    expect(game.state.chips).toBe(350);
+    expect(game.tableStatus('roulette').unlocked).toBe(true);
+  });
+
+  it('acertar un número da el logro; un color, o fallar el número, no', () => {
+    const game = newGame({ dice_table: 1, roulette_table: 1 });
+    const spin = (bet: RouletteBet, number: number): void => {
+      const payout = new Decimal(rouletteWins(bet, number) ? 36 : 0);
+      game.state.roulette = { stake: new Decimal(1), free: false, bet, number, payout };
+      game.claimRoulette();
+    };
+    spin(RED, 3);
+    spin({ kind: 'number', number: 8 }, 9);
+    expect(game.state.stats.rouletteNumbers).toBe(0);
+    expect(game.state.achievements).not.toContain('roulette_exact');
+    spin({ kind: 'number', number: 0 }, 0);
+    expect(game.state.stats.rouletteNumbers).toBe(1);
+    expect(game.state.achievements).toContain('roulette_exact');
+  });
+
+  it('Crupier Amigo: la propina ya viene en lo que paga', () => {
+    const game = newGame({ dice_table: 1, roulette_table: 1, friendly_dealer: 5 });
+    for (let i = 0; i < 40; i++) {
+      game.readyTables();
+      game.tick(16);
+      const spin = game.playRoulette(0.1, RED)!;
+      if (spin.payout.gt(0)) {
+        expect(spin.payout.toNumber()).toBe(Math.floor(spin.stake.toNumber() * 2 * 1.1));
+        return;
+      }
+      game.claimRoulette();
+    }
+    throw new Error('en 40 giros nunca salió rojo');
   });
 });

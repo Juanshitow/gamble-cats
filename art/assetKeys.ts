@@ -43,6 +43,9 @@ export const BACKGROUNDS = {
   slotsMachine: { key: 'bg_slots_machine', image: 'bg_slots_machine.png' },
   /** La mesa de Dados grande (244×178, art/backgrounds/diceTable.ts). */
   diceTable: { key: 'bg_dice_table', image: 'bg_dice_table.png' },
+  /** La mesa de Ruleta grande (244×200) y la hoja con la rueda girada (art/backgrounds/rouletteTable.ts). */
+  rouletteTable: { key: 'bg_roulette_table', image: 'bg_roulette_table.png' },
+  rouletteWheel: { key: 'bg_roulette_wheel', image: 'bg_roulette_wheel.png' },
   /** La Sala VIP y media cortina del cambio de pantalla (art/backgrounds/lounge.ts). */
   lounge: { key: 'bg_lounge', image: 'bg_lounge.png' },
   loungeCurtain: { key: 'bg_lounge_curtain', image: 'bg_lounge_curtain.png' },
@@ -99,6 +102,10 @@ export const SFX_IDS = [
   'dice_land',
   'dice_step',
   'dice_risk',
+  'roulette_throw',
+  'roulette_roll',
+  'roulette_bounce',
+  'roulette_land',
 ] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 

@@ -199,3 +199,47 @@ export function roundedBox(
     if (edge > 0) row(y + i, x + cut + 1, w - cut * 2 - 2);
   }
 }
+
+/** Caja maciza: contorno de tinta y relleno. */
+export function solid(
+  c: PixelCanvas,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  color: PaletteName,
+): void {
+  roundedBox(c, x, y, w, h, r, (ry, rx, rw) => c.hline(rx, ry, rw, color));
+}
+
+/** Recuadro hundido con marco dorado y rayas (los de los Dados y el marcador de la Ruleta). */
+export function plaque(c: PixelCanvas, x: number, y: number, w: number, h: number): void {
+  solid(c, x, y, w, h, 3, 'gold_2');
+  c.hline(x + 2, y + 1, w - 4, 'gold_4');
+  c.hline(x + 2, y + h - 2, w - 4, 'gold_1');
+  c.rect(x + 3, y + 3, w - 6, h - 6, 'ink');
+  c.rect(x + 4, y + 4, w - 8, h - 8, 'night_1');
+  for (let i = y + 4; i < y + h - 4; i += 2) c.hline(x + 4, i, w - 8, 'night_2');
+}
+
+/** Mesa de casino vista desde arriba: baranda de terciopelo con canto dorado y tapete verde. */
+export function feltTable(c: PixelCanvas, w: number, h: number, r: number, rim: number): void {
+  // Baranda: canto dorado y terciopelo abombado (claro arriba, oscuro abajo).
+  roundedBox(c, 0, 0, w, h, r, (y, x, rw) => {
+    c.hline(x, y, rw, y < 3 ? 'gold_4' : y > h - 5 ? 'gold_1' : 'gold_2');
+    c.set(x, y, 'gold_3');
+  });
+  solid(c, 2, 2, w - 4, h - 4, r - 2, 'velvet_2');
+  roundedBox(c, 3, 3, w - 6, h - 6, r - 3, (y, x, rw) => {
+    c.hline(x, y, rw, y < 7 ? 'velvet_3' : y > h - 8 ? 'velvet_1' : 'velvet_2');
+    c.hline(x, y, 2, 'velvet_3');
+    c.hline(x + rw - 2, y, 2, 'velvet_1');
+  });
+  // Tapete: más claro en el medio, con sombra bajo la baranda.
+  solid(c, rim, rim, w - rim * 2, h - rim * 2, r - rim + 2, 'felt_2');
+  c.ditherEllipse(w / 2, h / 2, w / 2 - 22, h / 2 - 18, 'felt_3', 3);
+  c.ditherEllipse(w / 2, h / 2, w / 2 - 54, h / 2 - 34, 'felt_3', 5);
+  c.ditherOver(rim + 4, rim + 1, w - rim * 2 - 8, 4, 'felt_1', 11);
+  c.ditherOver(rim + 1, rim + 6, 3, h - rim * 2 - 12, 'felt_1', 9);
+}

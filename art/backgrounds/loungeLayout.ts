@@ -111,9 +111,18 @@ export const DICE_STATION = {
   cat: { x: 52, y: 73, sprite: 'cat_dadito' },
 } as const satisfies StationLayout;
 
+/** Ruleta: una mesa baja con su rueda; la Gata Ruleta atiende desde atrás, junto al tapete. */
+export const ROULETTE_STATION = {
+  w: 104,
+  h: 118,
+  sign: { x: 52, y: 12 },
+  play: { x: 52, y: 95 },
+  cat: { x: 74, y: 73, sprite: 'cat_ruleta' },
+} as const satisfies StationLayout;
+
 /** Las telas que tapan las mesas bloqueadas: w×h, y la altura del candado desde abajo. */
 export const STATION_COVERS = {
-  roulette: { w: 104, h: 66, lock: 26 },
+  roulette: { w: 104, h: 120, lock: 50 },
   blackjack: { w: 148, h: 64, lock: 28 },
   dice: { w: 104, h: 120, lock: 50 },
   slots: { w: 92, h: 128, lock: 58 },

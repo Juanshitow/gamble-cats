@@ -7858,6 +7858,18 @@
       "repeat": 0
     },
     {
+      "key": "vip_node/zero",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_node/zero/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "vip_node/locked",
       "type": "frame",
       "frames": [
@@ -7948,6 +7960,18 @@
         {
           "key": "sprites",
           "frame": "vip_suit/clubs/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_suit/zero",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_suit/zero/0"
         }
       ],
       "frameRate": 1,
@@ -8116,6 +8140,18 @@
         {
           "key": "sprites",
           "frame": "vip_dice_table/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "vip_roulette_table/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "vip_roulette_table/default/0"
         }
       ],
       "frameRate": 1,
@@ -8801,6 +8837,34 @@
       "repeat": 0
     },
     {
+      "key": "station_roulette/open",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "station_roulette/open/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "station_roulette/open/1"
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "station_roulette/closed",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "station_roulette/closed/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "cover_roulette/default",
       "type": "frame",
       "frames": [
@@ -9175,6 +9239,30 @@
       ],
       "frameRate": 4,
       "repeat": -1
+    },
+    {
+      "key": "roulette_ball/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_ball/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_chip/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_chip/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
     },
     {
       "key": "fx_heart/default",

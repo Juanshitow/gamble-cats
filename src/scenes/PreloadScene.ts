@@ -11,6 +11,11 @@ import {
 import { initAudio } from '../audio';
 import { reportLoadedAudio } from '../debug/snapHooks';
 import { VIP_ROULETTE, VIP_SPIN_SIZE } from '../../art/backgrounds/vipLayout';
+import {
+  ROULETTE_FRAMES,
+  ROULETTE_FRAME_SIZE,
+  rouletteFrameAt,
+} from '../../art/backgrounds/rouletteLayout';
 import { addDitheredCopies } from '../fx/dither';
 
 /**
@@ -41,6 +46,12 @@ export class PreloadScene extends Scene {
     const spin = this.textures.get(BACKGROUNDS.vipSpin.key);
     for (let i = 0; i < VIP_ROULETTE.frames; i++)
       spin.add(String(i), 0, i * VIP_SPIN_SIZE, 0, VIP_SPIN_SIZE, VIP_SPIN_SIZE);
+    // La rueda de la Ruleta: una hoja con todos sus fotogramas en filas.
+    const wheel = this.textures.get(BACKGROUNDS.rouletteWheel.key);
+    for (let i = 0; i < ROULETTE_FRAMES; i++) {
+      const at = rouletteFrameAt(i);
+      wheel.add(String(i), 0, at.x, at.y, ROULETTE_FRAME_SIZE, ROULETTE_FRAME_SIZE);
+    }
     initAudio(this.sound);
     reportLoadedAudio(SFX_IDS.filter((id) => this.cache.audio.exists(id)));
     this.scene.start('Casino');

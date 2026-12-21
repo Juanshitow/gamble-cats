@@ -7975,6 +7975,18 @@
           ]
         },
         {
+          "name": "zero",
+          "key": "vip_node/zero",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_node/zero/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
           "name": "locked",
           "key": "vip_node/locked",
           "fps": 1,
@@ -8099,6 +8111,18 @@
           "frames": [
             {
               "name": "vip_suit/clubs/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "zero",
+          "key": "vip_suit/zero",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_suit/zero/0",
               "ms": 1000
             }
           ]
@@ -8421,6 +8445,29 @@
           "frames": [
             {
               "name": "vip_dice_table/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_roulette_table",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_roulette_table/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_roulette_table/default/0",
               "ms": 1000
             }
           ]
@@ -9431,11 +9478,50 @@
       "silhouette": null
     },
     {
+      "id": "station_roulette",
+      "group": "sala vip",
+      "size": [
+        104,
+        118
+      ],
+      "animations": [
+        {
+          "name": "open",
+          "key": "station_roulette/open",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "station_roulette/open/0",
+              "ms": 250
+            },
+            {
+              "name": "station_roulette/open/1",
+              "ms": 250
+            }
+          ]
+        },
+        {
+          "name": "closed",
+          "key": "station_roulette/closed",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "station_roulette/closed/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "cover_roulette",
       "group": "sala vip",
       "size": [
         104,
-        66
+        120
       ],
       "animations": [
         {
@@ -9928,6 +10014,52 @@
       "silhouette": null
     },
     {
+      "id": "roulette_ball",
+      "group": "sala vip",
+      "size": [
+        5,
+        5
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "roulette_ball/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_ball/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "roulette_chip",
+      "group": "sala vip",
+      "size": [
+        11,
+        11
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "roulette_chip/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_chip/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "fx_heart",
       "group": "efectos",
       "size": [
@@ -10380,6 +10512,22 @@
       "size": [
         244,
         178
+      ]
+    },
+    {
+      "id": "bg_roulette_table",
+      "image": "bg_roulette_table.png",
+      "size": [
+        244,
+        200
+      ]
+    },
+    {
+      "id": "bg_roulette_wheel",
+      "image": "bg_roulette_wheel.png",
+      "size": [
+        940,
+        752
       ]
     },
     {

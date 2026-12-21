@@ -6,7 +6,7 @@
  * - `vip_node_ring`: aro de 30×30 que rodea la ficha: `owned` (cian neón, ya comprada) y `maxed`
  *   (doble aro dorado, al máximo).
  * - `vip_lock`: candado que tapa el ícono de los nodos que todavía no se pueden comprar.
- * - `vip_suit`: los palos (♦ ♠ ♥ ♣) en el color de su rama, para los carteles.
+ * - `vip_suit`: los palos (♦ ♠ ♥ ♣) en el color de su rama, para los carteles, y el 0 verde (la Ruleta).
  * - Íconos de 16×16 de las mejoras nuevas del árbol y de las mesas que llegan en el Hito 8.
  *
  * Colores de cada rama: ♦ oro, ♠ violeta (rare_epic), ♥ rosa neón (rare_mythic), ♣ verde fieltro.
@@ -64,11 +64,16 @@ interface ChipColors {
   notch: string;
 }
 
-const CHIP_COLORS: Record<'diamonds' | 'spades' | 'hearts' | 'clubs' | 'locked', ChipColors> = {
+const CHIP_COLORS: Record<
+  'diamonds' | 'spades' | 'hearts' | 'clubs' | 'zero' | 'locked',
+  ChipColors
+> = {
   diamonds: { base: 'y', dark: 'Y', light: 'l', notch: 'C' },
   spades: { base: 'e', dark: '3', light: 'v', notch: 'w' },
   hearts: { base: 'm', dark: 'r', light: 'p', notch: 'w' },
   clubs: { base: 'h', dark: 'g', light: 'u', notch: 'C' },
+  // El cero verde de la ruleta: verde fieltro con muescas doradas y filete crema.
+  zero: { base: 'g', dark: 'G', light: 'C', notch: 'y' },
   locked: { base: 'S', dark: '2', light: 's', notch: '3' },
 };
 
@@ -104,6 +109,7 @@ export const vipNode = defineSprite({
     spades: chipAnim(nodeChip(CHIP_COLORS.spades)),
     hearts: chipAnim(nodeChip(CHIP_COLORS.hearts)),
     clubs: chipAnim(nodeChip(CHIP_COLORS.clubs)),
+    zero: chipAnim(nodeChip(CHIP_COLORS.zero)),
     locked: chipAnim(nodeChip(CHIP_COLORS.locked)),
   },
 });
@@ -236,6 +242,21 @@ export function suitIcon(kind: 'diamonds' | 'spades' | 'hearts' | 'clubs'): Rows
   return outline(s);
 }
 
+/** El 0 verde de la ruleta, del tamaño de un palo: la marca de la Ruleta en los carteles. */
+const zeroBadge = (() => {
+  const digit = ['.###.', '#...#', '#..##', '#.#.#', '##..#', '#...#', '.###.'];
+  const rows: string[] = [];
+  for (let y = 0; y < SUIT; y++) {
+    let row = '';
+    for (let x = 0; x < SUIT; x++) {
+      if (digit[y - 3]?.[x - 4] === '#') row += 'C';
+      else row += Math.hypot(x - 6, y - 6) <= 5.6 ? (x + y < 10 ? 'h' : 'g') : '.';
+    }
+    rows.push(row);
+  }
+  return outline(rows);
+})();
+
 export const vipSuit = defineSprite({
   id: 'vip_suit',
   group: 'renacer',
@@ -246,6 +267,7 @@ export const vipSuit = defineSprite({
     spades: chipAnim(suitIcon('spades')),
     hearts: chipAnim(suitIcon('hearts')),
     clubs: chipAnim(suitIcon('clubs')),
+    zero: chipAnim(zeroBadge),
   },
 });
 
@@ -605,6 +627,30 @@ const diceTable = outline(art`
   ................
 `);
 
+/** Ruleta: la rueda vista desde arriba, con el 0 verde arriba y la cruz dorada en el medio. */
+const rouletteTable = (() => {
+  const rows: string[] = [];
+  for (let y = 0; y < ICON; y++) {
+    let row = '';
+    for (let x = 0; x < ICON; x++) {
+      const dx = x + 0.5 - 8;
+      const dy = y + 0.5 - 8;
+      const d = Math.hypot(dx, dy);
+      if (d > 7.2) row += '.';
+      else if (d > 5.9) row += dx + dy < -2 ? 'l' : dx + dy > 3 ? 'Y' : 'y';
+      else if (d > 3.4) {
+        // 12 casillas alternadas; la de arriba es el 0.
+        const a = (Math.atan2(dy, dx) + Math.PI / 2 + Math.PI * 2 + Math.PI / 12) % (Math.PI * 2);
+        const i = Math.floor(a / (Math.PI / 6));
+        row += i === 0 ? 'h' : i % 2 === 0 ? 'r' : '1';
+      } else if (d > 1.6) row += 'U';
+      else row += 'l';
+    }
+    rows.push(row);
+  }
+  return outline(rows);
+})();
+
 function icon(id: string, rows: Rows): SpriteDef {
   return one(id, [ICON, ICON], rows);
 }
@@ -628,4 +674,5 @@ export const VIP_TREE_SPRITES: readonly SpriteDef[] = [
   icon('vip_blackjack_table', blackjackTable),
   icon('vip_scratch_table', scratchTable),
   icon('vip_dice_table', diceTable),
+  icon('vip_roulette_table', rouletteTable),
 ];

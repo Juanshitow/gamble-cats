@@ -3,7 +3,7 @@
  * estado lo cambia core/game.ts al comprar.
  */
 import Decimal from 'break_eternity.js';
-import { BET_CAP_MINUTES } from '../data/minigames.ts';
+import { BET_CAP_MINUTES, TABLES } from '../data/minigames.ts';
 import {
   SEED_MONEY_BASE,
   SEED_MONEY_GROWTH,
@@ -28,13 +28,22 @@ export interface VipQuote {
   affordable: boolean;
   /** Ya está en el nivel máximo. */
   maxed: boolean;
-  /** Falta comprar su nodo padre. */
+  /** Falta comprar su nodo padre (o, el cero verde, tener las mesas que pide). */
   locked: boolean;
 }
 
-/** ¿Se puede comprar? Las raíces siempre; el resto, si su padre tiene al menos un nivel. */
+/** Cuántas mesas del casino están abiertas (sin contar la del nodo `except`). */
+export function tablesOwned(levels: Readonly<Record<string, number>>, except?: string): number {
+  return TABLES.filter((t) => t.vip !== except && (levels[t.vip] ?? 0) > 0).length;
+}
+
+/**
+ * ¿Se puede comprar? Las raíces siempre; el resto, si su padre tiene al menos un nivel. El cero
+ * verde (`tables`) pide además tener abiertas esas mesas.
+ */
 export function vipUnlocked(levels: Readonly<Record<string, number>>, def: VipDef): boolean {
-  return def.parent === undefined || (levels[def.parent] ?? 0) > 0;
+  if (def.parent !== undefined && (levels[def.parent] ?? 0) <= 0) return false;
+  return def.tables === undefined || tablesOwned(levels, def.id) >= def.tables;
 }
 
 /** Lo que costaría el próximo nivel (el Árbol Cósmico compra de a uno). */

@@ -58,12 +58,16 @@ export type VipEffect =
 /** Las ramas del árbol: ♦ dinero, ♠ clicks y críticos, ♥ huevos y mutaciones, ♣ suerte y eventos. */
 export type VipSuit = 'diamonds' | 'spades' | 'hearts' | 'clubs';
 export const VIP_SUITS: readonly VipSuit[] = ['diamonds', 'spades', 'hearts', 'clubs'];
+/** Dónde va un nodo: en la rama de un palo o en el cero verde de la ruleta (la Ruleta, sin rama). */
+export type VipGroup = VipSuit | 'zero';
 
 export interface VipDef {
   id: string;
-  suit: VipSuit;
+  suit: VipGroup;
   /** Nodo que hay que tener (nivel ≥ 1) para poder comprar este. Sin `parent`: raíz de su rama. */
   parent?: string;
+  /** Además, cuántas mesas del casino hay que tener abiertas (el cero verde pide 2). */
+  tables?: number;
   effect: VipEffect;
   /** Lo que suma o multiplica cada nivel (en seedMoney, autoOpen, cosmic y table no se usa). */
   perLevel: number;
@@ -73,6 +77,9 @@ export interface VipDef {
   /** Nivel máximo; `Infinity` = sin tope. */
   maxLevel: number;
 }
+
+/** Mesas abiertas que pide el cero verde (la Ruleta) para poder comprarse. */
+export const ROULETTE_TABLES_NEEDED = 2;
 
 /** Capital Inicial: la partida empieza con 100 × 10^nivel (Nv. 1 = $1K … Nv. 10 = $1T). */
 export const SEED_MONEY_BASE = 100;
@@ -314,6 +321,17 @@ export const VIP_UPGRADES: readonly VipDef[] = [
     baseCost: 120,
     costGrowth: 2,
     maxLevel: 5,
+  },
+  // 0 El cero verde de la ruleta: la Ruleta, que se abre al tener 2 mesas.
+  {
+    id: 'roulette_table',
+    suit: 'zero',
+    tables: ROULETTE_TABLES_NEEDED,
+    effect: 'table',
+    perLevel: 1,
+    baseCost: 150,
+    costGrowth: 1,
+    maxLevel: 1,
   },
 ];
 

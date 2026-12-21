@@ -30,6 +30,8 @@ export type AchievementCondition =
   | { kind: 'jackpots'; count: number }
   /** Dobles ganados seguidos en los Dados (cobrándolos). */
   | { kind: 'diceDoubles'; count: number }
+  /** Números exactos acertados en la Ruleta. */
+  | { kind: 'rouletteNumbers'; count: number }
   /** Depende de algo que llega en otro hito (renacer, casino): se ve como "Próximamente". */
   | { kind: 'comingSoon' };
 
@@ -60,7 +62,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: 'slots_jackpot', condition: { kind: 'jackpots', count: 1 } },
   { id: 'blackjack_natural', condition: { kind: 'comingSoon' } },
   { id: 'dice_doubles_5', condition: { kind: 'diceDoubles', count: DICE_MAX_DOUBLES } },
-  { id: 'roulette_exact', condition: { kind: 'comingSoon' } },
+  { id: 'roulette_exact', condition: { kind: 'rouletteNumbers', count: 1 } },
 ];
 
 const BY_ID = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));

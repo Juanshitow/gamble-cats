@@ -51,6 +51,7 @@ function sampleState(): GameState {
     chipsEarned: 410,
     jackpots: 1,
     diceDoubles: 3,
+    rouletteNumbers: 2,
   };
   s.chips = 37;
   s.vip = { feline_legacy: 3, telescope: 1 };
@@ -313,6 +314,53 @@ describe('migraciones', () => {
     for (const [doubles, throws] of broken) {
       file.state.dice = { ...file.state.dice, doubles, throws };
       expect(deserializeState(JSON.stringify(file))).toMatchObject({ dice: null, momLevel: 3 });
+    }
+  });
+
+  it('v8 → v9: un guardado de los Dados recibe la Ruleta sin perder nada', () => {
+    const v8 = JSON.parse(serializeState(sampleState(), NOW));
+    v8.version = 8;
+    delete v8.state.roulette;
+    delete v8.state.stats.rouletteNumbers;
+    const back = deserializeState(JSON.stringify(v8));
+    expect(back).toMatchObject({ roulette: null, chips: 37, momLevel: 3 });
+    expect(back.stats).toMatchObject({ rouletteNumbers: 0, diceDoubles: 3, momClicks: 321 });
+  });
+
+  it('Ruleta: la tirada sin cobrar vuelve igual; una con número o apuesta imposibles se descarta', () => {
+    const state = sampleState();
+    state.roulette = {
+      stake: new Decimal('5e30'),
+      free: true,
+      bet: { kind: 'number', number: 17 },
+      number: 17,
+      payout: new Decimal('1.8e32'),
+    };
+    state.tables = { roulette: { cooldownMs: 9000, totalMs: 20_000 } };
+    state.freePlays = { roulette: 1 };
+    const file = JSON.parse(serializeState(state, NOW));
+    const back = deserializeState(JSON.stringify(file));
+    expect(back.roulette).toMatchObject({
+      free: true,
+      bet: { kind: 'number', number: 17 },
+      number: 17,
+    });
+    expect(back.roulette?.payout.eq(state.roulette.payout)).toBe(true);
+    expect(back.tables.roulette).toEqual({ cooldownMs: 9000, totalMs: 20_000 });
+    expect(back.freePlays).toEqual({ roulette: 1 });
+    const broken: [unknown, unknown][] = [
+      [{ kind: 'red' }, 37],
+      [{ kind: 'red' }, -1],
+      [{ kind: 'red' }, 2.5],
+      [{ kind: 'red' }, null],
+      [{ kind: 'green' }, 3],
+      [{ kind: 'dozen', dozen: 4 }, 3],
+      [{ kind: 'number', number: 40 }, 3],
+      [null, 3],
+    ];
+    for (const [bet, number] of broken) {
+      file.state.roulette = { ...file.state.roulette, bet, number };
+      expect(deserializeState(JSON.stringify(file))).toMatchObject({ roulette: null, momLevel: 3 });
     }
   });
 

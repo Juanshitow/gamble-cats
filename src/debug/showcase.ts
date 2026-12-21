@@ -120,6 +120,21 @@ export function diceDemoState(lang: Lang): GameState {
   return s;
 }
 
+/** Con el Rasca y Gana y los Dados: dos mesas, así el cero verde (la Ruleta) ya se puede comprar. */
+export function rouletteReadyState(lang: Lang): GameState {
+  const s = casinoDemoState(lang);
+  s.vip = { ...s.vip, dice_table: 1 };
+  s.chips = Math.max(s.chips, 400);
+  return s;
+}
+
+/** Lo mismo, con la Ruleta también comprada. */
+export function rouletteDemoState(lang: Lang): GameState {
+  const s = rouletteReadyState(lang);
+  s.vip = { ...s.vip, roulette_table: 1 };
+  return s;
+}
+
 /** Lo mismo, con la Tragamonedas también comprada. */
 export function slotsDemoState(lang: Lang): GameState {
   const s = casinoDemoState(lang);

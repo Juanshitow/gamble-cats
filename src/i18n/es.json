@@ -417,6 +417,41 @@
     "cashed": "¡COBRASTE ×{mult}!",
     "max": "¡¡5 DOBLES SEGUIDOS!!"
   },
+  "roulette": {
+    "title": "RULETA",
+    "goal": "Apuesta a",
+    "colors": "Rojo o Negro",
+    "parity": "Par o Impar",
+    "dozen": "Docena",
+    "number": "Número",
+    "pays1": "paga 1 a 1",
+    "pays2": "paga 2 a 1",
+    "pays35": "paga 35 a 1",
+    "lost": "No aciertas",
+    "zero": "Sale el 0 (solo gana el 0)",
+    "hint": "Elige en el tapete y apuesta",
+    "yourBet": "Apuestas a: {bet}",
+    "hurry": "Click: apurar (el resultado no cambia)",
+    "spinning": "¡Gira!",
+    "even": "PAR",
+    "odd": "IMPAR",
+    "out": "Salió el {n} {color}",
+    "won": "¡{bet}! Salió el {n}",
+    "straight": "¡PLENO AL {n}!",
+    "color": {
+      "red": "rojo",
+      "black": "negro",
+      "green": "verde"
+    },
+    "bet": {
+      "red": "Rojo",
+      "black": "Negro",
+      "even": "Par",
+      "odd": "Impar",
+      "dozen": "{from} al {to}",
+      "number": "el {n}"
+    }
+  },
   "lounge": {
     "title": "SALA VIP",
     "back": "VOLVER",
@@ -509,6 +544,7 @@
     "rebirth": "¡RENACER!",
     "missing": "Faltan {n}",
     "needs": "Primero compra {name}.",
+    "needsTables": "Se abre con {total} mesas del casino (tienes {n}).",
     "soon": "Una mesa de casino nueva. Llega en una próxima actualización.",
     "soonTag": "Próximamente",
     "high_roller": {
@@ -565,6 +601,10 @@
     "dice_table": {
       "name": "Dados",
       "desc": "Abre los Dados en la Sala VIP: gánale a la casa y cobra, o arriesga todo por el doble hasta 5 veces (×64)."
+    },
+    "roulette_table": {
+      "name": "Ruleta",
+      "desc": "Abre la Ruleta en la Sala VIP: rojo o negro, par o impar, una docena o un número (×36). Es el cero verde de esta ruleta."
     },
     "deep_pockets": {
       "name": "Bolsillos Profundos",

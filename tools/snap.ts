@@ -151,6 +151,12 @@ async function waitForDice(page: Page): Promise<void> {
   await page.waitForTimeout(600);
 }
 
+/** Espera a que la bola de la Ruleta quede en su casilla, la rueda frene y se cobre. */
+async function waitForWheel(page: Page): Promise<void> {
+  await waitForPoint(page, 'table_ui_wheel', false);
+  await page.waitForTimeout(900);
+}
+
 /** Entra a la sala y abre la mesa de Rasca y Gana. */
 async function openScratch(page: Page): Promise<void> {
   await enterLounge(page);
@@ -279,6 +285,7 @@ const SECTIONS = [
   'rasca',
   'tragamonedas',
   'dados',
+  'ruleta',
   'juice',
   'secuencias',
   'galeria',
@@ -1047,6 +1054,136 @@ async function main(): Promise<void> {
       await waitForPoint(di, 'table_ui_risk');
       await shot(di, 'game-en-dados-cobrar');
       await di.close();
+    }
+
+    if (wants('ruleta')) {
+      // ---- Ruleta (Hito 8) ----------------------------------------------------------------------
+      const ru = await open(1);
+      const clock = () =>
+        ru.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
+      const points = () =>
+        ru.evaluate(() => Object.keys((window as unknown as { __gc: SnapHooks }).__gc.points));
+      const openRoulette = async (): Promise<void> => {
+        await clickGamePoint(ru, 'lounge_ui_roulette');
+        await waitForPoint(ru, 'table_ui_close');
+        await ru.waitForTimeout(600);
+      };
+      const closeTable = async (): Promise<void> => {
+        await clickGamePoint(ru, 'table_ui_close');
+        await ru.waitForTimeout(250);
+      };
+      const openTree = async (): Promise<void> => {
+        await clickGamePoint(ru, 'rebirth');
+        await waitForPoint(ru, 'vip_node_roulette_table');
+        await ru.waitForTimeout(300);
+        await clickGamePoint(ru, 'vip_node_roulette_table');
+        await ru.waitForTimeout(300);
+      };
+      const closeTree = async (): Promise<void> => {
+        await clickGamePoint(ru, 'vip_close');
+        await waitForPoint(ru, 'vip_node_roulette_table', false);
+        await ru.waitForTimeout(800);
+      };
+      // El cero verde del Árbol: con una sola mesa, cerrado; con dos, a la venta. Se compra de verdad.
+      await act(ru, 'casinoDemo');
+      await waitForScene(ru);
+      await openTree();
+      await shot(ru, 'game-salon-ruleta-cerrada');
+      await closeTree();
+      await act(ru, 'rouletteReady');
+      await waitForScene(ru);
+      await openTree();
+      await shot(ru, 'game-salon-ruleta');
+      await clickGamePoint(ru, 'vip_buy');
+      await ru.waitForTimeout(900);
+      await shot(ru, 'game-salon-ruleta-comprada');
+      await closeTree();
+      await enterLounge(ru);
+      await ru.waitForTimeout(2000); // se va volando la tela del puesto recién comprado
+      await shot(ru, 'game-sala-ruleta');
+      await openRoulette();
+      await shot(ru, 'game-ruleta');
+      // Elegir en el tapete: un pleno al 17 (la ficha va ahí y se marca la fila del Número).
+      await clickGamePoint(ru, 'table_ui_felt_n17');
+      await ru.waitForTimeout(300);
+      await shot(ru, 'game-ruleta-numero');
+      await clickGamePoint(ru, 'table_ui_felt_red');
+      await ru.waitForTimeout(200);
+      // Apostar de verdad: la bola corre, cae, rebota (la cámara se acerca) y la rueda frena.
+      await clickGamePoint(ru, 'table_ui_bet_25');
+      const spin0 = await clock();
+      await saveStrip(
+        await framesAt(ru, spin0, [120, 900, 1800, 2500, 2900, 3300, 3800, 4400, 5000, 5900]),
+        5,
+        'ruleta-tira',
+      );
+      await waitForWheel(ru);
+      await shot(ru, 'game-ruleta-resultado');
+      await closeTable();
+      // Tiradas a medias que la ventana retoma: el pleno (con su logro) y una docena que se lleva el 0.
+      await act(ru, 'rouletteNumber');
+      await openRoulette();
+      await framesAt(ru, await clock(), [3300]);
+      await shot(ru, 'game-ruleta-cerca');
+      if (!(await points()).includes('table_ui_zoomed'))
+        errors.push('[ruleta] la cámara no se acercó');
+      await waitForWheel(ru);
+      await shot(ru, 'game-ruleta-pleno');
+      await closeTable();
+      await ru.waitForTimeout(3500); // se va el cartel del logro
+      await act(ru, 'rouletteZero');
+      await openRoulette();
+      await waitForWheel(ru);
+      await shot(ru, 'game-ruleta-cero');
+      await closeTable();
+      // Un click en la mesa apura el giro (el resultado no cambia).
+      await act(ru, 'rouletteLose');
+      await openRoulette();
+      await ru.waitForTimeout(300);
+      const hurried0 = await clock();
+      await clickGamePoint(ru, 'table_ui_wheel');
+      await waitForPoint(ru, 'table_ui_wheel', false);
+      if ((await clock()) - hurried0 > 2200) errors.push('[ruleta] el click no apuró');
+      await ru.waitForTimeout(600);
+      await shot(ru, 'game-ruleta-perdida');
+      await closeTable();
+      // Con "Reducir efectos": la cámara no se mueve en los rebotes.
+      await leaveLounge(ru);
+      await clickGamePoint(ru, 'settings');
+      await ru.waitForTimeout(400);
+      await clickGamePoint(ru, 'settings_reduce');
+      await clickGamePoint(ru, 'settings_close');
+      await ru.waitForTimeout(400);
+      await enterLounge(ru);
+      await act(ru, 'rouletteWin');
+      await openRoulette();
+      await framesAt(ru, await clock(), [3300]);
+      await shot(ru, 'game-ruleta-reducido');
+      if ((await points()).includes('table_ui_zoomed')) {
+        errors.push('[ruleta] con Reducir efectos la cámara se acercó');
+      }
+      await waitForWheel(ru);
+      await closeTable();
+      await leaveLounge(ru);
+      await clickGamePoint(ru, 'settings');
+      await ru.waitForTimeout(400);
+      await clickGamePoint(ru, 'settings_reduce');
+      // La jugada gratis y un acierto al rojo, en inglés (los textos más largos).
+      await clickGamePoint(ru, 'settings_lang_en');
+      await waitForScene(ru);
+      await clickGamePoint(ru, 'settings_close');
+      await ru.waitForTimeout(400);
+      await act(ru, 'rouletteFree');
+      await enterLounge(ru);
+      await openRoulette();
+      await shot(ru, 'game-en-ruleta');
+      await closeTable();
+      await act(ru, 'rouletteWin');
+      await openRoulette();
+      await waitForWheel(ru);
+      await shot(ru, 'game-en-ruleta-gana');
+      if ((await points()).includes('table_ui_wheel')) errors.push('[ruleta] la bola no frenó');
+      await ru.close();
     }
 
     if (wants('juice')) {

@@ -719,4 +719,5 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-19 | En los dobles se repiten **todos** los empates; el 7 a 7 de la casa vale solo en la primera tirada | Cada doble es 50/50 exacto: arriesgar no es peor ni mejor que cobrar, y la ventana lo dice |
 | 2026-12-19 | El último dado se hace rogar solo cuando decide la tirada | Diseño responsable: nada de suspenso falso sobre algo ya resuelto |
 | 2026-12-19 | Guardado **v8**: la partida de Dados sin terminar y la cuenta de 5 dobles | Recargar a mitad no la pierde ni da otra oportunidad |
+| 2026-12-21 | **Barra de desarrollo** (tecla º): HTML encima del juego, solo con `npm run dev`, textos en español sin `t()` | Pedido del dueño para probar sin la consola. No es parte del juego: el build la borra y sus textos no viajan en los idiomas |
 | 2026-12-18 | Ruleta (PR 4) = el cero verde de la ruleta gigante del Salón, al tener 2 mesas; Dados: el empate en 7 es de la casa; Blackjack 98,9% | Aprobado por el dueño en el plan del Hito 8 |

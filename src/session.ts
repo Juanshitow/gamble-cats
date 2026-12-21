@@ -19,7 +19,7 @@ import {
 import { createInitialState, detectLang, type Lang, type Volume } from './core/state';
 import { CATS } from './data/cats';
 import { WHEEL_SLICES } from './data/events';
-import { registerDebugAction } from './debug/snapHooks';
+import { debugActions, registerDebugAction } from './debug/snapHooks';
 import { diceMult, diceWon, type DiceThrow } from './core/minigames/dice';
 import { slotsLine, slotsPrize } from './core/minigames/slots';
 import {
@@ -222,6 +222,38 @@ function createSession(storage: SaveStorage): Session {
     core.replaceState(core.state);
     save();
   });
+
+  // La barra de desarrollo (tecla º). Dentro de este if: el build de producción no la trae.
+  if (import.meta.env.DEV) {
+    void import('./debug/devBar').then(({ mountDevBar }) =>
+      mountDevBar({
+        get state() {
+          return core.state;
+        },
+        setMoney: (value) => {
+          const delta = value.sub(core.state.money);
+          core.state.money = value;
+          core.events.emit('money:changed', { money: value, delta });
+          save();
+        },
+        edit: (change) => {
+          change(core.state);
+          core.replaceState(core.state);
+          save();
+        },
+        readyTables: () => core.readyTables(),
+        save: () => void save(),
+        reset: () => replace(newState(core.state.settings.lang)),
+        reload: () => {
+          save();
+          window.location.reload();
+        },
+        actions: debugActions,
+        money: (value) => formatMoney(value, fmt()),
+        confirm: (question) => window.confirm(question),
+      }),
+    );
+  }
 
   return {
     core,

@@ -44,7 +44,7 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
 - `npm run typecheck` · `npm run lint` · `npm run test` — deben pasar antes de cada commit.
   `lint` = ESLint + `prettier --check`; `npm run format` arregla el formato.
 - `npm run snap` — (`-- --only=casino,juice` corre solo esas secciones; son independientes y se pueden correr
-  varias a la vez en procesos separados, de a dos: base, tienda, eventos, renacer, casino, rasca, tragamonedas, dados, juice, secuencias, galeria)
+  varias a la vez en procesos separados, de a dos: base, tienda, eventos, renacer, casino, rasca, tragamonedas, dados, ruleta, juice, secuencias, galeria)
   capturas con Playwright en `screenshots/`: el bucle completo a 1× y 2× (clicks,
   huevo, tarjeta; comprueba que la tarjeta espera el click), recarga (y comprueba que se guardó), partida
   de muestra con huevos de cada rareza, canasta llena (100 huevos), inglés, guardado corrupto, el juice
@@ -63,14 +63,18 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   nada, suspenso, campanas, jackpot; `tragamonedas-tira.png` y `tragamonedas-jackpot-tira.png`; `game-sala-tragamonedas*`;
   `game-salon-tragamonedas`; `game-en-tragamonedas`), los Dados (sección dados: `game-dados*`: ventana, cobrar o arriesgar,
   suspenso, máximo, siete, empate; `dados-tira.png` y `dados-maximo-tira.png`; `game-sala-dados*`; `game-salon-dados`;
-  `game-en-dados*`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
+  `game-en-dados*`), la Ruleta (sección ruleta: `game-salon-ruleta*`: cerrada, a la venta, comprada; `game-sala-ruleta`;
+  `game-ruleta*`: ventana, número elegido, cerca (la cámara acercada), resultado, pleno, cero, perdida, reducido;
+  `ruleta-tira.png`; `game-en-ruleta*`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
   Las escenas publican puntos clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`,
   `shopDemo()` (Tienda comprada), `readyAbilities()`, `spawnChip()`, `summonDealer()`, `freeSpin()`, `eventBuffs()`,
   `readyRebirth()` (inventario para ~160 fichas), `richChips()` (+5000 fichas), `casinoDemo()` (Rasca y Gana comprado),
   `freePlay()`, `tableWaiting()` o `luckyCard()` (tarjeta con tres 7), `slotsDemo()` (las dos mesas compradas), `slotsFree()`,
   `slotsJackpot()`, `slotsTension()` o `slotsLose()` (tiradas a medias: se retoman al abrir la Tragamonedas),
   `diceDemo()` (Dados comprados), `diceFree()`, `diceWin()` o `diceHot()` (ganada y sin cobrar: con 0 y con 4 dobles),
-  `diceJackpot()` (quinto doble), `diceLose()` (7 a 7) o `diceTie()` (empate y otra vez)
+  `diceJackpot()` (quinto doble), `diceLose()` (7 a 7) o `diceTie()` (empate y otra vez), `rouletteReady()` (dos mesas: el
+  cero verde a la venta), `rouletteDemo()` (Ruleta comprada), `rouletteFree()`, `rouletteNumber()` (pleno al 17),
+  `rouletteWin()` (rojo y sale rojo), `rouletteLose()` (rojo y sale negro) o `rouletteZero()` (una docena y sale el 0)
   (`src/debug/snapHooks.ts`, `src/debug/showcase.ts`).
 - `npm run art` — valida el arte de `art/` y regenera atlas, animaciones, siluetas, fondos y fuentes en
   `public/assets/generated/`. Si hay errores no escribe nada. Galería: http://localhost:8080/tools/gallery.html

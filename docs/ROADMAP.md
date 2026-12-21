@@ -101,7 +101,8 @@ ventana con juice propio y su nodo en el Salón VIP.
   Gana y las otras 4 mesas tapadas con su candado.
 - [x] Tragamonedas: rodillos con tiras reales, palanca, suspenso, jackpot con su logro y Maneki arriba de la máquina.
 - [x] Dados (Doble o Nada): Dadito es la casa, escalera de dobles hasta ×64, último dado con suspenso y su logro.
-- [ ] Ruleta (el cero verde del Salón VIP).
+- [x] Ruleta europea (el cero verde del Árbol Cósmico, al tener 2 mesas): una apuesta en el tapete, la Gata Ruleta tira
+  la bola, la cámara se acerca en los rebotes y su logro "Pleno".
 - [ ] Blackjack.
 **Terminado cuando:** los 5 minijuegos funcionan y sus RTP coinciden con el GDD ±0.5%.
 

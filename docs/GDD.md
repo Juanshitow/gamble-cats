@@ -746,3 +746,4 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-21 | Los rebotes de la bola se sortean sin mirar la apuesta y el número se decide al apostar | Diseño responsable: nada de "casi aciertos" fabricados |
 | 2026-12-21 | Guardado **v9**: la tirada de Ruleta sin cobrar y la cuenta de plenos | Recargar a mitad del giro no la pierde ni la cambia |
 | 2026-12-18 | Ruleta (PR 4) = el cero verde de la ruleta gigante del Salón, al tener 2 mesas; Dados: el empate en 7 es de la casa; Blackjack 98,9% | Aprobado por el dueño en el plan del Hito 8 |
+| 2026-12-21 | **Barra de desarrollo** (tecla º): HTML encima del juego, solo con `npm run dev`, textos en español sin `t()` | Pedido del dueño para probar sin la consola. No es parte del juego: el build la borra y sus textos no viajan en los idiomas |

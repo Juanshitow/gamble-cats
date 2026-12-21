@@ -79,6 +79,11 @@ export function setSnapClock(clock: () => number): void {
   hooks().clock = clock;
 }
 
+/** Las acciones de depuración registradas (vacío en producción). Las usa la barra de desarrollo. */
+export function debugActions(): Readonly<Record<string, () => void>> {
+  return hooks().actions;
+}
+
 /** Acción de depuración. Solo se registra en desarrollo: en producción no hace nada. */
 export function registerDebugAction(name: string, fn: () => void): void {
   if (import.meta.env.DEV) hooks().actions[name] = fn;

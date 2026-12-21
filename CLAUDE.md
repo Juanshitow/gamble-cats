@@ -40,6 +40,9 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
 ## Comandos (mantener esta sección actualizada si cambian)
 - Primera vez: `npm install` y `npx playwright install --only-shell chromium` (Chromium sin ventana para `snap`).
 - `npm run dev` — servidor local con recarga en caliente (http://localhost:8080).
+  **Barra de desarrollo** (tecla º o la pestañita DEV): comandos como `dinero +1M`, `fichas 500`, `nivel 30`,
+  `mesas`, `gratis`, `reiniciar`, y botones para cada acción de depuración (`src/debug/devBar.ts` y
+  `devCommands.ts`). Solo existe en desarrollo: el build no la trae, y Playwright no la ve salvo con `?devbar`.
 - `npm run build` — build de producción en `dist/` · `npm run preview` — sirve ese build.
 - `npm run typecheck` · `npm run lint` · `npm run test` — deben pasar antes de cada commit.
   `lint` = ESLint + `prettier --check`; `npm run format` arregla el formato.

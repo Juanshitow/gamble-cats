@@ -228,5 +228,25 @@
     "id": "dice_risk",
     "description": "¡Doble o nada!: redoble grave y una nota que sube y queda en el aire.",
     "ms": 420
+  },
+  {
+    "id": "roulette_throw",
+    "description": "La gata lanza la bola: \"fiuuu\" que arranca rápido y un tic al entrar en la pista.",
+    "ms": 260
+  },
+  {
+    "id": "roulette_roll",
+    "description": "La bola corre por la pista: \"rrrrr\" de marfil sobre madera (se repite mientras gira).",
+    "ms": 232
+  },
+  {
+    "id": "roulette_bounce",
+    "description": "La bola pega en un separador: \"¡tic!\" agudo y seco (más suave en cada rebote).",
+    "ms": 32
+  },
+  {
+    "id": "roulette_land",
+    "description": "La bola cae en su casilla: \"cla-clac\" de dos golpecitos que se asientan.",
+    "ms": 149
   }
 ]

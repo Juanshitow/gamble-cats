@@ -1002,6 +1002,77 @@ export const SFX_PRESETS: Readonly<Record<SfxId, SfxPreset>> = {
     ],
   },
 
+  roulette_throw: {
+    description:
+      'La gata lanza la bola: "fiuuu" que arranca rápido y un tic al entrar en la pista.',
+    peak: 0.5,
+    layers: [
+      whoosh(0, 260, 0.5),
+      { ...note(40, 1250, 3, 28, { p_duty: 0.25, p_hpf_freq: 0.2 }), gain: 0.5 },
+    ],
+  },
+
+  roulette_roll: {
+    description:
+      'La bola corre por la pista: "rrrrr" de marfil sobre madera (se repite mientras gira).',
+    peak: 0.28,
+    layers: [0, 30, 62, 90, 122, 150, 182, 210].flatMap((at, i) => [
+      { ...note(at, i % 2 === 0 ? 880 : 990, 2, 16, { p_duty: 0.3, p_hpf_freq: 0.25 }), gain: 0.5 },
+      {
+        at,
+        gain: 0.3,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.8,
+          p_env_sustain: ms(4),
+          p_env_decay: ms(18),
+          p_hpf_freq: 0.35,
+        },
+      },
+    ]),
+  },
+
+  roulette_bounce: {
+    description: 'La bola pega en un separador: "¡tic!" agudo y seco (más suave en cada rebote).',
+    peak: 0.55,
+    layers: [
+      note(0, 1480, 2, 30, { p_duty: 0.3, p_freq_ramp: -0.15, p_hpf_freq: 0.2 }),
+      { ...note(0, 620, 3, 26, { p_duty: 0.45, p_env_punch: 0.5 }), gain: 0.5 },
+      {
+        at: 0,
+        gain: 0.35,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.75,
+          p_env_sustain: ms(2),
+          p_env_decay: ms(20),
+          p_hpf_freq: 0.3,
+        },
+      },
+    ],
+  },
+
+  roulette_land: {
+    description: 'La bola cae en su casilla: "cla-clac" de dos golpecitos que se asientan.',
+    peak: 0.65,
+    layers: [
+      note(0, 520, 4, 40, { p_duty: 0.4, p_freq_ramp: -0.2, p_env_punch: 0.6 }),
+      { ...note(0, 1320, 2, 22, { p_duty: 0.3, p_hpf_freq: 0.2 }), gain: 0.5 },
+      { ...note(85, 440, 4, 60, { p_duty: 0.4, p_freq_ramp: -0.25, p_env_punch: 0.5 }), gain: 0.7 },
+      {
+        at: 85,
+        gain: 0.35,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.5,
+          p_env_sustain: ms(4),
+          p_env_decay: ms(40),
+          p_lpf_freq: 0.6,
+        },
+      },
+    ],
+  },
+
   dice_risk: {
     description: '¡Doble o nada!: redoble grave y una nota que sube y queda en el aire.',
     peak: 0.7,

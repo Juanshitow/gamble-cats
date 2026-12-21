@@ -317,7 +317,7 @@ tiene al menos un nivel (las raíces, siempre). Cerca de la punta de cada rama h
 | ♣ | golden_lure | Señuelo Dorado | Golden Lure | born_lucky | Ficha Dorada ×1,15 más seguido por nivel | 40 | 2.0 | 10 |
 | ♣ | regular_client | Cliente Habitual | Regular | born_lucky | Crupier ×1,15 más seguido por nivel | 50 | 2.2 | 8 |
 | ♣ | telescope | Telescopio | Telescope | golden_lure | desbloquea rareza Cósmica | 400 | – | 1 |
-| ♣ | dice_table | Dados | Dice | regular_client | mesa (Hito 8) | – | – | – |
+| ♣ | dice_table | Dados | Dice | regular_client | abre los Dados (§8) | 120 | – | 1 |
 | ♣ | friendly_dealer | Crupier Amigo | Friendly Dealer | dice_table | propina: +2% sobre lo que pagan las mesas, por nivel | 120 | 2.0 | 5 |
 
 Precios del Hito 7 (escala de 150+ fichas por renacer; validados con `npm run sim`, §11). Notas:
@@ -334,7 +334,8 @@ Precios del Hito 7 (escala de 150+ fichas por renacer; validados con `npm run si
 - **Rasca y Gana** cuesta 60 para que el primer renacer (150 fichas) alcance justo para el camino entero:
   Nido Generoso 50 + Brillo Dorado 40 + la mesa 60.
 - **Tragamonedas** cuesta 100: con Herencia Felina 60 y Capital Inicial 20 son 180, la mesa del segundo renacer.
-- **Crupier Amigo** depende de los Dados: se puede comprar cuando lleguen.
+- **Dados** cuesta 120: con Suerte de Nacimiento 40 y Cliente Habitual 50 son 210, la mesa del segundo renacer si
+  vas directo (o del cuarto, si antes compras las otras dos). Detrás queda **Crupier Amigo**, que ya se puede comprar.
 
 ---
 
@@ -375,7 +376,7 @@ Reglas comunes:
 |---|---|---|
 | **Rasca y Gana** | Tarjeta 3×3; rascas arrastrando/clickeando; 3 símbolos iguales = premio según símbolo. | Partículas de "raspado", revelación casilla a casilla |
 | **Tragamonedas** | 3 rodillos y una línea: pescado, ovillo, huella, campana, 7 dorado, Mamá (comodín). Pagos por tabla. | Rodillos con desaceleración, luces que corren, lluvia de monedas en jackpot |
-| **Dados (Doble o Nada)** | Tira 2d6 vs el crupier. Si ganas puedes cobrar o arriesgar todo por el doble (hasta 5 veces). | Dados con rebote, tensión creciente, música que sube |
+| **Dados (Doble o Nada)** | Tira 2d6 vs el crupier. Si ganas puedes cobrar o arriesgar todo por el doble (hasta 5 veces). | Dados con rebote, corazón y sonidos que suben con cada doble (la música llega en el Hito 9) |
 | **Ruleta** | Europea (0–36). Rojo/Negro 1:1, Par/Impar 1:1, Docena 2:1, Número 35:1. | Bola que gira y rebota, cámara que se acerca |
 | **Blackjack** | Pedir / Plantarse / Doblar. Crupier se planta en 17. Blackjack paga 3:2. | Cartas que se voltean, el crupier es un gato con cara de póker |
 
@@ -405,9 +406,24 @@ Premia casi tan seguido como el Rasca y Gana, con premios mayores más grandes. 
 van para campana o mejor, el último frena de a poco con el corazón. Un click en la máquina los frena ya: no cambia el
 resultado, y la ventana lo dice.
 
-Reglas ya decididas para las que faltan: en los **Dados**, empatar en 7 lo gana la casa y los demás empates se
-repiten (96,96% pagando ×2 exacto; cada "doble o nada" posterior es 50/50); la **Ruleta** europea da 97,30%; el
-**Blackjack** con estas reglas da 98,9% jugando perfecto (unos 98,6% con una estrategia simple) y se acepta así.
+**Dados, Doble o Nada** (hecho, PR 4 del Hito 8). La casa (Dadito) tira dos dados y después tiras tú; gana la suma
+mayor y paga ×2. Ahí eliges, sin apuro: **cobrar** o **arriesgar todo por el doble**, hasta 5 veces. El quinto doble
+cobra solo el ×64 y da el logro "Dobles de racha".
+
+| Llegar a | Ganar | 1 doble | 2 dobles | 3 dobles | 4 dobles | 5 dobles |
+|---|---:|---:|---:|---:|---:|---:|
+| Paga | ×2 | ×4 | ×8 | ×16 | ×32 | ×64 |
+| Probabilidad (si siempre arriesgas) | 48,5% | 24,2% | 12,1% | 6,1% | 3% | 1,5% |
+
+- **Empates**: en la primera tirada, 7 a 7 lo gana la casa (de ahí sale su ventaja: 96,96%) y los demás se repiten. En
+  los dobles se repiten todos: cada uno es mitad y mitad exacto, así que arriesgar no cambia lo que la mesa devuelve.
+- Cada tirada se decide y se guarda **al apretar el botón**: recargar no deshace un doble perdido. Cerrar la ventana con
+  un premio sin cobrar lo cobra. Los botones tardan 0,45 s en responder, para que un click de más no decida por ti.
+- **Suspenso solo si es de verdad**: si tu último dado decide la tirada, sale más lento, con el corazón y "¡Necesitas 5 o
+  más!"; si ya está ganada o perdida, cae normal. Un click en la mesa apura los dados y avisa que el resultado no cambia.
+- La propina del Crupier Amigo se suma una sola vez, al cobrar.
+
+Reglas ya decididas para las que faltan: la **Ruleta** europea da 97,30%; el **Blackjack** con estas reglas da 98,9% jugando perfecto (unos 98,6% con una estrategia simple) y se acepta así.
 
 ---
 
@@ -699,4 +715,8 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-19 | Tragamonedas: tabla de pagos de §8, 100 fichas, jackpot = tres 7 o tres Mamás, Maneki saluda arriba de la máquina | Aprobado por el dueño en el plan del PR. Solo con tres Mamás el jackpot sería una de cada 1.000 tiradas |
 | 2026-12-19 | Los rodillos son tiras reales y las probabilidades se cuentan; el click que apura avisa que no cambia el resultado | Diseño responsable: ni "casi aciertos" fabricados ni ilusión de control |
 | 2026-12-19 | Guardado **v7**: la tirada sin cobrar y la cuenta de jackpots | Recargar a mitad del giro no la pierde ni la cambia |
+| 2026-12-19 | Dados: 120 fichas, Dadito es la casa, escalera ×2 a ×64 y el quinto doble se cobra solo | Aprobado por el dueño en el plan del PR |
+| 2026-12-19 | En los dobles se repiten **todos** los empates; el 7 a 7 de la casa vale solo en la primera tirada | Cada doble es 50/50 exacto: arriesgar no es peor ni mejor que cobrar, y la ventana lo dice |
+| 2026-12-19 | El último dado se hace rogar solo cuando decide la tirada | Diseño responsable: nada de suspenso falso sobre algo ya resuelto |
+| 2026-12-19 | Guardado **v8**: la partida de Dados sin terminar y la cuenta de 5 dobles | Recargar a mitad no la pierde ni da otra oportunidad |
 | 2026-12-18 | Ruleta (PR 4) = el cero verde de la ruleta gigante del Salón, al tener 2 mesas; Dados: el empate en 7 es de la casa; Blackjack 98,9% | Aprobado por el dueño en el plan del Hito 8 |

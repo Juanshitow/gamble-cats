@@ -18,6 +18,7 @@ import {
   LOUNGE_LAMP_Y,
   LOUNGE_TITLE,
   SCRATCH_STATION,
+  DICE_STATION,
   SLOTS_STATION,
   STATION_COVERS,
   STATION_SPOTS,
@@ -42,6 +43,7 @@ import { curvedText, panel, pixelText } from '../ui/pixel';
 const LAYOUTS: Readonly<Record<TableId, StationLayout>> = {
   scratch: SCRATCH_STATION,
   slots: SLOTS_STATION,
+  dice: DICE_STATION,
 };
 
 /** Capas, sumadas a la profundidad de la sala (las mesas de adelante tapan a las de atrás). */

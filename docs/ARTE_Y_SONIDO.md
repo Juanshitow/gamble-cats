@@ -360,4 +360,12 @@ que todos lo tengan).*
   rápido. Se genera solo a partir del símbolo.
 - **Sonidos de la Tragamonedas**: `slots_lever` (cla-chunk), `slots_spin` (trinquete, se repite mientras giran), `reel_stop`
   (clac, más agudo en cada rodillo) y `slots_jackpot` (campana de casino con fanfarria).
-- El atlas mide **2044×1584** (181 sprites).
+- **Mesa de Dados** (`bg_dice_table`, 244×178, medidas en `art/backgrounds/diceLayout.ts`): fieltro verde con baranda
+  roja y bombitas (las mismas `slots_bulb`, ahora en `src/minigames/bulbs.ts`), un marco por lado, sus sumas y la
+  escalera de dobles abajo (`dice_step`: `off` · `on` · `next`, que titila). Dadito va detrás: la baranda le tapa las patas.
+- **Dados en 3D, píxel a píxel** (`art/sprites/cube.ts`): `npm run art` gira un cubo de verdad y pinta cada píxel con la
+  cara que le toca. De ahí salen `die_you` (marfil) y `die_house` (rojo): `face` (los 6 números, quietos) y `roll` (12
+  dibujos girando). Nada se rota en el juego. Las caras vistas muy de canto van sin puntos: en tan poco alto eran rayitas.
+- **Sonidos de los Dados**: `dice_roll` (tracatraca de madera), `dice_land` (toc, más suave en cada rebote), `dice_step`
+  (escalón ganado, más agudo en cada doble) y `dice_risk` (redoble al arriesgar). El quinto doble usa `slots_jackpot`.
+- El atlas mide **2040×1652** (186 sprites).

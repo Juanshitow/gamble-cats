@@ -7,7 +7,7 @@
  * src/minigames/. Su lugar en la Sala VIP ya está (LOUNGE_STATIONS): hasta entonces, tapado.
  */
 
-export type TableId = 'scratch' | 'slots';
+export type TableId = 'scratch' | 'slots' | 'dice';
 
 export interface TableDef {
   id: TableId;
@@ -18,6 +18,7 @@ export interface TableDef {
 export const TABLES: readonly TableDef[] = [
   { id: 'scratch', vip: 'scratch_table' },
   { id: 'slots', vip: 'slots_table' },
+  { id: 'dice', vip: 'dice_table' },
 ];
 
 export function getTable(id: TableId): TableDef {
@@ -136,3 +137,14 @@ export const SLOTS_REELS: readonly (readonly CasinoSymbol[])[] = [
   reel(`yarn fish paw yarn bell mom yarn paw seven yarn
         fish bell paw yarn mom bell yarn seven paw fish`),
 ];
+
+// ---- Dados (Doble o Nada) ------------------------------------------------------------------------
+/** Ganar la primera tirada paga la apuesta × esto; cada doble ganado lo multiplica por dos. */
+export const DICE_WIN_MULT = 2;
+/** Cuántas veces se puede arriesgar todo por el doble. Al ganar el último se cobra solo (×64). */
+export const DICE_MAX_DOUBLES = 5;
+/**
+ * En la primera tirada, empatar en esta suma lo gana la casa (los demás empates se repiten): es la
+ * única ventaja de la mesa. En los dobles se repiten todos los empates, así que son 50/50.
+ */
+export const DICE_HOUSE_TIE = 7;

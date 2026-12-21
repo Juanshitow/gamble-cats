@@ -15,6 +15,7 @@ import { catsOfRarity, getCat } from '../data/cats/index.ts';
 import { getRarity, isRarityId } from '../data/rarities.ts';
 import { WHEEL_SLICES } from '../data/events.ts';
 import {
+  DICE_MAX_DOUBLES,
   SCRATCH_CELLS,
   SLOTS_REELS,
   TABLES,
@@ -25,12 +26,14 @@ import {
 import { getUpgrade } from '../data/upgrades.ts';
 import { isVariantId } from '../data/variants.ts';
 import { getVip } from '../data/vip.ts';
+import { DIE_FACES, throwOutcome, type DicePair } from './minigames/dice.ts';
 import {
   DEFAULT_VOLUME,
   LANGS,
   type AbilityState,
   type Buff,
   type CatdexEntry,
+  type DiceGame,
   type Egg,
   type GameState,
   type Lang,
@@ -41,7 +44,7 @@ import {
   type Volume,
 } from './state.ts';
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 export const SAVE_GAME_ID = 'gamble-cats';
 
 export const SAVE_KEY = 'gamble-cats/save';
@@ -94,6 +97,12 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     slots: null,
     stats: { ...(isObject(s.stats) ? s.stats : {}), jackpots: 0 },
   }),
+  // v8 (Hito 8): Dados (partida sin terminar y la mejor racha de dobles).
+  7: (s) => ({
+    ...s,
+    dice: null,
+    stats: { ...(isObject(s.stats) ? s.stats : {}), diceDoubles: 0 },
+  }),
 };
 
 export type SaveErrorCode =
@@ -126,6 +135,11 @@ function stateToJson(state: GameState): Json {
       ...state.slots,
       stake: state.slots.stake.toString(),
       payout: state.slots.payout.toString(),
+    },
+    dice: state.dice && {
+      ...state.dice,
+      stake: state.dice.stake.toString(),
+      payout: state.dice.payout.toString(),
     },
     stats: { ...state.stats, moneyEarned: state.stats.moneyEarned.toString() },
   };
@@ -358,6 +372,39 @@ function parseSlots(v: unknown): SlotsSpin | null {
   };
 }
 
+/** Un par de dados de verdad: dos enteros de 1 a 6. */
+function parseDicePair(v: unknown): DicePair | null {
+  if (!Array.isArray(v) || v.length !== 2) return null;
+  const ok = v.every(
+    (n) => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= DIE_FACES,
+  );
+  return ok ? [v[0] as number, v[1] as number] : null;
+}
+
+/** Partida de Dados sin terminar: una con tiradas imposibles se descarta. */
+function parseDice(v: unknown): DiceGame | null {
+  if (v === null || v === undefined) return null;
+  const game = obj(v, 'state.dice');
+  const doubles = int(game.doubles, 'state.dice.doubles');
+  const throws = (Array.isArray(game.throws) ? (game.throws as unknown[]) : []).map((t) => {
+    const house = isObject(t) ? parseDicePair(t.house) : null;
+    const you = isObject(t) ? parseDicePair(t.you) : null;
+    return house && you ? { house, you } : null;
+  });
+  const valid = throws.filter((t) => t !== null);
+  // Como las arma rollDice: empates y, al final, la que decide.
+  const played = valid.map((t) => throwOutcome(t, doubles) !== 'tie');
+  const complete = valid.length === throws.length && played.indexOf(true) === throws.length - 1;
+  if (doubles > DICE_MAX_DOUBLES || throws.length === 0 || !complete) return null;
+  return {
+    stake: money(game.stake, 'state.dice.stake'),
+    free: game.free === true,
+    doubles,
+    throws: valid,
+    payout: money(game.payout, 'state.dice.payout'),
+  };
+}
+
 /** Valida un estado leído de JSON (ya migrado a la versión actual) y lo convierte en GameState. */
 export function parseState(raw: unknown): GameState {
   const s = obj(raw, 'state');
@@ -411,6 +458,7 @@ export function parseState(raw: unknown): GameState {
     freePlays: parseFreePlays(s.freePlays),
     scratch: parseScratch(s.scratch),
     slots: parseSlots(s.slots),
+    dice: parseDice(s.dice),
     chips: int(s.chips, 'state.chips'),
     vip: parseVip(s.vip),
     stats: {
@@ -423,6 +471,7 @@ export function parseState(raw: unknown): GameState {
       rebirths: int(stats.rebirths, 'state.stats.rebirths'),
       chipsEarned: int(stats.chipsEarned, 'state.stats.chipsEarned'),
       jackpots: int(stats.jackpots, 'state.stats.jackpots'),
+      diceDoubles: int(stats.diceDoubles, 'state.stats.diceDoubles'),
     },
     settings: {
       lang,

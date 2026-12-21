@@ -145,6 +145,12 @@ async function waitForReels(page: Page): Promise<void> {
   await page.waitForTimeout(500);
 }
 
+/** Espera a que los dados queden quietos y se sepa quién ganó. */
+async function waitForDice(page: Page): Promise<void> {
+  await waitForPoint(page, 'table_ui_dice', false);
+  await page.waitForTimeout(600);
+}
+
 /** Entra a la sala y abre la mesa de Rasca y Gana. */
 async function openScratch(page: Page): Promise<void> {
   await enterLounge(page);
@@ -272,6 +278,7 @@ const SECTIONS = [
   'casino',
   'rasca',
   'tragamonedas',
+  'dados',
   'juice',
   'secuencias',
   'galeria',
@@ -927,6 +934,119 @@ async function main(): Promise<void> {
       await openSlots();
       await shot(sl, 'game-en-tragamonedas');
       await sl.close();
+    }
+
+    if (wants('dados')) {
+      // ---- Dados, Doble o Nada (Hito 8) -------------------------------------------------------
+      const di = await open(1);
+      const clock = () =>
+        di.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
+      const points = () =>
+        di.evaluate(() => Object.keys((window as unknown as { __gc: SnapHooks }).__gc.points));
+      const openDice = async (): Promise<void> => {
+        await clickGamePoint(di, 'lounge_ui_dice');
+        await di.waitForTimeout(600);
+      };
+      const closeTable = async (): Promise<void> => {
+        await clickGamePoint(di, 'table_ui_close');
+        await di.waitForTimeout(250);
+      };
+      await act(di, 'diceDemo');
+      await waitForScene(di);
+      // Su nodo en el Árbol Cósmico (y Crupier Amigo, que ya se puede comprar).
+      await clickGamePoint(di, 'rebirth');
+      await waitForPoint(di, 'vip_node_dice_table');
+      await di.waitForTimeout(300);
+      await clickGamePoint(di, 'vip_node_dice_table');
+      await di.waitForTimeout(300);
+      await shot(di, 'game-salon-dados');
+      await clickGamePoint(di, 'vip_close');
+      await waitForPoint(di, 'vip_node_dice_table', false);
+      await di.waitForTimeout(800);
+      await enterLounge(di);
+      await shot(di, 'game-sala-dados');
+      await openDice();
+      await shot(di, 'game-dados');
+      // Apostar de verdad: los dados de la casa, los tuyos y lo que salga.
+      await clickGamePoint(di, 'table_ui_bet_25');
+      const roll0 = await clock();
+      await saveStrip(
+        await framesAt(di, roll0, [80, 220, 420, 720, 1000, 1200, 1450, 1900]),
+        4,
+        'dados-tira',
+      );
+      await waitForDice(di);
+      await closeTable();
+      await shot(di, 'game-sala-dados-espera');
+      // Ganada y sin cobrar: la pregunta. Los botones tardan un instante en responder.
+      await act(di, 'diceWin');
+      await openDice();
+      await waitForPoint(di, 'table_ui_risk');
+      await shot(di, 'game-dados-cobrar');
+      await clickGamePoint(di, 'table_ui_cash');
+      await di.waitForTimeout(500);
+      await shot(di, 'game-dados-cobrado');
+      await closeTable();
+      // Con 4 dobles encima: arriesgar el quinto, con el último dado haciéndose rogar.
+      await act(di, 'diceHot');
+      await openDice();
+      await waitForPoint(di, 'table_ui_risk');
+      await shot(di, 'game-dados-quinto');
+      await clickGamePoint(di, 'table_ui_risk');
+      if (!(await points()).includes('table_ui_dice')) errors.push('[dados] no se arriesgó');
+      await waitForDice(di);
+      if ((await points()).includes('table_ui_risk')) errors.push('[dados] hubo un sexto doble');
+      await closeTable();
+      // El quinto doble ganado: suspenso y la fiesta grande.
+      await act(di, 'diceJackpot');
+      await openDice();
+      await di.waitForTimeout(1500);
+      await shot(di, 'game-dados-suspenso');
+      await waitForPoint(di, 'table_ui_dice', false);
+      const win0 = await clock();
+      await saveStrip(
+        await framesAt(di, win0, [40, 200, 400, 700, 1000, 1400, 2000, 2800]),
+        4,
+        'dados-maximo-tira',
+      );
+      await shot(di, 'game-dados-maximo');
+      await closeTable();
+      await di.waitForTimeout(3500); // se va el cartel del logro
+      // 7 a 7: la casa. Y un empate que se repite, apurado con un click en la mesa.
+      await act(di, 'diceLose');
+      await openDice();
+      await waitForDice(di);
+      await shot(di, 'game-dados-siete');
+      await closeTable();
+      await act(di, 'diceTie');
+      await openDice();
+      // El cartel del empate dura poco: se espera por el reloj del juego (la mesa abrió hace 600 ms).
+      await framesAt(di, await clock(), [1250]);
+      await shot(di, 'game-dados-empate');
+      await di.waitForTimeout(900);
+      const hurried0 = await clock();
+      await clickGamePoint(di, 'table_ui_dice');
+      await waitForPoint(di, 'table_ui_dice', false);
+      if ((await clock()) - hurried0 > 1200) errors.push('[dados] el click no apuró');
+      await closeTable();
+      // La jugada gratis y la pregunta, en inglés (los textos más largos).
+      await act(di, 'diceFree');
+      await leaveLounge(di);
+      await clickGamePoint(di, 'settings');
+      await di.waitForTimeout(400);
+      await clickGamePoint(di, 'settings_lang_en');
+      await waitForScene(di);
+      await clickGamePoint(di, 'settings_close');
+      await di.waitForTimeout(400);
+      await enterLounge(di);
+      await openDice();
+      await shot(di, 'game-en-dados');
+      await closeTable();
+      await act(di, 'diceWin');
+      await openDice();
+      await waitForPoint(di, 'table_ui_risk');
+      await shot(di, 'game-en-dados-cobrar');
+      await di.close();
     }
 
     if (wants('juice')) {

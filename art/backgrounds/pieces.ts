@@ -181,3 +181,21 @@ function drawBell(c: PixelCanvas, x: number, y: number): void {
   c.set(x + 2, y + 5, 'gold_1');
   c.set(x + 1, y + 1, 'gold_4');
 }
+
+/** Caja con las esquinas recortadas `r` px y contorno de tinta; devuelve el hueco de adentro. */
+export function roundedBox(
+  c: PixelCanvas,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  row: (y: number, x: number, w: number) => void,
+): void {
+  for (let i = 0; i < h; i++) {
+    const edge = Math.min(i, h - 1 - i);
+    const cut = edge < r ? Math.round(r - Math.sqrt(r * r - (r - edge) * (r - edge))) : 0;
+    c.hline(x + cut, y + i, w - cut * 2, 'ink');
+    if (edge > 0) row(y + i, x + cut + 1, w - cut * 2 - 2);
+  }
+}

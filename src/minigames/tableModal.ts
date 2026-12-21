@@ -61,8 +61,10 @@ export interface TableModalDeps {
 
 /** Una fila de la tabla de pagos. */
 export interface PayRow {
-  /** Sprite de 32×32. */
-  icon: string;
+  /** Sprite de 32×32… */
+  icon?: string;
+  /** …o, si no hace falta un dibujo, un texto ("2 dobles"). */
+  label?: string;
   mult: number;
   chance: number;
   /** Aclaración al lado del símbolo, si no hacen falta tantos como dice `goal` ("par"). */
@@ -122,6 +124,16 @@ export abstract class TableModal {
   protected abstract goal(): string;
   protected abstract payRows(): readonly PayRow[];
   protected abstract loseChance(): number;
+  /** Cómo se llama no ganar nada, al pie de la tabla. */
+  protected loseLabel(): string {
+    return t('casino.lose');
+  }
+  /** Otras probabilidades del juego, al pie de la tabla. */
+  protected extraOdds(): readonly { label: string; value: string }[] {
+    return [];
+  }
+  /** Decimales de las probabilidades de 10% o más (en los Dados, 48,5% no es lo mismo que 50%). */
+  protected readonly chanceDecimals: number = 0;
   /** Dibuja el juego en el centro (y retoma la jugada en curso, si quedó una sin cobrar). */
   protected abstract build(): void;
   /** Apuesta y empieza una jugada. `false` si no se pudo. */
@@ -386,20 +398,25 @@ export abstract class TableModal {
       this.rows.push(glow);
       items.push(
         glow,
-        s.add.image(pad + 2, rowY, ATLAS.key, frameName(row.icon, 'default', 0)).setOrigin(0, 0),
         right(116, rowY + 4, `×${this.session.number(row.mult)}`, 'gold_3', 2),
-        right(w - pad, rowY + 10, formatPercent(row.chance, lang), 'cream'),
+        right(w - pad, rowY + 10, formatPercent(row.chance, lang, this.chanceDecimals), 'cream'),
       );
+      if (row.icon) {
+        const icon = frameName(row.icon, 'default', 0);
+        items.push(s.add.image(pad + 2, rowY, ATLAS.key, icon).setOrigin(0, 0));
+      }
+      if (row.label) items.push(pixelText(s, pad, rowY + 10, row.label, 'cream'));
       if (row.note) items.push(pixelText(s, pad + 38, rowY + 10, row.note, 'grey_2'));
       rowY += rowH;
     }
     rowY += 4;
-    const line = (text: string, color: PaletteName): void => {
+    const line = (text: string, color: PaletteName, value = ''): void => {
       items.push(pixelText(s, pad, rowY, text, color));
+      if (value) items.push(right(w - pad, rowY, value, color));
       rowY += 13;
     };
-    items.push(right(w - pad, rowY, formatPercent(this.loseChance(), lang), 'grey_2'));
-    line(t('casino.lose'), 'grey_2');
+    line(this.loseLabel(), 'grey_2', formatPercent(this.loseChance(), lang, this.chanceDecimals));
+    for (const odds of this.extraOdds()) line(odds.label, 'grey_2', odds.value);
     line(t('casino.rtp', { pct: formatPercent(BASE_RTP * (1 + tip), lang) }), 'grey_2');
     if (tip > 0) line(t('casino.tip', { pct: formatPercent(tip, lang) }), 'rare_uncommon');
     box.add([panel(s, 0, 0, w, rowY + pad - 2), ...items]);

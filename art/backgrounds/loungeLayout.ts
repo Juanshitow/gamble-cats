@@ -102,11 +102,20 @@ export const SLOTS_STATION = {
   cat: { x: 48, y: 47, sprite: 'cat_maneki' },
 } as const satisfies StationLayout;
 
+/** Dados: la mesa con su cartel sobre dos postes; Dadito tira por la casa desde atrás. */
+export const DICE_STATION = {
+  w: 104,
+  h: 118,
+  sign: { x: 52, y: 12 },
+  play: { x: 52, y: 95 },
+  cat: { x: 52, y: 73, sprite: 'cat_dadito' },
+} as const satisfies StationLayout;
+
 /** Las telas que tapan las mesas bloqueadas: w×h, y la altura del candado desde abajo. */
 export const STATION_COVERS = {
   roulette: { w: 104, h: 66, lock: 26 },
   blackjack: { w: 148, h: 64, lock: 28 },
-  dice: { w: 104, h: 108, lock: 44 },
+  dice: { w: 104, h: 120, lock: 50 },
   slots: { w: 92, h: 128, lock: 58 },
   scratch: { w: 120, h: 152, lock: 64 },
 } as const;

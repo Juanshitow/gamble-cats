@@ -10014,6 +10014,381 @@
       "silhouette": null
     },
     {
+      "id": "roulette_spot",
+      "group": "sala vip",
+      "size": [
+        194,
+        194
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "roulette_spot/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_spot/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "roulette_dealer",
+      "group": "sala vip",
+      "size": [
+        56,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "roulette_dealer/idle",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "roulette_dealer/idle/0",
+              "ms": 180
+            },
+            {
+              "name": "roulette_dealer/idle/1",
+              "ms": 180
+            },
+            {
+              "name": "roulette_dealer/idle/2",
+              "ms": 180
+            },
+            {
+              "name": "roulette_dealer/idle/3",
+              "ms": 180
+            },
+            {
+              "name": "roulette_dealer/idle/4",
+              "ms": 180
+            },
+            {
+              "name": "roulette_dealer/idle/5",
+              "ms": 180
+            },
+            {
+              "name": "roulette_dealer/idle/6",
+              "ms": 180
+            },
+            {
+              "name": "roulette_dealer/idle/7",
+              "ms": 180
+            }
+          ]
+        },
+        {
+          "name": "blink",
+          "key": "roulette_dealer/blink",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_dealer/blink/0",
+              "ms": 110
+            },
+            {
+              "name": "roulette_dealer/blink/1",
+              "ms": 100
+            }
+          ]
+        },
+        {
+          "name": "twitch",
+          "key": "roulette_dealer/twitch",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_dealer/twitch/0",
+              "ms": 80
+            },
+            {
+              "name": "roulette_dealer/twitch/1",
+              "ms": 80
+            },
+            {
+              "name": "roulette_dealer/twitch/2",
+              "ms": 80
+            },
+            {
+              "name": "roulette_dealer/twitch/3",
+              "ms": 60
+            }
+          ]
+        },
+        {
+          "name": "look",
+          "key": "roulette_dealer/look",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_dealer/look/0",
+              "ms": 520
+            },
+            {
+              "name": "roulette_dealer/look/1",
+              "ms": 140
+            },
+            {
+              "name": "roulette_dealer/look/2",
+              "ms": 520
+            },
+            {
+              "name": "roulette_dealer/look/3",
+              "ms": 80
+            }
+          ]
+        },
+        {
+          "name": "throw",
+          "key": "roulette_dealer/throw",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_dealer/throw/0",
+              "ms": 90
+            },
+            {
+              "name": "roulette_dealer/throw/1",
+              "ms": 260
+            },
+            {
+              "name": "roulette_dealer/throw/2",
+              "ms": 90
+            },
+            {
+              "name": "roulette_dealer/throw/3",
+              "ms": 60
+            }
+          ]
+        },
+        {
+          "name": "watch_up",
+          "key": "roulette_dealer/watch_up",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_dealer/watch_up/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "watch_mid",
+          "key": "roulette_dealer/watch_mid",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_dealer/watch_mid/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "watch_down",
+          "key": "roulette_dealer/watch_down",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_dealer/watch_down/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "happy",
+          "key": "roulette_dealer/happy",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "roulette_dealer/happy/0",
+              "ms": 160
+            },
+            {
+              "name": "roulette_dealer/happy/1",
+              "ms": 160
+            }
+          ]
+        },
+        {
+          "name": "smug",
+          "key": "roulette_dealer/smug",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_dealer/smug/0",
+              "ms": 200
+            },
+            {
+              "name": "roulette_dealer/smug/1",
+              "ms": 150
+            },
+            {
+              "name": "roulette_dealer/smug/2",
+              "ms": 120
+            },
+            {
+              "name": "roulette_dealer/smug/3",
+              "ms": 180
+            },
+            {
+              "name": "roulette_dealer/smug/4",
+              "ms": 150
+            },
+            {
+              "name": "roulette_dealer/smug/5",
+              "ms": 700
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "roulette_tray",
+      "group": "sala vip",
+      "size": [
+        64,
+        18
+      ],
+      "animations": [
+        {
+          "name": "back",
+          "key": "roulette_tray/back",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_tray/back/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "front",
+          "key": "roulette_tray/front",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_tray/front/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "roulette_stack",
+      "group": "sala vip",
+      "size": [
+        11,
+        7
+      ],
+      "animations": [
+        {
+          "name": "c0",
+          "key": "roulette_stack/c0",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_stack/c0/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c1",
+          "key": "roulette_stack/c1",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_stack/c1/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c2",
+          "key": "roulette_stack/c2",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_stack/c2/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c3",
+          "key": "roulette_stack/c3",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_stack/c3/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "gold",
+          "key": "roulette_stack/gold",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_stack/gold/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "roulette_glint",
+      "group": "sala vip",
+      "size": [
+        52,
+        52
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "roulette_glint/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_glint/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "roulette_ball",
       "group": "sala vip",
       "size": [

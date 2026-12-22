@@ -500,8 +500,8 @@ de media luna abajo (boceto del dueño). A la izquierda, la misma barra de ficha
   simulación de 10M de manos con semilla da lo mismo ±0,5%. Lo que pones de más al doblar no lleva la propina del Crupier
   Amigo (con 5 niveles, 109,7%).
 - **Mientras decides**, abajo, siempre: la probabilidad de **pasarte si pides** y la de que **la casa se pase** con la
-  carta que muestra (con un 6, 42%; con un As, 17%). Y **★** marca la jugada que más devuelve a la larga (la "estrategia
-  perfecta"), calculada en el momento. La tabla de pagos está en el desplegable Probabilidades.
+  carta que muestra (con un 6, 42%; con un As, 17%). La tabla de pagos está en el desplegable
+  Probabilidades.
 - **Suspenso honesto**: cuando juega la casa, la carta que puede pasarla (pide con 12 a 16) viene despacio, con latidos; las
   demás, a su ritmo. Si ya te pasaste, no hay suspenso. Un click en la mesa apura y la ventana dice que no cambia nada.
 - **El Crupier tiene cara de póquer**: respira, baraja mientras la mesa espera, reparte deslizando las cartas, espía su
@@ -817,7 +817,7 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-22 | Guardado **v10**: la tirada de Ruleta sin cobrar guarda las pilas (`wagers`) y la ficha de la casa (`gift`) | La de v9 pasa a ser una pila sola (o la ficha de la casa, si era gratis) |
 | 2026-12-22 | **Blackjack**: una mano, Pedir / Plantarse / Doblar (solo con 2 cartas), la casa se planta en 17 blando, espía con As o 10, Blackjack paga 3 a 2, sin dividir ni seguro; **baraja infinita** | Aprobado por el dueño en el plan: da 98,91% exacto (con 17 blando que pide, 98,70%; sin espiar, 98,83%) |
 | 2026-12-22 | Blackjack: doblar cobra otra vez con tu dinero aunque pase el tope y alarga la espera; gratis, la casa pone la otra ficha dorada | El tope es de lo que apuestas al empezar; doblar es parte de la misma mano |
-| 2026-12-22 | Blackjack: ★ marca la jugada que más devuelve y se ven siempre las probabilidades de pasarte y de que se pase la casa | Diseño responsable: el juego te enseña a jugar bien en vez de esconderlo |
+| 2026-12-22 | Blackjack: se ven siempre las probabilidades de pasarte y de que se pase la casa (la ★ que marcaba la jugada que más devuelve se sacó a pedido del dueño: no hacía falta) | Diseño responsable: los números reales, a la vista |
 | 2026-12-22 | Mesa del Blackjack en el Árbol a **120 fichas** (camino ♠ de 260) | Como los Dados: la mesa del segundo renacer si ya compraste la rama |
 | 2026-12-22 | Guardado **v11**: la mano de Blackjack sin cobrar y la cuenta de naturales | Recargar a mitad de la mano no la pierde ni la cambia; una mano imposible se descarta |
 | 2026-12-22 | Blackjack **en primera persona** (reemplaza la mesa vista desde arriba): el Crupier grande (200×164) sentado enfrente, el salón detrás y la mesa abajo | Pedido del dueño con boceto: el Crupier se veía chico, como sentado arriba de la mesa. Es solo presentación |

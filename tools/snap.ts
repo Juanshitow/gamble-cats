@@ -1287,7 +1287,7 @@ async function main(): Promise<void> {
       }
       await shot(bj, 'game-blackjack-resultado');
       await closeTable();
-      // Decidir: 12 contra un 6 (★ plantarse) y 11 contra un 7 (★ doblar), con las probabilidades.
+      // Decidir: 12 contra un 6 y 11 contra un 7 (se puede doblar), con las probabilidades.
       await act(bj, 'blackjackDecide');
       await openBlackjack();
       await waitForPoint(bj, 'table_ui_hit');

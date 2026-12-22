@@ -431,7 +431,6 @@ que todos lo tengan).*
 - **Puesto del Blackjack** (`station_blackjack`, 144×64): una mesa de media luna delante del nicho, con el frente curvo de
   terciopelo, bombitas en la moldura, cartas chiquitas, el zapato y unas fichas. No trae gato: lo atiende el mismo Crupier de
   la sala, que queda parado detrás.
-- **Fuente**: `★` nueva en `gc_small` (la jugada que más devuelve).
 - **Sonidos del Blackjack**: `card_deal` ("fwip" de papel por el paño), `card_flip` (chasquido de cartulina) y
   `card_shuffle` (brrrt de cartas intercaladas). Las fichas suenan con `chip_drop`; el suspenso, con el corazón.
 - El atlas mide **2048×2188** (198 sprites).

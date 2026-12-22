@@ -105,7 +105,7 @@ ventana con juice propio y su nodo en el Salón VIP.
   acerca en los rebotes y su logro "Pleno". Después, a pedido del dueño: fichas repartidas por todo el tapete (con
   columnas), la mesa casi a pantalla completa y las probabilidades en un desplegable.
 - [x] Blackjack: una mano contra el Crupier (pedir, plantarse, doblar; la casa se planta en 17 y espía con As o 10),
-  cartas con figuras de gato que se dan vuelta, ★ en la jugada que más devuelve y suspenso solo cuando importa; 98,91%.
+  cartas con figuras de gato que se dan vuelta, en primera persona, y suspenso solo cuando importa; 98,91%.
 **Terminado cuando:** los 5 minijuegos funcionan y sus RTP coinciden con el GDD ±0.5%.
 
 ## Hito 9 — Pulido  `v0.9.0`

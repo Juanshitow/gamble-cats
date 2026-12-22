@@ -6,7 +6,7 @@
  * Las cartas las decide el core en cada jugada (repartir, pedir, doblar, plantarse) y quedan
  * guardadas: acá solo se muestran. El Crupier las saca del zapato y las desliza por el paño; las tuyas
  * se dan vuelta al llegar, la tapada de la casa recién al final. Mientras decides se ven, siempre, la
- * probabilidad de pasarte si pides y la de que se pase la casa, y ★ marca la jugada que más devuelve.
+ * probabilidad de pasarte si pides y la de que se pase la casa.
  * Cuando juega la casa, cada carta que puede pasarla viene despacio y con latidos (suspenso honesto:
  * solo cuando esa carta importa). Un click en la mesa apura sin cambiar nada.
  */
@@ -32,7 +32,6 @@ import { paletteInt, type PaletteName } from '../../art/palette';
 import { sfx } from '../audio';
 import { formatClock, formatPercent } from '../core/format';
 import {
-  blackjackAdvice,
   blackjackOdds,
   blackjackOutcome,
   blackjackRtp,
@@ -219,10 +218,6 @@ export class BlackjackModal extends TableModal {
   protected override rtp(): number {
     const tip = this.session.core.vipModifiers().tableTip;
     return blackjackRtp(tip) / (1 + tip);
-  }
-
-  protected override payNote(): string {
-    return t('blackjack.note');
   }
 
   private paid(): Decimal {
@@ -736,20 +731,12 @@ export class BlackjackModal extends TableModal {
     if (this.phase === 'deciding') this.paintHandButtons();
   }
 
-  /** Los botones de la mano: ★ en la que más devuelve; DOBLAR, apagado si no se puede. */
+  /** Los botones de la mano: DOBLAR, apagado si no se puede. */
   private paintHandButtons(): void {
-    const hand = this.hand;
-    const up = hand?.dealer[0];
-    if (!hand || up === undefined) return;
     const canDouble = this.session.core.canDoubleBlackjack();
-    const best = blackjackAdvice(hand.player, up, canDouble);
     for (const b of this.buttons) {
-      const name = t(`blackjack.${b.move}`);
       const on = b.move !== 'double' || canDouble;
-      const star = b.move === best;
-      b.label
-        .setText(star ? t('blackjack.best', { move: name }) : name)
-        .setTint(paletteInt(!on ? 'grey_1' : star ? 'gold_4' : 'cream'));
+      b.label.setText(t(`blackjack.${b.move}`)).setTint(paletteInt(on ? 'cream' : 'grey_1'));
     }
   }
 

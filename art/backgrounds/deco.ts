@@ -188,10 +188,10 @@ export function drawColumn(c: PixelCanvas, x: number, y0: number, y1: number, w:
 
 // ---- Telas ------------------------------------------------------------------------------------------
 
-const VELVET: readonly PaletteName[] = ['velvet_0', 'velvet_1', 'velvet_2', 'velvet_3'];
+export const VELVET: readonly PaletteName[] = ['velvet_0', 'velvet_1', 'velvet_2', 'velvet_3'];
 
 /** Pliegues: anchos distintos, con el lomo iluminado del lado de la luz y el valle bien oscuro. */
-function foldTone(u: number, flip: boolean): PaletteName {
+export function foldTone(u: number, flip: boolean): PaletteName {
   const folds = [0, 0.17, 0.42, 0.6, 0.83, 1];
   let i = 0;
   while (i < folds.length - 2 && u >= (folds[i + 1] ?? 1)) i++;

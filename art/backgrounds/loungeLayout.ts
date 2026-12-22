@@ -120,10 +120,21 @@ export const ROULETTE_STATION = {
   cat: { x: 74, y: 73, sprite: 'cat_ruleta' },
 } as const satisfies StationLayout;
 
+/**
+ * Blackjack: una mesa de media luna delante del nicho. No trae gato: la atiende el mismo Crupier de
+ * la sala, que queda parado detrás (el tapete le tapa las patas).
+ */
+export const BLACKJACK_STATION = {
+  w: 144,
+  h: 64,
+  sign: { x: 72, y: 34 },
+  play: { x: 72, y: 50 },
+} as const satisfies StationLayout;
+
 /** Las telas que tapan las mesas bloqueadas: w×h, y la altura del candado desde abajo. */
 export const STATION_COVERS = {
   roulette: { w: 104, h: 120, lock: 50 },
-  blackjack: { w: 148, h: 64, lock: 28 },
+  blackjack: { w: 148, h: 66, lock: 30 },
   dice: { w: 104, h: 120, lock: 50 },
   slots: { w: 92, h: 128, lock: 58 },
   scratch: { w: 120, h: 152, lock: 64 },

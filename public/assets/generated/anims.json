@@ -8865,6 +8865,34 @@
       "repeat": 0
     },
     {
+      "key": "station_blackjack/open",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "station_blackjack/open/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "station_blackjack/open/1"
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "station_blackjack/closed",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "station_blackjack/closed/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "cover_roulette/default",
       "type": "frame",
       "frames": [
@@ -9656,6 +9684,1025 @@
         {
           "key": "sprites",
           "frame": "roulette_chip/gold/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/back",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/back/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/f0",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/f0/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/f1",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/f1/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/f2",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/f2/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c0",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c0/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c1",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c1/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c2",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c2/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c3",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c3/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c4",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c4/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c5",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c5/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c6",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c6/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c7",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c7/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c8",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c8/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c9",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c9/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c10",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c10/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c11",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c11/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c12",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c12/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c13",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c13/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c14",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c14/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c15",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c15/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c16",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c16/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c17",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c17/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c18",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c18/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c19",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c19/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c20",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c20/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c21",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c21/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c22",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c22/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c23",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c23/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c24",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c24/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c25",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c25/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c26",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c26/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c27",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c27/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c28",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c28/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c29",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c29/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c30",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c30/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c31",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c31/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c32",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c32/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c33",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c33/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c34",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c34/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c35",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c35/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c36",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c36/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c37",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c37/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c38",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c38/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c39",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c39/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c40",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c40/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c41",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c41/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c42",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c42/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c43",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c43/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c44",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c44/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c45",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c45/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c46",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c46/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c47",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c47/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c48",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c48/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c49",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c49/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c50",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c50/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card/c51",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card/c51/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "blackjack_dealer/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/idle/0",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/idle/1",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/idle/2",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/idle/3",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/idle/4",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/idle/5",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/idle/6",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/idle/7",
+          "duration": 180
+        }
+      ],
+      "frameRate": 6,
+      "repeat": -1
+    },
+    {
+      "key": "blackjack_dealer/blink",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/blink/0",
+          "duration": 110
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/blink/1"
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "blackjack_dealer/twitch",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/twitch/0",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/twitch/1",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/twitch/2",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/twitch/3",
+          "duration": 60
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "blackjack_dealer/look",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/look/0",
+          "duration": 560
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/look/1",
+          "duration": 140
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/look/2",
+          "duration": 420
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/look/3",
+          "duration": 80
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "blackjack_dealer/shuffle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/shuffle/0",
+          "duration": 220
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/shuffle/1",
+          "duration": 120
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/shuffle/2",
+          "duration": 90
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/shuffle/3",
+          "duration": 120
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/shuffle/4",
+          "duration": 90
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/shuffle/5",
+          "duration": 260
+        }
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "blackjack_dealer/deal",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/deal/0",
+          "duration": 110
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/deal/1",
+          "duration": 170
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/deal/2",
+          "duration": 70
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "blackjack_dealer/flip",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/flip/0",
+          "duration": 120
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/flip/1",
+          "duration": 140
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/flip/2",
+          "duration": 60
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "blackjack_dealer/peek",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/peek/0",
+          "duration": 140
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/peek/1",
+          "duration": 620
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/peek/2",
+          "duration": 120
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/peek/3",
+          "duration": 80
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "blackjack_dealer/tip",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/tip/0",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/tip/1",
+          "duration": 380
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/tip/2",
+          "duration": 90
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/tip/3",
+          "duration": 60
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "blackjack_dealer/pay",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/pay/0",
+          "duration": 160
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/pay/1",
+          "duration": 240
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/pay/2",
+          "duration": 80
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "blackjack_dealer/smirk",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/smirk/0",
+          "duration": 200
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/smirk/1",
+          "duration": 150
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/smirk/2",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/smirk/3",
+          "duration": 150
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/smirk/4",
+          "duration": 700
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "blackjack_dealer/cheer",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/0",
+          "duration": 160
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/1",
+          "duration": 160
+        }
+      ],
+      "frameRate": 6,
+      "repeat": -1
+    },
+    {
+      "key": "blackjack_dealer/watch_down",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/watch_down/0"
         }
       ],
       "frameRate": 1,

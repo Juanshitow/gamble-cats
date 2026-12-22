@@ -7,6 +7,7 @@
  * - `cover_<id>`: la tela que tapa las mesas que todavía no son tuyas, con la forma de cada una.
  */
 import {
+  BLACKJACK_STATION,
   DICE_STATION,
   ROULETTE_STATION,
   SCRATCH_STATION,
@@ -515,10 +516,106 @@ function cover(id: CoverId): Rows {
   });
 }
 
+// ---- Blackjack ---------------------------------------------------------------------------------------
+const { w: BW, h: BH } = BLACKJACK_STATION;
+/** Lo alto del frente de la mesa, que sigue la curva del tapete. */
+const BJ_APRON = 37;
+
+/** El borde de adelante del tapete en cada x: la media luna vista un poco desde arriba. */
+function bjFront(x: number): number {
+  const u = (x + 0.5 - BW / 2) / (BW / 2 - 1);
+  return Math.round(3 + 23 * Math.sqrt(Math.max(0, 1 - u * u)));
+}
+
+/** Una carta chiquita (6×8): de frente con su palo, o de dorso. */
+function tinyCard(c: PixelCanvas, x: number, y: number, pip: PaletteName | null): void {
+  c.rect(x, y, 6, 8, 'ink');
+  if (pip === null) {
+    c.rect(x + 1, y + 1, 4, 6, 'velvet_2');
+    c.set(x + 2, y + 3, 'velvet_3');
+    c.set(x + 3, y + 4, 'velvet_3');
+    return;
+  }
+  c.rect(x + 1, y + 1, 4, 6, 'white');
+  c.vline(x + 4, y + 2, 5, 'cream');
+  c.set(x + 1, y + 1, pip);
+  c.rect(x + 2, y + 3, 2, 2, pip);
+}
+
+function blackjackFront(phase: Phase): Rows {
+  return drawn(BW, BH, (c) => {
+    for (let x = 1; x < BW - 1; x++) {
+      const front = bjFront(x);
+      const bottom = Math.min(BH - 2, front + BJ_APRON);
+      // El tapete, con el canto dorado atrás.
+      c.set(x, 2, 'gold_2');
+      for (let y = 3; y < front - 3; y++) c.set(x, y, y < 5 ? 'felt_1' : 'felt_2');
+      // El apoyabrazos de terciopelo, a lo largo de la curva.
+      const rail: PaletteName[] = ['velvet_3', 'velvet_2', 'velvet_2', 'velvet_1'];
+      rail.forEach((color, i) => c.set(x, front - 3 + i, color));
+      // El frente: moldura dorada, terciopelo y zócalo.
+      c.set(x, front + 1, 'gold_4');
+      c.set(x, front + 2, 'gold_2');
+      c.set(x, front + 3, 'gold_1');
+      for (let y = front + 4; y < bottom - 6; y++) c.set(x, y, 'velvet_2');
+      c.set(x, bottom - 6, 'ink');
+      c.set(x, bottom - 5, 'gold_4');
+      for (let y = bottom - 4; y < bottom; y++) c.set(x, y, 'gold_2');
+      c.set(x, bottom, 'gold_1');
+    }
+    c.ditherEllipse(BW / 2, 13, 50, 9, 'felt_3', 6);
+    // Sombras: en los costados del frente (la curva se aleja) y bajo la moldura.
+    for (let x = 1; x < BW - 1; x++) {
+      const front = bjFront(x);
+      const side = Math.abs(x + 0.5 - BW / 2) / (BW / 2);
+      for (let y = front + 4; y < Math.min(BH - 2, front + BJ_APRON) - 6; y++) {
+        if (y < front + 6 && (x + y) % 2 === 0) c.set(x, y, 'velvet_1');
+        else if (side > 0.8 && (x + y) % 2 === 0) c.set(x, y, 'velvet_1');
+        else if (side > 0.9) c.set(x, y, 'velvet_1');
+      }
+    }
+    // Las bombitas de la moldura, que corren.
+    for (let i = 0, x = 6; x < BW - 6; x += 8, i++) {
+      c.rect(x, bjFront(x) + 1, 2, 2, i % 2 === phase ? 'white' : 'neon_orange');
+    }
+    // Sobre el tapete: el zapato, las cartas de la casa y las tuyas, y unas fichas.
+    c.rect(101, 5, 15, 8, 'ink');
+    c.rect(102, 6, 13, 6, 'fur_orange_1');
+    c.hline(102, 6, 13, 'gold_3');
+    c.rect(105, 7, 8, 3, 'cream');
+    c.hline(105, 7, 8, 'velvet_2');
+    c.rect(98, 8, 4, 4, 'ink');
+    c.rect(99, 9, 2, 2, 'velvet_2');
+    tinyCard(c, 64, 4, 'velvet_2');
+    tinyCard(c, 71, 4, null);
+    tinyCard(c, 66, 13, 'night_1');
+    tinyCard(c, 73, 13, 'velvet_2');
+    c.ditherEllipse(83, 17, 4, 2, 'felt_1', 10);
+    chipStack(c, 24, 18, 3, 'rare_special');
+    chipStack(c, 34, 19, 2, 'rare_mythic');
+    // Los dos botones de terciopelo a los lados del frente.
+    for (const x of [22, BW - 24]) {
+      const y = bjFront(x) + 14;
+      c.rect(x - 1, y - 1, 4, 4, 'velvet_1');
+      c.rect(x, y, 2, 2, 'gold_3');
+    }
+    // El cartel con el nombre (oscuro, para que lea el texto dorado) y la placa de JUGAR.
+    const { sign, play } = BLACKJACK_STATION;
+    c.rect(sign.x - 33, sign.y - 6, 66, 12, 'ink');
+    c.rect(sign.x - 32, sign.y - 5, 64, 10, 'gold_2');
+    c.hline(sign.x - 32, sign.y - 5, 64, 'gold_4');
+    c.rect(sign.x - 30, sign.y - 4, 60, 8, 'ink');
+    c.rect(sign.x - 29, sign.y - 3, 58, 6, 'velvet_1');
+    playPlate(c, play.x, play.y, 54, 16);
+    inkOutline(c);
+  });
+}
+
 const open = scratchFront(0);
 const slotsOpen = slotsFront(0);
 const diceOpen = diceFront(0);
 const rouletteOpen = rouletteFront(0);
+const blackjackOpen = blackjackFront(0);
 
 export const STATION_SPRITES: readonly SpriteDef[] = [
   canvasSprite('station_scratch_back', [SW, SH], {
@@ -540,6 +637,10 @@ export const STATION_SPRITES: readonly SpriteDef[] = [
   canvasSprite('station_roulette', [RW, RH], {
     open: { fps: 4, loop: true, frames: [rouletteOpen, rouletteFront(1)] },
     closed: still(dimmed(rouletteOpen)),
+  }),
+  canvasSprite('station_blackjack', [BW, BH], {
+    open: { fps: 4, loop: true, frames: [blackjackOpen, blackjackFront(1)] },
+    closed: still(dimmed(blackjackOpen)),
   }),
   ...(Object.keys(STATION_COVERS) as CoverId[]).map((id) =>
     canvasSprite(`cover_${id}`, [STATION_COVERS[id].w, STATION_COVERS[id].h], {

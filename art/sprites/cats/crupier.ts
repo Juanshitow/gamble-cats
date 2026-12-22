@@ -237,3 +237,6 @@ export const crupierIcon = defineSprite({
   silhouette: true,
   animations: { default: { fps: 1, loop: false, frames: [iconRows] } },
 });
+
+/** Las piezas del Crupier, para su versión de mesa del Blackjack (art/sprites/blackjackDealer.ts). */
+export const CRUPIER_PARTS = { fur: FUR, muzzle, visor, body, tail, eyes: eyesOpen } as const;

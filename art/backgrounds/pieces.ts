@@ -4,7 +4,7 @@
  */
 import type { PaletteName } from '../palette.ts';
 import type { PixelCanvas } from '../sprites/canvas.ts';
-import { SCREEN, SLOT_MACHINE } from './casinoLayout.ts';
+import { SCREEN, TOP_SLOT_MACHINE } from './casinoLayout.ts';
 
 const W = SCREEN.width;
 
@@ -79,8 +79,8 @@ export function drawValance(c: PixelCanvas, bottom = 16): void {
 
 /** Tragamonedas de frente (36×82 + palanca a la derecha). Las bombillas se dibujan apagadas. */
 export function drawSlotMachine(c: PixelCanvas, x: number, y: number, s: Scheme): void {
-  const w = SLOT_MACHINE.w;
-  const h = SLOT_MACHINE.h;
+  const w = TOP_SLOT_MACHINE.w;
+  const h = TOP_SLOT_MACHINE.h;
   const center = x + w / 2 - 1;
 
   // Marquesina dorada (las bombillas encendidas son el sprite animado `bg_slot_lights`).

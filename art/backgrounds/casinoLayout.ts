@@ -18,8 +18,15 @@ export const CUSHION_SEAT = 11;
 export const EGG_SIZE = { w: 24, h: 30 } as const;
 
 /** Tragamonedas del fondo (gabinete sin la palanca) y su tira de luces animada. */
-export const SLOT_MACHINE = { w: 36, h: 82 } as const;
-export const SLOT_LIGHTS_OFFSET = { x: 4, y: 3 } as const;
+export const SLOT_MACHINE = { w: 44, h: 104 } as const;
+export const SLOT_LIGHTS_OFFSET = { x: 0, y: 9 } as const;
+/** Las máquinas de la vista cenital (guardada): el diseño de antes, más chico. */
+export const TOP_SLOT_MACHINE = { w: 36, h: 82 } as const;
+
+/** El nicho con forma de cabeza de gato detrás de Mamá: media anchura y borde superior. */
+export const NICHE = { half: 84, top: 58 } as const;
+/** Columnas a los lados del nicho (borde izquierdo de cada una). */
+export const COLUMNS = { xs: [210, 414], w: 16 } as const;
 
 export interface Point {
   x: number;
@@ -120,9 +127,9 @@ const FRONT_ROBO_ZONE: Rect = {
 export const FRONT: StageLayout = {
   cushion: { x: STAGE_X, y: FRONT_CUSHION_Y },
   mom: { x: STAGE_X, y: FRONT_CUSHION_Y + CUSHION_SEAT },
-  // Simétricas alrededor de Mamá, con un hueco para ella y su cojín, y otro a la derecha para la
+  // Tres a la izquierda del nicho de Mamá y una a la derecha, después de la
   // puerta de la Sala VIP (`DOOR` en loungeLayout.ts).
-  slotMachines: [26, 72, 118, 164, 210, 390, 528, 574].map((x) => ({
+  slotMachines: [50, 102, 154, 540].map((x) => ({
     x,
     y: RAIL_Y - SLOT_MACHINE.h,
   })),
@@ -169,7 +176,10 @@ export const TOP: StageLayout = {
  * Cuánto baja la cabeza de Mamá en cada frame de sus animaciones (art/sprites/mom.ts). Los
  * accesorios la siguen.
  */
-export const MOM_HEAD_DY = { idle: [0, 1, 0, 0], click: [4, -1, 0] } as const;
+export const MOM_HEAD_DY = {
+  idle: [0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0],
+  click: [4, -1, 0],
+} as const;
 
 export type MomAccessoryId = 'clover_pin' | 'party_hat' | 'fedora' | 'top_hat' | 'tiara' | 'crown';
 

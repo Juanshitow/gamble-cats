@@ -67,6 +67,20 @@ Ningún sprite usa colores fuera de esta paleta. Se puede ampliar, pero se docum
 | pastel_blue | `#9fd8ff` | pastel: melena del Gaticornio (Hito 4) |
 | pastel_lilac | `#c4a6ff` | pastel: melena del Gaticornio (Hito 4) |
 | pastel_mint | `#a6f0c4` | pastel: melena del Gaticornio (Hito 4) |
+| velvet_0 | `#2b0a22` | *(prueba de estilo)* pliegue más hondo del terciopelo |
+| gold_0 | `#43261f` | *(prueba de estilo)* oro en penumbra |
+| felt_0 | `#0a2630` | *(prueba de estilo)* fieltro en penumbra |
+| felt_lit | `#22835a` | *(prueba de estilo)* fieltro entre base y luz |
+| plum_1 | `#3b1a4a` | *(prueba de estilo)* pared bajo neón rosa, escalón 1 |
+| plum_2 | `#652a68` | *(prueba de estilo)* pared bajo neón rosa, escalón 2 |
+| plum_3 | `#a3448a` | *(prueba de estilo)* pared bajo neón rosa, escalón 3 |
+| teal_1 | `#173a58` | *(prueba de estilo)* pared bajo neón celeste, escalón 1 |
+| teal_2 | `#22788f` | *(prueba de estilo)* pared bajo neón celeste, escalón 2 |
+| fur_cream_1 | `#e3bfa8` | *(prueba de estilo)* sombra cálida del pelaje crema |
+| fur_cream_0 | `#b58799` | *(prueba de estilo)* sombra malva del pelaje crema |
+| fur_orange_0 | `#8a4545` | *(prueba de estilo)* sombra honda del pelaje naranja |
+| fur_black_1 | `#64577a` | *(prueba de estilo)* luz del pelaje negro |
+| line_warm | `#4b2238` | *(prueba de estilo)* contorno del lado de la luz |
 
 Rareza Cósmica: ciclo animado por `rare_*` + `white`.
 

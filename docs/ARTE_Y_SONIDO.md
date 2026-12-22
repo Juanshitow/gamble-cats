@@ -372,7 +372,21 @@ que todos lo tengan).*
   `art/backgrounds/rouletteLayout.ts`): la misma baranda y fieltro que los Dados (`feltTable` en `pieces.ts`), el plato
   de madera con su pista y los 8 rombos dorados, el marcador de la derecha y el tapete (0 a 36 en 3×12 con casillas de
   34×20, las columnas "2 a 1", docenas, Par / Rojo / Negro / Impar). Los números y las palabras del tapete los escribe el
-  juego, así se traducen. La Gata Ruleta va a la izquierda de la rueda; a la izquierda de la mesa, la barra de la apuesta.
+  juego, así se traducen. Alrededor de la rueda, el **halo del foco** (tapete más claro, tramado); debajo, su **base de
+  madera** (se ve el canto, como un cilindro) y su sombra; a la izquierda, el **platito** con la bola de repuesto y la
+  **pista dorada** que baja hasta el tapete. A la izquierda de la mesa, la barra de la apuesta.
+- **La Gata Ruleta de crupier** (`roulette_dealer`, 56×48, `art/sprites/rouletteDealer.ts`): la misma gata del Catdex
+  armada con sus piezas (`cats/parts.ts`), con corbata de moño roja y brazos que se mueven. Animaciones: `idle`
+  (respira y mece la cola), `blink`, `twitch` (la oreja negra), `look`, `throw` (estira la pata hasta la rueda),
+  `watch_up` · `watch_mid` · `watch_down` (sigue la bola corriendo los ojos 1 px), `happy` (ojos ^ ^ y aplaude) y
+  `smug` (párpados a media asta, sonrisa de lado y arrastra fichas). La ventana elige cuál según la mesa
+  (`src/minigames/rouletteDecor.ts`).
+- **La caja de la casa** (`roulette_tray`, 64×18): `back` (el fondo con cuatro compartimentos) detrás de las pilas y
+  `front` (madera, filete y plaquita dorados) delante. Las pilas son `roulette_stack` (11×7, la ficha de canto, en los
+  colores de las del tapete) cada 2 px; las mismas fichas forman tus pilas a la izquierda.
+- **Brillo y luz**: `roulette_glint` (52×52) es el reflejo fijo arriba a la izquierda de la rueda (no gira con ella, así
+  parece pulida) y `roulette_spot` el halo más claro que destella cuando cae la bola. El polvito del foco son píxeles
+  sueltos `cream` y `gold_4` que suben despacio.
 - **La rueda, píxel a píxel** (`bg_roulette_wheel`, hoja de 1240×992 con **74 fotogramas** de 124×124): `npm run art`
   pinta cada píxel según su ángulo (casillas rojas, negras y el 0 verde, separadores y aro dorados, cono de madera
   tramado y 4 rayos con perilla). Cada fotograma gira medio bolsillo, así que la rueda frena con la casilla justa arriba
@@ -389,4 +403,4 @@ que todos lo tengan).*
 - **Sonidos de la Ruleta**: `roulette_throw` (la bola sale: zumbido y tic), `roulette_roll` (la bola rodando, se repite
   más lento y grave mientras frena), `roulette_bounce` (tic seco en cada rebote) y `roulette_land` (cla-clac al quedar en
   la casilla). En los rebotes suena el corazón de siempre.
-- El atlas mide **2044×1660** (190 sprites).
+- El atlas mide **2044×1712** (195 sprites).

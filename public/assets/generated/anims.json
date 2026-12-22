@@ -9241,6 +9241,355 @@
       "repeat": -1
     },
     {
+      "key": "roulette_spot/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_spot/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_dealer/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/idle/0",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/idle/1",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/idle/2",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/idle/3",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/idle/4",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/idle/5",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/idle/6",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/idle/7",
+          "duration": 180
+        }
+      ],
+      "frameRate": 6,
+      "repeat": -1
+    },
+    {
+      "key": "roulette_dealer/blink",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/blink/0",
+          "duration": 110
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/blink/1"
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_dealer/twitch",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/twitch/0",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/twitch/1",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/twitch/2",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/twitch/3",
+          "duration": 60
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_dealer/look",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/look/0",
+          "duration": 520
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/look/1",
+          "duration": 140
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/look/2",
+          "duration": 520
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/look/3",
+          "duration": 80
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_dealer/throw",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/throw/0",
+          "duration": 90
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/throw/1",
+          "duration": 260
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/throw/2",
+          "duration": 90
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/throw/3",
+          "duration": 60
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_dealer/watch_up",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/watch_up/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_dealer/watch_mid",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/watch_mid/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_dealer/watch_down",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/watch_down/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_dealer/happy",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/happy/0",
+          "duration": 160
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/happy/1",
+          "duration": 160
+        }
+      ],
+      "frameRate": 6,
+      "repeat": -1
+    },
+    {
+      "key": "roulette_dealer/smug",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/smug/0",
+          "duration": 200
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/smug/1",
+          "duration": 150
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/smug/2",
+          "duration": 120
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/smug/3",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/smug/4",
+          "duration": 150
+        },
+        {
+          "key": "sprites",
+          "frame": "roulette_dealer/smug/5",
+          "duration": 700
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_tray/back",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_tray/back/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_tray/front",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_tray/front/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_stack/c0",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_stack/c0/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_stack/c1",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_stack/c1/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_stack/c2",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_stack/c2/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_stack/c3",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_stack/c3/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_stack/gold",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_stack/gold/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_glint/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_glint/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "roulette_ball/default",
       "type": "frame",
       "frames": [

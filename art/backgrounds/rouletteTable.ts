@@ -1,8 +1,10 @@
 /**
  * La mesa de Ruleta (516×284, casi toda la pantalla) y su rueda.
  *
- * - `bg_roulette_table`: baranda de terciopelo, tapete verde, el cuenco de madera con la pista de la
- *   bola (y sus rombos), el marcador del número a la derecha y el tapete de apuestas abajo. Los
+ * - `bg_roulette_table`: baranda de terciopelo, tapete verde con el halo del foco, el cuenco de madera
+ *   (con su base y su sombra) con la pista de la bola y sus rombos, el marcador del número a la
+ *   derecha, el platito con la bola de repuesto y la pista dorada a la izquierda, y el tapete de
+ *   apuestas abajo. Los
  *   números y las palabras los escribe el juego, en cada idioma (src/minigames/rouletteModal.ts).
  * - `bg_roulette_wheel`: la parte que gira, vista desde arriba, en ROULETTE_FRAMES fotogramas (media
  *   casilla cada uno). Cada píxel se pinta con la casilla que le toca a ese ángulo: es la rueda
@@ -18,6 +20,8 @@ import {
   POCKET_ANGLE,
   ROULETTE_BOARD,
   ROULETTE_DIAMONDS,
+  ROULETTE_DISH,
+  ROULETTE_SPOT,
   FELT_H,
   FELT_W,
   ROULETTE_FELT,
@@ -54,11 +58,63 @@ const POCKET: Record<RouletteColor, PocketColors> = {
 
 // ---- La mesa ---------------------------------------------------------------------------------
 
+/** El foco: el tapete más claro alrededor de la rueda, como si la iluminara desde arriba. */
+function drawSpot(c: PixelCanvas): void {
+  const { cx, cy } = ROULETTE_GEOM;
+  const { r } = ROULETTE_SPOT;
+  c.ditherEllipse(cx, cy, r, r * 0.92, 'felt_3', 6);
+  c.ditherEllipse(cx - 2, cy - 2, r - 9, (r - 9) * 0.92, 'felt_3', 9);
+}
+
+/** La base de madera de la rueda (se ve su canto abajo, como un cilindro) y su sombra. */
+function drawBase(c: PixelCanvas): void {
+  const { cx, cy, bowl } = ROULETTE_GEOM;
+  c.ditherEllipse(cx + 4, cy + 10, bowl + 2, bowl + 1, 'felt_1', 10);
+  c.ellipse(cx, cy + 6, bowl + 0.5, bowl + 0.5, 'ink');
+  for (let y = cy; y <= cy + bowl + 6; y++) {
+    for (let x = cx - bowl; x <= cx + bowl; x++) {
+      if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy - 6) > bowl - 0.5) continue;
+      // El canto: más claro arriba (lo ilumina el foco) y oscuro abajo.
+      const t = (y - cy) / bowl;
+      c.set(x, y, t < 0.82 ? 'fur_orange_1' : t < 0.92 ? 'gold_1' : 'velvet_1');
+      if (t >= 0.82 && t < 0.92 && (x + y) % 2 === 0) c.set(x, y, 'fur_orange_1');
+    }
+  }
+}
+
+/** El platito con la bola de repuesto y la pista dorada que baja hasta el tapete. */
+function drawDish(c: PixelCanvas): void {
+  const { x, y } = ROULETTE_DISH;
+  // La pista: un arco que sale del platito y baja curvándose hasta el borde del tapete.
+  const center = { x, y: y + 84 };
+  const R = 84;
+  for (let a = -Math.PI / 2; a <= -0.36; a += 0.004) {
+    const px = Math.round(center.x + Math.cos(a) * R);
+    const py = Math.round(center.y + Math.sin(a) * R);
+    c.set(px, py + 2, 'felt_1');
+    c.set(px, py + 1, 'gold_2');
+    c.set(px, py, 'gold_3');
+  }
+  c.ditherEllipse(x + 2, y + 3, 13, 8, 'felt_1', 10);
+  c.ellipse(x, y, 12.5, 8.5, 'ink');
+  c.ellipse(x, y, 11.5, 7.5, 'gold_2');
+  c.ellipse(x - 0.5, y - 0.5, 10.5, 6.5, 'gold_3');
+  c.ellipse(x, y + 0.5, 8.5, 5, 'night_1');
+  c.ellipse(x - 1, y, 7, 3.5, 'night_2');
+  // La bola de repuesto.
+  const bx = x + 2;
+  const by = y;
+  c.ellipse(bx, by, 3.5, 3.5, 'ink');
+  c.ellipse(bx, by, 2.6, 2.6, 'cream');
+  c.set(bx - 2, by - 2, 'white');
+  c.set(bx - 1, by - 2, 'white');
+  c.set(bx - 2, by - 1, 'white');
+  c.set(bx + 1, by + 1, 'grey_2');
+}
+
 /** El cuenco fijo: borde de madera dorada, la pista oscura con sus rombos y el marcador de arriba. */
 function drawBowl(c: PixelCanvas): void {
   const { cx, cy, spin, trackOuter, bowl, ballTrack } = ROULETTE_GEOM;
-  // Sombra del cuenco sobre el tapete, abajo a la derecha.
-  c.ditherEllipse(cx + 3, cy + 4, bowl + 1, bowl + 1, 'felt_1', 9);
   for (let y = cy - bowl - 1; y <= cy + bowl + 1; y++) {
     for (let x = cx - bowl - 1; x <= cx + bowl + 1; x++) {
       const dx = x + 0.5 - cx;
@@ -169,6 +225,9 @@ export const rouletteTableBackground = defineBackground({
   draw: (c) => {
     const { w, h, r, rim } = ROULETTE_TABLE;
     feltTable(c, w, h, r, rim);
+    drawSpot(c);
+    drawDish(c);
+    drawBase(c);
     drawBowl(c);
     const b = ROULETTE_BOARD;
     plaque(c, b.x, b.y, b.w, b.h);

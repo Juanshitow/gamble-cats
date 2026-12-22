@@ -1103,14 +1103,25 @@ async function main(): Promise<void> {
       await shot(ru, 'game-sala-ruleta');
       await openRoulette();
       await shot(ru, 'game-ruleta');
-      // Elegir en el tapete: un pleno al 17 (la ficha va ahí y se marca la fila del Número).
-      await clickGamePoint(ru, 'table_ui_felt_n17');
+      // Fichas repartidas por el tapete: dos al 17, el rojo, una docena, una columna y una grande al
+      // 0 (las pilas se ven una encima de otra).
+      await clickGamePoint(ru, 'table_ui_chip_1');
+      for (const cell of ['n17', 'n17', 'red', 'red', 'dozen2', 'col3']) {
+        await clickGamePoint(ru, `table_ui_felt_${cell}`);
+        await ru.waitForTimeout(60);
+      }
+      await clickGamePoint(ru, 'table_ui_chip_2');
+      await clickGamePoint(ru, 'table_ui_felt_n0');
       await ru.waitForTimeout(300);
-      await shot(ru, 'game-ruleta-numero');
-      await clickGamePoint(ru, 'table_ui_felt_red');
+      await shot(ru, 'game-ruleta-fichas');
+      // Las probabilidades, en su desplegable.
+      await clickGamePoint(ru, 'table_ui_odds');
+      await ru.waitForTimeout(300);
+      await shot(ru, 'game-ruleta-probabilidades');
+      await clickGamePoint(ru, 'table_ui_odds');
       await ru.waitForTimeout(200);
-      // Apostar de verdad: la bola corre, cae, rebota (la cámara se acerca) y la rueda frena.
-      await clickGamePoint(ru, 'table_ui_bet_25');
+      // Girar de verdad: la bola corre, cae, rebota (la cámara se acerca) y la rueda frena.
+      await clickGamePoint(ru, 'table_ui_spin');
       const spin0 = await clock();
       await saveStrip(
         await framesAt(ru, spin0, [120, 900, 1800, 2500, 2900, 3300, 3800, 4400, 5000, 5900]),
@@ -1168,7 +1179,8 @@ async function main(): Promise<void> {
       await clickGamePoint(ru, 'settings');
       await ru.waitForTimeout(400);
       await clickGamePoint(ru, 'settings_reduce');
-      // La jugada gratis y un acierto al rojo, en inglés (los textos más largos).
+      // La jugada gratis (la ficha dorada de la casa, puesta al 9) y un acierto al rojo, en inglés
+      // (los textos más largos).
       await clickGamePoint(ru, 'settings_lang_en');
       await waitForScene(ru);
       await clickGamePoint(ru, 'settings_close');
@@ -1176,6 +1188,13 @@ async function main(): Promise<void> {
       await act(ru, 'rouletteFree');
       await enterLounge(ru);
       await openRoulette();
+      if (!(await points()).includes('table_ui_chip_gift')) {
+        errors.push('[ruleta] no aparece la ficha de la casa');
+      } else {
+        await clickGamePoint(ru, 'table_ui_chip_gift');
+        await clickGamePoint(ru, 'table_ui_felt_n9');
+        await ru.waitForTimeout(300);
+      }
       await shot(ru, 'game-en-ruleta');
       await closeTable();
       await act(ru, 'rouletteWin');

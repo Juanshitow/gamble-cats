@@ -19,6 +19,7 @@
     "test:watch": "vitest",
     "snap": "node tools/snap.ts",
     "art": "node tools/build-sprites.ts",
+    "peek": "node tools/peek.ts",
     "sfx": "node tools/build-sfx.ts",
     "sim": "node tools/sim.ts"
   },

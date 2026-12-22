@@ -403,4 +403,31 @@ que todos lo tengan).*
 - **Sonidos de la Ruleta**: `roulette_throw` (la bola sale: zumbido y tic), `roulette_roll` (la bola rodando, se repite
   más lento y grave mientras frena), `roulette_bounce` (tic seco en cada rebote) y `roulette_land` (cla-clac al quedar en
   la casilla). En los rebotes suena el corazón de siempre.
-- El atlas mide **2044×1712** (195 sprites).
+- **Mesa de Blackjack** (`bg_blackjack_table`, 516×284, medidas en `art/backgrounds/blackjackLayout.ts`): una media
+  luna, recta del lado de la casa y redonda del tuyo (`insideTable` dice qué píxel cae adentro), con la misma baranda de
+  terciopelo y canto dorado. Sobre el tapete: el halo del foco, el **zapato** de madera con el dorso de la carta de arriba
+  por la ventana y la próxima asomando por la boca, la **bandeja de las usadas** (dorsos un poco desparejos) y el
+  **círculo dorado** de la apuesta. Las dos frases del tapete ("BLACKJACK PAGA 3 A 2", "LA CASA SE PLANTA EN 17") las
+  escribe el juego con `curvedText`, más altas a los costados, como la curva de la mesa. Las bombitas siguen la baranda
+  (`blackjackBulbs`).
+- **Las cartas** (`card`, 23×31: la carta de 22×30 y su sombra de 1 px, `art/sprites/cards.ts`): `c0`…`c51` en el
+  orden del core (palo × 13 + figura). Arriba a la izquierda, la figura y el palo chicos; abajo a la derecha, el palo dado
+  vuelta (la figura dada vuelta, a este tamaño, se confundía: un 9 parecía un 6); en el medio, el palo grande con su brillo.
+  El As lleva un aro dorado. **J, Q y K son retratos de gatos**: un gatito gris con boina y pluma, una gata blanca con
+  tiara y un gato naranja con corona. El dorso: terciopelo rojo con rombos, filete dorado y una huella.
+- **Darla vuelta sin rotar nada**: `back` → `f0` (el dorso angosto) → `f1` (de canto) → `f2` (el frente angosto, en
+  blanco) → la carta. El vuelo desde el zapato y los cuadros de la vuelta salen de `src/fx/cardFlight.ts` (con su test).
+- **El Crupier de mesa** (`blackjack_dealer`, 56×48, `art/sprites/blackjackDealer.ts`): el gato esmoquin del Catdex
+  armado con sus piezas (`CRUPIER_PARTS` en `cats/crupier.ts`), con mangas de camisa y patitas negras. Animaciones:
+  `idle`, `blink`, `twitch`, `look`, `shuffle` (baraja: las dos mitades del mazo se intercalan), `deal` (la pata al
+  zapato y la carta por el paño), `flip`, `peek` (baja la cabeza y levanta la punta de su carta), `tip` (se toca la
+  visera), `pay` (de su caja hacia ti), `smirk` (párpados a media asta, la sonrisita y arrastra tus fichas), `cheer`
+  (ojos ^ ^ amarillos y aplaude: solo con un natural) y `watch_down`. La ventana elige cuál
+  (`src/minigames/blackjackDecor.ts`). La caja de la casa, sus pilas y tus fichas son las de la Ruleta.
+- **Puesto del Blackjack** (`station_blackjack`, 144×64): una mesa de media luna delante del nicho, con el frente curvo de
+  terciopelo, bombitas en la moldura, cartas chiquitas, el zapato y unas fichas. No trae gato: lo atiende el mismo Crupier de
+  la sala, que queda parado detrás.
+- **Fuente**: `★` nueva en `gc_small` (la jugada que más devuelve).
+- **Sonidos del Blackjack**: `card_deal` ("fwip" de papel por el paño), `card_flip` (chasquido de cartulina) y
+  `card_shuffle` (brrrt de cartas intercaladas). Las fichas suenan con `chip_drop`; el suspenso, con el corazón.
+- El atlas mide **2044×1788** (198 sprites).

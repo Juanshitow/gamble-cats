@@ -246,7 +246,7 @@ function bigSuit(c: PixelCanvas, suit: Suit, x: number, y: number): void {
 // ---- La carta ---------------------------------------------------------------------------------------
 
 /** El papel: contorno de tinta con esquinas redondeadas, blanco con sombra crema y la sombra en el tapete. */
-function paper(c: PixelCanvas, x0 = 0, w = W): void {
+function paper(c: PixelCanvas, x0 = 0, w: number = W): void {
   c.rect(x0 + 1, 0, w - 2, H, 'ink');
   c.rect(x0, 1, w, H - 2, 'ink');
   c.rect(x0 + 1, 1, w - 2, H - 2, 'white');

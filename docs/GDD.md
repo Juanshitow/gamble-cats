@@ -428,8 +428,17 @@ cobra solo el ×64 y da el logro "Dobles de racha".
 
 **Ruleta europea** (hecho, PR 5 del Hito 8; con varias fichas desde el PR siguiente). La mesa ocupa casi toda la
 pantalla y se juega como en un casino: se reparten **fichas** por el tapete (0 a 36 en 3×12, las columnas "2 a 1" al
-final de cada fila, las tres docenas y Par / Rojo / Negro / Impar) y GIRAR cobra todo lo que hay. La Gata Ruleta lanza la
-bola.
+final de cada fila, las tres docenas y Par / Rojo / Negro / Impar) y GIRAR cobra todo lo que hay.
+
+- **La Gata Ruleta es la crupier**: está sentada pegada a la rueda, detrás de la caja de fichas de la casa, con su corbata
+  de moño. Mientras esperas respira, mueve la cola y de vez en cuando parpadea, mueve una oreja o mira alrededor; al
+  girar estira la pata y lanza la bola, y la sigue con la mirada. Si cobras al menos lo que pusiste, aplaude; si gana la
+  casa, sonríe pícara y arrastra tus fichas.
+- **La mesa tiene vida** (solo presentación, no cambia nada del juego): la caja de la casa con cuatro pilas que crecen
+  con lo que pierdes y bajan con lo que paga; tus fichas a la izquierda, que suben y bajan con tu dinero (lo que no está
+  en el tapete); la rueda con su base de madera y un brillo fijo; el foco que la ilumina, con polvito flotando y un
+  destello cuando cae la bola; el platito con la bola de repuesto y la pista dorada, y algún destello en los dorados.
+  Con **Reducir efectos** no hay polvito, destellos ni fichas volando; la gata se sigue moviendo.
 
 - **Las fichas** son tu dinero puesto en la mesa, no otra moneda: no hay que cambiar nada, y se ven con su valor en $
   para no confundirlas con las fichas del Árbol. La barra de la izquierda trae **cuatro valores redondos** (serie 1, 2, 5,
@@ -441,8 +450,8 @@ bola.
 - Lo que hay en la mesa **no pasa del tope ni de tu dinero**, y la espera sale del total (como en las otras mesas).
 - La **jugada gratis del Crupier** es la ficha dorada de la casa (vale lo de siempre): se pone donde quieras y no se paga.
   Sola gira aunque la mesa esté esperando; con fichas tuyas, esas esperan a que la mesa esté lista.
-- Al cobrar, **la casa se lleva las pilas que perdieron** hacia la Gata Ruleta; sobre las que ganaron sube lo que pagó
-  cada una y se van al cartel del premio.
+- Al cobrar, **la casa se lleva a su caja las pilas que perdieron**; sobre las que ganaron sube lo que pagó cada una y
+  se van al cartel del premio, junto con lo que paga la casa de su caja.
 
 | Apuesta | Rojo o Negro | Par o Impar | Docena | Columna | Número |
 |---|---:|---:|---:|---:|---:|
@@ -767,4 +776,5 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-21 | **Barra de desarrollo** (tecla º): HTML encima del juego, solo con `npm run dev`, textos en español sin `t()` | Pedido del dueño para probar sin la consola. No es parte del juego: el build la borra y sus textos no viajan en los idiomas |
 | 2026-12-22 | Ruleta con **varias fichas por tirada** (reemplaza "una apuesta por tirada"): 4 valores redondos según lo que puedes apostar, columnas 2 a 1, la mesa casi a pantalla completa y las probabilidades en un desplegable | Pedido del dueño: con una sola apuesta nadie juega a un número. Repartir no cambia el 97,3% |
 | 2026-12-22 | Ruleta: la jugada gratis es una **ficha dorada** que se pone en el tapete; sola no espera a la mesa, y las fichas pagadas sí | Mismo valor que antes y la espera sigue saliendo de lo que pagas |
+| 2026-12-22 | Ruleta **con vida**: la Gata Ruleta de crupier (dibujo propio de 56×48 con las piezas del Catdex) que reacciona a la mesa, la caja de fichas de la casa, tus fichas, el foco y la base de la rueda | Pedido del dueño con boceto: la mesa se veía simple y la gata solo giraba. Es solo presentación: ni las reglas ni el guardado cambian |
 | 2026-12-22 | Guardado **v10**: la tirada de Ruleta sin cobrar guarda las pilas (`wagers`) y la ficha de la casa (`gift`) | La de v9 pasa a ser una pila sola (o la ficha de la casa, si era gratis) |

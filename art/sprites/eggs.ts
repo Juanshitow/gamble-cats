@@ -9,59 +9,126 @@ import {
   ellipse,
   halfShape,
   hold,
+  mirror,
   outline,
   overlay,
+  polygon,
   recolor,
   recolorMask,
-  shade,
+  stroke,
   symmetric,
   type Legend,
   type Rows,
 } from './dsl.ts';
+import { rimLight, volume, type Ramps } from './volume.ts';
 import { EGG_AURA_MARGIN } from '../assetKeys.ts';
 
 const W = 24;
 const H = 30;
+/** Caracteres del cascarón (los adornos usan otros). */
+const SHELL_CHARS = new Set(['a', 'e', 'd', 'w']);
+const SHELL_RAMP: Ramps = { a: ['w', 'a', 'e', 'd'] };
 
 // Forma con sombreado: a = base, e = sombra, d = sombra profunda, w = luz (arriba-izquierda).
+// Todos los huevos tienen orejitas: este casino lo hicieron los gatos.
+const EAR: readonly [number, number][] = [
+  [3.6, 0.6],
+  [2.4, 12],
+  [10, 5],
+];
 const shell = (() => {
-  let s = symmetric(halfShape(W / 2, blobStarts(W / 2, H, 1, 28, 1.45, 2.5), 'a'));
-  s = shade(s, { side: 'right', depth: 4, from: 'a', to: 'e' });
-  s = shade(s, { side: 'right', depth: 1, from: 'e', to: 'd' });
-  s = shade(s, { side: 'bottom', depth: 3, from: 'a', to: 'e' });
-  s = shade(s, { side: 'bottom', depth: 1, from: 'e', to: 'd' });
-  s = recolorMask(s, ellipse(W, H, 8, 10, 2.6, 4.4, '#'), 0, 0, { a: 'w' });
-  s = recolorMask(s, ellipse(W, H, 10.5, 5, 1, 1, '#'), 0, 0, { a: 'w' });
-  return s;
+  const half = overlay(
+    halfShape(W / 2, blobStarts(W / 2, H, 4, 28, 1.7, 2.5), 'a'),
+    polygon(W / 2, H, EAR, 'a'),
+  );
+  let s = volume(
+    symmetric(half),
+    { cx: 11.4, cy: 16.5, rx: 11.8, ry: 13.5 },
+    SHELL_RAMP,
+    undefined,
+    {
+      light: 0.985,
+      base: 0.26,
+      shade: -0.1,
+    },
+  );
+  s = recolorMask(s, ellipse(W, H, 7, 12.5, 1.7, 3, '#'), 0, 0, { a: 'w' });
+  return recolorMask(s, ellipse(W, H, 8.5, 8, 1, 1, '#'), 0, 0, { a: 'w' });
 })();
 
-// ---- Común: cascarón crema con manchas grises -------------------------------------------------
-const SPOTS: readonly [number, number, number, number][] = [
-  [15, 8, 2.2, 1.7],
-  [9, 17, 2.6, 2.1],
-  [17, 19, 2, 1.7],
-  [6.5, 24, 1.7, 1.4],
-  [14, 25, 2.2, 1.5],
-  [12, 12, 1.2, 1],
+/** Orejas por dentro (7), contorno, y el reflejo del neón (8) abajo a la derecha. */
+function finish(rows: Rows): Rows {
+  const inner = art`
+    7..
+    77.
+    777
+    .77
+  `;
+  let s = overlay(rows, inner, 4, 4);
+  s = overlay(s, mirror(inner), W - 7, 4);
+  return rimLight(outline(s), { side: 'right', ch: '8', lines: 'k', y0: 13, y1: 25 });
+}
+
+/** Aplica un dibujo (# = pintar) sobre el cascarón, respetando su luz y su sombra. */
+function decorate(rows: Rows, mark: Rows, x: number, y: number, lit: string, dark: string): Rows {
+  return recolorMask(rows, mark, x, y, { a: lit, w: lit, e: dark, d: dark });
+}
+
+// ---- Común: crema atigrado, con la "M" en la frente ---------------------------------------------
+const TABBY: readonly [number, number][][] = [
+  [
+    [8.6, 6.5],
+    [9, 9.5],
+  ],
+  [
+    [12, 6],
+    [12, 10.5],
+  ],
+  [
+    [15.4, 6.5],
+    [15, 9.5],
+  ],
+  [
+    [0, 14],
+    [4.5, 15.5],
+  ],
+  [
+    [0, 19],
+    [6, 20.5],
+  ],
+  [
+    [1, 24],
+    [5.5, 25],
+  ],
+  [
+    [24, 14],
+    [19.5, 15.5],
+  ],
+  [
+    [24, 19],
+    [18, 20.5],
+  ],
+  [
+    [23, 24],
+    [18.5, 25],
+  ],
 ];
 
 const commonLegend: Legend = {
   a: 'cream',
-  e: 'rare_common',
-  d: 'grey_2',
+  e: 'fur_cream_1',
+  d: 'fur_cream_0',
   w: 'white',
   m: 'grey_2',
   n: 'grey_1',
+  '7': 'pink',
+  '8': 'pastel_lilac',
 };
 
-const common = outline(
-  SPOTS.reduce(
-    (acc, [cx, cy, rx, ry]) =>
-      recolorMask(acc, ellipse(W, H, cx, cy, rx, ry, '#'), 0, 0, { a: 'm', w: 'm', e: 'n' }),
-    shell,
-  ),
+const common = finish(
+  TABBY.reduce((acc, line) => decorate(acc, stroke(W, H, line, 0.9, '#'), 0, 0, 'm', 'n'), shell),
 );
-const commonShine = overlay(common, art`w`, 9, 4);
+const commonShine = overlay(common, ['w', 'w'], 6, 10);
 
 export const eggCommon = defineSprite({
   id: 'egg_common',
@@ -80,25 +147,37 @@ const legendaryLegend: Legend = {
   d: 'gold_1',
   w: 'gold_4',
   W: 'white',
+  v: 'velvet_0',
+  '7': 'velvet_2',
+  '8': 'neon_orange',
 };
 
 const gem = art`
-  ..UUUU..
-  .UWttrU.
-  UWtttrrU
-  UttrrrRU
-  UtrrrRRU
-  .UrrRRU.
-  ..URRU..
-  ...UU...
+  ..kkkk..
+  .kWttrk.
+  kWttrrrk
+  kttrrrRk
+  ktrrrRRk
+  krrrRRvk
+  .krRRvk.
+  ..kkkk..
 `;
 
 const legendary = (() => {
-  let s = shell;
-  // Franjas grabadas arriba y abajo del rubí.
-  for (const y of [11, 22]) s = recolor(s, { a: 'e', w: 'e', e: 'd' }, { x: 0, y, w: W, h: 1 });
+  // Rayos déco grabados que salen del rubí, entre dos franjas.
+  let s = mapPixels(shell, (x, y, c) => {
+    if (y < 11 || y > 24) return c;
+    const a = (Math.atan2(y + 0.5 - 17.5, x + 0.5 - 12) / Math.PI) * 8;
+    const near =
+      Math.abs(a - Math.round(a)) * Math.hypot(x + 0.5 - 12, y + 0.5 - 17.5) * 0.39 < 0.45;
+    return near ? (({ a: 'e', w: 'a', e: 'd' } as Record<string, string>)[c] ?? c) : c;
+  });
+  for (const y of [10, 25]) {
+    s = recolor(s, { a: 'w', e: 'a', d: 'e' }, { x: 0, y, w: W, h: 1 });
+    s = recolor(s, { a: 'd', w: 'd', e: 'd' }, { x: 0, y: y + 1, w: W, h: 1 });
+  }
   s = overlay(s, gem, 8, 13);
-  return outline(s);
+  return finish(s);
 })();
 
 const sparkle = art`
@@ -117,7 +196,15 @@ export const eggLegendary = defineSprite({
   size: [W, H],
   legend: legendaryLegend,
   animations: {
-    idle: { fps: 3, loop: true, frames: [hold(legendary, 700), hold(legendaryShine, 220)] },
+    idle: {
+      fps: 3,
+      loop: true,
+      frames: [
+        hold(legendary, 700),
+        hold(legendaryShine, 220),
+        ...[8, 14, 20, 26, 32, 38].map((p) => hold(shineSweep(legendary, p), 80)),
+      ],
+    },
   },
 });
 
@@ -141,8 +228,6 @@ function mapPixels(rows: Rows, pick: (x: number, y: number, ch: string) => strin
   return rows.map((row, y) => [...row].map((ch, x) => pick(x, y, ch)).join(''));
 }
 
-const SHELL_CHARS = new Set(['a', 'e', 'd', 'w']);
-
 /**
  * Brillo que cruza el huevo en diagonal (de arriba-izquierda a abajo-derecha). `pos` = dónde está
  * la franja (x + y). Solo pinta cascarón, así que nunca se sale de la silueta.
@@ -154,33 +239,35 @@ function shineSweep(rows: Rows, pos: number, ch = 'W'): Rows {
   });
 }
 
-// Poco común: cascarón crema con lunares verde neón (con su sombrita abajo a la derecha).
+// Poco común: cascarón crema con huellitas verde neón.
 const uncommonLegend: Legend = {
   a: 'cream',
-  e: 'rare_common',
-  d: 'grey_2',
+  e: 'fur_cream_1',
+  d: 'fur_cream_0',
   w: 'white',
   m: 'rare_uncommon',
   M: 'felt_3',
+  '7': 'rare_uncommon',
+  '8': 'pastel_mint',
 };
-const DOTS: readonly [number, number, number][] = [
-  [12, 5.5, 1.7],
-  [6.8, 11, 2.3],
-  [17, 10.5, 2.2],
-  [11.8, 16.5, 2.5],
-  [4.6, 19.5, 1.9],
-  [19, 19.5, 2.1],
-  [8.3, 24.5, 2.2],
-  [15.8, 25.2, 2],
+const pawMark = art`
+  .#.#.
+  #...#
+  ..#..
+  .###.
+  .###.
+`;
+const PAWS: readonly [number, number][] = [
+  [10, 6],
+  [3, 12],
+  [16, 12],
+  [9, 17],
+  [2, 21],
+  [16, 21],
+  [9, 25],
 ];
-const uncommon = outline(
-  DOTS.reduce((acc, [cx, cy, r]) => {
-    let s = recolorMask(acc, ellipse(W, H, cx, cy, r, r, '#'), 0, 0, { a: 'M', e: 'M', d: 'M' });
-    s = recolorMask(s, ellipse(W, H, cx - 0.6, cy - 0.6, r - 0.3, r - 0.3, '#'), 0, 0, {
-      M: 'm',
-    });
-    return s;
-  }, shell),
+const uncommon = finish(
+  PAWS.reduce((acc, [x, y]) => decorate(acc, pawMark, x, y, 'm', 'M'), shell),
 );
 
 export const eggUncommon = defineSprite({
@@ -192,7 +279,7 @@ export const eggUncommon = defineSprite({
     idle: {
       fps: 2,
       loop: true,
-      frames: [hold(uncommon, 1300), hold(overlay(uncommon, art`w`, 9, 4), 250)],
+      frames: [hold(uncommon, 1300), hold(overlay(uncommon, ['w', 'w'], 6, 10), 250)],
     },
   },
 });
@@ -200,15 +287,17 @@ export const eggUncommon = defineSprite({
 // Especial: rayas diagonales cian y blancas, como un caramelo.
 const specialLegend: Legend = {
   a: 'rare_special',
-  e: 'night_3',
-  d: 'night_2',
+  e: 'teal_2',
+  d: 'teal_1',
   w: 'white',
   A: 'white',
-  E: 'rare_common',
+  E: 'pastel_blue',
   D: 'grey_2',
   W: 'white',
+  '7': 'rare_mythic',
+  '8': 'pastel_lilac',
 };
-const special = outline(
+const special = finish(
   mapPixels(shell, (x, y, c) => {
     const band = Math.floor((y - 0.55 * x + 40) / 3.5) % 2 === 0;
     if (!band) return c;
@@ -233,12 +322,14 @@ export const eggSpecial = defineSprite({
 // Épico: morado con dos zigzags rosa neón y un brillo que lo cruza de vez en cuando.
 const epicLegend: Legend = {
   a: 'rare_epic',
-  e: 'night_3',
-  d: 'night_2',
-  w: 'pink',
+  e: 'plum_2',
+  d: 'plum_1',
+  w: 'pastel_lilac',
   W: 'white',
   z: 'pink',
   Z: 'rare_mythic',
+  '7': 'pink',
+  '8': 'rare_mythic',
 };
 const ZIGZAG = [0, 1, 2, 1];
 function zigzag(rows: Rows, y0: number, thick: number): Rows {
@@ -250,7 +341,7 @@ function zigzag(rows: Rows, y0: number, thick: number): Rows {
   }
   return s;
 }
-const epic = outline(zigzag(zigzag(shell, 12, 2), 20, 1));
+const epic = finish(zigzag(zigzag(shell, 13, 2), 21, 1));
 
 export const eggEpic = defineSprite({
   id: 'egg_epic',
@@ -274,10 +365,12 @@ export const eggEpic = defineSprite({
 // (`egg_aura`, teñida de rosa en el juego).
 const mythicLegend: Legend = {
   a: 'rare_mythic',
-  e: 'velvet_3',
-  d: 'velvet_2',
+  e: 'plum_3',
+  d: 'plum_2',
   w: 'pink',
   W: 'white',
+  '7': 'gold_3',
+  '8': 'neon_orange',
 };
 const heart = art`
   .yy.yy.
@@ -289,9 +382,13 @@ const heart = art`
 `;
 const mythic = (() => {
   let s = shell;
-  for (const y of [9, 23]) s = paint(s, 0, y, W, 1, { a: 'y', w: 'y', e: 'Y', d: 'U' });
-  s = overlay(s, heart, 8, 13);
-  return outline(s);
+  // Dos cordones de oro con perlitas.
+  for (const y of [10, 23]) {
+    s = paint(s, 0, y, W, 1, { a: 'y', w: 'l', e: 'Y', d: 'U' });
+    s = mapPixels(s, (x, yy, c) => (yy === y + 1 && x % 3 === 1 && SHELL_CHARS.has(c) ? 'y' : c));
+  }
+  s = overlay(s, heart, 8, 14);
+  return finish(s);
 })();
 
 export const eggMythic = defineSprite({
@@ -316,14 +413,16 @@ export const eggMythic = defineSprite({
 // Cósmico: negro estrellado con una franja de arcoíris ondulada que corre. También lleva aura.
 const BAND_COLORS = ['A', 'B', 'D', 'E', 'F', 'H'] as const;
 const cosmicLegend: Legend = {
-  a: 'night_1',
-  e: 'ink',
+  a: 'night_2',
+  e: 'night_1',
   d: 'ink',
   w: 'night_3',
   v: 'white',
   j: 'rare_special',
   i: 'gold_4',
-  n: 'night_2',
+  n: 'plum_1',
+  '7': 'rare_epic',
+  '8': 'rare_epic',
   A: 'rare_mythic',
   B: 'neon_orange',
   D: 'gold_3',
@@ -332,8 +431,8 @@ const cosmicLegend: Legend = {
   H: 'rare_epic',
 };
 const STARS: readonly [number, number, string][] = [
-  [7, 6, 'v'],
-  [14, 4, 'i'],
+  [8, 7, 'v'],
+  [13, 6, 'i'],
   [16, 8, 'j'],
   [10, 9, 'v'],
   [19, 13, 'v'],
@@ -347,9 +446,10 @@ const STARS: readonly [number, number, string][] = [
 const BAND_Y = 13;
 const BAND_WAVE = [0, 0, 1, 1, 1, 0, 0, -1, -1, -1];
 
-// Nebulosa: manchas tramadas un poco más claras que el fondo.
+// Nebulosa: dos nubes ciruela sobre el fondo.
+const NEBULA = overlay(ellipse(W, H, 8, 23, 5.5, 2.6, '#'), ellipse(W, H, 15, 9.5, 4, 1.8, '#'));
 const nebula = mapPixels(shell, (x, y, c) =>
-  c === 'a' && (x + y) % 2 === 0 && ellipse(W, H, 9, 21, 5, 3, '#')[y]?.[x] === '#' ? 'n' : c,
+  'ae'.includes(c) && (NEBULA[y]?.[x] ?? '.') === '#' ? 'n' : c,
 );
 
 function cosmicFrame(step: number): Rows {
@@ -365,7 +465,7 @@ function cosmicFrame(step: number): Rows {
     // Las estrellas titilan: en cada paso se apaga una de cada tres.
     if ((i + step) % 3 !== 0) s = paint(s, x, y, 1, 1, { a: ch, e: ch, d: ch, w: ch, n: ch });
   });
-  return outline(s);
+  return finish(s);
 }
 
 export const eggCosmic = defineSprite({

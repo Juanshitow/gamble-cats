@@ -67,7 +67,7 @@ const slotOf = (look: ChipLook): number =>
   look === 'gold' ? ROULETTE_CHIP_STATES.length - 1 : ROULETTE_CHIP_STATES.indexOf(look);
 
 export class BlackjackDecor {
-  /** El Crupier, la caja con sus pilas, tus fichas y el polvito, de atrás hacia adelante. */
+  /** Tus fichas, la caja con sus pilas, el Crupier y el polvito, de atrás hacia adelante. */
   readonly layers: Phaser.GameObjects.GameObject[];
 
   private readonly dealer: Phaser.GameObjects.Sprite;
@@ -98,7 +98,8 @@ export class BlackjackDecor {
     this.houseCounts = tray.slots.map(() => deps.rng.int(HOUSE_START.min, HOUSE_START.max));
     this.houseCounts.forEach((_, i) => this.renderHouse(i));
     const motes = effectsReduced() ? [] : this.makeMotes();
-    this.layers = [this.purse, this.dealer, back, this.house, front, ...motes];
+    // El Crupier va delante de su caja: apoya las patas encima y estira los brazos por el paño.
+    this.layers = [this.purse, back, this.house, front, this.dealer, ...motes];
     this.play('idle');
     this.scheduleFidget();
     deps.every(400, () => this.fidget());

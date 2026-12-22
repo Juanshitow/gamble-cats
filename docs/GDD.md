@@ -475,7 +475,8 @@ final de cada fila, las tres docenas y Par / Rojo / Negro / Impar) y GIRAR cobra
 - Acertar un **número** (con cualquier ficha, también la de la casa) da el logro "Pleno".
 
 **Blackjack** (hecho, PR 7 del Hito 8). Una mano contra la casa, que atiende el **Crupier** (el gato esmoquin de la
-Sala VIP). La mesa es una media luna casi a pantalla completa, con la misma barra de fichas que la Ruleta.
+Sala VIP), y se ve **en primera persona**: sentado a la mesa, con el Crupier grande enfrente, el salón detrás y la mesa
+de media luna abajo (boceto del dueño). A la izquierda, la misma barra de fichas que la Ruleta.
 
 - **Reglas**: llegar a 21 sin pasarse; las figuras valen 10 y el As 1 u 11. **Pedir**, **Plantarse** o **Doblar** (solo con
   las dos primeras cartas: pones otra vez tu apuesta, recibes una sola carta y te plantas). **La casa se planta en 17**,
@@ -819,3 +820,4 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-22 | Blackjack: ★ marca la jugada que más devuelve y se ven siempre las probabilidades de pasarte y de que se pase la casa | Diseño responsable: el juego te enseña a jugar bien en vez de esconderlo |
 | 2026-12-22 | Mesa del Blackjack en el Árbol a **120 fichas** (camino ♠ de 260) | Como los Dados: la mesa del segundo renacer si ya compraste la rama |
 | 2026-12-22 | Guardado **v11**: la mano de Blackjack sin cobrar y la cuenta de naturales | Recargar a mitad de la mano no la pierde ni la cambia; una mano imposible se descarta |
+| 2026-12-22 | Blackjack **en primera persona** (reemplaza la mesa vista desde arriba): el Crupier grande (200×164) sentado enfrente, el salón detrás y la mesa abajo | Pedido del dueño con boceto: el Crupier se veía chico, como sentado arriba de la mesa. Es solo presentación |

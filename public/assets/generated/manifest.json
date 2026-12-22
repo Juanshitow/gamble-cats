@@ -11208,47 +11208,23 @@
       "id": "blackjack_dealer",
       "group": "sala vip",
       "size": [
-        56,
-        48
+        200,
+        164
       ],
       "animations": [
         {
           "name": "idle",
           "key": "blackjack_dealer/idle",
-          "fps": 6,
+          "fps": 10,
           "loop": true,
           "frames": [
             {
               "name": "blackjack_dealer/idle/0",
-              "ms": 180
+              "ms": 1100
             },
             {
               "name": "blackjack_dealer/idle/1",
-              "ms": 180
-            },
-            {
-              "name": "blackjack_dealer/idle/2",
-              "ms": 180
-            },
-            {
-              "name": "blackjack_dealer/idle/3",
-              "ms": 180
-            },
-            {
-              "name": "blackjack_dealer/idle/4",
-              "ms": 180
-            },
-            {
-              "name": "blackjack_dealer/idle/5",
-              "ms": 180
-            },
-            {
-              "name": "blackjack_dealer/idle/6",
-              "ms": 180
-            },
-            {
-              "name": "blackjack_dealer/idle/7",
-              "ms": 180
+              "ms": 1100
             }
           ]
         },
@@ -11260,11 +11236,11 @@
           "frames": [
             {
               "name": "blackjack_dealer/blink/0",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "blackjack_dealer/blink/1",
-              "ms": 100
+              "ms": 60
             }
           ]
         },
@@ -11276,15 +11252,15 @@
           "frames": [
             {
               "name": "blackjack_dealer/twitch/0",
-              "ms": 80
+              "ms": 90
             },
             {
               "name": "blackjack_dealer/twitch/1",
-              "ms": 80
+              "ms": 90
             },
             {
               "name": "blackjack_dealer/twitch/2",
-              "ms": 80
+              "ms": 90
             },
             {
               "name": "blackjack_dealer/twitch/3",

@@ -1,399 +1,502 @@
 /**
- * El Crupier de la mesa de Blackjack (`blackjack_dealer`, 56×48): el mismo gato esmoquin del Catdex
- * (negro con hocico blanco, ojos amarillos, visera verde y chaleco rojo), parado detrás de la mesa.
- * Tiene cara de póquer: casi nunca se le mueve un bigote. El juego elige qué animación toca:
+ * El Crupier de la mesa de Blackjack (`blackjack_dealer`, 200×164): el gato esmoquin del Catdex (negro
+ * con el hocico y el pecho blancos, ojos amarillos, visera verde, chaleco rojo y moño), grande, sentado
+ * frente a ti del otro lado de la mesa. De la fila `BLACKJACK_DEALER_SIZE.table` para abajo lo tapa la
+ * mesa: solo asoman los brazos, que se apoyan en la caja de fichas.
  *
- * - `idle` (en bucle): respira y mueve la cola. De vez en cuando, `blink` (parpadea), `twitch` (mueve
- *   una oreja) o `look` (mira tus cartas y las suyas).
+ * Se dibuja con el lienzo, por partes (el torso, la cabeza, cada brazo y cada pata), cada una con su
+ * contorno de tinta. Una pose dice dónde va cada pata y qué cara pone; cada cuadro es una pose. Tiene
+ * cara de póquer: casi nunca se le mueve un bigote. El juego elige qué animación toca:
+ *
+ * - `idle` (en bucle): respira. De vez en cuando, `blink` (parpadea), `twitch` (mueve una oreja) o
+ *   `look` (mira tus cartas y las suyas).
  * - `shuffle` (en bucle): baraja mientras la mesa espera.
- * - `deal`: saca una carta del zapato (a su derecha) y la empuja hacia la mesa.
- * - `flip`: da vuelta la carta tapada.
- * - `peek`: con un As o un 10 a la vista, espía la carta tapada (por si tiene Blackjack).
- * - `tip`: ganaste: se toca la visera. `pay`: te paga de su caja de fichas (a su izquierda).
+ * - `deal`: saca una carta del zapato (a su izquierda, a tu derecha) y la empuja por el paño.
+ * - `flip`: da vuelta la carta tapada. `peek`: con un As o un 10 a la vista, la espía.
+ * - `tip`: ganaste: se toca la visera. `pay`: te paga de su caja de fichas.
  * - `smirk`: ganó la casa: una sonrisita apenas, y arrastra tus fichas.
  * - `cheer` (en bucle): solo con un Blackjack natural se le rompe la cara de póquer y aplaude.
+ * - `watch_down`: mira tus cartas y espera que decidas.
  */
-import { CRUPIER_PARTS } from './cats/crupier.ts';
-import { EYES, catHead, eyeClosed, mouth, nose, HEAD_W } from './cats/parts.ts';
-import {
-  art,
-  compose,
-  defineSprite,
-  ellipse,
-  hold,
-  outline,
-  overlay,
-  recolorMask,
-  shade,
-  shift,
-  stroke,
-  type Layer,
-  type Rows,
-} from './dsl.ts';
+import { BLACKJACK_DEALER_SIZE } from '../backgrounds/blackjackLayout.ts';
+import type { PaletteName } from '../palette.ts';
+import { PixelCanvas } from './canvas.ts';
+import { drawn, inkOutline } from './canvasSprite.ts';
+import { hold, type Rows } from './dsl.ts';
+import { canvasSprite, still } from './lounge.ts';
 
-const W = 56;
-const H = 48;
-const {
-  fur: FUR,
-  muzzle,
-  visor,
-  body: BODY_ROWS,
-  tail: TAIL_ROWS,
-  eyes: EYES_OPEN,
-} = CRUPIER_PARTS;
+const { w: W, h: H, table: TABLE } = BLACKJACK_DEALER_SIZE;
+const CX = W / 2;
 
-/** Dónde va cada parte (la cabeza baja 1 px al respirar). */
-const HEAD = { x: 9, y: 2 };
-const BODY = { x: 15, y: 27 };
-const TAIL = { x: 37, y: 29 };
-
-// ---- La cara ---------------------------------------------------------------------------------------
-
-/** Ojos felices, cerrados en arco (^ ^), en amarillo para que se vean sobre el pelaje negro. */
-const eyeHappy = art`
-  ......
-  ......
-  .YYYY.
-  Y....Y
-  ......
-  ......
-  ......
-`;
-
-/** El ojo a medio cerrar (pícaro): el párpado negro tapa la mitad de arriba. */
-function halfLid(eye: Rows): Rows {
-  return ['bbbbbb', 'bbbbbb', 'bbbbbb', 'kkkkkk', ...eye.slice(4)];
-}
-
-const mouthOpen = art`
-  .kkkk.
-  .kppk.
-  ..kk..
-`;
-
-/** La sonrisita: apenas sube una comisura. */
-const mouthSmirk = art`
-  k...kk
-  .kkk..
-`;
-
-interface Face {
-  eyes?: Rows;
-  mouth?: Rows;
-  /** Hacia dónde mira: corre ojos, nariz y boca 1 px. */
-  dx?: number;
-  dy?: number;
-  /** La oreja derecha, doblada un instante. */
-  twitch?: boolean;
-}
-
-function head(f: Face = {}): Rows {
-  let h = catHead(FUR);
-  h = recolorMask(h, muzzle, 9, 14, { b: 'w', S: 'w' });
-  h = shade(h, { side: 'bottom', depth: 1, from: 'w', to: 'q' });
-  if (f.twitch) {
-    h = overlay(h, art`__`, 30, 1);
-    h = overlay(h, art`__`, 30, 2);
-  }
-  const eyes = f.eyes ?? EYES_OPEN;
-  const dx = f.dx ?? 0;
-  const dy = f.dy ?? 0;
-  h = overlay(h, eyes, EYES.left.x + dx, EYES.left.y + dy);
-  h = overlay(h, eyes, EYES.right.x + dx, EYES.right.y + dy);
-  h = overlay(h, nose, 16 + dx, 18 + dy);
-  h = overlay(h, f.mouth ?? mouth, 15 + dx, 20 + dy);
-  h = outline(h);
-  return compose(HEAD_W + 2, 26, [
-    { rows: h, x: 1, y: 0 },
-    { rows: visor, x: 0, y: 5 },
-  ]);
-}
-
-// ---- La cola, los brazos y el mazo -----------------------------------------------------------------
-
-/** La cola con la punta corrida `k` px (se mece). */
-function tail(k: number): Rows {
-  return TAIL_ROWS.map((row, y) => (y < 6 ? (shift([row], k, 0)[0] ?? row) : row));
-}
-
-type Path = readonly [number, number][];
-
-/** Un brazo con la manga blanca de la camisa y la patita negra (con su contorno). */
-function arm(points: Path): Rows {
-  let a = stroke(W, H, points, 2.6, 'w');
-  a = shade(a, { side: 'bottom', depth: 1, from: 'w', to: 'q' });
-  const [px, py] = points[points.length - 1] ?? [0, 0];
-  a = overlay(a, ellipse(W, H, px, py, 3.4, 2.8, 'b'));
-  a = overlay(a, ellipse(W, H, px - 1, py - 1, 1.2, 0.8, 'S'));
-  return outline(a);
-}
-
-/** El brazo derecho (del lado del zapato) y el izquierdo (del lado de la caja de fichas). */
-const RIGHT = {
-  rest: [
-    [39, 31],
-    [39, 36],
-    [36, 39],
-  ],
-  reach: [
-    [39, 31],
-    [46, 30],
-    [51, 28],
-  ],
-  slide: [
-    [39, 31],
-    [37, 38],
-    [32, 43],
-  ],
-  lift: [
-    [39, 31],
-    [38, 35],
-    [34, 36],
-  ],
-  peek: [
-    [39, 31],
-    [36, 39],
-    [30, 44],
-  ],
-  visor: [
-    [39, 31],
-    [46, 24],
-    [45, 12],
-  ],
-  shuffle: [
-    [39, 31],
-    [37, 36],
-    [34, 38],
-  ],
-  clapUp: [
-    [39, 31],
-    [45, 25],
-    [47, 19],
-  ],
-  clapIn: [
-    [39, 31],
-    [34, 29],
-    [31, 27],
-  ],
-} as const satisfies Record<string, Path>;
-
-const LEFT = {
-  rest: [
-    [19, 31],
-    [19, 36],
-    [22, 39],
-  ],
-  tray: [
-    [19, 31],
-    [12, 32],
-    [5, 33],
-  ],
-  push: [
-    [19, 31],
-    [17, 38],
-    [15, 44],
-  ],
-  sweepOut: [
-    [19, 31],
-    [14, 38],
-    [8, 43],
-  ],
-  sweepIn: [
-    [19, 31],
-    [13, 35],
-    [6, 37],
-  ],
-  shuffle: [
-    [19, 31],
-    [21, 36],
-    [24, 38],
-  ],
-  clapUp: [
-    [19, 31],
-    [13, 25],
-    [11, 19],
-  ],
-  clapIn: [
-    [19, 31],
-    [24, 29],
-    [27, 27],
-  ],
-} as const satisfies Record<string, Path>;
-
-/** Media baraja (de canto: los bordes crema y el dorso rojo arriba). */
-const HALF_DECK = outline(art`
-  rrrrr
-  CCCCC
-  CCCCC
-`);
-/** Las dos mitades intercalándose al barajar. */
-const RIFFLE = outline(art`
-  rrrrrrrrr
-  CrCrCrCrC
-  CCCCCCCCC
-`);
-
-/** Cómo está el mazo entre las patitas: junto, la izquierda arriba, la derecha arriba o intercalado. */
-type Deck = 'none' | 'flat' | 'left' | 'right' | 'riffle';
-
-function deck(kind: Deck): Layer[] {
-  const x = 24;
-  const y = 35;
-  if (kind === 'none') return [];
-  if (kind === 'riffle') return [{ rows: RIFFLE, x: x + 1, y: y + 1 }];
-  return [
-    { rows: HALF_DECK, x, y: y + (kind === 'left' ? -2 : 0) },
-    { rows: HALF_DECK, x: x + 5, y: y + (kind === 'right' ? -2 : 0) },
-  ];
+type P = readonly [x: number, y: number];
+/** Un brazo: el codo y la pata (el hombro sale del cuerpo). */
+interface Arm {
+  elbow: P;
+  paw: P;
 }
 
 interface Pose {
-  face?: Face;
+  /** Respira: baja todo el cuerpo 1 px. */
+  breath?: boolean;
+  /** La cabeza, aparte (agacharla para espiar o tocarse la visera). */
   headDy?: number;
-  tail?: number;
-  right?: Path;
-  left?: Path;
-  deck?: Deck;
+  eyes?: 'open' | 'closed' | 'half' | 'happy';
+  /** Hacia dónde miran las pupilas (px). */
+  look?: P;
+  /** Mueve la oreja derecha (la de tu derecha). */
+  twitch?: boolean;
+  mouth?: 'flat' | 'smirk' | 'open';
+  left?: Arm;
+  right?: Arm;
+  deck?: 'flat' | 'left' | 'right' | 'riffle';
 }
 
-function frame(p: Pose = {}): Rows {
-  return compose(W, H, [
-    { rows: tail(p.tail ?? 0), x: TAIL.x, y: TAIL.y },
-    { rows: BODY_ROWS, x: BODY.x, y: BODY.y },
-    { rows: head(p.face), x: HEAD.x, y: HEAD.y + (p.headDy ?? 0) },
-    ...deck(p.deck ?? 'none'),
-    { rows: arm(p.left ?? LEFT.rest), x: 0, y: 0 },
-    { rows: arm(p.right ?? RIGHT.rest), x: 0, y: 0 },
-  ]);
+// ---- Los brazos ------------------------------------------------------------------------------------
+
+/** Los brazos de tu izquierda (su derecha, hacia la caja y tus fichas) y de tu derecha (al zapato). */
+const LEFT = {
+  rest: { elbow: [56, 120], paw: [76, 130] },
+  tray: { elbow: [58, 120], paw: [88, 128] },
+  push: { elbow: [54, 126], paw: [70, 152] },
+  sweepOut: { elbow: [44, 126], paw: [52, 150] },
+  sweepIn: { elbow: [54, 124], paw: [82, 140] },
+  clapUp: { elbow: [50, 112], paw: [86, 86] },
+  clapIn: { elbow: [54, 112], paw: [95, 94] },
+  shuffle: { elbow: [58, 120], paw: [82, 126] },
+  lift: { elbow: [58, 118], paw: [82, 120] },
+} as const satisfies Record<string, Arm>;
+
+const RIGHT = {
+  rest: { elbow: [144, 120], paw: [124, 130] },
+  reach: { elbow: [160, 108], paw: [174, 122] },
+  slide: { elbow: [154, 122], paw: [124, 146] },
+  lift: { elbow: [150, 116], paw: [138, 126] },
+  peek: { elbow: [148, 122], paw: [114, 140] },
+  visor: { elbow: [156, 94], paw: [130, 38] },
+  clapUp: { elbow: [150, 112], paw: [114, 86] },
+  clapIn: { elbow: [146, 112], paw: [105, 94] },
+  shuffle: { elbow: [142, 120], paw: [118, 126] },
+  lift2: { elbow: [142, 118], paw: [118, 120] },
+} as const satisfies Record<string, Arm>;
+
+/** Dibuja `layer` en un lienzo aparte, le pone contorno y lo pega encima de `c`. */
+function part(c: PixelCanvas, layer: (p: PixelCanvas) => void): void {
+  const p = new PixelCanvas(W, H);
+  layer(p);
+  inkOutline(p);
+  p.forEach((x, y, color) => {
+    if (color !== null) c.set(x, y, color);
+  });
 }
 
-// ---- Las animaciones -------------------------------------------------------------------------------
+/** Una línea gruesa (discos a lo largo del tramo). */
+function thick(p: PixelCanvas, a: P, b: P, r: number, color: PaletteName, dx = 0, dy = 0): void {
+  const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])));
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    p.ellipse(a[0] + (b[0] - a[0]) * t + dx, a[1] + (b[1] - a[1]) * t + dy, r, r, color);
+  }
+}
 
-/** Respirar (la cabeza baja y sube) mientras la cola se mece. */
-const BREATH = [0, 0, 0, 0, 1, 1, 1, 1];
-const SWAY = [0, 1, 1, 0, 0, -1, -1, 0];
+/** La manga de la camisa, del hombro a la muñeca: blanca, con sombra abajo y el gemelo dorado. */
+function sleeve(c: PixelCanvas, shoulder: P, arm: Arm): void {
+  const { elbow, paw } = arm;
+  const wrist: P = [paw[0] + (elbow[0] - paw[0]) * 0.28, paw[1] + (elbow[1] - paw[1]) * 0.28];
+  part(c, (p) => {
+    thick(p, shoulder, elbow, 7, 'rare_common');
+    thick(p, elbow, wrist, 6, 'rare_common');
+    thick(p, shoulder, elbow, 5.5, 'white', -1, -1.5);
+    thick(p, elbow, wrist, 4.5, 'white', -1, -1.5);
+    // El puño, con su gemelo.
+    p.ellipse(wrist[0], wrist[1], 6, 6, 'rare_common');
+    p.ellipse(wrist[0] - 1, wrist[1] - 1, 4.5, 4.5, 'white');
+    p.rect(Math.round(wrist[0]) - 1, Math.round(wrist[1]), 2, 2, 'gold_3');
+  });
+}
 
-const looking = (dx: number, dy: number): Face => ({ dx, dy });
-const happyFace: Face = { eyes: eyeHappy, mouth: mouthOpen };
-const smugFace: Face = { eyes: halfLid(EYES_OPEN), mouth: mouthSmirk };
+/** La pata blanca (es un gato esmoquin), con los deditos. */
+function paw(c: PixelCanvas, at: P): void {
+  const [x, y] = [Math.round(at[0]), Math.round(at[1])];
+  part(c, (p) => {
+    p.ellipse(x, y, 8.5, 6.5, 'rare_common');
+    p.ellipse(x - 1, y - 1, 7, 5, 'white');
+    for (const dx of [-3, 0, 3]) p.vline(x + dx, y + 3, 3, 'ink');
+  });
+}
 
-const still = (rows: Rows) => ({ fps: 1, loop: false, frames: [rows] });
-const shuffleHands = { left: LEFT.shuffle, right: RIGHT.shuffle };
+// ---- El cuerpo ---------------------------------------------------------------------------------
 
-export const blackjackDealer = defineSprite({
-  id: 'blackjack_dealer',
-  group: 'sala vip',
-  size: [W, H],
-  allowOrphans: true,
-  animations: {
-    idle: {
-      fps: 6,
-      loop: true,
-      frames: BREATH.map((dy, i) => hold(frame({ headDy: dy, tail: SWAY[i] }), 180)),
-    },
-    blink: {
-      fps: 10,
-      loop: false,
-      frames: [hold(frame({ face: { eyes: eyeClosed('b') } }), 110), frame()],
-    },
-    twitch: {
-      fps: 10,
-      loop: false,
-      frames: [
-        hold(frame({ face: { twitch: true } }), 80),
-        hold(frame(), 80),
-        hold(frame({ face: { twitch: true } }), 80),
-        hold(frame(), 60),
-      ],
-    },
-    look: {
-      fps: 10,
-      loop: false,
-      frames: [
-        hold(frame({ face: looking(0, 1) }), 560),
-        hold(frame(), 140),
-        hold(frame({ face: looking(-1, 1) }), 420),
-        hold(frame(), 80),
-      ],
-    },
-    shuffle: {
-      fps: 8,
-      loop: true,
-      frames: [
-        hold(frame({ ...shuffleHands, deck: 'flat' }), 220),
-        hold(frame({ ...shuffleHands, deck: 'left', face: looking(0, 1) }), 120),
-        hold(frame({ ...shuffleHands, deck: 'riffle', face: looking(0, 1) }), 90),
-        hold(frame({ ...shuffleHands, deck: 'right', face: looking(0, 1) }), 120),
-        hold(frame({ ...shuffleHands, deck: 'riffle', face: looking(0, 1) }), 90),
-        hold(frame({ ...shuffleHands, deck: 'flat', headDy: 1 }), 260),
-      ],
-    },
-    deal: {
-      fps: 10,
-      loop: false,
-      frames: [
-        hold(frame({ right: RIGHT.reach, face: looking(1, 0) }), 110),
-        hold(frame({ right: RIGHT.slide, face: looking(0, 1) }), 170),
-        hold(frame({ right: RIGHT.lift }), 70),
-      ],
-    },
-    flip: {
-      fps: 10,
-      loop: false,
-      frames: [
-        hold(frame({ right: RIGHT.slide, face: looking(0, 1) }), 120),
-        hold(frame({ right: RIGHT.lift, face: looking(0, 1) }), 140),
-        hold(frame(), 60),
-      ],
-    },
-    peek: {
-      fps: 10,
-      loop: false,
-      frames: [
-        hold(frame({ right: RIGHT.slide, face: looking(0, 1) }), 140),
-        hold(frame({ right: RIGHT.peek, face: looking(0, 1), headDy: 1 }), 620),
-        hold(frame({ right: RIGHT.lift }), 120),
-        hold(frame(), 80),
-      ],
-    },
-    tip: {
-      fps: 10,
-      loop: false,
-      frames: [
-        hold(frame({ right: RIGHT.lift }), 80),
-        hold(frame({ right: RIGHT.visor, headDy: 1 }), 380),
-        hold(frame({ right: RIGHT.lift }), 90),
-        hold(frame(), 60),
-      ],
-    },
-    pay: {
-      fps: 10,
-      loop: false,
-      frames: [
-        hold(frame({ left: LEFT.tray, face: looking(-1, 0) }), 160),
-        hold(frame({ left: LEFT.push, face: looking(0, 1) }), 240),
-        hold(frame(), 80),
-      ],
-    },
-    smirk: {
-      fps: 10,
-      loop: false,
-      frames: [
-        hold(frame({ face: smugFace, left: LEFT.sweepOut }), 200),
-        hold(frame({ face: smugFace, left: LEFT.sweepIn }), 150),
-        hold(frame({ face: smugFace, left: LEFT.sweepOut }), 180),
-        hold(frame({ face: smugFace, left: LEFT.sweepIn }), 150),
-        hold(frame({ face: smugFace }), 700),
-      ],
-    },
-    cheer: {
-      fps: 6,
-      loop: true,
-      frames: [
-        hold(frame({ face: happyFace, right: RIGHT.clapUp, left: LEFT.clapUp, headDy: -1 }), 160),
-        hold(frame({ face: happyFace, right: RIGHT.clapIn, left: LEFT.clapIn }), 160),
-      ],
-    },
-    watch_down: still(frame({ face: looking(0, 1) })),
+/** El torso: camisa blanca, chaleco rojo con su escote en V y botones, hasta el borde de la mesa. */
+function torso(c: PixelCanvas, dy: number): void {
+  part(c, (p) => {
+    for (let y = 84 + dy; y < TABLE; y++) {
+      for (let x = 0; x < W; x++) {
+        const ex = (x + 0.5 - CX) / 50;
+        const ey = (y + 0.5 - (124 + dy)) / 36;
+        if (ex * ex + ey * ey > 1) continue;
+        const shoulder = y < 104 + dy && Math.abs(x + 0.5 - CX) > 34;
+        const vNeck = Math.abs(x + 0.5 - CX) < (114 + dy - y) * 0.55;
+        let color: PaletteName = shoulder || vNeck ? 'white' : 'velvet_2';
+        if (color === 'velvet_2' && Math.abs(x + 0.5 - CX) > 40) color = 'velvet_1';
+        if (color === 'white' && shoulder && y > 98 + dy) color = 'rare_common';
+        p.set(x, y, color);
+      }
+    }
+    // Las solapas del chaleco y los botones dorados.
+    for (let y = 86 + dy; y < 114 + dy; y++) {
+      const half = Math.round((114 + dy - y) * 0.55);
+      p.set(CX - half - 1, y, 'velvet_3');
+      p.set(CX + half, y, 'velvet_3');
+    }
+    for (const by of [116, 121]) {
+      p.rect(CX - 1, by + dy - 1, 2, 2, 'gold_3');
+      p.set(CX - 1, by + dy - 1, 'gold_4');
+    }
+    // La pechera de la camisa, con su línea de botones.
+    for (let y = 90 + dy; y < 112 + dy; y += 5) p.set(CX - 1, y, 'grey_2');
+  });
+}
+
+/** El cuello de la camisa y el moño rojo. */
+function collar(c: PixelCanvas, dy: number): void {
+  const y = 84 + dy;
+  part(c, (p) => {
+    for (let i = 0; i < 8; i++) {
+      p.hline(CX - 14 + i, y + i, 12 - i, 'white');
+      p.hline(CX + 2, y + i, 12 - i, 'white');
+    }
+  });
+  part(c, (p) => {
+    for (let i = 0; i < 11; i++) {
+      const h = Math.round(2 + i * 0.6);
+      p.vline(CX - 3 - i, y + 4 - h, h * 2, i > 7 ? 'velvet_2' : 'velvet_3');
+      p.vline(CX + 2 + i, y + 4 - h, h * 2, i > 7 ? 'velvet_2' : 'velvet_3');
+    }
+    p.rect(CX - 3, y, 6, 8, 'velvet_2');
+    p.rect(CX - 2, y + 1, 4, 6, 'velvet_3');
+    p.set(CX - 9, y + 2, 'pink');
+    p.set(CX + 8, y + 2, 'pink');
+  });
+}
+
+// ---- La cabeza ---------------------------------------------------------------------------------
+
+function ear(p: PixelCanvas, side: -1 | 1, twitch: boolean, top: number): void {
+  // Un triángulo: la base sobre la cabeza y la punta arriba (con la oreja movida, más afuera y abajo).
+  const tip: P = twitch ? [CX + side * 42, top + 10] : [CX + side * 36, top];
+  const a: P = [CX + side * 14, top + 26];
+  const b: P = [CX + side * 40, top + 38];
+  const inside = (x: number, y: number, s: number): boolean => {
+    const [p0, p1, p2] = [tip, a, b];
+    const d = (q: P, r: P) => (r[0] - q[0]) * (y - q[1]) - (r[1] - q[1]) * (x - q[0]);
+    const d1 = d(p0, p1) * s;
+    const d2 = d(p1, p2) * s;
+    const d3 = d(p2, p0) * s;
+    return (d1 >= 0 && d2 >= 0 && d3 >= 0) || (d1 <= 0 && d2 <= 0 && d3 <= 0);
+  };
+  for (let y = top - 2; y < top + 40; y++)
+    for (let x = CX - 50; x < CX + 50; x++) {
+      if (!inside(x + 0.5, y + 0.5, 1)) continue;
+      p.set(x, y, 'fur_black');
+    }
+  // Lo de adentro, rosa y más chico.
+  const mid: P = [(tip[0] + a[0] + b[0]) / 3, (tip[1] + a[1] + b[1]) / 3 + 3];
+  const shrink = (q: P): P => [mid[0] + (q[0] - mid[0]) * 0.55, mid[1] + (q[1] - mid[1]) * 0.55];
+  const [t2, a2, b2] = [shrink(tip), shrink(a), shrink(b)];
+  for (let y = top; y < top + 40; y++)
+    for (let x = CX - 50; x < CX + 50; x++) {
+      const cross = (q: P, r: P) =>
+        (r[0] - q[0]) * (y + 0.5 - q[1]) - (r[1] - q[1]) * (x + 0.5 - q[0]);
+      const s1 = cross(t2, a2);
+      const s2 = cross(a2, b2);
+      const s3 = cross(b2, t2);
+      if ((s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0))
+        p.set(x, y, y > mid[1] + 2 ? 'fur_black' : 'pink');
+    }
+}
+
+function eye(p: PixelCanvas, cx: number, cy: number, pose: Pose): void {
+  const eyes = pose.eyes ?? 'open';
+  if (eyes === 'closed') {
+    p.hline(cx - 6, cy + 1, 13, 'ink');
+    p.hline(cx - 5, cy + 2, 11, 'ink');
+    p.set(cx - 7, cy, 'ink');
+    p.set(cx + 7, cy, 'ink');
+    return;
+  }
+  if (eyes === 'happy') {
+    for (let dx = -7; dx <= 7; dx++) {
+      const y = cy + Math.round((dx * dx) / 12) - 2;
+      p.set(cx + dx, y, 'gold_3');
+      p.set(cx + dx, y + 1, 'ink');
+      p.set(cx + dx, y - 1, 'ink');
+    }
+    return;
+  }
+  const [lx, ly] = pose.look ?? [0, 0];
+  p.ellipse(cx, cy, 8.5, 9, 'ink');
+  p.ellipse(cx, cy, 7, 7.5, 'gold_3');
+  p.hline(cx - 4, cy - 6, 9, 'gold_2');
+  p.hline(cx - 5, cy - 5, 11, 'gold_2');
+  p.hline(cx - 3, cy + 6, 7, 'gold_4');
+  p.ellipse(cx + lx, cy + ly, 2.5, 6, 'ink');
+  p.rect(cx - 4 + lx, cy - 4 + ly, 2, 2, 'white');
+  p.set(cx + 3 + lx, cy + 3 + ly, 'white');
+  if (eyes === 'half') {
+    // Párpados a media asta: la mitad de arriba, pelaje, con su línea.
+    for (let y = cy - 10; y < cy - 1; y++)
+      for (let x = cx - 9; x <= cx + 9; x++) if (p.get(x, y) !== null) p.set(x, y, 'fur_black');
+    p.hline(cx - 8, cy - 1, 17, 'ink');
+    p.hline(cx - 6, cy - 2, 13, 'grey_1');
+  }
+}
+
+function head(c: PixelCanvas, pose: Pose, dy: number): void {
+  const top = 4 + dy;
+  const hy = 52 + dy;
+  part(c, (p) => {
+    ear(p, -1, false, top);
+    ear(p, 1, pose.twitch ?? false, top);
+    // La cabeza: un óvalo ancho con los cachetes esponjosos.
+    p.ellipse(CX, hy, 38, 30, 'fur_black');
+    p.ellipse(CX, hy + 10, 41, 21, 'fur_black');
+    // El brillo del pelaje arriba (lo separa de la pared) y la sombra de los cachetes.
+    for (let x = CX - 30; x <= CX + 30; x++) {
+      const y = hy - Math.round(30 * Math.sqrt(Math.max(0, 1 - ((x - CX) / 38) ** 2))) + 1;
+      p.set(x, y, 'grey_1');
+    }
+    // La mancha blanca: sube en punta por la frente y se abre en el hocico y el mentón.
+    for (let y = hy - 14; y < hy + 32; y++) {
+      for (let x = CX - 24; x <= CX + 24; x++) {
+        const blaze = y < hy + 4 && Math.abs(x + 0.5 - CX) < (y - (hy - 14)) * 0.45 + 1;
+        const ex = (x + 0.5 - CX) / 19;
+        const ey = (y + 0.5 - (hy + 16)) / 14;
+        if ((blaze || ex * ex + ey * ey <= 1) && p.get(x, y) !== null) {
+          p.set(x, y, y > hy + 26 ? 'rare_common' : 'white');
+        }
+      }
+    }
+    eye(p, CX - 17, hy + 3, pose);
+    eye(p, CX + 17, hy + 3, pose);
+    // La nariz rosa y la boca.
+    const ny = hy + 12;
+    p.hline(CX - 4, ny, 8, 'pink');
+    p.hline(CX - 3, ny + 1, 6, 'pink');
+    p.hline(CX - 2, ny + 2, 4, 'pink');
+    p.hline(CX - 3, ny, 2, 'white');
+    p.vline(CX - 1, ny + 3, 3, 'ink');
+    p.vline(CX, ny + 3, 3, 'ink');
+    const mouth = pose.mouth ?? 'flat';
+    if (mouth === 'open') {
+      p.ellipse(CX, ny + 9, 6, 4, 'ink');
+      p.ellipse(CX, ny + 10, 3.5, 2, 'pink');
+    }
+    for (let i = 1; i <= 6; i++) {
+      const left = mouth === 'open' ? 0 : Math.round(Math.sin((i / 6) * Math.PI) * 2);
+      const right = mouth === 'smirk' ? Math.round(i * 0.6) : left;
+      p.set(CX - 1 - i, ny + 6 + left - (i === 6 ? 1 : 0), 'ink');
+      p.set(CX + i, ny + 6 + (mouth === 'smirk' ? -right + 2 : right) - (i === 6 ? 1 : 0), 'ink');
+    }
+    if (mouth === 'smirk') {
+      p.set(CX + 7, ny + 2, 'ink');
+      p.set(CX + 8, ny + 2, 'grey_2');
+    }
+    // La visera: la vincha entre las orejas y el ala que sale hacia ti, con su sombra en la frente.
+    for (let y = hy - 31; y < hy - 22; y++)
+      for (let x = CX - 34; x <= CX + 34; x++) {
+        if (p.get(x, y) === null) continue;
+        p.set(x, y, y < hy - 29 ? 'felt_3' : 'felt_2');
+      }
+    for (let x = CX - 44; x <= CX + 44; x++) {
+      const dip = Math.round(((x - CX) * (x - CX)) / 330);
+      const y0 = hy - 26 + Math.round(dip / 3);
+      const y1 = hy - 17 - dip;
+      for (let y = y0; y <= y1; y++)
+        p.set(x, y, y === y0 ? 'felt_3' : y > y1 - 2 ? 'felt_1' : 'felt_2');
+    }
+    p.hline(CX - 30, hy - 25, 61, 'gold_3');
+    for (let x = CX - 30; x <= CX + 30; x++)
+      for (let y = hy - 16; y < hy - 13; y++)
+        if (p.get(x, y) === 'fur_black' && (x + y) % 2 === 0) p.set(x, y, 'ink');
+  });
+  // Los bigotes, sobre todo lo demás (salen del hocico hacia afuera, por encima de la pared).
+  const wy = hy + 20;
+  for (const s of [-1, 1] as const) {
+    for (const [dy2, len, rise] of [
+      [0, 30, -4],
+      [3, 32, 0],
+      [6, 28, 5],
+    ] as const) {
+      for (let i = 0; i < len; i++) {
+        const x = CX + s * (14 + i);
+        const y = wy + dy2 + Math.round((rise * i) / len);
+        if (c.get(x, y) === 'fur_black' || c.get(x, y) === null || i > 8) c.set(x, y, 'cream');
+      }
+    }
+  }
+}
+
+// ---- El mazo ----------------------------------------------------------------------------------
+
+function deck(c: PixelCanvas, kind: Pose['deck']): void {
+  if (!kind) return;
+  part(c, (p) => {
+    const pile = (x: number, y: number, w: number, h: number): void => {
+      p.rect(x, y, w, h, 'cream');
+      for (let yy = y + 1; yy < y + h; yy += 2) p.hline(x, yy, w, 'rare_common');
+      p.hline(x, y, w, 'velvet_2');
+    };
+    if (kind === 'flat') pile(CX - 9, 122, 18, 7);
+    if (kind === 'left') {
+      pile(CX - 16, 116, 10, 6);
+      pile(CX + 3, 123, 10, 5);
+    }
+    if (kind === 'right') {
+      pile(CX - 13, 123, 10, 5);
+      pile(CX + 6, 116, 10, 6);
+    }
+    if (kind === 'riffle') {
+      for (let i = 0; i < 9; i++) {
+        const x = CX - 9 + i * 2;
+        p.vline(x, 118 + Math.abs(i - 4), 9 - Math.abs(i - 4), i % 2 === 0 ? 'cream' : 'velvet_2');
+        p.vline(x + 1, 118 + Math.abs(i - 4), 9 - Math.abs(i - 4), 'rare_common');
+      }
+    }
+  });
+}
+
+// ---- Las poses ---------------------------------------------------------------------------------
+
+function frame(pose: Pose = {}): Rows {
+  return drawn(W, H, (c) => {
+    const dy = pose.breath ? 1 : 0;
+    const left = pose.left ?? LEFT.rest;
+    const right = pose.right ?? RIGHT.rest;
+    torso(c, dy);
+    collar(c, dy);
+    head(c, pose, dy + (pose.headDy ?? 0));
+    sleeve(c, [CX - 34, 100 + dy], left);
+    sleeve(c, [CX + 34, 100 + dy], right);
+    deck(c, pose.deck);
+    paw(c, left.paw);
+    paw(c, right.paw);
+  });
+}
+
+const down: P = [0, 3];
+const shuffleArms = { left: LEFT.shuffle, right: RIGHT.shuffle } as const;
+
+export const blackjackDealer = canvasSprite('blackjack_dealer', [W, H], {
+  idle: {
+    fps: 10,
+    loop: true,
+    frames: [hold(frame(), 1100), hold(frame({ breath: true }), 1100)],
   },
+  blink: {
+    fps: 10,
+    loop: false,
+    frames: [hold(frame({ eyes: 'closed' }), 120), hold(frame(), 60)],
+  },
+  twitch: {
+    fps: 10,
+    loop: false,
+    frames: [
+      hold(frame({ twitch: true }), 90),
+      hold(frame(), 90),
+      hold(frame({ twitch: true }), 90),
+      hold(frame(), 60),
+    ],
+  },
+  look: {
+    fps: 10,
+    loop: false,
+    frames: [
+      hold(frame({ look: [-2, 2] }), 560),
+      hold(frame(), 140),
+      hold(frame({ look: [2, 2] }), 420),
+      hold(frame(), 80),
+    ],
+  },
+  shuffle: {
+    fps: 8,
+    loop: true,
+    frames: [
+      hold(frame({ ...shuffleArms, deck: 'flat', look: down }), 220),
+      hold(frame({ left: LEFT.lift, right: RIGHT.shuffle, deck: 'left', look: down }), 120),
+      hold(frame({ ...shuffleArms, deck: 'riffle', look: down }), 90),
+      hold(frame({ left: LEFT.shuffle, right: RIGHT.lift2, deck: 'right', look: down }), 120),
+      hold(frame({ ...shuffleArms, deck: 'riffle', look: down }), 90),
+      hold(frame({ ...shuffleArms, deck: 'flat', breath: true }), 260),
+    ],
+  },
+  deal: {
+    fps: 10,
+    loop: false,
+    frames: [
+      hold(frame({ right: RIGHT.reach, look: [2, 1] }), 110),
+      hold(frame({ right: RIGHT.slide, look: down }), 170),
+      hold(frame({ right: RIGHT.lift }), 70),
+    ],
+  },
+  flip: {
+    fps: 10,
+    loop: false,
+    frames: [
+      hold(frame({ right: RIGHT.slide, look: down }), 120),
+      hold(frame({ right: RIGHT.lift, look: down }), 140),
+      hold(frame(), 60),
+    ],
+  },
+  peek: {
+    fps: 10,
+    loop: false,
+    frames: [
+      hold(frame({ right: RIGHT.slide, look: down }), 140),
+      hold(frame({ right: RIGHT.peek, look: [0, 4], headDy: 2 }), 620),
+      hold(frame({ right: RIGHT.lift }), 120),
+      hold(frame(), 80),
+    ],
+  },
+  tip: {
+    fps: 10,
+    loop: false,
+    frames: [
+      hold(frame({ right: RIGHT.lift }), 80),
+      hold(frame({ right: RIGHT.visor, headDy: 1 }), 380),
+      hold(frame({ right: RIGHT.lift }), 90),
+      hold(frame(), 60),
+    ],
+  },
+  pay: {
+    fps: 10,
+    loop: false,
+    frames: [
+      hold(frame({ left: LEFT.tray, look: [-2, 2] }), 160),
+      hold(frame({ left: LEFT.push, look: down }), 240),
+      hold(frame(), 80),
+    ],
+  },
+  smirk: {
+    fps: 10,
+    loop: false,
+    frames: [
+      hold(frame({ eyes: 'half', mouth: 'smirk', left: LEFT.sweepOut }), 200),
+      hold(frame({ eyes: 'half', mouth: 'smirk', left: LEFT.sweepIn }), 150),
+      hold(frame({ eyes: 'half', mouth: 'smirk', left: LEFT.sweepOut }), 180),
+      hold(frame({ eyes: 'half', mouth: 'smirk', left: LEFT.sweepIn }), 150),
+      hold(frame({ eyes: 'half', mouth: 'smirk' }), 700),
+    ],
+  },
+  cheer: {
+    fps: 6,
+    loop: true,
+    frames: [
+      hold(
+        frame({ eyes: 'happy', mouth: 'open', left: LEFT.clapUp, right: RIGHT.clapUp, headDy: -1 }),
+        160,
+      ),
+      hold(frame({ eyes: 'happy', mouth: 'open', left: LEFT.clapIn, right: RIGHT.clapIn }), 160),
+    ],
+  },
+  watch_down: still(frame({ look: down })),
 });

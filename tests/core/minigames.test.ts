@@ -30,12 +30,18 @@ import {
 } from '../../src/core/minigames/slots';
 import {
   isRouletteBet,
+  mergeWagers,
+  rouletteBest,
   rouletteChance,
+  rouletteChips,
+  rouletteCoverage,
+  roulettePayout,
   rouletteColor,
   roulettePocket,
   rouletteRtp,
   rouletteWins,
   spinRoulette,
+  wagersTotal,
 } from '../../src/core/minigames/roulette';
 import { betCap, quoteBet, tablePayout } from '../../src/core/minigames/table';
 import { createRng } from '../../src/core/rng';
@@ -561,8 +567,12 @@ const ROULETTE_BETS: readonly RouletteBet[] = [
   { kind: 'dozen', dozen: 1 },
   { kind: 'dozen', dozen: 2 },
   { kind: 'dozen', dozen: 3 },
+  { kind: 'column', column: 1 },
+  { kind: 'column', column: 2 },
+  { kind: 'column', column: 3 },
   ...Array.from({ length: 37 }, (_, number): RouletteBet => ({ kind: 'number', number })),
 ];
+const wager = (bet: RouletteBet, stake: number) => ({ bet, stake: new Decimal(stake) });
 
 describe('Ruleta: las reglas', () => {
   it('la rueda europea: 37 casillas del 0 al 36, una vez cada una, rojo y negro alternados', () => {
@@ -590,6 +600,75 @@ describe('Ruleta: las reglas', () => {
     expect(rouletteWins({ kind: 'black' }, 10)).toBe(true);
     expect(rouletteWins({ kind: 'even' }, 36)).toBe(true);
     expect(rouletteWins({ kind: 'odd' }, 35)).toBe(true);
+  });
+
+  it('las columnas: la 1 es 1, 4… 34; la 3 es 3, 6… 36 (la fila de arriba del tapete)', () => {
+    const column = (c: 1 | 2 | 3) =>
+      Array.from({ length: 37 }, (_, n) => n).filter((n) =>
+        rouletteWins({ kind: 'column', column: c }, n),
+      );
+    expect(column(1)).toEqual(Array.from({ length: 12 }, (_, i) => 1 + i * 3));
+    expect(column(2)).toEqual(Array.from({ length: 12 }, (_, i) => 2 + i * 3));
+    expect(column(3)).toEqual(Array.from({ length: 12 }, (_, i) => 3 + i * 3));
+    expect(ROULETTE_PAYS.column).toBe(3);
+  });
+
+  it('las fichas: valores redondos 1-2-5 según lo que puedes apostar, sin repetir', () => {
+    const values = (limit: number) => rouletteChips(new Decimal(limit)).map((c) => c.toNumber());
+    expect(values(4_200_000)).toEqual([10_000, 50_000, 200_000, 1_000_000]);
+    expect(values(10_000)).toEqual([20, 100, 500, 2000]);
+    expect(values(1000)).toEqual([2, 10, 50, 200]);
+    expect(values(20)).toEqual([1, 5]);
+    expect(values(0)).toEqual([1]);
+    // Justo en el borde (4 × 5000) entra la de 5000; con un peso menos, no.
+    expect(values(20_000).at(-1)).toBe(5000);
+    expect(values(19_999).at(-1)).toBe(2000);
+    const huge = rouletteChips(new Decimal('4e40'));
+    expect(huge.at(-1)?.eq('1e40')).toBe(true);
+    // Con números así, 5e38 queda como 4,999…e38: se compara cuánto se parecen.
+    const expected = ['1e38', '5e38', '2e39', '1e40'];
+    expect(huge.map((c, i) => c.div(expected[i] ?? 1).toNumber())).toEqual(
+      [1, 1, 1, 1].map((one) => expect.closeTo(one, 12)),
+    );
+  });
+
+  it('varias fichas: se juntan por casilla y cada pila cobra por su cuenta', () => {
+    const red = { kind: 'red' } as const;
+    const merged = mergeWagers([
+      wager(red, 10),
+      wager({ kind: 'number', number: 7 }, 5),
+      wager(red, 3),
+    ]);
+    expect(merged.map((w) => [w.bet, w.stake.toNumber()])).toEqual([
+      [red, 13],
+      [{ kind: 'number', number: 7 }, 5],
+    ]);
+    expect(mergeWagers([wager(red, 0.5), wager(red, 0)])).toEqual([]);
+    expect(wagersTotal(merged).toNumber()).toBe(18);
+    // El 7 es rojo: cobran las dos. El 9 (rojo): solo el rojo. El 0: ninguna.
+    expect(roulettePayout(merged, 7).toNumber()).toBe(26 + 180);
+    expect(roulettePayout(merged, 9).toNumber()).toBe(26);
+    expect(roulettePayout(merged, 0).toNumber()).toBe(0);
+    expect(roulettePayout(merged, 7, 0.1).toNumber()).toBe(
+      Math.floor(13 * 2.2) + Math.floor(5 * 39.6),
+    );
+    expect(rouletteBest(merged)).toMatchObject({ number: 7 });
+    expect(rouletteCoverage(merged)).toBeCloseTo(18 / 37, 12);
+    // Rojo y negro: cobra con cualquiera menos el 0 (aunque sin ganar nada).
+    expect(rouletteCoverage([wager(red, 1), wager({ kind: 'black' }, 1)])).toBeCloseTo(36 / 37, 12);
+  });
+
+  it('repartir no cambia el retorno: cualquier mesa devuelve 36/37 de lo puesto', () => {
+    const table = [
+      wager({ kind: 'red' }, 300),
+      wager({ kind: 'column', column: 2 }, 120),
+      wager({ kind: 'dozen', dozen: 3 }, 90),
+      wager({ kind: 'number', number: 17 }, 25),
+      wager({ kind: 'number', number: 0 }, 10),
+    ];
+    let paid = new Decimal(0);
+    for (let n = 0; n <= 36; n++) paid = paid.add(roulettePayout(table, n));
+    expect(paid.div(37).div(wagersTotal(table)).toNumber()).toBeCloseTo(36 / 37, 12);
   });
 
   it('el RTP exacto de cada apuesta es 36/37 (97,30%), y 107,03% con la propina al máximo', () => {
@@ -633,6 +712,7 @@ describe('Ruleta: las reglas', () => {
       {},
       { kind: 'green' },
       { kind: 'dozen', dozen: 0 },
+      { kind: 'column', column: 4 },
       { kind: 'number', number: 37 },
       { kind: 'number', number: 1.5 },
     ]) {
@@ -644,40 +724,80 @@ describe('Ruleta: las reglas', () => {
 describe('Ruleta: jugar', () => {
   const RED: RouletteBet = { kind: 'red' };
 
-  it('cobra, guarda el número y paga recién al cobrar; su espera es solo suya', () => {
+  it('cobra todo el tapete, guarda el número y paga recién al cobrar; su espera es solo suya', () => {
     const game = newGame({ dice_table: 1, roulette_table: 1 });
-    const { bet, waitMs } = game.quoteBet(0.5);
-    const spin = game.playRoulette(0.5, RED)!;
-    expect(spin).toMatchObject({ free: false, bet: RED });
-    expect(spin.stake.eq(bet)).toBe(true);
+    const placed = [
+      wager(RED, 3000),
+      wager({ kind: 'number', number: 17 }, 1000),
+      wager(RED, 1000),
+    ];
+    const waitMs = game.betWait(new Decimal(5000));
+    expect(waitMs).toBe(game.quoteBet(0.5).waitMs);
+    const spin = game.playRoulette(placed)!;
+    expect(spin.gift).toBeNull();
+    expect(spin.wagers.map((w) => w.stake.toNumber())).toEqual([4000, 1000]);
     expect(game.state.money.toNumber()).toBe(1e6 - 5000);
-    expect(spin.payout.toNumber()).toBe(rouletteWins(RED, spin.number) ? 10_000 : 0);
+    expect(spin.payout.eq(roulettePayout(spin.wagers, spin.number))).toBe(true);
     expect(game.tableStatus('roulette')).toMatchObject({ waitMs, totalMs: waitMs });
     expect(game.tableStatus('dice').waitMs).toBe(0);
     game.readyTables();
     game.tick(16);
-    expect(game.playRoulette(0.5, RED)).toBeNull();
+    expect(game.playRoulette(placed)).toBeNull();
+    const money = game.state.money;
     expect(game.claimRoulette()).toMatchObject({ table: 'roulette', free: false });
+    expect(game.state.money.eq(money.add(spin.payout))).toBe(true);
     expect(game.claimRoulette()).toBeNull();
     expect(game.state.roulette).toBeNull();
-    expect(game.playRoulette(0.5, RED)).not.toBeNull();
+    expect(game.playRoulette(placed)).not.toBeNull();
   });
 
-  it('la apuesta que se guarda es una copia: cambiar el tapete después no la toca', () => {
+  it('no se pasa del tope ni de tu dinero, espera a la mesa y no gira vacía', () => {
+    const game = newGame({ dice_table: 1, roulette_table: 1 });
+    const cap = game.betCap().toNumber();
+    expect(game.playRoulette([])).toBeNull();
+    expect(game.playRoulette([wager(RED, cap), wager({ kind: 'odd' }, 1)])).toBeNull();
+    game.state.money = new Decimal(500);
+    expect(game.playRoulette([wager(RED, 501)])).toBeNull();
+    expect(game.state.money.toNumber()).toBe(500);
+    expect(game.playRoulette([wager(RED, 500)])).not.toBeNull();
+    game.claimRoulette();
+    expect(game.tableStatus('roulette').waitMs).toBeGreaterThan(0);
+    game.state.money = new Decimal(1e6);
+    expect(game.playRoulette([wager(RED, 10)])).toBeNull();
+  });
+
+  it('las apuestas que se guardan son copias: cambiar el tapete después no las toca', () => {
     const game = newGame({ dice_table: 1, roulette_table: 1 });
     const bet: RouletteBet = { kind: 'number', number: 4 };
-    game.playRoulette(0.1, bet);
+    game.playRoulette([wager(bet, 100)]);
     (bet as { number: number }).number = 5;
-    expect(game.state.roulette?.bet).toEqual({ kind: 'number', number: 4 });
+    expect(game.state.roulette?.wagers[0]?.bet).toEqual({ kind: 'number', number: 4 });
   });
 
-  it('cerrada no se juega; la jugada gratis la pone la casa', () => {
-    expect(newGame({ dice_table: 1 }).playRoulette(1, RED)).toBeNull();
+  it('cerrada no se juega; la ficha de la casa no espera y, sumada a las tuyas, es toda ganancia', () => {
+    expect(newGame({ dice_table: 1 }).playRoulette([wager(RED, 10)])).toBeNull();
     const game = newGame({ dice_table: 1, roulette_table: 1 });
-    expect(game.playRoulette('free', RED)).toBeNull();
-    game.state.freePlays = { roulette: 1 };
-    expect(game.playRoulette('free', RED)?.stake.toNumber()).toBe(RATE * 10);
+    expect(game.playRoulette([], RED)).toBeNull();
+    game.state.freePlays = { roulette: 2 };
+    const gift = game.playRoulette([], { kind: 'number', number: 9 })!;
+    expect(gift.gift?.stake.toNumber()).toBe(RATE * 10);
+    expect(gift.gift?.bet).toEqual({ kind: 'number', number: 9 });
     expect(game.state.money.toNumber()).toBe(1e6);
+    expect(game.tableStatus('roulette')).toMatchObject({ waitMs: 0, freePlays: 1 });
+    expect(game.claimRoulette()).toMatchObject({ free: true });
+    // Con fichas tuyas: se cobran solo esas, y lo apostado del resultado es solo lo tuyo.
+    const mixed = game.playRoulette([wager(RED, 2000)], RED)!;
+    expect(game.state.money.toNumber()).toBe(1e6 - 2000);
+    expect(game.tableStatus('roulette').freePlays).toBe(0);
+    const result = game.claimRoulette()!;
+    expect(result).toMatchObject({ free: false });
+    expect(result.stake.toNumber()).toBe(2000);
+    expect(result.payout.toNumber()).toBe(rouletteWins(RED, mixed.number) ? 4000 + RATE * 20 : 0);
+    // Con la mesa esperando, tus fichas no pueden girar (ni con la de la casa).
+    game.state.freePlays = { roulette: 1 };
+    expect(game.playRoulette([wager(RED, 10)], RED)).toBeNull();
+    expect(game.tableStatus('roulette').freePlays).toBe(1);
+    expect(game.playRoulette([], RED)).not.toBeNull();
   });
 
   it('el cero verde se compra con fichas recién al tener 2 mesas', () => {
@@ -696,34 +816,40 @@ describe('Ruleta: jugar', () => {
     expect(game.tableStatus('roulette').unlocked).toBe(true);
   });
 
-  it('acertar un número da el logro; un color, o fallar el número, no', () => {
+  it('acertar un número da el logro (también con la ficha de la casa); un color, o fallar, no', () => {
     const game = newGame({ dice_table: 1, roulette_table: 1 });
-    const spin = (bet: RouletteBet, number: number): void => {
-      const payout = new Decimal(rouletteWins(bet, number) ? 36 : 0);
-      game.state.roulette = { stake: new Decimal(1), free: false, bet, number, payout };
+    const spin = (bets: RouletteBet[], number: number, gift: RouletteBet | null = null): void => {
+      const wagers = bets.map((bet) => wager(bet, 1));
+      const payout = roulettePayout(gift ? [...wagers, wager(gift, 1)] : wagers, number);
+      game.state.roulette = { wagers, gift: gift && wager(gift, 1), number, payout };
       game.claimRoulette();
     };
-    spin(RED, 3);
-    spin({ kind: 'number', number: 8 }, 9);
+    spin([RED, { kind: 'number', number: 8 }], 3);
+    spin([{ kind: 'number', number: 8 }], 9);
     expect(game.state.stats.rouletteNumbers).toBe(0);
     expect(game.state.achievements).not.toContain('roulette_exact');
-    spin({ kind: 'number', number: 0 }, 0);
+    spin([RED, { kind: 'number', number: 0 }, { kind: 'number', number: 5 }], 0);
     expect(game.state.stats.rouletteNumbers).toBe(1);
     expect(game.state.achievements).toContain('roulette_exact');
+    spin([], 12, { kind: 'number', number: 12 });
+    expect(game.state.stats.rouletteNumbers).toBe(2);
   });
 
-  it('Crupier Amigo: la propina ya viene en lo que paga', () => {
+  it('Crupier Amigo: la propina ya viene en lo que paga cada pila', () => {
     const game = newGame({ dice_table: 1, roulette_table: 1, friendly_dealer: 5 });
     for (let i = 0; i < 40; i++) {
       game.readyTables();
       game.tick(16);
-      const spin = game.playRoulette(0.1, RED)!;
-      if (spin.payout.gt(0)) {
-        expect(spin.payout.toNumber()).toBe(Math.floor(spin.stake.toNumber() * 2 * 1.1));
+      const spin = game.playRoulette([wager(RED, 999), wager({ kind: 'dozen', dozen: 1 }, 7)])!;
+      if (
+        rouletteWins(RED, spin.number) &&
+        rouletteWins({ kind: 'dozen', dozen: 1 }, spin.number)
+      ) {
+        expect(spin.payout.toNumber()).toBe(Math.floor(999 * 2 * 1.1) + Math.floor(7 * 3 * 1.1));
         return;
       }
       game.claimRoulette();
     }
-    throw new Error('en 40 giros nunca salió rojo');
+    throw new Error('en 40 giros nunca salió un rojo de la primera docena');
   });
 });

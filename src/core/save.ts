@@ -21,13 +21,14 @@ import {
   TABLES,
   isCasinoSymbol,
   isTableId,
+  type RouletteBet,
   type TableId,
 } from '../data/minigames.ts';
 import { getUpgrade } from '../data/upgrades.ts';
 import { isVariantId } from '../data/variants.ts';
 import { getVip } from '../data/vip.ts';
 import { DIE_FACES, throwOutcome, type DicePair } from './minigames/dice.ts';
-import { isRouletteBet, ROULETTE_MAX } from './minigames/roulette.ts';
+import { copyRouletteBet, isRouletteBet, ROULETTE_MAX } from './minigames/roulette.ts';
 import {
   DEFAULT_VOLUME,
   LANGS,
@@ -40,13 +41,14 @@ import {
   type Lang,
   type Notation,
   type RouletteSpin,
+  type RouletteWager,
   type ScratchCard,
   type SlotsSpin,
   type TableState,
   type Volume,
 } from './state.ts';
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 export const SAVE_GAME_ID = 'gamble-cats';
 
 export const SAVE_KEY = 'gamble-cats/save';
@@ -111,6 +113,19 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     roulette: null,
     stats: { ...(isObject(s.stats) ? s.stats : {}), rouletteNumbers: 0 },
   }),
+  // v10 (Hito 8): la Ruleta acepta varias fichas. Una tirada sin cobrar de antes pasa a ser una pila
+  // sola (la pagada) o la ficha de la casa (si era la jugada gratis).
+  9: (s) => {
+    const spin = s.roulette;
+    if (!isObject(spin)) return { ...s, roulette: null };
+    const wager = { bet: spin.bet, stake: spin.stake };
+    const { number, payout } = spin;
+    const free = spin.free === true;
+    return {
+      ...s,
+      roulette: { wagers: free ? [] : [wager], gift: free ? wager : null, number, payout },
+    };
+  },
 };
 
 export type SaveErrorCode =
@@ -150,9 +165,9 @@ function stateToJson(state: GameState): Json {
       payout: state.dice.payout.toString(),
     },
     roulette: state.roulette && {
-      ...state.roulette,
-      bet: { ...state.roulette.bet },
-      stake: state.roulette.stake.toString(),
+      wagers: state.roulette.wagers.map(wagerJson),
+      gift: state.roulette.gift && wagerJson(state.roulette.gift),
+      number: state.roulette.number,
       payout: state.roulette.payout.toString(),
     },
     stats: { ...state.stats, moneyEarned: state.stats.moneyEarned.toString() },
@@ -419,17 +434,38 @@ function parseDice(v: unknown): DiceGame | null {
   };
 }
 
-/** Tirada de la Ruleta sin cobrar: una con un número o una apuesta que no existen se descarta. */
+function wagerJson(w: RouletteWager): { bet: RouletteBet; stake: string } {
+  return { bet: copyRouletteBet(w.bet), stake: w.stake.toString() };
+}
+
+/** Una pila de fichas guardada (`null` si apunta a una apuesta que no existe). */
+function parseWager(v: unknown, path: string): RouletteWager | null {
+  const w = obj(v, path);
+  if (!isRouletteBet(w.bet)) return null;
+  return { bet: copyRouletteBet(w.bet), stake: money(w.stake, `${path}.stake`) };
+}
+
+/**
+ * Tirada de la Ruleta sin cobrar: una con un número o una apuesta que no existen se descarta (es un
+ * guardado tocado a mano: ninguno del juego queda así).
+ */
 function parseRoulette(v: unknown): RouletteSpin | null {
   if (v === null || v === undefined) return null;
   const spin = obj(v, 'state.roulette');
   const n = spin.number;
-  if (!isRouletteBet(spin.bet) || !Number.isInteger(n)) return null;
-  if ((n as number) < 0 || (n as number) > ROULETTE_MAX) return null;
+  if (!Number.isInteger(n) || (n as number) < 0 || (n as number) > ROULETTE_MAX) return null;
+  if (!Array.isArray(spin.wagers)) return null;
+  const wagers = spin.wagers.map((w, i) => parseWager(w, `state.roulette.wagers[${i}]`));
+  const gift =
+    spin.gift === null || spin.gift === undefined
+      ? null
+      : parseWager(spin.gift, 'state.roulette.gift');
+  if (wagers.some((w) => w === null) || (spin.gift && !gift)) return null;
+  const paid = wagers.filter((w): w is RouletteWager => w !== null);
+  if (paid.length === 0 && !gift) return null;
   return {
-    stake: money(spin.stake, 'state.roulette.stake'),
-    free: spin.free === true,
-    bet: { ...spin.bet },
+    wagers: paid,
+    gift,
     number: n as number,
     payout: money(spin.payout, 'state.roulette.payout'),
   };

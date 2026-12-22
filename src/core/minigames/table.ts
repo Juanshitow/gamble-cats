@@ -36,9 +36,14 @@ export function quoteBet(
   const limit = Decimal.min(money, cap);
   if (limit.lt(1)) return { bet: new Decimal(0), waitMs: WAIT_MIN_MS };
   const bet = Decimal.max(1, limit.mul(fraction).floor());
+  return { bet, waitMs: betWait(bet, cap, capMult) };
+}
+
+/** La espera que deja apostar `bet` con ese tope (ms, en segundos enteros). */
+export function betWait(bet: Decimal, cap: Decimal, capMult: number): number {
   const minutes = bet.div(cap).toNumber() * BET_CAP_MINUTES * capMult;
   const waitMs = Math.max(WAIT_MIN_MS, minutes * WAIT_MS_PER_BET_MINUTE);
-  return { bet, waitMs: Math.ceil(waitMs / 1000) * 1000 };
+  return Math.ceil(waitMs / 1000) * 1000;
 }
 
 /**

@@ -198,14 +198,18 @@ export function rouletteSpinAt(spin: SpinPlan, t: number): SpinView {
   };
 }
 
+/** El primer rebote salta entre esta parte y la otra del hondo de las casillas (px). */
+const HOP_HEIGHT = { min: 0.44, extra: 0.25 } as const;
+
 /** Rebotes al azar: de 2 a 4, cada uno más bajo y más corto que el anterior. */
 export function rouletteHops(
   random: () => number,
   reduced: boolean,
 ): { height: number; length: number }[] {
+  const depth = ROULETTE_GEOM.ringInner - ROULETTE_GEOM.floorInner;
   const count = reduced ? 2 : 2 + Math.floor(random() * 3);
   return Array.from({ length: count }, (_, i) => ({
-    height: (3.5 + random() * 2) * 0.62 ** i,
+    height: depth * (HOP_HEIGHT.min + random() * HOP_HEIGHT.extra) * 0.62 ** i,
     length: 0.7 ** i,
   }));
 }

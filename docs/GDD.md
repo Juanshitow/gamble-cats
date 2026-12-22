@@ -380,7 +380,7 @@ Reglas comunes:
 | **Rasca y Gana** | Tarjeta 3×3; rascas arrastrando/clickeando; 3 símbolos iguales = premio según símbolo. | Partículas de "raspado", revelación casilla a casilla |
 | **Tragamonedas** | 3 rodillos y una línea: pescado, ovillo, huella, campana, 7 dorado, Mamá (comodín). Pagos por tabla. | Rodillos con desaceleración, luces que corren, lluvia de monedas en jackpot |
 | **Dados (Doble o Nada)** | Tira 2d6 vs el crupier. Si ganas puedes cobrar o arriesgar todo por el doble (hasta 5 veces). | Dados con rebote, corazón y sonidos que suben con cada doble (la música llega en el Hito 9) |
-| **Ruleta** | Europea (0–36). Rojo/Negro 1:1, Par/Impar 1:1, Docena 2:1, Número 35:1. | Bola que gira y rebota, cámara que se acerca |
+| **Ruleta** | Europea (0–36). Fichas repartidas por el tapete: Rojo/Negro 1:1, Par/Impar 1:1, Docena 2:1, Columna 2:1, Número 35:1. | Bola que gira y rebota, cámara que se acerca, la casa se lleva las fichas |
 | **Blackjack** | Pedir / Plantarse / Doblar. Crupier se planta en 17. Blackjack paga 3:2. | Cartas que se voltean, el crupier es un gato con cara de póker |
 
 **Rasca y Gana** (hecho, PR 1 del Hito 8). Tres símbolos iguales pagan (nunca hay dos tríos en una tarjeta):
@@ -426,24 +426,42 @@ cobra solo el ×64 y da el logro "Dobles de racha".
   más!"; si ya está ganada o perdida, cae normal. Un click en la mesa apura los dados y avisa que el resultado no cambia.
 - La propina del Crupier Amigo se suma una sola vez, al cobrar.
 
-**Ruleta europea** (hecho, PR 5 del Hito 8). Una sola apuesta por tirada: se elige en el tapete (0 a 36 en 3×12,
-las tres docenas y Par / Rojo / Negro / Impar; empieza en Rojo y se recuerda) y los botones ponen el monto y la hacen
-girar. La jugada gratis del Crupier usa lo elegido. La Gata Ruleta lanza la bola.
+**Ruleta europea** (hecho, PR 5 del Hito 8; con varias fichas desde el PR siguiente). La mesa ocupa casi toda la
+pantalla y se juega como en un casino: se reparten **fichas** por el tapete (0 a 36 en 3×12, las columnas "2 a 1" al
+final de cada fila, las tres docenas y Par / Rojo / Negro / Impar) y GIRAR cobra todo lo que hay. La Gata Ruleta lanza la
+bola.
 
-| Apuesta | Rojo o Negro | Par o Impar | Docena | Número |
-|---|---:|---:|---:|---:|
-| Paga | ×2 (1 a 1) | ×2 (1 a 1) | ×3 (2 a 1) | ×36 (35 a 1) |
-| Probabilidad | 48,6% | 48,6% | 32,4% | 2,7% |
+- **Las fichas** son tu dinero puesto en la mesa, no otra moneda: no hay que cambiar nada, y se ven con su valor en $
+  para no confundirlas con las fichas del Árbol. La barra de la izquierda trae **cuatro valores redondos** (serie 1, 2, 5,
+  10, 20, 50…) sacados de lo que puedes apostar (tu dinero, hasta el tope): la más grande es la mayor que entra 4 veces y
+  cada una de las otras está dos lugares más abajo en la serie. Con $4,2M: $10K, $50K, $200K y $1M.
+- Cada click en una casilla pone la ficha elegida (las pilas se ven una encima de otra); el **click derecho** o QUITAR
+  sacan la última, BORRAR saca todas, REPETIR pone la jugada anterior y ×2 la duplica. Nada se cobra hasta GIRAR y lo
+  puesto se recuerda al cerrar la ventana. Recién cobrada una tirada, GIRAR repite la misma jugada.
+- Lo que hay en la mesa **no pasa del tope ni de tu dinero**, y la espera sale del total (como en las otras mesas).
+- La **jugada gratis del Crupier** es la ficha dorada de la casa (vale lo de siempre): se pone donde quieras y no se paga.
+  Sola gira aunque la mesa esté esperando; con fichas tuyas, esas esperan a que la mesa esté lista.
+- Al cobrar, **la casa se lleva las pilas que perdieron** hacia la Gata Ruleta; sobre las que ganaron sube lo que pagó
+  cada una y se van al cartel del premio.
+
+| Apuesta | Rojo o Negro | Par o Impar | Docena | Columna | Número |
+|---|---:|---:|---:|---:|---:|
+| Paga | ×2 (1 a 1) | ×2 (1 a 1) | ×3 (2 a 1) | ×3 (2 a 1) | ×36 (35 a 1) |
+| Probabilidad | 48,6% | 48,6% | 32,4% | 32,4% | 2,7% |
 
 - **El 0 pierde todo menos el 0** (2,7%): de ahí sale la ventaja de la casa, igual en todas las apuestas, **97,30%** (36/37).
-  La tabla marca la fila de lo elegido y la línea "No aciertas" cambia con la apuesta.
+  Cada pila cobra por su cuenta, así que **repartir no cambia lo que devuelve** (la tabla lo dice).
+- La tabla de pagos está en el desplegable **Probabilidades** (arriba a la derecha), con "No cobras nada" según lo que
+  hay en el tapete. Abajo, siempre a la vista: lo que hay en la mesa, lo máximo que puede pagar (y con qué número) y la
+  probabilidad de cobrar algo. Al pasar por una casilla, cuánto paga y su probabilidad.
+- Las apuestas entre números (caballo, calle, cuadro, línea) quedan para más adelante.
 - El número sale **al apostar** y se guarda: recargar a mitad del giro lo vuelve a girar y cae igual. Cerrar la ventana
   cobra lo que haya.
 - La bola corre al revés por la pista unos 2,6 s, cae, rebota de 2 a 4 veces (sorteado **sin mirar tu apuesta**: no hay
   "casi aciertos" armados) y la rueda frena con su casilla arriba (unos 5 s en total). En los rebotes la cámara se acerca
   al doble y suena el corazón; con **Reducir efectos** no se mueve y la bola rebota solo 2 veces. Un click en la mesa apura
   el giro, y la ventana dice que el resultado no cambia.
-- Acertar un **número** da el logro "Pleno".
+- Acertar un **número** (con cualquier ficha, también la de la casa) da el logro "Pleno".
 
 Reglas ya decididas para la que falta: el **Blackjack** con estas reglas da 98,9% jugando perfecto (unos 98,6% con una estrategia simple) y se acepta así.
 
@@ -741,9 +759,12 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-19 | En los dobles se repiten **todos** los empates; el 7 a 7 de la casa vale solo en la primera tirada | Cada doble es 50/50 exacto: arriesgar no es peor ni mejor que cobrar, y la ventana lo dice |
 | 2026-12-19 | El último dado se hace rogar solo cuando decide la tirada | Diseño responsable: nada de suspenso falso sobre algo ya resuelto |
 | 2026-12-19 | Guardado **v8**: la partida de Dados sin terminar y la cuenta de 5 dobles | Recargar a mitad no la pierde ni da otra oportunidad |
-| 2026-12-21 | Ruleta: **una apuesta por tirada** elegida en el tapete (empieza en Rojo y se recuerda); 150 fichas al tener 2 mesas; la Gata Ruleta tira la bola | Aprobado por el dueño en el plan del PR. Varias apuestas a la vez llenaban la ventana y no cambian lo que devuelve |
+| 2026-12-21 | Ruleta: **una apuesta por tirada** elegida en el tapete (empieza en Rojo y se recuerda); 150 fichas al tener 2 mesas; la Gata Ruleta tira la bola | Aprobado por el dueño en el plan del PR. Varias apuestas a la vez llenaban la ventana y no cambian lo que devuelve (cambió el 2026-12-22: ver abajo) |
 | 2026-12-21 | Ruleta: la cámara se acerca **×2** (entero) en los rebotes; la rueda son **74 fotogramas** pre-dibujados (medio bolsillo cada uno) | Zoom entero = píxeles limpios; rotar el sprite los rompe |
 | 2026-12-21 | Los rebotes de la bola se sortean sin mirar la apuesta y el número se decide al apostar | Diseño responsable: nada de "casi aciertos" fabricados |
 | 2026-12-21 | Guardado **v9**: la tirada de Ruleta sin cobrar y la cuenta de plenos | Recargar a mitad del giro no la pierde ni la cambia |
 | 2026-12-18 | Ruleta (PR 4) = el cero verde de la ruleta gigante del Salón, al tener 2 mesas; Dados: el empate en 7 es de la casa; Blackjack 98,9% | Aprobado por el dueño en el plan del Hito 8 |
 | 2026-12-21 | **Barra de desarrollo** (tecla º): HTML encima del juego, solo con `npm run dev`, textos en español sin `t()` | Pedido del dueño para probar sin la consola. No es parte del juego: el build la borra y sus textos no viajan en los idiomas |
+| 2026-12-22 | Ruleta con **varias fichas por tirada** (reemplaza "una apuesta por tirada"): 4 valores redondos según lo que puedes apostar, columnas 2 a 1, la mesa casi a pantalla completa y las probabilidades en un desplegable | Pedido del dueño: con una sola apuesta nadie juega a un número. Repartir no cambia el 97,3% |
+| 2026-12-22 | Ruleta: la jugada gratis es una **ficha dorada** que se pone en el tapete; sola no espera a la mesa, y las fichas pagadas sí | Mismo valor que antes y la espera sigue saliendo de lo que pagas |
+| 2026-12-22 | Guardado **v10**: la tirada de Ruleta sin cobrar guarda las pilas (`wagers`) y la ficha de la casa (`gift`) | La de v9 pasa a ser una pila sola (o la ficha de la casa, si era gratis) |

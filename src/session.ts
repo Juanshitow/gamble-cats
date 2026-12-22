@@ -21,7 +21,7 @@ import { CATS } from './data/cats';
 import { WHEEL_SLICES } from './data/events';
 import { debugActions, registerDebugAction } from './debug/snapHooks';
 import { diceMult, diceWon, type DiceThrow } from './core/minigames/dice';
-import { roulettePayMult } from './core/minigames/roulette';
+import { roulettePayout } from './core/minigames/roulette';
 import type { RouletteBet } from './data/minigames';
 import { slotsLine, slotsPrize } from './core/minigames/slots';
 import {
@@ -213,22 +213,60 @@ function createSession(storage: SaveStorage): Session {
     ]),
   );
   // Ruleta: con dos mesas (el cero verde a la venta) o con la Ruleta comprada, la jugada gratis, y
-  // tiradas a medias que la ventana retoma: un pleno al 17, rojo que sale rojo, rojo que sale negro y
-  // una docena que se lleva el 0.
+  // tiradas a medias que la ventana retoma, con fichas repartidas: un pleno al 17 (con el rojo y su
+  // docena), rojo y una columna que salen con el 32, rojo y la primera docena que pierden con el 15,
+  // y una docena, el negro y el 26 que se lleva el 0.
   registerDebugAction('rouletteReady', () => replace(rouletteReadyState(core.state.settings.lang)));
   registerDebugAction('rouletteDemo', () => replace(rouletteDemoState(core.state.settings.lang)));
   registerDebugAction('rouletteFree', () => {
     core.state.freePlays.roulette = 1;
   });
-  const riggedRoulette = (bet: RouletteBet, number: number): void => {
-    const { bet: stake } = core.quoteBet(0.5);
-    const payout = stake.mul(roulettePayMult(bet, number));
-    core.state.roulette = { stake, free: false, bet, number, payout };
+  /** Una tirada a medias: `shares` dice qué parte de media apuesta máxima va a cada casilla. */
+  const riggedRoulette = (shares: [RouletteBet, number][], number: number): void => {
+    const { bet: half } = core.quoteBet(0.5);
+    const wagers = shares.map(([bet, share]) => ({ bet, stake: half.mul(share).floor() }));
+    const payout = roulettePayout(wagers, number);
+    core.state.roulette = { wagers, gift: null, number, payout };
   };
-  registerDebugAction('rouletteNumber', () => riggedRoulette({ kind: 'number', number: 17 }, 17));
-  registerDebugAction('rouletteWin', () => riggedRoulette({ kind: 'red' }, 32));
-  registerDebugAction('rouletteLose', () => riggedRoulette({ kind: 'red' }, 15));
-  registerDebugAction('rouletteZero', () => riggedRoulette({ kind: 'dozen', dozen: 2 }, 0));
+  const red: RouletteBet = { kind: 'red' };
+  registerDebugAction('rouletteNumber', () =>
+    riggedRoulette(
+      [
+        [{ kind: 'number', number: 17 }, 0.1],
+        [red, 0.5],
+        [{ kind: 'dozen', dozen: 2 }, 0.4],
+      ],
+      17,
+    ),
+  );
+  registerDebugAction('rouletteWin', () =>
+    riggedRoulette(
+      [
+        [red, 0.6],
+        [{ kind: 'column', column: 2 }, 0.4],
+      ],
+      32,
+    ),
+  );
+  registerDebugAction('rouletteLose', () =>
+    riggedRoulette(
+      [
+        [red, 0.5],
+        [{ kind: 'dozen', dozen: 1 }, 0.5],
+      ],
+      15,
+    ),
+  );
+  registerDebugAction('rouletteZero', () =>
+    riggedRoulette(
+      [
+        [{ kind: 'dozen', dozen: 2 }, 0.5],
+        [{ kind: 'black' }, 0.4],
+        [{ kind: 'number', number: 26 }, 0.1],
+      ],
+      0,
+    ),
+  );
   registerDebugAction('luckyCard', () => {
     const { bet } = core.quoteBet(0.5);
     core.state.scratch = {

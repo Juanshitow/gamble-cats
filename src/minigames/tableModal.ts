@@ -7,6 +7,9 @@
  *   cuenta regresiva de la mesa y el botón de la jugada gratis del Crupier.
  * - Derecha: la tabla de pagos con las probabilidades reales (diseño responsable).
  * - Arriba: la cinta del título y ✕. Cerrar a mitad de una jugada la cobra igual: nunca se pierde.
+ *
+ * Una mesa puede traer su propio panel de apuestas (`ownPanels`): la Ruleta pone las fichas en una
+ * barra angosta y la tabla de pagos en un desplegable, para que la mesa ocupe casi toda la pantalla.
  */
 import type { Scene } from 'phaser';
 import { ATLAS, BACKGROUNDS, frameName, type SfxId } from '../../art/assetKeys';
@@ -32,7 +35,7 @@ export const CENTER_X = SCREEN.width / 2;
 /** Debajo del juego: el botón propio de cada mesa y el cartel del premio. */
 export const BELOW_Y = 276;
 /** Desde cuánto pagan los premios que se festejan en grande, y los enormes. */
-const BIG_MULT = 7;
+export const BIG_MULT = 7;
 const HUGE_MULT = 20;
 const TITLE_Y = Math.round((WHEEL_RIBBON.bandTop + WHEEL_RIBBON.bandBottom) / 2) + 1;
 const CLOSE = { x: SCREEN.width - 16, y: 16, size: 22 } as const;
@@ -40,6 +43,8 @@ const BETS = { x: 8, y: 50, w: 184, h: 186, pad: 8, top: 38, btnH: 26, gap: 4 } 
 const WAIT_BAR = { y: 174, h: 4 } as const;
 const FREE = { y: 262, h: 40 } as const;
 const PAYS = { x: SCREEN.width - 8 - 184, y: 50, w: 184, pad: 8, top: 22, rowH: 32 } as const;
+/** El ancho de la tabla de pagos (la Ruleta la pone en su desplegable). */
+export const PAY_PANEL_W = PAYS.w;
 /** Cada cuánto se repintan los montos y la cuenta regresiva. */
 const REFRESH_MS = 200;
 const SHAKE = { px: 2, ms: 40, times: 3 } as const;
@@ -105,8 +110,6 @@ export abstract class TableModal {
   private free: Phaser.GameObjects.Container | null = null;
   private freeStake: Phaser.GameObjects.BitmapText | null = null;
   private rows: Phaser.GameObjects.Rectangle[] = [];
-  /** La fila de lo que elegiste (en la Ruleta, a qué apuestas): se ve fija, sin parpadear. */
-  private selectedRow: number | null = null;
   private loseText: Phaser.GameObjects.BitmapText | null = null;
   private blink: Phaser.Time.TimerEvent | null = null;
   private banner: Phaser.GameObjects.Container | null = null;
@@ -143,6 +146,12 @@ export abstract class TableModal {
   }
   /** Con cuántos decimales se muestra ese retorno (97% en casi todas; 97,3% en la Ruleta). */
   protected readonly rtpDecimals: number = 0;
+  /** La mesa arma sus propias apuestas y su tabla de pagos (no se ponen las de los costados). */
+  protected readonly ownPanels: boolean = false;
+  /** Una nota al pie de la tabla de pagos. */
+  protected payNote(): string {
+    return '';
+  }
   /** Dibuja el juego en el centro (y retoma la jugada en curso, si quedó una sin cobrar). */
   protected abstract build(): void;
   /** Apuesta y empieza una jugada. `false` si no se pudo. */
@@ -171,8 +180,10 @@ export abstract class TableModal {
     );
     this.buildRibbon();
     this.buildClose();
-    this.buildBets();
-    this.buildPays();
+    if (!this.ownPanels) {
+      this.buildBets();
+      this.own(this.payPanel(PAYS.x, PAYS.y));
+    }
     this.build();
     this.every(REFRESH_MS, () => this.refresh());
     this.refresh();
@@ -194,7 +205,6 @@ export abstract class TableModal {
     this.parts = [];
     this.bets = [];
     this.rows = [];
-    this.selectedRow = null;
     this.loseText = null;
     this.blink = null;
     this.banner = null;
@@ -227,36 +237,33 @@ export abstract class TableModal {
     return timer;
   }
 
-  /** Resalta (parpadeando) la fila del premio que salió; con `null`, vuelve a la elegida. */
+  /** Resalta (parpadeando) la fila del premio que salió; con `null`, ninguna. */
   protected highlightRow(index: number | null): void {
     this.blink?.remove();
     this.blink = null;
-    for (const row of this.rows) row.setVisible(false).setAlpha(1);
-    const chosen = this.selectedRow === null ? undefined : this.rows[this.selectedRow];
-    if (index === null) chosen?.setVisible(true).setAlpha(0.55);
+    for (const row of this.rows) row.setVisible(false);
     const row = index === null ? undefined : this.rows[index];
     if (!row) return;
     row.setVisible(true);
     if (!effectsReduced()) this.blink = this.every(220, () => row.setVisible(!row.visible));
   }
 
-  /** Marca fija la fila de lo que elegiste (o ninguna). */
-  protected selectRow(index: number | null): void {
-    this.selectedRow = index;
-    if (!this.blink) this.highlightRow(null);
-  }
-
   // ---- El premio -----------------------------------------------------------------------------------
 
-  /** El cartel debajo del juego: qué salió y cuánto paga. */
-  protected showBanner(title: string, money: string, mult: number): void {
+  /** El cartel debajo del juego (o en `at`): qué salió y cuánto paga. */
+  protected showBanner(
+    title: string,
+    money: string,
+    mult: number,
+    at: Pt = { x: CENTER_X, y: BELOW_Y + 6 },
+  ): void {
     const s = this.scene;
     this.clearBanner();
     const top = pixelText(s, 0, -13, title, mult > 1 ? 'gold_4' : 'cream').setOrigin(0.5, 0.5);
     const amount = pixelText(s, 0, 6, money, 'gold_3', 2).setOrigin(0.5, 0.5);
     const w = Math.ceil(Math.max(top.width, amount.width, 110)) + 28;
     const banner = s.add
-      .container(CENTER_X, BELOW_Y + 6, [panel(s, -Math.round(w / 2), -24, w, 48), top, amount])
+      .container(at.x, at.y, [panel(s, -Math.round(w / 2), -24, w, 48), top, amount])
       .setDepth(this.depth + 3)
       .setScale(0);
     this.banner = this.own(banner);
@@ -393,13 +400,13 @@ export abstract class TableModal {
     registerSnapPoint('table_ui_free', x + w / 2, FREE.y);
   }
 
-  private buildPays(): void {
+  /** La tabla de pagos con sus probabilidades, con la esquina en (x, y). La anota quien la usa. */
+  protected payPanel(x: number, y: number): Phaser.GameObjects.Container {
     const s = this.scene;
-    const { x, y, w, pad, top, rowH } = PAYS;
+    const { w, pad, top, rowH } = PAYS;
     const lang = getLang();
     const tip = this.session.core.vipModifiers().tableTip;
     const box = s.add.container(x, y).setDepth(this.depth + 1);
-    this.own(box);
     const right = (tx: number, ty: number, text: string, color: PaletteName, scale = 1) =>
       pixelText(s, tx, ty, text, color, scale).setOrigin(1, 0);
     const items: Phaser.GameObjects.GameObject[] = [
@@ -444,7 +451,10 @@ export abstract class TableModal {
       'grey_2',
     );
     if (tip > 0) line(t('casino.tip', { pct: formatPercent(tip, lang) }), 'rare_uncommon');
+    const note = this.payNote();
+    if (note) line(note, 'gold_3');
     box.add([panel(s, 0, 0, w, rowY + pad - 2), ...items]);
+    return box;
   }
 
   // ---- Apostar -----------------------------------------------------------------------------------

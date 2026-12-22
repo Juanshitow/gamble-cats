@@ -368,15 +368,19 @@ que todos lo tengan).*
   dibujos girando). Nada se rota en el juego. Las caras vistas muy de canto van sin puntos: en tan poco alto eran rayitas.
 - **Sonidos de los Dados**: `dice_roll` (tracatraca de madera), `dice_land` (toc, más suave en cada rebote), `dice_step`
   (escalón ganado, más agudo en cada doble) y `dice_risk` (redoble al arriesgar). El quinto doble usa `slots_jackpot`.
-- **Mesa de Ruleta** (`bg_roulette_table`, 244×200, medidas en `art/backgrounds/rouletteLayout.ts`): la misma baranda y
-  fieltro que los Dados (`feltTable` en `pieces.ts`), el plato de madera con su pista y los 8 rombos dorados, el
-  marcador de la derecha y el tapete (0 a 36 en 3×12, docenas, Par / Rojo / Negro / Impar). Los números y las palabras
-  del tapete los escribe el juego, así se traducen. La Gata Ruleta va a la izquierda de la rueda.
-- **La rueda, píxel a píxel** (`bg_roulette_wheel`, hoja de 940×752 con **74 fotogramas** de 94×94): `npm run art`
+- **Mesa de Ruleta** (`bg_roulette_table`, 516×284, casi toda la pantalla; medidas en
+  `art/backgrounds/rouletteLayout.ts`): la misma baranda y fieltro que los Dados (`feltTable` en `pieces.ts`), el plato
+  de madera con su pista y los 8 rombos dorados, el marcador de la derecha y el tapete (0 a 36 en 3×12 con casillas de
+  34×20, las columnas "2 a 1", docenas, Par / Rojo / Negro / Impar). Los números y las palabras del tapete los escribe el
+  juego, así se traducen. La Gata Ruleta va a la izquierda de la rueda; a la izquierda de la mesa, la barra de la apuesta.
+- **La rueda, píxel a píxel** (`bg_roulette_wheel`, hoja de 1240×992 con **74 fotogramas** de 124×124): `npm run art`
   pinta cada píxel según su ángulo (casillas rojas, negras y el 0 verde, separadores y aro dorados, cono de madera
-  tramado y 4 rayos). Cada fotograma gira medio bolsillo, así que la rueda frena con la casilla justa arriba sin rotar
-  nada en el juego. La bola (`roulette_ball`, 5×5) y la ficha del tapete (`roulette_chip`) van sueltas, en posiciones
-  enteras.
+  tramado y 4 rayos con perilla). Cada fotograma gira medio bolsillo, así que la rueda frena con la casilla justa arriba
+  sin rotar nada en el juego. La bola (`roulette_ball`, 7×7) va suelta, en posiciones enteras.
+- **Fichas de la Ruleta** (`roulette_chip`, 13×13, con canto de cuatro muescas): una por valor, de la más chica a la más
+  grande, `c0` blanca y celeste · `c1` roja · `c2` violeta · `c3` negra y dorada; y `gold`, la dorada de la casa. En el
+  tapete se apilan de a 2 px (se ven las últimas 3); la ficha tapa el número, como en una mesa de verdad, y en las
+  casillas anchas va a la derecha para que se siga leyendo.
 - **Puesto de la Ruleta** (`station_roulette`): la Gata Ruleta detrás de una mesa baja con una ruedita en perspectiva
   que gira en 2 fotogramas y un mini tapete. Las bombitas de las dos mesas grandes salen de `bulbsAround`
   (`art/backgrounds/bulbPath.ts`).

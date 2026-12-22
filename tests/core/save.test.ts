@@ -327,12 +327,43 @@ describe('migraciones', () => {
     expect(back.stats).toMatchObject({ rouletteNumbers: 0, diceDoubles: 3, momClicks: 321 });
   });
 
+  it('v9 → v10: la tirada sin cobrar de antes pasa a ser una pila (o la ficha de la casa)', () => {
+    const old = (free: boolean) => {
+      const v9 = JSON.parse(serializeState(sampleState(), NOW));
+      v9.version = 9;
+      v9.state.roulette = {
+        stake: '5e30',
+        free,
+        bet: { kind: 'dozen', dozen: 2 },
+        number: 17,
+        payout: '1.5e31',
+      };
+      return deserializeState(JSON.stringify(v9));
+    };
+    const paid = old(false);
+    expect(paid.roulette).toMatchObject({ gift: null, number: 17 });
+    expect(paid.roulette?.wagers).toHaveLength(1);
+    expect(paid.roulette?.wagers[0]?.bet).toEqual({ kind: 'dozen', dozen: 2 });
+    expect(paid.roulette?.wagers[0]?.stake.eq('5e30')).toBe(true);
+    expect(paid.roulette?.payout.eq('1.5e31')).toBe(true);
+    const free = old(true);
+    expect(free.roulette?.wagers).toEqual([]);
+    expect(free.roulette?.gift?.bet).toEqual({ kind: 'dozen', dozen: 2 });
+    expect(free.roulette?.gift?.stake.eq('5e30')).toBe(true);
+    const none = JSON.parse(serializeState(sampleState(), NOW));
+    none.version = 9;
+    none.state.roulette = null;
+    expect(deserializeState(JSON.stringify(none))).toMatchObject({ roulette: null, momLevel: 3 });
+  });
+
   it('Ruleta: la tirada sin cobrar vuelve igual; una con número o apuesta imposibles se descarta', () => {
     const state = sampleState();
     state.roulette = {
-      stake: new Decimal('5e30'),
-      free: true,
-      bet: { kind: 'number', number: 17 },
+      wagers: [
+        { bet: { kind: 'number', number: 17 }, stake: new Decimal('5e30') },
+        { bet: { kind: 'column', column: 2 }, stake: new Decimal('2e29') },
+      ],
+      gift: { bet: { kind: 'red' }, stake: new Decimal('1e28') },
       number: 17,
       payout: new Decimal('1.8e32'),
     };
@@ -340,26 +371,32 @@ describe('migraciones', () => {
     state.freePlays = { roulette: 1 };
     const file = JSON.parse(serializeState(state, NOW));
     const back = deserializeState(JSON.stringify(file));
-    expect(back.roulette).toMatchObject({
-      free: true,
-      bet: { kind: 'number', number: 17 },
-      number: 17,
-    });
+    expect(back.roulette).toMatchObject({ number: 17, gift: { bet: { kind: 'red' } } });
+    expect(back.roulette?.wagers.map((w) => w.bet)).toEqual([
+      { kind: 'number', number: 17 },
+      { kind: 'column', column: 2 },
+    ]);
+    expect(back.roulette?.wagers[1]?.stake.eq('2e29')).toBe(true);
+    expect(back.roulette?.gift?.stake.eq('1e28')).toBe(true);
     expect(back.roulette?.payout.eq(state.roulette.payout)).toBe(true);
     expect(back.tables.roulette).toEqual({ cooldownMs: 9000, totalMs: 20_000 });
     expect(back.freePlays).toEqual({ roulette: 1 });
-    const broken: [unknown, unknown][] = [
-      [{ kind: 'red' }, 37],
-      [{ kind: 'red' }, -1],
-      [{ kind: 'red' }, 2.5],
-      [{ kind: 'red' }, null],
-      [{ kind: 'green' }, 3],
-      [{ kind: 'dozen', dozen: 4 }, 3],
-      [{ kind: 'number', number: 40 }, 3],
-      [null, 3],
+    const ok = file.state.roulette;
+    const broken: unknown[] = [
+      { ...ok, number: 37 },
+      { ...ok, number: -1 },
+      { ...ok, number: 2.5 },
+      { ...ok, number: null },
+      { ...ok, wagers: null },
+      { ...ok, wagers: [], gift: null },
+      { ...ok, wagers: [{ bet: { kind: 'green' }, stake: '1' }] },
+      { ...ok, wagers: [{ bet: { kind: 'dozen', dozen: 4 }, stake: '1' }] },
+      { ...ok, wagers: [{ bet: { kind: 'column', column: 0 }, stake: '1' }] },
+      { ...ok, wagers: [{ bet: null, stake: '1' }] },
+      { ...ok, gift: { bet: { kind: 'number', number: 40 }, stake: '1' } },
     ];
-    for (const [bet, number] of broken) {
-      file.state.roulette = { ...file.state.roulette, bet, number };
+    for (const roulette of broken) {
+      file.state.roulette = roulette;
       expect(deserializeState(JSON.stringify(file))).toMatchObject({ roulette: null, momLevel: 3 });
     }
   });

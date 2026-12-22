@@ -92,16 +92,21 @@ export interface DiceGame {
   payout: Decimal;
 }
 
+/** Una pila de fichas de la Ruleta: a qué y cuánto. */
+export interface RouletteWager {
+  bet: RouletteBet;
+  stake: Decimal;
+}
+
 /** Una tirada de la Ruleta ya pagada y sin cobrar: el número ya salió al apostar. */
 export interface RouletteSpin {
-  /** Lo apostado (o lo que puso la casa, si es gratis). */
-  stake: Decimal;
-  free: boolean;
-  /** A qué se apostó. */
-  bet: RouletteBet;
+  /** Las fichas que pagaste, una pila por casilla (puede no haber, si solo jugó la de la casa). */
+  wagers: RouletteWager[];
+  /** La ficha dorada de la casa (la jugada gratis del Crupier), si se jugó: dónde y cuánto vale. */
+  gift: RouletteWager | null;
   /** El número donde cae la bola (0–36). */
   number: number;
-  /** Lo que paga, con la propina ya sumada (0 si no acertó). */
+  /** Lo que pagan todas las pilas juntas, con la propina ya sumada (0 si no acertó ninguna). */
   payout: Decimal;
 }
 

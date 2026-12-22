@@ -31,10 +31,17 @@ import { achievementMult, newAchievements } from './achievements.ts';
 import { EventBus, type GameEvents, type TableResult } from './events.ts';
 import { createIncomeMeter } from './income.ts';
 import { canDouble, diceMult, diceWon, rollDice } from './minigames/dice.ts';
-import { roulettePayMult, rouletteWins, spinRoulette } from './minigames/roulette.ts';
+import {
+  copyRouletteBet,
+  mergeWagers,
+  roulettePayout,
+  rouletteWins,
+  spinRoulette,
+  wagersTotal,
+} from './minigames/roulette.ts';
 import { rollScratch, scratchPrize } from './minigames/scratch.ts';
 import { rollSlots, slotsLine, slotsPrize } from './minigames/slots.ts';
-import { betCap, quoteBet, tablePayout, type BetQuote } from './minigames/table.ts';
+import { betCap, betWait, quoteBet, tablePayout, type BetQuote } from './minigames/table.ts';
 import { rollWheel } from './minigames/wheel.ts';
 import type { RewardOutcome } from './rewards.ts';
 import { rollEgg, type RollOptions } from './rarity.ts';
@@ -46,6 +53,7 @@ import type {
   Egg,
   GameState,
   RouletteSpin,
+  RouletteWager,
   ScratchCard,
   SlotsSpin,
 } from './state.ts';
@@ -173,6 +181,8 @@ export interface GameCore {
   betCap(): Decimal;
   /** Cuánto sería apostar esa fracción de lo máximo posible, y la espera que dejaría. */
   quoteBet(fraction: number): BetQuote;
+  /** La espera que dejaría apostar justo esto (en la Ruleta, lo que hay en el tapete). */
+  betWait(stake: Decimal): number;
   /** Lo que pone la casa en una jugada gratis. */
   freeStake(): Decimal;
   /** Deja todas las mesas listas para jugar (depuración y tests). */
@@ -202,10 +212,12 @@ export interface GameCore {
   /** Termina la partida de Dados: paga lo ganado (o nada, si ganó la casa) y anota la racha. */
   claimDice(): TableResult | null;
   /**
-   * Ruleta: cobra la apuesta y gira (el número queda en `state.roulette`). Se paga con
-   * `claimRoulette` cuando la bola se queda quieta. `null` igual que arriba.
+   * Ruleta: cobra las fichas del tapete y gira (el número queda en `state.roulette`). `gift`: dónde
+   * va la ficha dorada de la casa (gasta una jugada gratis). Lo pagado no puede pasar del tope ni de
+   * tu dinero, y espera a que la mesa esté lista; la ficha de la casa sola no espera. Se paga con
+   * `claimRoulette` cuando la bola se queda quieta. `null` si no se pudo.
    */
-  playRoulette(choice: BetChoice, bet: RouletteBet): RouletteSpin | null;
+  playRoulette(wagers: readonly RouletteWager[], gift?: RouletteBet | null): RouletteSpin | null;
   /** Cobra la tirada en curso (y anota el número exacto, si fue). `null` si no había. */
   claimRoulette(): TableResult | null;
   /** Suma un giro gratis a la Rueda (lo usa el crupier; también la depuración). */
@@ -538,23 +550,30 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
   const freeStake = (): Decimal =>
     Decimal.max(betCap(new Decimal(0), 1), income.estimate(clock, FREE_PLAY_MINUTES)).floor();
 
-  /** Apuesta en una mesa: cobra y empieza la espera (o gasta la jugada gratis). Devuelve lo puesto. */
-  const placeBet = (table: TableId, choice: BetChoice): Decimal | null => {
-    const status = tableStatus(table);
-    if (!status.unlocked) return null;
-    if (choice === 'free') {
-      if (status.freePlays <= 0) return null;
-      const stake = freeStake();
-      state.freePlays[table] = status.freePlays - 1;
-      events.emit('table:played', { table, stake, free: true });
-      return stake;
-    }
-    const { bet, waitMs } = currentQuote(choice);
-    if (status.waitMs > 0 || bet.lte(0)) return null;
+  /** Gasta una jugada gratis de la mesa: devuelve lo que pone la casa (ya revisado que hay). */
+  const useFreePlay = (table: TableId): Decimal => {
+    const stake = freeStake();
+    state.freePlays[table] = tableStatus(table).freePlays - 1;
+    events.emit('table:played', { table, stake, free: true });
+    return stake;
+  };
+
+  /** Cobra una apuesta ya revisada y deja la mesa esperando. */
+  const chargeBet = (table: TableId, bet: Decimal, waitMs: number): void => {
     state.money = state.money.sub(bet);
     state.tables[table] = { cooldownMs: waitMs, totalMs: waitMs };
     events.emit('table:played', { table, stake: bet, free: false });
     emitMoney(bet.neg());
+  };
+
+  /** Apuesta en una mesa: cobra y empieza la espera (o gasta la jugada gratis). Devuelve lo puesto. */
+  const placeBet = (table: TableId, choice: BetChoice): Decimal | null => {
+    const status = tableStatus(table);
+    if (!status.unlocked) return null;
+    if (choice === 'free') return status.freePlays > 0 ? useFreePlay(table) : null;
+    const { bet, waitMs } = currentQuote(choice);
+    if (status.waitMs > 0 || bet.lte(0)) return null;
+    chargeBet(table, bet, waitMs);
     return bet;
   };
 
@@ -796,6 +815,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     tableStatus,
     betCap: currentCap,
     quoteBet: currentQuote,
+    betWait: (stake) => betWait(stake, currentCap(), vipMods().betCapMult),
     freeStake,
     readyTables() {
       for (const table of Object.values(state.tables)) {
@@ -869,22 +889,38 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
       return result;
     },
 
-    playRoulette(choice, bet) {
-      if (state.roulette) return null;
-      const stake = placeBet('roulette', choice);
-      if (!stake) return null;
+    playRoulette(placed, giftBet = null) {
+      const status = tableStatus('roulette');
+      if (state.roulette || !status.unlocked) return null;
+      const wagers = mergeWagers(placed);
+      const paid = wagersTotal(wagers);
+      if (wagers.length === 0 && !giftBet) return null;
+      if (giftBet && status.freePlays <= 0) return null;
+      if (paid.gt(0)) {
+        if (status.waitMs > 0 || paid.gt(state.money) || paid.gt(currentCap())) return null;
+        chargeBet('roulette', paid, betWait(paid, currentCap(), vipMods().betCapMult));
+      }
+      const gift = giftBet
+        ? { bet: copyRouletteBet(giftBet), stake: useFreePlay('roulette') }
+        : null;
       const number = spinRoulette(eventRng);
-      const payout = tablePayout(stake, roulettePayMult(bet, number), vipMods().tableTip);
-      state.roulette = { stake, free: choice === 'free', bet: { ...bet }, number, payout };
+      const all = gift ? [...wagers, gift] : wagers;
+      const payout = roulettePayout(all, number, vipMods().tableTip);
+      state.roulette = { wagers, gift, number, payout };
       return state.roulette;
     },
     claimRoulette() {
       const spin = state.roulette;
       if (!spin) return null;
       state.roulette = null;
-      const { stake, free, payout, bet } = spin;
-      if (bet.kind === 'number' && rouletteWins(bet, spin.number)) state.stats.rouletteNumbers++;
-      const result: TableResult = { table: 'roulette', stake, free, payout };
+      const { wagers, gift, number, payout } = spin;
+      const all = gift ? [...wagers, gift] : wagers;
+      if (all.some((w) => w.bet.kind === 'number' && rouletteWins(w.bet, number))) {
+        state.stats.rouletteNumbers++;
+      }
+      // Lo apostado es lo que pagaste: la ficha de la casa, si ganó, es todo ganancia.
+      const stake = wagersTotal(wagers);
+      const result: TableResult = { table: 'roulette', stake, free: stake.lte(0), payout };
       payTable(result);
       return result;
     },

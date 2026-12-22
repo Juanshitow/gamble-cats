@@ -1,23 +1,30 @@
 /**
- * Ruleta europea (docs/GDD.md §8): eliges en el tapete a qué apuestas (un color, par o impar, una
- * docena o un número) y los botones de la izquierda ponen el monto y la hacen girar.
+ * Ruleta europea (docs/GDD.md §8). La mesa ocupa casi toda la pantalla y a la izquierda queda la
+ * barra de la apuesta: eliges una ficha (cuatro valores redondos según lo que puedes apostar, y la
+ * dorada de la casa si el Crupier te regaló una jugada) y cada click en el tapete pone una; el click
+ * derecho la saca. GIRAR cobra todo lo que hay en la mesa. Las probabilidades, en un desplegable.
  *
  * El número lo decidió el core al apostar. La Gata Ruleta lanza la bola, que corre al revés por la
  * pista, cae, rebota en los separadores y queda en su casilla; la rueda frena con esa casilla arriba.
  * En los rebotes la cámara se acerca al doble (con Reducir efectos, no se mueve). Un click en la mesa
- * apura el giro sin cambiar el resultado.
+ * apura el giro sin cambiar el resultado. Al cobrar, la casa se lleva las pilas que perdieron.
  */
+import Decimal from 'break_eternity.js';
 import type { Scene } from 'phaser';
-import { ATLAS, BACKGROUNDS, animKey, frameName } from '../../art/assetKeys';
+import { ATLAS, BACKGROUNDS, FONT_SMALL, animKey, frameName } from '../../art/assetKeys';
 import { SCREEN } from '../../art/backgrounds/casinoLayout';
 import {
   OUTSIDE_BETS,
+  ROULETTE_BALL,
+  ROULETTE_CHIP_STATES,
   ROULETTE_BOARD,
   ROULETTE_BULBS,
   ROULETTE_CAT,
   ROULETTE_FRAME_SIZE,
   ROULETTE_GEOM,
+  ROULETTE_PRIZE,
   ROULETTE_TABLE,
+  columnCell,
   dozenCell,
   numberCell,
   outsideCell,
@@ -25,20 +32,25 @@ import {
 } from '../../art/backgrounds/rouletteLayout';
 import { paletteInt, type PaletteName } from '../../art/palette';
 import { sfx } from '../audio';
-import { formatPercent } from '../core/format';
-import type { BetChoice } from '../core/game';
+import { formatClock, formatPercent } from '../core/format';
 import {
   ROULETTE_MAX,
   ROULETTE_POCKETS,
+  rouletteBest,
   rouletteChance,
+  rouletteChips,
   rouletteColor,
+  rouletteCoverage,
   rouletteMult,
+  roulettePayMult,
   roulettePocket,
   rouletteWins,
+  sameRouletteBet,
   type RouletteColor,
 } from '../core/minigames/roulette';
-import type { RouletteSpin } from '../core/state';
-import { ROULETTE_DEFAULT_BET, type RouletteBet, type TableId } from '../data/minigames';
+import { tablePayout } from '../core/minigames/table';
+import type { RouletteSpin, RouletteWager } from '../core/state';
+import type { RouletteBet, TableId } from '../data/minigames';
 import { registerSnapPoint, removeSnapPoint } from '../debug/snapHooks';
 import { effectsReduced, shake } from '../fx/effects';
 import type { Pt } from '../fx/math';
@@ -49,26 +61,39 @@ import {
   type BallPhase,
   type SpinPlan,
 } from '../fx/rouletteSpin';
-import { getLang, t } from '../i18n';
+import { getLang, t, type I18nKey } from '../i18n';
+import { makeButton } from '../ui/button';
 import { panel, pixelText } from '../ui/pixel';
 import { BulbRing } from './bulbs';
-import { BELOW_Y, CENTER_X, TableModal, type PayRow } from './tableModal';
+import { BIG_MULT, CENTER_X, PAY_PANEL_W, TableModal, type PayRow } from './tableModal';
 
-const TABLE = { x: CENTER_X - ROULETTE_TABLE.w / 2, y: 50 } as const;
+/** La mesa, pegada al borde derecho; a su izquierda, la barra de la apuesta. */
+const TABLE = { x: SCREEN.width - 6 - ROULETTE_TABLE.w, y: 42 } as const;
 /** El centro de la rueda en la pantalla (sin la cámara acercada). */
 const WHEEL: Pt = { x: TABLE.x + ROULETTE_GEOM.cx, y: TABLE.y + ROULETTE_GEOM.cy };
-const HINT = { y: BELOW_Y - 10, h: 20, pad: 9 } as const;
+const BAR = { x: 6, y: TABLE.y, w: TABLE.x - 12, h: ROULETTE_TABLE.h, pad: 6 } as const;
+/** Dentro de la barra (y desde su borde de arriba): las fichas, lo apostado y los botones. */
+const RACK = { top: 21, rowH: 20, giftH: 26 } as const;
+const INFO = { label: 134, total: 144, limit: 167, wait: 179, bar: 192 } as const;
+const BTN = { y: 200, h: 18, gap: 4 } as const;
+const SPIN_BTN = { y: 248, h: 30 } as const;
+/** Cuánto se ven las pilas que ganaron antes de irse al cartel del premio. */
+const WIN_HOLD_MS = 700;
+/** La línea de abajo: lo que hay en la mesa, lo que se toca o lo que salió. */
+const SUMMARY = { x: TABLE.x + ROULETTE_TABLE.w / 2, y: TABLE.y + ROULETTE_TABLE.h + 12, h: 20 };
+const SUMMARY_PAD = 9;
+/** El botón de las probabilidades, a la izquierda del ✕. */
+const ODDS = { right: SCREEN.width - 33, y: 6, w: 104, h: 20 } as const;
 /** La cámara se acerca al doble (entero: los píxeles quedan limpios) mientras la bola rebota. */
 const ZOOM = { scale: 2, inMs: 420, outMs: 380 } as const;
 const HURRY_SPEED = 4;
 const ROLL_SOUND_MS = 230;
 const BEAT_MS = 430;
-const BALL = 5;
-/** Desde el borde derecho de una casilla ancha hasta el centro de la ficha. */
-const CHIP_INSET = 7;
-/** Las filas de la tabla de pagos, en orden. */
-const ROWS = ['colors', 'parity', 'dozen', 'number'] as const;
-type RowId = (typeof ROWS)[number];
+/** Desde el borde derecho de una casilla ancha hasta el centro de la pila. */
+const CHIP_INSET = 10;
+/** Cuántas fichas se ven en una pila y cuánto sube cada una. */
+const STACK = { shown: 3, step: 2 } as const;
+const SHAKE = { px: 2, ms: 40, times: 3 } as const;
 
 const COLOR_TEXT: Readonly<Record<RouletteColor, PaletteName>> = {
   red: 'velvet_3',
@@ -77,35 +102,56 @@ const COLOR_TEXT: Readonly<Record<RouletteColor, PaletteName>> = {
 };
 
 type Phase = 'idle' | 'spinning' | 'done';
+/** El dibujo de una ficha: uno por valor (de la más chica a la más grande) o la dorada de la casa. */
+type ChipLook = (typeof ROULETTE_CHIP_STATES)[number] | 'gold';
 
-/** Las 44 apuestas del tapete: los 37 números, las 3 docenas y las 4 de afuera. */
+/** Una ficha puesta en el tapete. La de la casa (\`look\` 'gold') no se paga. */
+interface Chip {
+  bet: RouletteBet;
+  value: Decimal;
+  look: ChipLook;
+}
+
+/** Las 50 apuestas del tapete: los 37 números, las 3 docenas, las 3 columnas y las 4 de afuera. */
 const FELT_BETS: readonly RouletteBet[] = [
   ...Array.from({ length: ROULETTE_POCKETS }, (_, number): RouletteBet => ({
     kind: 'number',
     number,
   })),
   ...([1, 2, 3] as const).map((dozen): RouletteBet => ({ kind: 'dozen', dozen })),
+  ...([1, 2, 3] as const).map((column): RouletteBet => ({ kind: 'column', column })),
   ...OUTSIDE_BETS.map((kind): RouletteBet => ({ kind })),
 ];
 
 function cellOf(bet: RouletteBet): Rect {
   if (bet.kind === 'number') return numberCell(bet.number);
   if (bet.kind === 'dozen') return dozenCell(bet.dozen);
+  if (bet.kind === 'column') return columnCell(bet.column);
   return outsideCell(bet.kind);
 }
 
-/** Un nombre corto para los puntos de las capturas: `red`, `dozen2`, `n17`. */
+/** Dónde va la pila: en un número (y en las columnas) lo tapa, como en la mesa de verdad; en las
+ * casillas anchas va a la derecha, para que se siga leyendo. */
+function stackAt(bet: RouletteBet): Pt {
+  const r = cellOf(bet);
+  const centered = bet.kind === 'number' || bet.kind === 'column';
+  return {
+    x: centered ? r.x + Math.round(r.w / 2) : r.x + r.w - CHIP_INSET,
+    y: r.y + Math.round(r.h / 2) + 1,
+  };
+}
+
+/** Un nombre corto para los puntos de las capturas: `red`, `dozen2`, `col3`, `n17`. */
 function betKey(bet: RouletteBet): string {
   if (bet.kind === 'number') return `n${bet.number}`;
   if (bet.kind === 'dozen') return `dozen${bet.dozen}`;
+  if (bet.kind === 'column') return `col${bet.column}`;
   return bet.kind;
 }
 
-function rowOf(bet: RouletteBet): RowId {
-  if (bet.kind === 'red' || bet.kind === 'black') return 'colors';
-  if (bet.kind === 'even' || bet.kind === 'odd') return 'parity';
-  return bet.kind;
-}
+const wagerOf = (c: Chip): RouletteWager => ({ bet: c.bet, stake: c.value });
+const sum = (chips: readonly Chip[]): Decimal =>
+  chips.reduce((total, c) => total.add(c.value), new Decimal(0));
 
 /** Un marco de 1 px hecho con cuatro rayitas (los trazos de Graphics no caen justo en los píxeles). */
 class Frame {
@@ -132,13 +178,39 @@ class Frame {
   }
 }
 
+/** Una fila de la barra con su ficha (o la de la casa). */
+interface RackRow {
+  box: Phaser.GameObjects.Container;
+  glow: Phaser.GameObjects.Rectangle;
+  chip: Phaser.GameObjects.Image;
+  label: Phaser.GameObjects.BitmapText;
+  /** Solo la de la casa: lo que vale (o que ya está en el tapete). */
+  sub?: Phaser.GameObjects.BitmapText;
+}
+
+interface BarButton {
+  box: Phaser.GameObjects.Container;
+  label: Phaser.GameObjects.BitmapText;
+  x: number;
+}
+
 export class RouletteModal extends TableModal {
   protected readonly table: TableId = 'roulette';
   protected override readonly chanceDecimals: number = 1;
   protected override readonly rtpDecimals: number = 1;
+  protected override readonly ownPanels: boolean = true;
   private phase: Phase = 'idle';
-  /** A qué apuestas: se recuerda entre una tirada y otra (y al cerrar y abrir la ventana). */
-  private selected: RouletteBet = ROULETTE_DEFAULT_BET;
+  /**
+   * Las fichas del tapete, en el orden en que se pusieron. Se recuerdan al cerrar y abrir la
+   * ventana: no se cobran hasta girar.
+   */
+  private chips: Chip[] = [];
+  /** Las fichas pagadas de la última tirada (para Repetir). */
+  private lastPaid: Chip[] = [];
+  /** Lo que valen las fichas de la barra, de la más chica a la más grande. */
+  private values: Decimal[] = [];
+  /** La ficha elegida: el lugar en `values` o la de la casa. */
+  private tool: number | 'gift' = 0;
   /** Dónde quedó la rueda: al volver a abrir la ventana sigue ahí. */
   private restFrame = 0;
   /** El último número que salió (lo muestra el marcador con la rueda quieta). */
@@ -153,18 +225,30 @@ export class RouletteModal extends TableModal {
   private zoomed = false;
   private nextRoll = 0;
   private nextBeat = 0;
+  private hovered: RouletteBet | null = null;
+  private root: Phaser.GameObjects.Container | null = null;
   private wheel: Phaser.GameObjects.Image | null = null;
   private ball: Phaser.GameObjects.Image | null = null;
   private cat: Phaser.GameObjects.Sprite | null = null;
-  private chip: Phaser.GameObjects.Image | null = null;
-  private pick: Frame | null = null;
   private hover: Frame | null = null;
-  private win: Frame | null = null;
+  private wins: Frame[] = [];
   private winBlink: Phaser.Time.TimerEvent | null = null;
+  private stacks = new Map<string, Phaser.GameObjects.Image[]>();
   private boardNumber: Phaser.GameObjects.BitmapText | null = null;
   private boardWord: Phaser.GameObjects.BitmapText | null = null;
-  private hint: Phaser.GameObjects.Container | null = null;
+  private summary: Phaser.GameObjects.Container | null = null;
   private bulbs: BulbRing | null = null;
+  private rack: RackRow[] = [];
+  private giftRow: RackRow | null = null;
+  private totalText: Phaser.GameObjects.BitmapText | null = null;
+  private limitText: Phaser.GameObjects.BitmapText | null = null;
+  private waitLine: Phaser.GameObjects.BitmapText | null = null;
+  private waitTrack: Phaser.GameObjects.Rectangle | null = null;
+  private waitProgress: Phaser.GameObjects.Rectangle | null = null;
+  private buttons: Record<'undo' | 'clear' | 'rebet' | 'double', BarButton> | null = null;
+  private spinButton: BarButton | null = null;
+  private odds: Phaser.GameObjects.Container | null = null;
+  private oddsArrow: Phaser.GameObjects.Rectangle[] = [];
 
   protected title(): string {
     return t('roulette.title');
@@ -185,13 +269,14 @@ export class RouletteModal extends TableModal {
       row(t('roulette.colors'), t('roulette.pays1'), { kind: 'red' }),
       row(t('roulette.parity'), t('roulette.pays1'), { kind: 'even' }),
       row(t('roulette.dozen'), t('roulette.pays2'), { kind: 'dozen', dozen: 1 }),
+      row(t('roulette.column'), t('roulette.pays2'), { kind: 'column', column: 1 }),
       row(t('roulette.number'), t('roulette.pays35'), { kind: 'number', number: 0 }),
     ];
   }
 
-  /** La de lo que tienes elegido en el tapete. */
+  /** Con lo que hay en el tapete, la de que no cobre ninguna pila. */
   protected loseChance(): number {
-    return 1 - rouletteChance(this.selected);
+    return 1 - rouletteCoverage(this.chips.map(wagerOf));
   }
 
   protected override loseLabel(): string {
@@ -203,7 +288,27 @@ export class RouletteModal extends TableModal {
   }
 
   protected override rtp(): number {
-    return rouletteChance(ROULETTE_DEFAULT_BET) * rouletteMult(ROULETTE_DEFAULT_BET);
+    const red: RouletteBet = { kind: 'red' };
+    return rouletteChance(red) * rouletteMult(red);
+  }
+
+  protected override payNote(): string {
+    return t('roulette.spread');
+  }
+
+  /** Lo que pagaste (sin la ficha de la casa). */
+  private paid(): Decimal {
+    return sum(this.chips.filter((c) => c.look !== 'gold'));
+  }
+
+  /** Hasta cuánto se puede poner: tu dinero, hasta el tope. */
+  private limit(): Decimal {
+    const { core } = this.session;
+    return Decimal.min(core.state.money, core.betCap()).floor();
+  }
+
+  private gift(): Chip | undefined {
+    return this.chips.find((c) => c.look === 'gold');
   }
 
   // ---- Armado ------------------------------------------------------------------------------------
@@ -211,6 +316,7 @@ export class RouletteModal extends TableModal {
   protected build(): void {
     const s = this.scene;
     const root = this.own(s.add.container(TABLE.x, TABLE.y).setDepth(this.depth + 1));
+    this.root = root;
     const felt = s.add
       .image(0, 0, BACKGROUNDS.rouletteTable.key)
       .setOrigin(0, 0)
@@ -237,28 +343,36 @@ export class RouletteModal extends TableModal {
     );
     const b = ROULETTE_BOARD;
     this.boardNumber = this.tracks(
-      pixelText(s, b.x + b.w / 2, b.y + 15, '', 'gold_3', 2).setOrigin(0.5, 0.5),
+      pixelText(s, b.x + b.w / 2, b.y + 19, '', 'gold_3', 2).setOrigin(0.5, 0.5),
     );
     this.boardWord = this.tracks(
-      pixelText(s, b.x + b.w / 2, b.y + b.h - 9, '', 'grey_2').setOrigin(0.5, 0.5),
+      pixelText(s, b.x + b.w / 2, b.y + b.h - 10, '', 'grey_2').setOrigin(0.5, 0.5),
     );
     this.bulbs = new BulbRing(s, ROULETTE_BULBS);
     root.add([felt, this.wheel, this.ball, this.cat, this.boardNumber, this.boardWord]);
     root.add(this.bulbs.images);
     this.buildFelt(root);
-    this.hint = this.own(s.add.container(CENTER_X, HINT.y).setDepth(this.depth + 1));
+    this.summary = this.own(s.add.container(SUMMARY.x, SUMMARY.y).setDepth(this.depth + 1));
+    this.buildBar();
+    this.buildOdds();
 
     s.events.on('update', this.onUpdate);
-    this.setPhase('idle');
-    this.pickBet(this.selected, false);
-    root.setY(-ROULETTE_TABLE.h - 60);
-    s.tweens.add({ targets: root, y: TABLE.y, duration: 320, ease: 'Back.easeOut' });
+    this.updateRack(true);
     // Una tirada pagada y sin cobrar (recargaste a mitad del giro): gira otra vez y cae igual.
     const pending = this.session.core.state.roulette;
+    if (pending) {
+      this.chips = this.chipsOf(pending);
+      const paid = this.chips.filter((c) => c.look !== 'gold');
+      if (paid.length > 0) this.lastPaid = paid.map((c) => ({ ...c }));
+    }
+    this.renderStacks();
+    this.setPhase('idle');
+    root.setY(-ROULETTE_TABLE.h - 60);
+    s.tweens.add({ targets: root, y: TABLE.y, duration: 320, ease: 'Back.easeOut' });
     if (pending) this.start(pending);
   }
 
-  /** Los números y palabras del tapete, y una zona invisible por apuesta para elegirla. */
+  /** Los números y palabras del tapete, y una zona invisible por apuesta para poner fichas. */
   private buildFelt(root: Phaser.GameObjects.Container): void {
     const s = this.scene;
     const parts: Phaser.GameObjects.GameObject[] = [];
@@ -272,23 +386,21 @@ export class RouletteModal extends TableModal {
     };
     for (let n = 0; n <= ROULETTE_MAX; n++) label(numberCell(n), String(n));
     for (const d of [1, 2, 3]) label(dozenCell(d), `${(d - 1) * 12 + 1}-${d * 12}`);
+    for (const c of [1, 2, 3]) label(columnCell(c), t('roulette.columnCell'));
     label(outsideCell('even'), t('roulette.even'));
     label(outsideCell('odd'), t('roulette.odd'));
     this.hover = new Frame(s, 'gold_3');
-    this.pick = new Frame(s, 'gold_4');
-    this.win = new Frame(s, 'white');
-    this.chip = s.add.image(0, 0, ATLAS.key, frameName('roulette_chip', 'default', 0));
     for (const bet of FELT_BETS) {
       const r = cellOf(bet);
       const zone = s.add
         .zone(r.x, r.y, r.w, r.h)
         .setOrigin(0, 0)
         .setInteractive({ useHandCursor: true });
-      zone.on('pointerover', () => {
-        if (!this.playing) this.hover?.show(r);
-      });
-      zone.on('pointerout', () => this.hover?.show(null));
-      zone.on('pointerdown', () => this.pickBet(bet, true));
+      zone.on('pointerover', () => this.onHover(bet));
+      zone.on('pointerout', () => this.onHover(null));
+      zone.on('pointerdown', (p: Phaser.Input.Pointer) =>
+        p.rightButtonDown() ? this.takeChip(bet) : this.putChip(bet),
+      );
       parts.push(zone);
       registerSnapPoint(
         `table_ui_felt_${betKey(bet)}`,
@@ -296,24 +408,180 @@ export class RouletteModal extends TableModal {
         TABLE.y + r.y + Math.round(r.h / 2),
       );
     }
-    root.add([...parts, ...this.hover.parts, ...this.pick.parts, ...this.win.parts, this.chip]);
+    root.add([...parts, ...this.hover.parts]);
+  }
+
+  /** La barra de la izquierda: las fichas, lo apostado, los botones y GIRAR. */
+  private buildBar(): void {
+    const s = this.scene;
+    const { x, y, w, h, pad } = BAR;
+    const box = this.own(s.add.container(x, y).setDepth(this.depth + 1));
+    this.totalText = pixelText(s, w / 2, INFO.total, '', 'gold_3', 2).setOrigin(0.5, 0);
+    this.limitText = pixelText(s, w / 2, INFO.limit, '', 'grey_2').setOrigin(0.5, 0);
+    this.waitLine = pixelText(s, w / 2, INFO.wait, '', 'grey_2').setOrigin(0.5, 0);
+    const barW = w - pad * 2;
+    this.waitTrack = s.add.rectangle(pad, INFO.bar, barW, 4, paletteInt('ink')).setOrigin(0, 0);
+    this.waitProgress = s.add
+      .rectangle(pad, INFO.bar, barW, 4, paletteInt('rare_special'))
+      .setOrigin(0, 0);
+    box.add([
+      panel(s, 0, 0, w, h),
+      pixelText(s, w / 2, 7, t('casino.bet'), 'gold_3').setOrigin(0.5, 0),
+      pixelText(s, w / 2, INFO.label, t('roulette.onTable'), 'grey_2').setOrigin(0.5, 0),
+      this.totalText,
+      this.limitText,
+      this.waitLine,
+      this.waitTrack,
+      this.waitProgress,
+    ]);
+
+    // Las fichas de la barra: una fila por valor y, si el Crupier regaló una jugada, la de la casa.
+    const rowW = w - pad * 2;
+    const row = (cy: number, rh: number, onPick: () => void, key: string): RackRow => {
+      const glow = s.add
+        .rectangle(-rowW / 2, -rh / 2, rowW, rh, paletteInt('gold_1'))
+        .setOrigin(0, 0)
+        .setVisible(false);
+      const chip = s.add.image(-rowW / 2 + 10, 0, ATLAS.key, frameName('roulette_chip', 'c0', 0));
+      const label = pixelText(s, -rowW / 2 + 22, -6, '', 'gold_3');
+      const rowBox = s.add
+        .container(x + w / 2, y + cy, [glow, chip, label])
+        .setDepth(this.depth + 2)
+        .setSize(rowW, rh);
+      makeButton(rowBox, onPick);
+      this.own(rowBox);
+      if (key !== 'gift') registerSnapPoint(`table_ui_chip_${key}`, x + w / 2, y + cy);
+      return { box: rowBox, glow, chip, label };
+    };
+    this.rack = ROULETTE_CHIP_STATES.map((_, i) =>
+      row(RACK.top + i * RACK.rowH + RACK.rowH / 2, RACK.rowH, () => this.pickTool(i), String(i)),
+    );
+    const giftY = RACK.top + ROULETTE_CHIP_STATES.length * RACK.rowH + 2 + RACK.giftH / 2;
+    const gift = row(giftY, RACK.giftH, () => this.pickTool('gift'), 'gift');
+    gift.chip.setFrame(frameName('roulette_chip', 'gold', 0));
+    gift.label.setY(-11).setText(t('roulette.gift')).setTint(paletteInt('gold_4'));
+    gift.sub = pixelText(s, -rowW / 2 + 22, 1, '', 'cream');
+    gift.box.add(gift.sub);
+    this.giftRow = gift;
+
+    // Los botones: Quitar y Borrar arriba; Repetir y ×2 abajo.
+    const half = (rowW - BTN.gap) / 2;
+    const wide = Math.round(rowW * 0.66);
+    const button = (
+      bx: number,
+      by: number,
+      bw: number,
+      text: string,
+      key: string,
+      hint: I18nKey,
+      fn: () => void,
+    ): BarButton => {
+      const label = pixelText(s, 0, 0, text, 'cream').setOrigin(0.5, 0.5);
+      const cx = x + pad + bx + bw / 2;
+      const cy = y + by + BTN.h / 2;
+      const b = s.add
+        .container(cx, cy, [panel(s, -bw / 2, -BTN.h / 2, bw, BTN.h), label])
+        .setDepth(this.depth + 2)
+        .setSize(bw, BTN.h);
+      makeButton(b, fn);
+      b.on('pointerover', () => this.showSummary(t(hint)));
+      b.on('pointerout', () => this.showSummary());
+      this.own(b);
+      registerSnapPoint(`table_ui_${key}`, cx, cy);
+      return { box: b, label, x: cx };
+    };
+    const row2 = BTN.y + BTN.h + BTN.gap;
+    this.buttons = {
+      undo: button(0, BTN.y, half, t('roulette.undo'), 'undo', 'roulette.undoHint', () =>
+        this.undo(),
+      ),
+      clear: button(
+        half + BTN.gap,
+        BTN.y,
+        half,
+        t('roulette.clear'),
+        'clear',
+        'roulette.clearHint',
+        () => this.clear(),
+      ),
+      rebet: button(0, row2, wide, t('roulette.rebet'), 'rebet', 'roulette.rebetHint', () =>
+        this.rebet(),
+      ),
+      double: button(
+        wide + BTN.gap,
+        row2,
+        rowW - wide - BTN.gap,
+        '×2',
+        'double',
+        'roulette.doubleHint',
+        () => this.double(),
+      ),
+    };
+    const spinLabel = pixelText(s, 0, 0, t('roulette.spin'), 'gold_4', 2).setOrigin(0.5, 0.5);
+    const cx = x + w / 2;
+    const cy = y + SPIN_BTN.y + SPIN_BTN.h / 2;
+    const spin = s.add
+      .container(cx, cy, [panel(s, -rowW / 2, -SPIN_BTN.h / 2, rowW, SPIN_BTN.h), spinLabel])
+      .setDepth(this.depth + 2)
+      .setSize(rowW, SPIN_BTN.h);
+    makeButton(spin, () => this.spinTable());
+    this.own(spin);
+    registerSnapPoint('table_ui_spin', cx, cy);
+    this.spinButton = { box: spin, label: spinLabel, x: cx };
+  }
+
+  /** El botón "Probabilidades" arriba y su tabla de pagos, que se despliega debajo. */
+  private buildOdds(): void {
+    const s = this.scene;
+    const { right, y, w, h } = ODDS;
+    const label = pixelText(s, -w / 2 + 8, -5, t('roulette.odds'), 'cream');
+    // La flechita: tres rayitas, de 5, 3 y 1 px.
+    this.oddsArrow = [5, 3, 1].map((len, i) =>
+      s.add
+        .rectangle(w / 2 - 12 + (5 - len) / 2, -2 + i, len, 1, paletteInt('gold_3'))
+        .setOrigin(0, 0),
+    );
+    const cx = right - w / 2;
+    const cy = y + h / 2;
+    const button = s.add
+      .container(cx, cy, [panel(s, -w / 2, -h / 2, w, h), label, ...this.oddsArrow])
+      .setDepth(this.depth + 3)
+      .setSize(w, h);
+    makeButton(button, () => this.toggleOdds());
+    this.own(button);
+    registerSnapPoint('table_ui_odds', cx, cy);
+    this.odds = this.own(this.payPanel(right - PAY_PANEL_W, y + h + 2))
+      .setDepth(this.depth + 4)
+      .setVisible(false);
   }
 
   protected teardown(): void {
     this.scene.events.off('update', this.onUpdate);
     this.resetCamera();
     this.winBlink = null;
+    this.root = null;
     this.wheel = null;
     this.ball = null;
     this.cat = null;
-    this.chip = null;
-    this.pick = null;
     this.hover = null;
-    this.win = null;
+    this.hovered = null;
+    this.wins = [];
+    this.stacks.clear();
     this.boardNumber = null;
     this.boardWord = null;
-    this.hint = null;
+    this.summary = null;
     this.bulbs = null;
+    this.rack = [];
+    this.giftRow = null;
+    this.totalText = null;
+    this.limitText = null;
+    this.waitLine = null;
+    this.waitTrack = null;
+    this.waitProgress = null;
+    this.buttons = null;
+    this.spinButton = null;
+    this.odds = null;
+    this.oddsArrow = [];
     this.spin = null;
     this.plan = null;
     this.phase = 'idle';
@@ -327,17 +595,13 @@ export class RouletteModal extends TableModal {
       if (this.last === null) this.board('?', 'gold_3');
       else this.showNumber(this.last);
     }
-    if (phase !== 'done') this.showHint(phase === 'idle' ? this.betLine() : t('roulette.hurry'));
+    if (phase !== 'done') this.showSummary();
     if (phase === 'spinning') {
       registerSnapPoint('table_ui_wheel', WHEEL.x, WHEEL.y);
     } else {
       removeSnapPoint('table_ui_wheel');
     }
-  }
-
-  /** "Apuestas a: Rojo" (o, sin nada en juego, cómo se elige). */
-  private betLine(): string {
-    return t('roulette.yourBet', { bet: this.betName(this.selected) });
+    this.refresh();
   }
 
   private betName(bet: RouletteBet): string {
@@ -346,18 +610,51 @@ export class RouletteModal extends TableModal {
         return t('roulette.bet.number', { n: bet.number });
       case 'dozen':
         return t('roulette.bet.dozen', { from: (bet.dozen - 1) * 12 + 1, to: bet.dozen * 12 });
+      case 'column':
+        return t('roulette.bet.column', { c: bet.column });
       default:
         return t(`roulette.bet.${bet.kind}`);
     }
   }
 
-  /** La pista debajo de la mesa, en su panel (o nada: ahí va el cartel del premio). */
-  private showHint(text: string): void {
-    this.hint?.removeAll(true);
-    if (!text) return;
-    const label = pixelText(this.scene, 0, 0, text, 'cream').setOrigin(0.5, 0.5);
-    const w = Math.ceil(label.width) + HINT.pad * 2;
-    this.hint?.add([panel(this.scene, -Math.round(w / 2), -HINT.h / 2, w, HINT.h), label]);
+  /**
+   * La línea de abajo. Sin texto: lo de siempre según lo que pasa (girando, cómo apurar; quieta, qué
+   * hay en la mesa o cómo empezar; tocando una casilla, cuánto paga).
+   */
+  private showSummary(text?: string): void {
+    const box = this.summary;
+    if (!box) return;
+    box.removeAll(true);
+    const line = text ?? this.defaultSummary();
+    if (!line) return;
+    const label = pixelText(this.scene, 0, 0, line, 'cream').setOrigin(0.5, 0.5);
+    const w = Math.ceil(label.width) + SUMMARY_PAD * 2;
+    box.add([panel(this.scene, -Math.round(w / 2), -SUMMARY.h / 2, w, SUMMARY.h), label]);
+  }
+
+  private defaultSummary(): string {
+    if (this.phase === 'spinning') return t('roulette.hurry');
+    if (this.hovered && this.phase === 'idle') return this.cellInfo(this.hovered);
+    if (this.chips.length === 0) return t('roulette.hint');
+    const wagers = this.chips.map(wagerOf);
+    const best = rouletteBest(wagers, this.session.core.vipModifiers().tableTip);
+    return t('roulette.summary', {
+      total: this.session.money(sum(this.chips)),
+      best: this.session.money(best.payout),
+      n: best.number,
+      chance: formatPercent(rouletteCoverage(wagers), getLang(), 1),
+    });
+  }
+
+  /** "Rojo: paga ×2 · 48,6%", y lo que ya tiene encima. */
+  private cellInfo(bet: RouletteBet): string {
+    const info = t('roulette.cell', {
+      bet: this.betName(bet),
+      mult: rouletteMult(bet),
+      chance: formatPercent(rouletteChance(bet), getLang(), 1),
+    });
+    const on = sum(this.chips.filter((c) => sameRouletteBet(c.bet, bet)));
+    return on.gt(0) ? t('roulette.cellOn', { info, money: this.session.money(on) }) : info;
   }
 
   /** El número en el marcador, en su color y con su color escrito abajo. */
@@ -377,49 +674,385 @@ export class RouletteModal extends TableModal {
     this.boardWord?.setText(word).setTint(paletteInt(wordColor));
   }
 
-  // ---- Elegir en el tapete ---------------------------------------------------------------------------
+  // ---- Las fichas -----------------------------------------------------------------------------------
 
-  /** Pone la ficha en esa casilla. Mientras gira no se cambia: lo jugado ya está jugado. */
-  private pickBet(bet: RouletteBet, byClick: boolean): void {
-    if (byClick && this.deps.covered()) return;
-    // Girando, la apuesta ya está hecha: el click en el tapete apura, como en el resto de la mesa.
-    if (byClick && this.playing) {
+  /** Los valores de la barra según lo que puedes apostar ahora (solo con el tapete vacío). */
+  private updateRack(force = false): void {
+    if (!force && (this.chips.length > 0 || this.playing)) return;
+    const values = rouletteChips(this.limit());
+    const same =
+      values.length === this.values.length && values.every((v, i) => v.eq(this.values[i] ?? 0));
+    if (same && !force) return;
+    this.values = values;
+    if (typeof this.tool === 'number') this.tool = Math.min(this.tool, values.length - 1);
+    this.rack.forEach((row, i) => {
+      const value = values[i];
+      row.box.setVisible(value !== undefined);
+      if (!value) return;
+      row.chip.setFrame(frameName('roulette_chip', this.lookOf(i), 0));
+      row.label.setText(this.chipLabel(value));
+    });
+  }
+
+  /** El valor de una ficha, sin ceros de más: "$10K" y no "$10,0K" (son valores redondos). */
+  private chipLabel(value: Decimal): string {
+    return this.session
+      .money(value)
+      .replace(/([.,])(\d+)(\D*)$/, (_, sep: string, digits: string, suffix: string) => {
+        const kept = digits.replace(/0+$/, '');
+        return (kept ? sep + kept : '') + suffix;
+      });
+  }
+
+  /** El dibujo de la ficha `i` de la barra: la más grande siempre es la negra y dorada. */
+  private lookOf(i: number): ChipLook {
+    const offset = ROULETTE_CHIP_STATES.length - this.values.length;
+    return ROULETTE_CHIP_STATES[i + offset] ?? 'c0';
+  }
+
+  /** Las fichas de una tirada guardada: cada pila con el dibujo de la ficha más grande que entra. */
+  private chipsOf(spin: RouletteSpin): Chip[] {
+    const look = (stake: Decimal): ChipLook => {
+      let i = 0;
+      this.values.forEach((v, k) => {
+        if (v.lte(stake)) i = k;
+      });
+      return this.lookOf(i);
+    };
+    const chips: Chip[] = spin.wagers.map((w) => ({
+      bet: w.bet,
+      value: w.stake,
+      look: look(w.stake),
+    }));
+    if (spin.gift) chips.push({ bet: spin.gift.bet, value: spin.gift.stake, look: 'gold' });
+    return chips;
+  }
+
+  private pickTool(tool: number | 'gift'): void {
+    if (this.deps.covered()) return;
+    if (tool === 'gift' && this.session.core.tableStatus('roulette').freePlays <= 0) return;
+    this.tool = tool;
+    sfx().play('click_pop', { pitch: 1.3, volume: 0.5, vary: false });
+    if (tool === 'gift') this.showSummary(t('roulette.giftHint'));
+    this.refresh();
+  }
+
+  /** Antes de tocar el tapete otra vez: se van el resultado y las pilas que ganaron. */
+  private leaveResult(): void {
+    if (this.phase !== 'done') return;
+    this.clearResult();
+    this.setPhase('idle');
+  }
+
+  /** Pone la ficha elegida en esa casilla (si alcanza). Girando, el click apura. */
+  private putChip(bet: RouletteBet): void {
+    if (this.deps.covered()) return;
+    if (this.playing) {
       this.onTable();
       return;
     }
-    this.selected = bet;
-    const r = cellOf(bet);
-    this.pick?.show(r);
-    // En un número la ficha lo tapa, como en la mesa de verdad; en las demás va a la derecha, para
-    // que se siga leyendo la casilla.
-    const chipX = bet.kind === 'number' ? r.x + Math.round(r.w / 2) : r.x + r.w - CHIP_INSET;
-    this.chip?.setPosition(chipX, r.y + Math.round(r.h / 2));
-    this.selectRow(ROWS.indexOf(rowOf(bet)));
-    if (!byClick) return;
+    this.leaveResult();
+    this.toggleOdds(false);
+    const { core } = this.session;
+    let chip: Chip;
+    if (this.tool === 'gift') {
+      if (core.tableStatus('roulette').freePlays <= 0) {
+        this.tool = this.values.length - 1;
+        this.refuse(null);
+        return;
+      }
+      // Hay una sola ficha de la casa: si ya estaba en el tapete, se mueve.
+      this.chips = this.chips.filter((c) => c.look !== 'gold');
+      chip = { bet, value: core.freeStake(), look: 'gold' };
+      this.renderStacks();
+    } else {
+      const value = this.values[this.tool];
+      if (!value) return;
+      const limit = this.limit();
+      if (this.paid().add(value).gt(limit)) {
+        this.refuse(null, t('roulette.overLimit', { money: this.session.money(limit) }));
+        return;
+      }
+      chip = { bet, value, look: this.lookOf(this.tool) };
+    }
+    this.chips.push(chip);
+    this.renderStack(bet, true);
     sfx().play('chip_drop', { pitch: 1.2, volume: 0.6, vary: true });
-    if (this.phase === 'done') this.clearResult();
-    this.setPhase('idle');
+    this.afterChange();
+  }
+
+  /** Click derecho: saca la última ficha de esa casilla. */
+  private takeChip(bet: RouletteBet): void {
+    if (this.deps.covered() || this.playing) return;
+    this.leaveResult();
+    let i = this.chips.length - 1;
+    while (i >= 0 && !sameRouletteBet(this.chips[i]?.bet ?? bet, bet)) i--;
+    if (i < 0) return;
+    this.chips.splice(i, 1);
+    this.renderStack(bet);
+    sfx().play('chip_drop', { pitch: 0.9, volume: 0.45, vary: true });
+    this.afterChange();
+  }
+
+  private undo(): void {
+    if (this.deps.covered() || this.playing) return;
+    this.leaveResult();
+    const chip = this.chips.pop();
+    if (!chip) {
+      this.refuse(this.buttons?.undo ?? null);
+      return;
+    }
+    this.renderStack(chip.bet);
+    sfx().play('chip_drop', { pitch: 0.9, volume: 0.45, vary: true });
+    this.afterChange();
+  }
+
+  private clear(): void {
+    if (this.deps.covered() || this.playing) return;
+    this.leaveResult();
+    if (this.chips.length === 0) {
+      this.refuse(this.buttons?.clear ?? null);
+      return;
+    }
+    this.chips = [];
+    this.renderStacks();
+    sfx().play('table_lose', { pitch: 1.4, volume: 0.4, vary: false });
+    this.afterChange();
+  }
+
+  /** Vuelve a poner las fichas pagadas de la última tirada (la de la casa, si está, se queda). */
+  private rebet(): void {
+    if (this.deps.covered() || this.playing) return;
+    this.leaveResult();
+    const limit = this.limit();
+    if (this.lastPaid.length === 0) {
+      this.refuse(this.buttons?.rebet ?? null);
+      return;
+    }
+    if (sum(this.lastPaid).gt(limit)) {
+      const text = t('roulette.overLimit', { money: this.session.money(limit) });
+      this.refuse(this.buttons?.rebet ?? null, text);
+      return;
+    }
+    const gift = this.gift();
+    this.chips = this.lastPaid.map((c) => ({ ...c }));
+    if (gift) this.chips.push(gift);
+    this.renderStacks(true);
+    sfx().play('chip_drop', { pitch: 1.1, volume: 0.7, vary: false });
+    this.afterChange();
+  }
+
+  /** Duplica cada pila pagada (si entra en lo que puedes apostar). */
+  private double(): void {
+    if (this.deps.covered() || this.playing) return;
+    this.leaveResult();
+    const paid = this.chips.filter((c) => c.look !== 'gold');
+    const limit = this.limit();
+    if (paid.length === 0 || sum(paid).mul(2).gt(limit)) {
+      const text = paid.length
+        ? t('roulette.overLimit', { money: this.session.money(limit) })
+        : undefined;
+      this.refuse(this.buttons?.double ?? null, text);
+      return;
+    }
+    this.chips.push(...paid.map((c) => ({ ...c })));
+    this.renderStacks(true);
+    sfx().play('chip_drop', { pitch: 1.3, volume: 0.7, vary: false });
+    this.afterChange();
+  }
+
+  private afterChange(): void {
+    this.updateRack();
+    this.showSummary();
     this.refresh();
-    const { chip } = this;
-    if (!chip || effectsReduced()) return;
-    this.scene.tweens.killTweensOf(chip);
-    chip.setScale(1.6);
-    this.scene.tweens.add({ targets: chip, scale: 1, duration: 160, ease: 'Back.easeOut' });
+  }
+
+  /** No se pudo: suena, tiembla el botón (si hay) y, si hace falta, se dice por qué. */
+  private refuse(button: BarButton | null, why?: string): void {
+    sfx().play('cant_afford', { vary: false });
+    if (why) this.showSummary(why);
+    if (!button || effectsReduced()) return;
+    this.scene.tweens.killTweensOf(button.box);
+    button.box.setX(button.x);
+    this.scene.tweens.add({
+      targets: button.box,
+      x: button.x + SHAKE.px,
+      duration: SHAKE.ms,
+      yoyo: true,
+      repeat: SHAKE.times - 1,
+    });
+  }
+
+  /** Vuelve a dibujar todas las pilas (con `pop`, cada una da un saltito). */
+  private renderStacks(pop = false): void {
+    for (const images of this.stacks.values()) for (const img of images) img.destroy();
+    this.stacks.clear();
+    const seen: RouletteBet[] = [];
+    for (const chip of this.chips) {
+      if (seen.some((b) => sameRouletteBet(b, chip.bet))) continue;
+      seen.push(chip.bet);
+      this.renderStack(chip.bet, pop);
+    }
+  }
+
+  /** La pila de una casilla: las últimas fichas puestas, una encima de otra. */
+  private renderStack(bet: RouletteBet, pop = false): void {
+    const root = this.root;
+    if (!root) return;
+    const key = betKey(bet);
+    for (const img of this.stacks.get(key) ?? []) img.destroy();
+    const on = this.chips.filter((c) => sameRouletteBet(c.bet, bet)).slice(-STACK.shown);
+    const at = stackAt(bet);
+    const images = on.map((chip, i) =>
+      this.scene.add
+        .image(at.x, at.y - i * STACK.step, ATLAS.key, frameName('roulette_chip', chip.look, 0))
+        .setOrigin(0.5, 0.5),
+    );
+    root.add(images);
+    if (images.length) this.stacks.set(key, images);
+    else this.stacks.delete(key);
+    const top = images.at(-1);
+    if (!pop || !top || effectsReduced()) return;
+    top.setScale(1.5);
+    this.scene.tweens.add({ targets: top, scale: 1, duration: 150, ease: 'Back.easeOut' });
+  }
+
+  private onHover(bet: RouletteBet | null): void {
+    this.hovered = bet;
+    this.hover?.show(bet && this.phase !== 'spinning' ? cellOf(bet) : null);
+    if (this.phase === 'idle') this.showSummary();
+  }
+
+  private toggleOdds(open = !this.odds?.visible): void {
+    if (!this.odds || this.odds.visible === open) return;
+    this.odds.setVisible(open);
+    // La flechita apunta para abajo cerrado y para arriba abierto.
+    this.oddsArrow.forEach((r, i) => r.setY(open ? -2 + (2 - i) : -2 + i));
+    if (open) sfx().play('click_pop', { pitch: 1.1, volume: 0.5, vary: false });
+  }
+
+  /** Montos, esperas y qué se puede apretar (el dinero y los ingresos cambian con la ventana abierta). */
+  protected override refresh(): void {
+    super.refresh();
+    const { core } = this.session;
+    if (!this.totalText) return;
+    this.updateRack();
+    const status = core.tableStatus('roulette');
+    const waiting = status.waitMs > 0;
+    const limit = this.limit();
+    const paid = this.paid();
+    const idle = !this.playing;
+    // Las fichas que ya no entran se ven apagadas; la elegida, resaltada.
+    this.rack.forEach((row, i) => {
+      const value = this.values[i];
+      if (!value) return;
+      const fits = paid.add(value).lte(limit);
+      const picked = this.tool === i;
+      row.glow.setVisible(picked);
+      row.label.setTint(paletteInt(!fits ? 'grey_1' : picked ? 'gold_4' : 'gold_3'));
+      row.chip.setAlpha(fits ? 1 : 0.5);
+    });
+    const gift = this.giftRow;
+    if (gift) {
+      const has = status.freePlays > 0 || this.gift() !== undefined;
+      gift.box.setVisible(has);
+      if (has) registerSnapPoint('table_ui_chip_gift', gift.box.x, gift.box.y);
+      else removeSnapPoint('table_ui_chip_gift');
+      gift.glow.setVisible(has && this.tool === 'gift');
+      gift.sub?.setText(
+        this.gift() ? t('roulette.giftPlaced') : this.session.money(core.freeStake()),
+      );
+      if (!has && this.tool === 'gift') this.tool = this.values.length - 1;
+    }
+    // Lo que hay en la mesa, en grande si entra en la barra.
+    const total = this.totalText.setText(this.session.money(sum(this.chips)));
+    total.setFontSize(FONT_SMALL.size * 2);
+    const k = total.width <= BAR.w - BAR.pad * 2 ? 2 : 1;
+    total.setFontSize(FONT_SMALL.size * k).setDropShadow(k, k, paletteInt('ink'), 1);
+    this.limitText?.setText(t('roulette.limit', { money: this.session.money(limit) }));
+    this.waitTrack?.setVisible(waiting);
+    this.waitProgress?.setVisible(waiting);
+    if (waiting) {
+      const done = 1 - status.waitMs / Math.max(1, status.totalMs);
+      const barW = BAR.w - BAR.pad * 2;
+      this.waitProgress?.setSize(Math.max(1, Math.round(barW * done)), 4);
+    }
+    this.waitLine
+      ?.setText(
+        waiting
+          ? t('casino.ready', { time: formatClock(status.waitMs) })
+          : paid.gt(0)
+            ? t('casino.wait', { time: formatClock(core.betWait(paid)) })
+            : '',
+      )
+      .setTint(paletteInt(waiting ? 'rare_special' : 'grey_2'));
+    const has = this.chips.length > 0;
+    const on = (b: BarButton | undefined, ok: boolean): void => {
+      b?.label.setTint(paletteInt(ok ? 'cream' : 'grey_1'));
+    };
+    on(this.buttons?.undo, idle && has);
+    on(this.buttons?.clear, idle && has);
+    on(this.buttons?.rebet, idle && this.lastPaid.length > 0);
+    on(this.buttons?.double, idle && paid.gt(0) && paid.mul(2).lte(limit));
+    // Recién cobrada, con el tapete vacío, GIRAR repite la jugada anterior.
+    const repeat = this.phase === 'done' && !has ? sum(this.lastPaid) : paid;
+    const canSpin =
+      idle && (repeat.gt(0) ? !waiting && repeat.lte(limit) : this.gift() !== undefined);
+    this.spinButton?.label.setTint(paletteInt(canSpin ? 'gold_4' : 'grey_1'));
   }
 
   // ---- Jugar -------------------------------------------------------------------------------------
 
-  protected play(choice: BetChoice): boolean {
-    const spin = this.session.core.playRoulette(choice, this.selected);
-    if (!spin) return false;
-    if (choice !== 'free') this.deps.onBet(WHEEL);
+  /** La base no tiene botones de apuesta en esta mesa: girar es el botón de la barra. */
+  protected play(): boolean {
+    return this.spinTable();
+  }
+
+  /** GIRAR: cobra lo que hay en el tapete y lanza la bola. Girando, apura. */
+  private spinTable(): boolean {
+    if (this.deps.covered()) return false;
+    if (this.playing) {
+      this.onTable();
+      return false;
+    }
+    this.toggleOdds(false);
+    // Recién cobrada una tirada, GIRAR vuelve a jugar lo mismo (como Repetir y girar).
+    if (this.phase === 'done') {
+      this.leaveResult();
+      if (this.chips.length === 0) {
+        this.chips = this.lastPaid.map((c) => ({ ...c }));
+        this.renderStacks(true);
+      }
+    }
+    const { core } = this.session;
+    const status = core.tableStatus('roulette');
+    const paid = this.chips.filter((c) => c.look !== 'gold');
+    const gift = this.gift();
+    if (this.chips.length === 0) {
+      this.refuse(this.spinButton, t('roulette.empty'));
+      return false;
+    }
+    if (paid.length > 0 && status.waitMs > 0) {
+      const time = formatClock(status.waitMs);
+      this.refuse(this.spinButton, t('roulette.waitFirst', { time }));
+      return false;
+    }
+    const spin = core.playRoulette(paid.map(wagerOf), gift?.bet ?? null);
+    if (!spin) {
+      const text = t('roulette.overLimit', { money: this.session.money(this.limit()) });
+      this.refuse(this.spinButton, text);
+      return false;
+    }
+    if (paid.length > 0) {
+      this.deps.onBet(WHEEL);
+      this.lastPaid = paid.map((c) => ({ ...c }));
+    }
     this.start(spin);
     return true;
   }
 
   private start(spin: RouletteSpin): void {
     this.spin = spin;
-    this.pickBet(spin.bet, false);
     const hops = rouletteHops(() => this.rng.next(), effectsReduced());
     this.plan = planRouletteSpin(roulettePocket(spin.number), this.restFrame, hops);
     this.elapsed = 0;
@@ -430,6 +1063,7 @@ export class RouletteModal extends TableModal {
     this.nextRoll = 0;
     this.nextBeat = 0;
     this.clearResult();
+    this.hover?.show(null);
     this.ball?.setVisible(true);
     this.bulbs?.set('spin');
     this.board('', 'gold_3', t('roulette.spinning'), 'rare_special');
@@ -438,7 +1072,7 @@ export class RouletteModal extends TableModal {
     this.hop();
   }
 
-  /** Click en la mesa: girando, apura; si no, recuerda que primero se elige y se apuesta. */
+  /** Click en la mesa: girando, apura; si no, recuerda cómo se juega. */
   private onTable(): void {
     if (this.deps.covered()) return;
     if (this.phase === 'spinning') {
@@ -446,8 +1080,9 @@ export class RouletteModal extends TableModal {
       if (this.zoomed) this.zoomOut();
       return;
     }
+    this.toggleOdds(false);
     sfx().play('click_pop', { pitch: 1.2, volume: 0.5, vary: false });
-    this.showHint(t('roulette.hint'));
+    this.showSummary(t('roulette.hint'));
   }
 
   private readonly onUpdate = (_time: number, delta: number): void => {
@@ -456,9 +1091,10 @@ export class RouletteModal extends TableModal {
     this.elapsed += delta * this.speed;
     const view = rouletteSpinAt(this.plan, this.elapsed);
     this.wheel?.setFrame(String(view.frame));
+    const half = Math.floor(ROULETTE_BALL / 2);
     this.ball?.setPosition(
-      ROULETTE_GEOM.cx + Math.round(view.ball.x) - Math.floor(BALL / 2),
-      ROULETTE_GEOM.cy + Math.round(view.ball.y) - Math.floor(BALL / 2),
+      ROULETTE_GEOM.cx + Math.round(view.ball.x) - half,
+      ROULETTE_GEOM.cy + Math.round(view.ball.y) - half,
     );
     this.sounds(view.phase, view.hops);
     if (view.landed && !this.landed) this.onLanded();
@@ -508,12 +1144,12 @@ export class RouletteModal extends TableModal {
     this.last = n;
     this.showNumber(n);
     this.popBoard();
-    this.win?.show(numberCell(n));
+    this.markWins(n);
     const at = this.ballScreen();
     this.particles.burst('sparkle', at.x, at.y, 5, { tint: paletteInt('gold_4') });
   }
 
-  /** Terminó de frenar: se aleja la cámara y recién ahí se cobra (el cartel queda abajo). */
+  /** Terminó de frenar: se aleja la cámara y recién ahí se cobra (el cartel queda a la derecha). */
   private finish(): void {
     if (this.plan) this.restFrame = rouletteSpinAt(this.plan, this.plan.endAt).frame;
     this.plan = null;
@@ -528,44 +1164,65 @@ export class RouletteModal extends TableModal {
   }
 
   private payOut(): void {
-    this.setPhase('done');
     const spin = this.spin;
     this.spin = null;
     const result = this.session.core.claimRoulette();
+    this.setPhase('done');
     if (!result || !spin) return;
     const n = spin.number;
     const color = t(`roulette.color.${rouletteColor(n)}`);
     this.blinkWin();
-    if (!rouletteWins(spin.bet, n)) {
+    this.showSummary(t('roulette.out', { n, color }));
+    // La casa se lleva las pilas que perdieron; las que ganaron se ven un momento y se van al cartel.
+    const winners = this.chips.filter((c) => rouletteWins(c.bet, n));
+    this.sweep(
+      this.chips.filter((c) => !rouletteWins(c.bet, n)),
+      { x: ROULETTE_CAT.x, y: ROULETTE_CAT.y - 16 },
+      0,
+    );
+    this.sweep(winners, ROULETTE_PRIZE, WIN_HOLD_MS);
+    this.chips = [];
+    if (result.payout.lte(0)) {
       sfx().play('table_lose', { vary: false });
-      this.showHint(t('roulette.out', { n, color }));
       this.bulbs?.set('idle');
       this.refresh();
       return;
     }
-    const mult = rouletteMult(spin.bet);
-    this.showHint('');
-    this.highlightRow(ROWS.indexOf(rowOf(spin.bet)));
+    this.floatWins(spin);
+    const staked = sum(this.chipsOf(spin));
+    const mult = result.payout.div(Decimal.max(1, staked)).toNumber();
+    const straight = winners.some((c) => c.bet.kind === 'number');
     this.bulbs?.set('win');
     this.showBanner(
-      spin.bet.kind === 'number'
-        ? t('roulette.straight', { n })
-        : t('roulette.won', { bet: this.betName(spin.bet), n }),
+      straight ? t('roulette.straight', { n }) : t('roulette.hit', { n }),
       `+${this.session.money(result.payout)}`,
       mult,
+      { x: TABLE.x + ROULETTE_PRIZE.x, y: TABLE.y + ROULETTE_PRIZE.y },
     );
-    this.celebrate(mult, { x: WHEEL.x, y: WHEEL.y, top: TABLE.y + 10 });
-    this.deps.onPaid(result, { x: CENTER_X, y: BELOW_Y + 12 }, mult);
+    // Un pleno se festeja en grande aunque haya sido una ficha chica entre muchas.
+    this.celebrate(straight ? Math.max(mult, BIG_MULT) : mult, {
+      x: WHEEL.x,
+      y: WHEEL.y,
+      top: TABLE.y + 10,
+    });
+    this.deps.onPaid(
+      result,
+      { x: TABLE.x + ROULETTE_PRIZE.x, y: TABLE.y + ROULETTE_PRIZE.y },
+      mult,
+    );
     this.refresh();
   }
 
   protected settle(): void {
     if (this.plan) this.restFrame = rouletteSpinAt(this.plan, this.plan.endAt).frame;
-    const spin = this.spin;
+    const spin = this.spin ?? this.session.core.state.roulette;
     const result = this.session.core.claimRoulette();
-    if (result && spin && rouletteWins(spin.bet, spin.number)) {
-      this.deps.onPaid(result, { x: CENTER_X, y: 160 }, rouletteMult(spin.bet));
-    }
+    // Lo del tapete ya se jugó.
+    this.chips = [];
+    if (!result || !spin || result.payout.lte(0)) return;
+    const staked = sum(this.chipsOf(spin));
+    const mult = result.payout.div(Decimal.max(1, staked)).toNumber();
+    this.deps.onPaid(result, { x: CENTER_X, y: 160 }, mult);
   }
 
   // ---- Juice -----------------------------------------------------------------------------------------
@@ -593,7 +1250,25 @@ export class RouletteModal extends TableModal {
     this.scene.tweens.add({ targets: boardNumber, scale: 1.3, duration: 110, yoyo: true });
   }
 
-  /** La casilla del número que salió parpadea en el tapete. */
+  /** Marca el número que salió y las casillas que cobran (el número en blanco, las demás en oro). */
+  private markWins(n: number): void {
+    const root = this.root;
+    if (!root) return;
+    this.clearWins();
+    const mark = (r: Rect, color: PaletteName): void => {
+      const frame = new Frame(this.scene, color);
+      frame.show(r);
+      root.add(frame.parts);
+      this.wins.push(frame);
+    };
+    mark(numberCell(n), 'white');
+    for (const bet of FELT_BETS) {
+      if (bet.kind === 'number' || !rouletteWins(bet, n)) continue;
+      if (this.chips.some((c) => sameRouletteBet(c.bet, bet))) mark(cellOf(bet), 'gold_4');
+    }
+  }
+
+  /** Las casillas que cobraron parpadean en el tapete. */
   private blinkWin(): void {
     this.winBlink?.remove();
     this.winBlink = null;
@@ -601,26 +1276,105 @@ export class RouletteModal extends TableModal {
     let on = true;
     this.winBlink = this.every(240, () => {
       on = !on;
-      this.win?.setVisible(on);
+      for (const frame of this.wins) frame.setVisible(on);
     });
   }
 
+  /** Las pilas de esas fichas se deslizan hasta `to` (en la mesa) y se apagan. */
+  private sweep(chips: readonly Chip[], to: Pt, wait: number): void {
+    const seen = new Set<string>();
+    let delay = wait;
+    for (const chip of chips) {
+      const key = betKey(chip.bet);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const images = this.stacks.get(key) ?? [];
+      this.stacks.delete(key);
+      for (const img of images) {
+        if (effectsReduced()) {
+          img.destroy();
+          continue;
+        }
+        this.tracks(img);
+        this.scene.tweens.add({
+          targets: img,
+          x: to.x,
+          y: to.y,
+          alpha: 0,
+          delay,
+          duration: 360,
+          ease: 'Quad.easeIn',
+          onComplete: () => img.destroy(),
+        });
+      }
+      delay += 35;
+    }
+    if (seen.size > 0 && wait === 0) {
+      this.after(delay + 200, () =>
+        sfx().play('chip_drop', { pitch: 0.7, volume: 0.5, vary: false }),
+      );
+    }
+  }
+
+  /** Sobre cada pila que cobró, sube lo que pagó. */
+  private floatWins(spin: RouletteSpin): void {
+    const root = this.root;
+    if (!root) return;
+    const tip = this.session.core.vipModifiers().tableTip;
+    const all = spin.gift ? [...spin.wagers, spin.gift] : spin.wagers;
+    const paid = new Map<string, Decimal>();
+    for (const w of all) {
+      const won = tablePayout(w.stake, roulettePayMult(w.bet, spin.number), tip);
+      if (won.lte(0)) continue;
+      const key = betKey(w.bet);
+      paid.set(key, (paid.get(key) ?? new Decimal(0)).add(won));
+    }
+    for (const bet of FELT_BETS) {
+      const won = paid.get(betKey(bet));
+      if (!won) continue;
+      const at = stackAt(bet);
+      const text = pixelText(
+        this.scene,
+        at.x,
+        at.y - 10,
+        `+${this.session.money(won)}`,
+        'gold_4',
+      ).setOrigin(0.5, 1);
+      root.add(this.tracks(text));
+      if (effectsReduced()) {
+        this.after(1400, () => text.destroy());
+        continue;
+      }
+      this.scene.tweens.add({
+        targets: text,
+        y: text.y - 12,
+        alpha: { from: 1, to: 0 },
+        delay: 500,
+        duration: 1100,
+        ease: 'Quad.easeIn',
+        onComplete: () => text.destroy(),
+      });
+    }
+  }
+
+  private clearWins(): void {
+    for (const frame of this.wins) for (const p of frame.parts) p.destroy();
+    this.wins = [];
+  }
+
   private clearResult(): void {
-    this.highlightRow(null);
     this.clearBanner();
     this.winBlink?.remove();
     this.winBlink = null;
-    this.win?.show(null);
+    this.clearWins();
   }
 
   /** Dónde está la bola en la pantalla (con la cámara como esté). */
   private ballScreen(): Pt {
     const ball = this.ball;
     if (!ball) return WHEEL;
-    return {
-      x: TABLE.x + ball.x + Math.floor(BALL / 2),
-      y: TABLE.y + ball.y + Math.floor(BALL / 2),
-    };
+    const half = Math.floor(ROULETTE_BALL / 2);
+    return { x: TABLE.x + ball.x + half, y: TABLE.y + ball.y + half };
   }
 
   // ---- La cámara -------------------------------------------------------------------------------------

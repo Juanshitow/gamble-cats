@@ -40,6 +40,7 @@ import { Lounge } from '../minigames/lounge';
 import { ScratchModal } from '../minigames/scratchModal';
 import { DiceModal } from '../minigames/diceModal';
 import { RouletteModal } from '../minigames/rouletteModal';
+import { BlackjackModal } from '../minigames/blackjackModal';
 import { SlotsModal } from '../minigames/slotsModal';
 import type { TableModal, TableModalDeps } from '../minigames/tableModal';
 import { WheelModal, type WheelClaim } from '../minigames/wheelModal';
@@ -257,6 +258,7 @@ export class UIScene extends Scene {
       slots: new SlotsModal(tableDeps),
       dice: new DiceModal(tableDeps),
       roulette: new RouletteModal(tableDeps),
+      blackjack: new BlackjackModal(tableDeps),
     };
     this.lounge = new Lounge({
       scene: this,
@@ -338,7 +340,7 @@ export class UIScene extends Scene {
       this.openWheelSoon(900);
       // Una jugada pagada y sin cobrar (una tarjeta, una tirada, un doble): se sigue donde quedó.
       const { state } = this.session.core;
-      const pending = (['scratch', 'slots', 'dice', 'roulette'] as const).find(
+      const pending = (['scratch', 'slots', 'dice', 'roulette', 'blackjack'] as const).find(
         (id) => state[id] !== null,
       );
       if (pending) this.time.delayedCall(600, () => this.openTable(pending));

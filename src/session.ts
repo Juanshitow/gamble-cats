@@ -3,7 +3,7 @@
  * idioma de i18n sincronizado y guarda solo (cada 15 s, al cambiar de pestaña y al cerrar).
  * Las escenas la piden con `getSession()`.
  */
-import type { DecimalSource } from 'break_eternity.js';
+import Decimal, { type DecimalSource } from 'break_eternity.js';
 import { XP_PER_EGG, momXpToNext } from './core/economy';
 import { formatMoney, formatNumber } from './core/format';
 import { createGame, type GameCore } from './core/game';
@@ -22,6 +22,8 @@ import { WHEEL_SLICES } from './data/events';
 import { debugActions, registerDebugAction } from './debug/snapHooks';
 import { diceMult, diceWon, type DiceThrow } from './core/minigames/dice';
 import { roulettePayout } from './core/minigames/roulette';
+import { blackjackMult, blackjackOutcome } from './core/minigames/blackjack';
+import { tablePayout } from './core/minigames/table';
 import type { RouletteBet } from './data/minigames';
 import { slotsLine, slotsPrize } from './core/minigames/slots';
 import {
@@ -29,6 +31,8 @@ import {
   diceDemoState,
   rouletteDemoState,
   rouletteReadyState,
+  blackjackDemoState,
+  blackjackReadyState,
   shopDemoState,
   showcaseState,
   slotsDemoState,
@@ -266,6 +270,59 @@ function createSession(storage: SaveStorage): Session {
       ],
       0,
     ),
+  );
+  // Blackjack: el Árbol con la mesa a la venta o ya comprada, la jugada gratis, y manos a medias
+  // que la ventana retoma (las cartas: palo × 13 + figura − 1; picas, corazones, diamantes, tréboles).
+  registerDebugAction('blackjackReady', () =>
+    replace(blackjackReadyState(core.state.settings.lang)),
+  );
+  registerDebugAction('blackjackDemo', () => replace(blackjackDemoState(core.state.settings.lang)));
+  registerDebugAction('blackjackFree', () => {
+    core.state.freePlays.blackjack = 1;
+  });
+  const card = (rank: number, suit: number): number => suit * 13 + rank - 1;
+  /** Una mano con la mitad de la apuesta máxima; `done`: ya terminó (falta verla y cobrar). */
+  const riggedHand = (player: number[], dealer: number[], done: boolean, doubled = false): void => {
+    const { bet } = core.quoteBet(0.5);
+    const mult = blackjackMult(blackjackOutcome(player, dealer), doubled);
+    const tip = core.vipModifiers().tableTip;
+    core.state.blackjack = {
+      stake: bet,
+      free: false,
+      doubled,
+      player,
+      dealer,
+      done,
+      payout: done ? tablePayout(bet, mult, tip) : new Decimal(0),
+    };
+  };
+  // As y K contra un 9: Blackjack natural (paga 3 a 2).
+  registerDebugAction('blackjackNatural', () =>
+    riggedHand([card(1, 0), card(13, 1)], [card(9, 2), card(7, 3)], true),
+  );
+  // 12 contra un 6 a la vista: lo que más devuelve es plantarse (la casa se pasa el 42%).
+  registerDebugAction('blackjackDecide', () =>
+    riggedHand([card(7, 1), card(5, 3)], [card(6, 2), card(10, 0)], false),
+  );
+  // 11 contra un 7: lo que más devuelve es doblar.
+  registerDebugAction('blackjackDouble', () =>
+    riggedHand([card(6, 0), card(5, 1)], [card(7, 3), card(9, 2)], false),
+  );
+  // Pediste con 16 y te pasaste.
+  registerDebugAction('blackjackBust', () =>
+    riggedHand([card(10, 0), card(6, 1), card(9, 3)], [card(10, 2), card(7, 0)], true),
+  );
+  // Te plantaste con 18; la casa da vuelta un 10, tiene 16, pide (con suspenso) y se pasa.
+  registerDebugAction('blackjackHouseBust', () =>
+    riggedHand([card(10, 0), card(8, 1)], [card(6, 3), card(10, 2), card(9, 0)], true),
+  );
+  // 19 a 19: empate.
+  registerDebugAction('blackjackPush', () =>
+    riggedHand([card(13, 0), card(9, 1)], [card(9, 3), card(12, 2)], true),
+  );
+  // La casa muestra un As, espía y tiene Blackjack.
+  registerDebugAction('blackjackHouseNatural', () =>
+    riggedHand([card(10, 1), card(9, 0)], [card(1, 3), card(13, 2)], true),
   );
   registerDebugAction('luckyCard', () => {
     const { bet } = core.quoteBet(0.5);

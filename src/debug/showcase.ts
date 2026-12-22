@@ -135,6 +135,24 @@ export function rouletteDemoState(lang: Lang): GameState {
   return s;
 }
 
+/**
+ * Con el camino de la rama ♠ hasta el Combo Eterno comprado y fichas de sobra: el Blackjack ya se
+ * puede comprar en el Árbol Cósmico.
+ */
+export function blackjackReadyState(lang: Lang): GameState {
+  const s = casinoDemoState(lang);
+  s.vip = { ...s.vip, veteran_mom: 1, sharp_claw: 1, eternal_combo: 1 };
+  s.chips = Math.max(s.chips, 400);
+  return s;
+}
+
+/** Lo mismo, con el Blackjack también comprado. */
+export function blackjackDemoState(lang: Lang): GameState {
+  const s = blackjackReadyState(lang);
+  s.vip = { ...s.vip, blackjack_table: 1 };
+  return s;
+}
+
 /** Lo mismo, con la Tragamonedas también comprada. */
 export function slotsDemoState(lang: Lang): GameState {
   const s = casinoDemoState(lang);

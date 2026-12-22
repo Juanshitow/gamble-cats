@@ -110,6 +110,24 @@ export interface RouletteSpin {
   payout: Decimal;
 }
 
+/**
+ * Una mano de Blackjack sin cobrar. Cada carta se decide al repartir o al jugar y se guarda: recargar
+ * no deshace nada (las cartas son números de 0 a 51, ver core/minigames/blackjack.ts).
+ */
+export interface BlackjackHand {
+  /** Lo puesto al repartir (o lo que puso la casa, si es gratis). Doblar pone lo mismo otra vez. */
+  stake: Decimal;
+  free: boolean;
+  doubled: boolean;
+  player: number[];
+  /** Las de la casa: la primera a la vista y la segunda tapada hasta que termina la mano. */
+  dealer: number[];
+  /** La mano terminó: la casa ya jugó (o alguien tuvo Blackjack, o te pasaste). */
+  done: boolean;
+  /** Lo que paga, con la propina ya sumada (0 mientras sigue, o si ganó la casa). */
+  payout: Decimal;
+}
+
 export interface Stats {
   momClicks: number;
   /** Clicks a Mamá que fueron crítico (manuales y automáticos). */
@@ -130,6 +148,8 @@ export interface Stats {
   diceDoubles: number;
   /** Veces que se acertó un número exacto en la Ruleta. */
   rouletteNumbers: number;
+  /** Blackjacks naturales (As y figura de entrada), aunque la casa también tuviera. */
+  blackjackNaturals: number;
 }
 
 /** Volúmenes de 0 a 1. Un efecto suena a `master × sfx`; la música, a `master × music`. */
@@ -194,6 +214,8 @@ export interface GameState {
   dice: DiceGame | null;
   /** Tirada de la Ruleta sin cobrar (igual que la de la Tragamonedas). */
   roulette: RouletteSpin | null;
+  /** Mano de Blackjack sin cobrar (igual que la partida de Dados). */
+  blackjack: BlackjackHand | null;
   /** Fichas sin gastar (la moneda del renacer). Sobreviven al renacer. */
   chips: number;
   /** Nivel de cada mejora VIP comprada (las que no están, nivel 0). Sobreviven al renacer. */
@@ -240,6 +262,7 @@ export function createInitialState(lang: Lang = 'es', reduceEffects = false): Ga
     slots: null,
     dice: null,
     roulette: null,
+    blackjack: null,
     chips: 0,
     vip: {},
     stats: {
@@ -254,6 +277,7 @@ export function createInitialState(lang: Lang = 'es', reduceEffects = false): Ga
       jackpots: 0,
       diceDoubles: 0,
       rouletteNumbers: 0,
+      blackjackNaturals: 0,
     },
     settings: { lang, notation: 'short', reduceEffects, volume: { ...DEFAULT_VOLUME } },
   };

@@ -113,6 +113,21 @@ describe('Árbol Cósmico: las mesas de la rama ♣', () => {
   });
 });
 
+describe('Árbol Cósmico: la mesa de la rama ♠', () => {
+  it('el Blackjack cuelga de Combo Eterno y ya no queda nada "Próximamente"', () => {
+    expect(def('blackjack_table')).toMatchObject({
+      suit: 'spades',
+      effect: 'table',
+      baseCost: 120,
+    });
+    expect(vipUnlocked({ sharp_claw: 1 }, def('blackjack_table'))).toBe(false);
+    expect(vipUnlocked({ eternal_combo: 1 }, def('blackjack_table'))).toBe(true);
+    expect(VIP_COMING_SOON).toEqual([]);
+    const path = ['veteran_mom', 'sharp_claw', 'eternal_combo', 'blackjack_table'];
+    expect(path.map((id) => def(id).baseCost).reduce((a, b) => a + b, 0)).toBe(260);
+  });
+});
+
 describe('Árbol Cósmico: efectos', () => {
   it('sin nada comprado no cambia nada', () => {
     const m = vipModifiers({});

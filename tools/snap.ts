@@ -286,6 +286,7 @@ const SECTIONS = [
   'tragamonedas',
   'dados',
   'ruleta',
+  'blackjack',
   'juice',
   'secuencias',
   'galeria',
@@ -1203,6 +1204,170 @@ async function main(): Promise<void> {
       await shot(ru, 'game-en-ruleta-gana');
       if ((await points()).includes('table_ui_wheel')) errors.push('[ruleta] la bola no frenó');
       await ru.close();
+    }
+
+    if (wants('blackjack')) {
+      // ---- Blackjack (Hito 8) -------------------------------------------------------------------
+      const bj = await open(1);
+      const clock = () =>
+        bj.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
+      const points = () =>
+        bj.evaluate(() => Object.keys((window as unknown as { __gc: SnapHooks }).__gc.points));
+      const openBlackjack = async (): Promise<void> => {
+        await clickGamePoint(bj, 'lounge_ui_blackjack');
+        await waitForPoint(bj, 'table_ui_close');
+        await bj.waitForTimeout(600);
+      };
+      const closeTable = async (): Promise<void> => {
+        await clickGamePoint(bj, 'table_ui_close');
+        await bj.waitForTimeout(300);
+      };
+      /** Espera a que termine lo que se está mostrando (repartir o la jugada de la casa). */
+      const waitForHand = async (): Promise<void> => {
+        await waitForPoint(bj, 'table_ui_hurry', false);
+        await bj.waitForTimeout(500); // el cartel ("¡TE PASASTE!") todavía se ve
+      };
+      /** Una mano a medias: abre la mesa y espera a que se vea el resultado. */
+      const rigged = async (action: string, name: string): Promise<void> => {
+        await act(bj, action);
+        await openBlackjack();
+        await waitForHand();
+        await shot(bj, name);
+        await closeTable();
+      };
+      // El Blackjack en el Árbol (rama ♠, detrás del Combo Eterno): a la venta y comprado de verdad.
+      await act(bj, 'blackjackReady');
+      await waitForScene(bj);
+      await clickGamePoint(bj, 'rebirth');
+      await waitForPoint(bj, 'vip_node_blackjack_table');
+      await bj.waitForTimeout(300);
+      await clickGamePoint(bj, 'vip_node_blackjack_table');
+      await bj.waitForTimeout(300);
+      await shot(bj, 'game-salon-blackjack');
+      await clickGamePoint(bj, 'vip_buy');
+      await bj.waitForTimeout(900);
+      await shot(bj, 'game-salon-blackjack-comprado');
+      await clickGamePoint(bj, 'vip_close');
+      await waitForPoint(bj, 'vip_node_blackjack_table', false);
+      await bj.waitForTimeout(800);
+      await enterLounge(bj);
+      await bj.waitForTimeout(2000); // se va volando la tela de la mesa recién comprada
+      await shot(bj, 'game-sala-blackjack');
+      await openBlackjack();
+      await shot(bj, 'game-blackjack');
+      // Fichas en el círculo y las probabilidades en su desplegable.
+      await clickGamePoint(bj, 'table_ui_chip_1');
+      for (let i = 0; i < 3; i++) {
+        await clickGamePoint(bj, 'table_ui_circle');
+        await bj.waitForTimeout(60);
+      }
+      await clickGamePoint(bj, 'table_ui_chip_2');
+      await clickGamePoint(bj, 'table_ui_circle');
+      await bj.waitForTimeout(300);
+      await shot(bj, 'game-blackjack-fichas');
+      await clickGamePoint(bj, 'table_ui_odds');
+      await bj.waitForTimeout(300);
+      await shot(bj, 'game-blackjack-probabilidades');
+      await clickGamePoint(bj, 'table_ui_odds');
+      await bj.waitForTimeout(200);
+      // Repartir de verdad: las cartas salen del zapato y se dan vuelta al llegar.
+      await clickGamePoint(bj, 'table_ui_deal');
+      const deal0 = await clock();
+      await saveStrip(
+        await framesAt(bj, deal0, [80, 230, 380, 560, 720, 900, 1080, 1250, 1450, 1700]),
+        5,
+        'blackjack-tira',
+      );
+      await waitForHand();
+      if ((await points()).includes('table_ui_stand')) {
+        await shot(bj, 'game-blackjack-mano');
+        await clickGamePoint(bj, 'table_ui_stand');
+        await bj.waitForTimeout(300);
+        await waitForHand();
+      }
+      await shot(bj, 'game-blackjack-resultado');
+      await closeTable();
+      // Decidir: 12 contra un 6 (★ plantarse) y 11 contra un 7 (★ doblar), con las probabilidades.
+      await act(bj, 'blackjackDecide');
+      await openBlackjack();
+      await waitForPoint(bj, 'table_ui_hit');
+      await bj.waitForTimeout(400);
+      await shot(bj, 'game-blackjack-decide');
+      await closeTable();
+      await act(bj, 'blackjackDouble');
+      await openBlackjack();
+      await waitForPoint(bj, 'table_ui_double');
+      await bj.waitForTimeout(400);
+      await shot(bj, 'game-blackjack-doblar');
+      await clickGamePoint(bj, 'table_ui_double');
+      await bj.waitForTimeout(300);
+      await waitForHand();
+      await shot(bj, 'game-blackjack-doblado');
+      await closeTable();
+      // El natural: el Crupier rompe su cara de póquer (y sale el logro).
+      await act(bj, 'blackjackNatural');
+      await openBlackjack();
+      const natural0 = await clock();
+      await saveStrip(
+        await framesAt(bj, natural0, [200, 500, 900, 1200, 1500, 1800, 2200, 2600]),
+        4,
+        'blackjack-natural-tira',
+      );
+      await waitForHand();
+      await shot(bj, 'game-blackjack-natural');
+      await closeTable();
+      await bj.waitForTimeout(3500); // se va el cartel del logro
+      await rigged('blackjackBust', 'game-blackjack-pasaste');
+      await rigged('blackjackPush', 'game-blackjack-empate');
+      await rigged('blackjackHouseNatural', 'game-blackjack-casa-blackjack');
+      // La casa pide con 16 (latidos) y se pasa; un click apura (el resultado no cambia).
+      await act(bj, 'blackjackHouseBust');
+      await openBlackjack();
+      await framesAt(bj, await clock(), [1100]);
+      await shot(bj, 'game-blackjack-suspenso');
+      const hurried0 = await clock();
+      await clickGamePoint(bj, 'table_ui_hurry');
+      await waitForPoint(bj, 'table_ui_hurry', false);
+      if ((await clock()) - hurried0 > 1800) errors.push('[blackjack] el click no apuró');
+      await bj.waitForTimeout(900);
+      await shot(bj, 'game-blackjack-casa-se-pasa');
+      await closeTable();
+      // Con "Reducir efectos": sin polvito, destellos ni fichas que vuelan; el Crupier se sigue moviendo.
+      await leaveLounge(bj);
+      await clickGamePoint(bj, 'settings');
+      await bj.waitForTimeout(400);
+      await clickGamePoint(bj, 'settings_reduce');
+      await clickGamePoint(bj, 'settings_close');
+      await bj.waitForTimeout(400);
+      await enterLounge(bj);
+      await rigged('blackjackHouseBust', 'game-blackjack-reducido');
+      await leaveLounge(bj);
+      await clickGamePoint(bj, 'settings');
+      await bj.waitForTimeout(400);
+      await clickGamePoint(bj, 'settings_reduce');
+      // En inglés (los textos más largos): la ficha dorada de la casa y una mano para decidir.
+      await clickGamePoint(bj, 'settings_lang_en');
+      await waitForScene(bj);
+      await clickGamePoint(bj, 'settings_close');
+      await bj.waitForTimeout(400);
+      await act(bj, 'blackjackFree');
+      await enterLounge(bj);
+      await openBlackjack();
+      if (!(await points()).includes('table_ui_chip_gift')) {
+        errors.push('[blackjack] no aparece la ficha de la casa');
+      } else {
+        await clickGamePoint(bj, 'table_ui_chip_gift');
+        await clickGamePoint(bj, 'table_ui_circle');
+        await bj.waitForTimeout(300);
+      }
+      await shot(bj, 'game-en-blackjack');
+      await closeTable();
+      await act(bj, 'blackjackDecide');
+      await openBlackjack();
+      await waitForPoint(bj, 'table_ui_hit');
+      await bj.waitForTimeout(400);
+      await shot(bj, 'game-en-blackjack-decide');
+      await bj.close();
     }
 
     if (wants('juice')) {

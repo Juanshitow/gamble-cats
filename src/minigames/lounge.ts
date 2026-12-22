@@ -19,6 +19,7 @@ import {
   LOUNGE_TITLE,
   SCRATCH_STATION,
   DICE_STATION,
+  BLACKJACK_STATION,
   ROULETTE_STATION,
   SLOTS_STATION,
   STATION_COVERS,
@@ -46,6 +47,7 @@ const LAYOUTS: Readonly<Record<TableId, StationLayout>> = {
   slots: SLOTS_STATION,
   dice: DICE_STATION,
   roulette: ROULETTE_STATION,
+  blackjack: BLACKJACK_STATION,
 };
 
 /** Capas, sumadas a la profundidad de la sala (las mesas de adelante tapan a las de atrás). */

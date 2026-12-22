@@ -11,12 +11,11 @@
  */
 import Decimal from 'break_eternity.js';
 import type { Scene } from 'phaser';
-import { ATLAS, BACKGROUNDS, FONT_SMALL, frameName } from '../../art/assetKeys';
+import { ATLAS, BACKGROUNDS, frameName } from '../../art/assetKeys';
 import { SCREEN } from '../../art/backgrounds/casinoLayout';
 import {
   OUTSIDE_BETS,
   ROULETTE_BALL,
-  ROULETTE_CHIP_STATES,
   ROULETTE_BOARD,
   ROULETTE_BULBS,
   ROULETTE_FRAME_SIZE,
@@ -37,7 +36,6 @@ import {
   ROULETTE_POCKETS,
   rouletteBest,
   rouletteChance,
-  rouletteChips,
   rouletteColor,
   rouletteCoverage,
   rouletteMult,
@@ -47,7 +45,7 @@ import {
   sameRouletteBet,
   type RouletteColor,
 } from '../core/minigames/roulette';
-import { tablePayout } from '../core/minigames/table';
+import { tableChips, tablePayout } from '../core/minigames/table';
 import type { RouletteSpin, RouletteWager } from '../core/state';
 import type { RouletteBet, TableId } from '../data/minigames';
 import { registerSnapPoint, removeSnapPoint } from '../debug/snapHooks';
@@ -61,10 +59,11 @@ import {
   type BallPhase,
   type SpinPlan,
 } from '../fx/rouletteSpin';
-import { getLang, t, type I18nKey } from '../i18n';
+import { getLang, t } from '../i18n';
 import { makeButton } from '../ui/button';
 import { panel, pixelText } from '../ui/pixel';
 import { BulbRing } from './bulbs';
+import { ChipBar, chipLabel, chipLook, type BarKey, type ChipTool } from './chipBar';
 import { BIG_MULT, CENTER_X, PAY_PANEL_W, TableModal, type PayRow } from './tableModal';
 
 /** La mesa, pegada al borde derecho; a su izquierda, la barra de la apuesta. */
@@ -73,10 +72,6 @@ const TABLE = { x: SCREEN.width - 6 - ROULETTE_TABLE.w, y: 42 } as const;
 const WHEEL: Pt = { x: TABLE.x + ROULETTE_GEOM.cx, y: TABLE.y + ROULETTE_GEOM.cy };
 const BAR = { x: 6, y: TABLE.y, w: TABLE.x - 12, h: ROULETTE_TABLE.h, pad: 6 } as const;
 /** Dentro de la barra (y desde su borde de arriba): las fichas, lo apostado y los botones. */
-const RACK = { top: 21, rowH: 20, giftH: 26 } as const;
-const INFO = { label: 134, total: 144, limit: 167, wait: 179, bar: 192 } as const;
-const BTN = { y: 200, h: 18, gap: 4 } as const;
-const SPIN_BTN = { y: 248, h: 30 } as const;
 /** Cuánto se ven las pilas que ganaron antes de irse al cartel del premio. */
 const WIN_HOLD_MS = 700;
 /** La línea de abajo: lo que hay en la mesa, lo que se toca o lo que salió. */
@@ -93,7 +88,6 @@ const BEAT_MS = 430;
 const CHIP_INSET = 10;
 /** Cuántas fichas se ven en una pila y cuánto sube cada una. */
 const STACK = { shown: 3, step: 2 } as const;
-const SHAKE = { px: 2, ms: 40, times: 3 } as const;
 
 const COLOR_TEXT: Readonly<Record<RouletteColor, PaletteName>> = {
   red: 'velvet_3',
@@ -176,22 +170,6 @@ class Frame {
   }
 }
 
-/** Una fila de la barra con su ficha (o la de la casa). */
-interface RackRow {
-  box: Phaser.GameObjects.Container;
-  glow: Phaser.GameObjects.Rectangle;
-  chip: Phaser.GameObjects.Image;
-  label: Phaser.GameObjects.BitmapText;
-  /** Solo la de la casa: lo que vale (o que ya está en el tapete). */
-  sub?: Phaser.GameObjects.BitmapText;
-}
-
-interface BarButton {
-  box: Phaser.GameObjects.Container;
-  label: Phaser.GameObjects.BitmapText;
-  x: number;
-}
-
 export class RouletteModal extends TableModal {
   protected readonly table: TableId = 'roulette';
   protected override readonly chanceDecimals: number = 1;
@@ -208,7 +186,7 @@ export class RouletteModal extends TableModal {
   /** Lo que valen las fichas de la barra, de la más chica a la más grande. */
   private values: Decimal[] = [];
   /** La ficha elegida: el lugar en `values` o la de la casa. */
-  private tool: number | 'gift' = 0;
+  private tool: ChipTool = 0;
   /** Dónde quedó la rueda: al volver a abrir la ventana sigue ahí. */
   private restFrame = 0;
   /** El último número que salió (lo muestra el marcador con la rueda quieta). */
@@ -237,15 +215,7 @@ export class RouletteModal extends TableModal {
   private boardWord: Phaser.GameObjects.BitmapText | null = null;
   private summary: Phaser.GameObjects.Container | null = null;
   private bulbs: BulbRing | null = null;
-  private rack: RackRow[] = [];
-  private giftRow: RackRow | null = null;
-  private totalText: Phaser.GameObjects.BitmapText | null = null;
-  private limitText: Phaser.GameObjects.BitmapText | null = null;
-  private waitLine: Phaser.GameObjects.BitmapText | null = null;
-  private waitTrack: Phaser.GameObjects.Rectangle | null = null;
-  private waitProgress: Phaser.GameObjects.Rectangle | null = null;
-  private buttons: Record<'undo' | 'clear' | 'rebet' | 'double', BarButton> | null = null;
-  private spinButton: BarButton | null = null;
+  private bar: ChipBar | null = null;
   private odds: Phaser.GameObjects.Container | null = null;
   private oddsArrow: Phaser.GameObjects.Rectangle[] = [];
 
@@ -424,121 +394,31 @@ export class RouletteModal extends TableModal {
 
   /** La barra de la izquierda: las fichas, lo apostado, los botones y GIRAR. */
   private buildBar(): void {
-    const s = this.scene;
-    const { x, y, w, h, pad } = BAR;
-    const box = this.own(s.add.container(x, y).setDepth(this.depth + 1));
-    this.totalText = pixelText(s, w / 2, INFO.total, '', 'gold_3', 2).setOrigin(0.5, 0);
-    this.limitText = pixelText(s, w / 2, INFO.limit, '', 'grey_2').setOrigin(0.5, 0);
-    this.waitLine = pixelText(s, w / 2, INFO.wait, '', 'grey_2').setOrigin(0.5, 0);
-    const barW = w - pad * 2;
-    this.waitTrack = s.add.rectangle(pad, INFO.bar, barW, 4, paletteInt('ink')).setOrigin(0, 0);
-    this.waitProgress = s.add
-      .rectangle(pad, INFO.bar, barW, 4, paletteInt('rare_special'))
-      .setOrigin(0, 0);
-    box.add([
-      panel(s, 0, 0, w, h),
-      pixelText(s, w / 2, 7, t('casino.bet'), 'gold_3').setOrigin(0.5, 0),
-      pixelText(s, w / 2, INFO.label, t('roulette.onTable'), 'grey_2').setOrigin(0.5, 0),
-      this.totalText,
-      this.limitText,
-      this.waitLine,
-      this.waitTrack,
-      this.waitProgress,
-    ]);
-
-    // Las fichas de la barra: una fila por valor y, si el Crupier regaló una jugada, la de la casa.
-    const rowW = w - pad * 2;
-    const row = (cy: number, rh: number, onPick: () => void, key: string): RackRow => {
-      const glow = s.add
-        .rectangle(-rowW / 2, -rh / 2, rowW, rh, paletteInt('gold_1'))
-        .setOrigin(0, 0)
-        .setVisible(false);
-      const chip = s.add.image(-rowW / 2 + 10, 0, ATLAS.key, frameName('roulette_chip', 'c0', 0));
-      const label = pixelText(s, -rowW / 2 + 22, -6, '', 'gold_3');
-      const rowBox = s.add
-        .container(x + w / 2, y + cy, [glow, chip, label])
-        .setDepth(this.depth + 2)
-        .setSize(rowW, rh);
-      makeButton(rowBox, onPick);
-      this.own(rowBox);
-      if (key !== 'gift') registerSnapPoint(`table_ui_chip_${key}`, x + w / 2, y + cy);
-      return { box: rowBox, glow, chip, label };
-    };
-    this.rack = ROULETTE_CHIP_STATES.map((_, i) =>
-      row(RACK.top + i * RACK.rowH + RACK.rowH / 2, RACK.rowH, () => this.pickTool(i), String(i)),
-    );
-    const giftY = RACK.top + ROULETTE_CHIP_STATES.length * RACK.rowH + 2 + RACK.giftH / 2;
-    const gift = row(giftY, RACK.giftH, () => this.pickTool('gift'), 'gift');
-    gift.chip.setFrame(frameName('roulette_chip', 'gold', 0));
-    gift.label.setY(-11).setText(t('roulette.gift')).setTint(paletteInt('gold_4'));
-    gift.sub = pixelText(s, -rowW / 2 + 22, 1, '', 'cream');
-    gift.box.add(gift.sub);
-    this.giftRow = gift;
-
-    // Los botones: Quitar y Borrar arriba; Repetir y ×2 abajo.
-    const half = (rowW - BTN.gap) / 2;
-    const wide = Math.round(rowW * 0.66);
-    const button = (
-      bx: number,
-      by: number,
-      bw: number,
-      text: string,
-      key: string,
-      hint: I18nKey,
-      fn: () => void,
-    ): BarButton => {
-      const label = pixelText(s, 0, 0, text, 'cream').setOrigin(0.5, 0.5);
-      const cx = x + pad + bx + bw / 2;
-      const cy = y + by + BTN.h / 2;
-      const b = s.add
-        .container(cx, cy, [panel(s, -bw / 2, -BTN.h / 2, bw, BTN.h), label])
-        .setDepth(this.depth + 2)
-        .setSize(bw, BTN.h);
-      makeButton(b, fn);
-      b.on('pointerover', () => this.showSummary(t(hint)));
-      b.on('pointerout', () => this.showSummary());
-      this.own(b);
-      registerSnapPoint(`table_ui_${key}`, cx, cy);
-      return { box: b, label, x: cx };
-    };
-    const row2 = BTN.y + BTN.h + BTN.gap;
-    this.buttons = {
-      undo: button(0, BTN.y, half, t('roulette.undo'), 'undo', 'roulette.undoHint', () =>
-        this.undo(),
-      ),
-      clear: button(
-        half + BTN.gap,
-        BTN.y,
-        half,
-        t('roulette.clear'),
-        'clear',
-        'roulette.clearHint',
-        () => this.clear(),
-      ),
-      rebet: button(0, row2, wide, t('roulette.rebet'), 'rebet', 'roulette.rebetHint', () =>
-        this.rebet(),
-      ),
-      double: button(
-        wide + BTN.gap,
-        row2,
-        rowW - wide - BTN.gap,
-        '×2',
-        'double',
-        'roulette.doubleHint',
-        () => this.double(),
-      ),
-    };
-    const spinLabel = pixelText(s, 0, 0, t('roulette.spin'), 'gold_4', 2).setOrigin(0.5, 0.5);
-    const cx = x + w / 2;
-    const cy = y + SPIN_BTN.y + SPIN_BTN.h / 2;
-    const spin = s.add
-      .container(cx, cy, [panel(s, -rowW / 2, -SPIN_BTN.h / 2, rowW, SPIN_BTN.h), spinLabel])
-      .setDepth(this.depth + 2)
-      .setSize(rowW, SPIN_BTN.h);
-    makeButton(spin, () => this.spinTable());
-    this.own(spin);
-    registerSnapPoint('table_ui_spin', cx, cy);
-    this.spinButton = { box: spin, label: spinLabel, x: cx };
+    this.bar = new ChipBar({
+      scene: this.scene,
+      depth: this.depth,
+      own: (obj) => this.own(obj),
+      box: BAR,
+      onTable: t('roulette.onTable'),
+      gift: t('roulette.gift'),
+      main: { text: t('roulette.spin'), key: 'spin', onClick: () => this.spinTable() },
+      buttons: {
+        undo: { text: t('roulette.undo'), hint: 'roulette.undoHint', onClick: () => this.undo() },
+        clear: {
+          text: t('roulette.clear'),
+          hint: 'roulette.clearHint',
+          onClick: () => this.clear(),
+        },
+        rebet: {
+          text: t('roulette.rebet'),
+          hint: 'roulette.rebetHint',
+          onClick: () => this.rebet(),
+        },
+        double: { text: '×2', hint: 'roulette.doubleHint', onClick: () => this.double() },
+      },
+      onPick: (tool) => this.pickTool(tool),
+      hint: (text) => this.showSummary(text),
+    });
   }
 
   /** El botón "Probabilidades" arriba y su tabla de pagos, que se despliega debajo. */
@@ -582,15 +462,7 @@ export class RouletteModal extends TableModal {
     this.boardWord = null;
     this.summary = null;
     this.bulbs = null;
-    this.rack = [];
-    this.giftRow = null;
-    this.totalText = null;
-    this.limitText = null;
-    this.waitLine = null;
-    this.waitTrack = null;
-    this.waitProgress = null;
-    this.buttons = null;
-    this.spinButton = null;
+    this.bar = null;
     this.odds = null;
     this.oddsArrow = [];
     this.spin = null;
@@ -690,35 +562,18 @@ export class RouletteModal extends TableModal {
   /** Los valores de la barra según lo que puedes apostar ahora (solo con el tapete vacío). */
   private updateRack(force = false): void {
     if (!force && (this.chips.length > 0 || this.playing)) return;
-    const values = rouletteChips(this.limit());
+    const values = tableChips(this.limit());
     const same =
       values.length === this.values.length && values.every((v, i) => v.eq(this.values[i] ?? 0));
     if (same && !force) return;
     this.values = values;
     if (typeof this.tool === 'number') this.tool = Math.min(this.tool, values.length - 1);
-    this.rack.forEach((row, i) => {
-      const value = values[i];
-      row.box.setVisible(value !== undefined);
-      if (!value) return;
-      row.chip.setFrame(frameName('roulette_chip', this.lookOf(i), 0));
-      row.label.setText(this.chipLabel(value));
-    });
-  }
-
-  /** El valor de una ficha, sin ceros de más: "$10K" y no "$10,0K" (son valores redondos). */
-  private chipLabel(value: Decimal): string {
-    return this.session
-      .money(value)
-      .replace(/([.,])(\d+)(\D*)$/, (_, sep: string, digits: string, suffix: string) => {
-        const kept = digits.replace(/0+$/, '');
-        return (kept ? sep + kept : '') + suffix;
-      });
+    this.bar?.setChips(values.map((v) => chipLabel(this.session, v)));
   }
 
   /** El dibujo de la ficha `i` de la barra: la más grande siempre es la negra y dorada. */
   private lookOf(i: number): ChipLook {
-    const offset = ROULETTE_CHIP_STATES.length - this.values.length;
-    return ROULETTE_CHIP_STATES[i + offset] ?? 'c0';
+    return chipLook(i, this.values.length);
   }
 
   /** Las fichas de una tirada guardada: cada pila con el dibujo de la ficha más grande que entra. */
@@ -739,7 +594,7 @@ export class RouletteModal extends TableModal {
     return chips;
   }
 
-  private pickTool(tool: number | 'gift'): void {
+  private pickTool(tool: ChipTool): void {
     if (this.deps.covered()) return;
     if (tool === 'gift' && this.session.core.tableStatus('roulette').freePlays <= 0) return;
     this.tool = tool;
@@ -810,7 +665,7 @@ export class RouletteModal extends TableModal {
     this.leaveResult();
     const chip = this.chips.pop();
     if (!chip) {
-      this.refuse(this.buttons?.undo ?? null);
+      this.refuse('undo');
       return;
     }
     this.renderStack(chip.bet);
@@ -822,7 +677,7 @@ export class RouletteModal extends TableModal {
     if (this.deps.covered() || this.playing) return;
     this.leaveResult();
     if (this.chips.length === 0) {
-      this.refuse(this.buttons?.clear ?? null);
+      this.refuse('clear');
       return;
     }
     this.chips = [];
@@ -837,12 +692,12 @@ export class RouletteModal extends TableModal {
     this.leaveResult();
     const limit = this.limit();
     if (this.lastPaid.length === 0) {
-      this.refuse(this.buttons?.rebet ?? null);
+      this.refuse('rebet');
       return;
     }
     if (sum(this.lastPaid).gt(limit)) {
       const text = t('roulette.overLimit', { money: this.session.money(limit) });
-      this.refuse(this.buttons?.rebet ?? null, text);
+      this.refuse('rebet', text);
       return;
     }
     const gift = this.gift();
@@ -863,7 +718,7 @@ export class RouletteModal extends TableModal {
       const text = paid.length
         ? t('roulette.overLimit', { money: this.session.money(limit) })
         : undefined;
-      this.refuse(this.buttons?.double ?? null, text);
+      this.refuse('double', text);
       return;
     }
     this.chips.push(...paid.map((c) => ({ ...c })));
@@ -879,19 +734,10 @@ export class RouletteModal extends TableModal {
   }
 
   /** No se pudo: suena, tiembla el botón (si hay) y, si hace falta, se dice por qué. */
-  private refuse(button: BarButton | null, why?: string): void {
+  private refuse(button: BarKey | 'main' | null, why?: string): void {
     sfx().play('cant_afford', { vary: false });
     if (why) this.showSummary(why);
-    if (!button || effectsReduced()) return;
-    this.scene.tweens.killTweensOf(button.box);
-    button.box.setX(button.x);
-    this.scene.tweens.add({
-      targets: button.box,
-      x: button.x + SHAKE.px,
-      duration: SHAKE.ms,
-      yoyo: true,
-      repeat: SHAKE.times - 1,
-    });
+    this.bar?.shake(button);
   }
 
   /** Vuelve a dibujar todas las pilas (con `pop`, cada una da un saltito). */
@@ -946,57 +792,44 @@ export class RouletteModal extends TableModal {
   protected override refresh(): void {
     super.refresh();
     const { core } = this.session;
-    if (!this.totalText) return;
+    if (!this.bar) return;
     this.updateRack();
     const status = core.tableStatus('roulette');
     const waiting = status.waitMs > 0;
     const limit = this.limit();
     const paid = this.paid();
     const idle = !this.playing;
-    // Las fichas que ya no entran se ven apagadas; la elegida, resaltada.
-    this.rack.forEach((row, i) => {
-      const value = this.values[i];
-      if (!value) return;
-      const fits = paid.add(value).lte(limit);
-      const picked = this.tool === i;
-      row.glow.setVisible(picked);
-      row.label.setTint(paletteInt(!fits ? 'grey_1' : picked ? 'gold_4' : 'gold_3'));
-      row.chip.setAlpha(fits ? 1 : 0.5);
-    });
-    const gift = this.giftRow;
-    if (gift) {
-      const has = status.freePlays > 0 || this.gift() !== undefined;
-      gift.box.setVisible(has);
-      if (has) registerSnapPoint('table_ui_chip_gift', gift.box.x, gift.box.y);
-      else removeSnapPoint('table_ui_chip_gift');
-      gift.glow.setVisible(has && this.tool === 'gift');
-      gift.sub?.setText(
-        this.gift() ? t('roulette.giftPlaced') : this.session.money(core.freeStake()),
-      );
-      if (!has && this.tool === 'gift') this.tool = this.values.length - 1;
-    }
-    // Lo que hay en la mesa, en grande si entra en la barra.
-    const total = this.totalText.setText(this.session.money(sum(this.chips)));
-    total.setFontSize(FONT_SMALL.size * 2);
-    const k = total.width <= BAR.w - BAR.pad * 2 ? 2 : 1;
-    total.setFontSize(FONT_SMALL.size * k).setDropShadow(k, k, paletteInt('ink'), 1);
-    this.limitText?.setText(t('roulette.limit', { money: this.session.money(limit) }));
-    this.waitTrack?.setVisible(waiting);
-    this.waitProgress?.setVisible(waiting);
-    if (waiting) {
-      const done = 1 - status.waitMs / Math.max(1, status.totalMs);
-      const barW = BAR.w - BAR.pad * 2;
-      this.waitProgress?.setSize(Math.max(1, Math.round(barW * done)), 4);
-    }
-    this.waitLine
-      ?.setText(
-        waiting
+    const giftOn = status.freePlays > 0 || this.gift() !== undefined;
+    if (!giftOn && this.tool === 'gift') this.tool = this.values.length - 1;
+    const has = this.chips.length > 0;
+    // Recién cobrada, con el tapete vacío, GIRAR repite la jugada anterior.
+    const repeat = this.phase === 'done' && !has ? sum(this.lastPaid) : paid;
+    this.bar.paint({
+      tool: this.tool,
+      fits: this.values.map((v) => paid.add(v).lte(limit)),
+      gift: {
+        visible: giftOn,
+        sub: this.gift() ? t('roulette.giftPlaced') : this.session.money(core.freeStake()),
+      },
+      total: this.session.money(sum(this.chips)),
+      limit: t('roulette.limit', { money: this.session.money(limit) }),
+      wait: {
+        waiting,
+        done: 1 - status.waitMs / Math.max(1, status.totalMs),
+        text: waiting
           ? t('casino.ready', { time: formatClock(status.waitMs) })
           : paid.gt(0)
             ? t('casino.wait', { time: formatClock(core.betWait(paid)) })
             : '',
-      )
-      .setTint(paletteInt(waiting ? 'rare_special' : 'grey_2'));
+      },
+      enabled: {
+        undo: idle && has,
+        clear: idle && has,
+        rebet: idle && this.lastPaid.length > 0,
+        double: idle && paid.gt(0) && paid.mul(2).lte(limit),
+      },
+      main: idle && (repeat.gt(0) ? !waiting && repeat.lte(limit) : this.gift() !== undefined),
+    });
     // Tus fichas al costado: lo que no está en el tapete (girando, ya está cobrado).
     const purse = this.phase === 'spinning' ? core.state.money : core.state.money.sub(paid);
     this.decor?.setPurse(
@@ -1004,19 +837,6 @@ export class RouletteModal extends TableModal {
       this.values,
       this.values.map((_, i) => this.lookOf(i)),
     );
-    const has = this.chips.length > 0;
-    const on = (b: BarButton | undefined, ok: boolean): void => {
-      b?.label.setTint(paletteInt(ok ? 'cream' : 'grey_1'));
-    };
-    on(this.buttons?.undo, idle && has);
-    on(this.buttons?.clear, idle && has);
-    on(this.buttons?.rebet, idle && this.lastPaid.length > 0);
-    on(this.buttons?.double, idle && paid.gt(0) && paid.mul(2).lte(limit));
-    // Recién cobrada, con el tapete vacío, GIRAR repite la jugada anterior.
-    const repeat = this.phase === 'done' && !has ? sum(this.lastPaid) : paid;
-    const canSpin =
-      idle && (repeat.gt(0) ? !waiting && repeat.lte(limit) : this.gift() !== undefined);
-    this.spinButton?.label.setTint(paletteInt(canSpin ? 'gold_4' : 'grey_1'));
   }
 
   // ---- Jugar -------------------------------------------------------------------------------------
@@ -1047,18 +867,18 @@ export class RouletteModal extends TableModal {
     const paid = this.chips.filter((c) => c.look !== 'gold');
     const gift = this.gift();
     if (this.chips.length === 0) {
-      this.refuse(this.spinButton, t('roulette.empty'));
+      this.refuse('main', t('roulette.empty'));
       return false;
     }
     if (paid.length > 0 && status.waitMs > 0) {
       const time = formatClock(status.waitMs);
-      this.refuse(this.spinButton, t('roulette.waitFirst', { time }));
+      this.refuse('main', t('roulette.waitFirst', { time }));
       return false;
     }
     const spin = core.playRoulette(paid.map(wagerOf), gift?.bet ?? null);
     if (!spin) {
       const text = t('roulette.overLimit', { money: this.session.money(this.limit()) });
-      this.refuse(this.spinButton, text);
+      this.refuse('main', text);
       return false;
     }
     if (paid.length > 0) {

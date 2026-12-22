@@ -6,6 +6,7 @@ import { FRONT, SLOT_MACHINE } from '../../art/backgrounds/casinoLayout';
 import {
   DOOR,
   DOOR_LAMPS,
+  BLACKJACK_STATION,
   SCRATCH_STATION,
   DICE_STATION,
   ROULETTE_STATION,
@@ -49,6 +50,7 @@ describe('arte registrado', () => {
       slots: SLOTS_STATION,
       dice: DICE_STATION,
       roulette: ROULETTE_STATION,
+      blackjack: BLACKJACK_STATION,
     };
     for (const { id } of TABLES) {
       const station = byId.get(`station_${id}`);
@@ -56,6 +58,14 @@ describe('arte registrado', () => {
       expect(Object.keys(station?.animations ?? {}).sort(), id).toEqual(['closed', 'open']);
     }
     for (const symbol of CASINO_SYMBOLS) expect(byId.has(`sym_${symbol}`), symbol).toBe(true);
+  });
+
+  it('la baraja tiene las 52 cartas, el dorso y los cuadros para darla vuelta', () => {
+    const card = ALL_SPRITES.find((s) => s.id === 'card');
+    const states = Object.keys(card?.animations ?? {});
+    for (let i = 0; i < 52; i++) expect(states, `c${i}`).toContain(`c${i}`);
+    for (const state of ['back', 'f0', 'f1', 'f2']) expect(states).toContain(state);
+    expect(states).toHaveLength(56);
   });
 
   it('cada lugar de la Sala VIP tiene su tela, su luz en la puerta y entra sin tapar a otro', () => {

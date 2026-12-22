@@ -9,8 +9,8 @@
  * en art/sprites/vip.ts + su lugar en art/backgrounds/vipLayout.ts. Un efecto de tipo nuevo necesita
  * código en src/core/vip.ts (con su test).
  *
- * Las mesas del casino (Hito 8, data/minigames.ts) son la punta de cada rama. Las que todavía no
- * llegaron se ven con candado y "Próximamente" (VIP_COMING_SOON).
+ * Las mesas del casino (Hito 8, data/minigames.ts) son la punta de cada rama. Un nodo que todavía no
+ * llegó se ve con candado y "Próximamente" (VIP_COMING_SOON; con el Blackjack ya no queda ninguno).
  */
 import type { RarityId } from './rarities.ts';
 
@@ -212,6 +212,16 @@ export const VIP_UPGRADES: readonly VipDef[] = [
     costGrowth: 2.5,
     maxLevel: 5,
   },
+  {
+    id: 'blackjack_table',
+    suit: 'spades',
+    parent: 'eternal_combo',
+    effect: 'table',
+    perLevel: 1,
+    baseCost: 120,
+    costGrowth: 1,
+    maxLevel: 1,
+  },
   // ♥ Huevos y mutaciones
   {
     id: 'generous_nest',
@@ -342,9 +352,7 @@ export interface VipSoonDef {
   parent: string;
 }
 
-export const VIP_COMING_SOON: readonly VipSoonDef[] = [
-  { id: 'blackjack_table', suit: 'spades', parent: 'eternal_combo' },
-];
+export const VIP_COMING_SOON: readonly VipSoonDef[] = [];
 
 /** El nodo padre de cualquier nodo del árbol (también de las mesas que todavía no llegaron). */
 export function vipParent(id: string): string | undefined {

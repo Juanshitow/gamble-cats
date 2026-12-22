@@ -164,10 +164,14 @@ export const ROULETTE_RED: readonly number[] = [
   1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36,
 ];
 
-/** A qué se puede apostar: un color, par o impar, una docena o un número (0–36). */
+/**
+ * A qué se puede apostar: un color, par o impar, una docena, una columna o un número (0–36). La
+ * columna 1 es la del 1, 4, 7…; la 3, la del 3, 6, 9… (la fila de arriba del tapete).
+ */
 export type RouletteBet =
   | { kind: 'red' | 'black' | 'even' | 'odd' }
   | { kind: 'dozen'; dozen: 1 | 2 | 3 }
+  | { kind: 'column'; column: 1 | 2 | 3 }
   | { kind: 'number'; number: number };
 export type RouletteBetKind = RouletteBet['kind'];
 
@@ -181,7 +185,14 @@ export const ROULETTE_PAYS: Readonly<Record<RouletteBetKind, number>> = {
   even: 2,
   odd: 2,
   dozen: 3,
+  column: 3,
   number: 36,
 };
-/** La apuesta con la que arranca el tapete. */
-export const ROULETTE_DEFAULT_BET: RouletteBet = { kind: 'red' };
+/**
+ * Las fichas de la mesa: valores redondos de la serie 1, 2, 5, 10, 20, 50… según lo que puedes
+ * apostar (tu dinero, hasta el tope). La más grande es la mayor de la serie que entra `topShare`
+ * veces; cada una de las otras está `steps` lugares más abajo en la serie (1M, 200K, 50K, 10K).
+ */
+export const ROULETTE_CHIPS = { count: 4, topShare: 4, steps: 2 } as const;
+/** La serie de valores redondos: cada década tiene estos tres. */
+export const ROULETTE_CHIP_SERIES: readonly number[] = [1, 2, 5];

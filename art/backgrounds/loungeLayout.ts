@@ -111,13 +111,13 @@ export const DICE_STATION = {
   cat: { x: 52, y: 73, sprite: 'cat_dadito' },
 } as const satisfies StationLayout;
 
-/** Ruleta: una mesa baja con su rueda; la Gata Ruleta atiende desde atrás, junto al tapete. */
+/** Ruleta: una mesa baja con su rueda; la Gata Ruleta atiende desde atrás, al medio. */
 export const ROULETTE_STATION = {
   w: 104,
   h: 118,
   sign: { x: 52, y: 12 },
   play: { x: 52, y: 95 },
-  cat: { x: 74, y: 73, sprite: 'cat_ruleta' },
+  cat: { x: 52, y: 73, sprite: 'cat_ruleta' },
 } as const satisfies StationLayout;
 
 /**

@@ -1,5 +1,5 @@
 /**
- * La mesa de Ruleta grande (244×200) y su rueda.
+ * La mesa de Ruleta (516×284, casi toda la pantalla) y su rueda.
  *
  * - `bg_roulette_table`: baranda de terciopelo, tapete verde, el cuenco de madera con la pista de la
  *   bola (y sus rombos), el marcador del número a la derecha y el tapete de apuestas abajo. Los
@@ -18,6 +18,8 @@ import {
   POCKET_ANGLE,
   ROULETTE_BOARD,
   ROULETTE_DIAMONDS,
+  FELT_H,
+  FELT_W,
   ROULETTE_FELT,
   ROULETTE_FRAMES,
   ROULETTE_FRAME_SIZE,
@@ -26,6 +28,7 @@ import {
   ROULETTE_SHEET_ROWS,
   ROULETTE_STEPS_PER_POCKET,
   ROULETTE_TABLE,
+  columnCell,
   dozenCell,
   numberCell,
   outsideCell,
@@ -112,7 +115,7 @@ function cell(c: PixelCanvas, r: Rect, fill: PaletteName, lit: PaletteName): voi
 function rhombus(c: PixelCanvas, r: Rect, fill: PaletteName, lit: PaletteName): void {
   const cx = r.x + Math.floor(r.w / 2);
   const cy = r.y + Math.floor(r.h / 2) + 1;
-  const half = 4;
+  const half = 6;
   for (let dy = -half; dy <= half; dy++) {
     const span = (half - Math.abs(dy)) * 2;
     c.hline(cx - span - 1, cy + dy, span * 2 + 2, 'ink');
@@ -120,10 +123,16 @@ function rhombus(c: PixelCanvas, r: Rect, fill: PaletteName, lit: PaletteName): 
   }
 }
 
+/** Tapete liso donde no hay apuestas (debajo del 0 y de las columnas). */
+function plainFelt(c: PixelCanvas, r: Rect): void {
+  c.rect(r.x, r.y, r.w, r.h, 'felt_2');
+  c.ditherOver(r.x, r.y, r.w, r.h, 'felt_1', 6);
+}
+
 function drawFelt(c: PixelCanvas): void {
-  const { x, y, zeroW, cellW, cellH, cols, rows, bandH } = ROULETTE_FELT;
-  const w = zeroW + cellW * cols;
-  const h = cellH * rows + bandH * 2;
+  const { x, y } = ROULETTE_FELT;
+  const w = FELT_W;
+  const h = FELT_H;
   // Marco: tinta por fuera y un filete dorado claro.
   c.rect(x - 2, y - 2, w + 5, h + 5, 'ink');
   c.rect(x - 1, y - 1, w + 3, h + 3, 'gold_3');
@@ -132,18 +141,25 @@ function drawFelt(c: PixelCanvas): void {
     cell(c, numberCell(n), n === 0 ? 'felt_3' : colors.ring, n === 0 ? 'pastel_mint' : colors.lit);
   }
   for (let d = 1; d <= 3; d++) cell(c, dozenCell(d), 'felt_1', 'felt_2');
+  for (let col = 1; col <= 3; col++) cell(c, columnCell(col), 'felt_1', 'felt_2');
   for (const kind of OUTSIDE_BETS) {
     const r = outsideCell(kind);
     cell(c, r, 'felt_1', 'felt_2');
     if (kind === 'red') rhombus(c, r, 'velvet_2', 'velvet_3');
     if (kind === 'black') rhombus(c, r, 'night_1', 'night_3');
   }
-  // Debajo del 0 no hay apuestas: tapete liso.
+  // Debajo del 0 y de las columnas no hay apuestas: tapete liso, con el marco siguiendo el borde.
   const zero = numberCell(0);
-  c.rect(zero.x, zero.y + zero.h + 1, zero.w, h - zero.h - 1, 'felt_2');
-  c.ditherOver(zero.x, zero.y + zero.h + 1, zero.w, h - zero.h - 1, 'felt_1', 6);
-  c.vline(zero.x - 1, zero.y + zero.h + 1, h - zero.h, 'ink');
+  const below = zero.y + zero.h + 1;
+  plainFelt(c, { x: zero.x, y: below, w: zero.w, h: h - zero.h - 1 });
+  c.vline(zero.x - 1, below, h - zero.h, 'ink');
   c.hline(zero.x - 1, y + h + 1, zero.w + 1, 'ink');
+  const col = columnCell(1);
+  const right = col.x + col.w;
+  plainFelt(c, { x: col.x + 1, y: below, w: col.w + 2, h: h - zero.h + 2 });
+  c.vline(right + 1, below, h - zero.h + 2, 'ink');
+  c.hline(col.x + 1, y + h + 1, col.w + 2, 'ink');
+  c.vline(col.x + 1, below, h - zero.h + 1, 'gold_3');
 }
 
 export const rouletteTableBackground = defineBackground({
@@ -199,11 +215,14 @@ function drawWheelFrame(c: PixelCanvas, frame: number): void {
         else if (tone > 0.05) color = (x + y) % 2 === 0 ? 'fur_orange_1' : 'gold_1';
         else if (tone > -0.45) color = (x + y) % 4 === 0 ? 'fur_orange_1' : 'gold_1';
         else color = 'gold_1';
+        // La cruz: brazos hasta casi el borde del cono, con una perilla en cada punta.
         const sa = mod(Math.atan2(dy, dx) - rot + Math.PI / 4, spokeStep);
         const side = Math.min(sa, spokeStep - sa) * d;
-        if (d < 22 && side < 1.2) color = light > -0.2 ? 'gold_3' : 'gold_2';
-        if (Math.hypot(d - 21, side) < 2.2) color = light > 0 ? 'gold_4' : 'gold_3';
-        if (d < 5.5) color = d > 4.5 ? 'ink' : light > 0.3 && d > 1.5 ? 'gold_4' : 'gold_2';
+        const arm = cone * 0.72;
+        if (d < arm && side < 1.4) color = light > -0.2 ? 'gold_3' : 'gold_2';
+        if (Math.hypot(d - arm, side) < 2.8) color = light > 0 ? 'gold_4' : 'gold_3';
+        const hub = cone * 0.18;
+        if (d < hub) color = d > hub - 1 ? 'ink' : light > 0.3 && d > 2 ? 'gold_4' : 'gold_2';
       }
       c.set(ox + x, oy + y, color);
     }

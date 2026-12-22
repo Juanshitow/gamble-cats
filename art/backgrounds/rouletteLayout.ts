@@ -1,5 +1,5 @@
 /**
- * Medidas de la mesa de Ruleta grande. Las comparten el dibujo (art/backgrounds/rouletteTable.ts), la
+ * Medidas de la mesa de Ruleta (la más grande del casino). Las comparten el dibujo (art/backgrounds/rouletteTable.ts), la
  * ventana que la anima (src/minigames/rouletteModal.ts) y las cuentas del giro (src/fx/rouletteSpin.ts).
  * Coordenadas dentro de la mesa.
  *
@@ -9,28 +9,32 @@
 import { bulbsAround } from './bulbPath.ts';
 import type { Point } from './casinoLayout.ts';
 
-/** La mesa: baranda de `rim` px y esquinas de radio `r`. */
-export const ROULETTE_TABLE = { w: 244, h: 200, rim: 10, r: 18 } as const;
+/** La mesa: baranda de `rim` px y esquinas de radio `r`. Ocupa casi toda la pantalla. */
+export const ROULETTE_TABLE = { w: 516, h: 284, rim: 10, r: 20 } as const;
 
 /** La rueda y el cuenco fijo que la rodea (radios desde su centro). */
 export const ROULETTE_GEOM = {
   /** Centro dentro de la mesa. */
-  cx: 122,
-  cy: 67,
+  cx: 258,
+  cy: 89,
   /** La parte que gira: todo lo que entra en este radio. */
-  spin: 46,
+  spin: 61,
   /** El anillo de colores de afuera y el fondo de las casillas, donde cae la bola. */
-  ringInner: 40,
-  floorInner: 32,
+  ringInner: 53,
+  floorInner: 43,
   /** El cono del medio, con su cruz dorada. */
-  cone: 30,
+  cone: 40,
   /** La pista por donde corre la bola antes de caer, y el borde de madera. */
-  trackOuter: 53,
-  bowl: 57,
+  trackOuter: 71,
+  bowl: 76,
   /** Por dónde pasa el centro de la bola: corriendo en la pista y quieta en su casilla. */
-  ballTrack: 50,
-  ballRest: 35,
+  ballTrack: 66,
+  ballRest: 48,
 } as const;
+/** El lado de la bola (px). */
+export const ROULETTE_BALL = 7;
+/** El dibujo de cada ficha del tapete según su valor, de la más chica a la más grande. */
+export const ROULETTE_CHIP_STATES = ['c0', 'c1', 'c2', 'c3'] as const;
 
 /** Fotogramas por casilla y en total (37 casillas). */
 export const ROULETTE_STEPS_PER_POCKET = 2;
@@ -76,18 +80,21 @@ export const ROULETTE_DIAMONDS: readonly number[] = Array.from(
 // ---- Tapete ----------------------------------------------------------------------------------------
 /**
  * El tapete debajo de la rueda: el 0 a la izquierda, los números en 3 filas de 12 columnas (3, 6, 9…
- * arriba; 1, 4, 7… abajo), las docenas y, al final, Par · Rojo · Negro · Impar.
+ * arriba; 1, 4, 7… abajo), las columnas ("2 a 1") al final de cada fila, las docenas y, abajo,
+ * Par · Rojo · Negro · Impar.
  */
 export const ROULETTE_FELT = {
-  x: 19,
-  y: 129,
-  zeroW: 14,
-  cellW: 16,
-  cellH: 11,
+  x: 22,
+  y: 172,
+  zeroW: 30,
+  cellW: 34,
+  cellH: 20,
   rows: 3,
   cols: 12,
+  /** Ancho de las casillas de las columnas. */
+  columnW: 34,
   /** Alto de la fila de las docenas y de la de afuera. */
-  bandH: 11,
+  bandH: 18,
 } as const;
 
 export interface Rect {
@@ -110,6 +117,17 @@ export function numberCell(n: number): Rect {
   return { x: NUMBERS_X + col * cellW, y: y + row * cellH, w: cellW, h: cellH };
 }
 
+/** La casilla de la columna `c` (1–3): la 3 va arriba, como su fila (3, 6, 9…). */
+export function columnCell(c: number): Rect {
+  const { y, cellH, rows, columnW } = ROULETTE_FELT;
+  return { x: NUMBERS_X + NUMBERS_W, y: y + (rows - c) * cellH, w: columnW, h: cellH };
+}
+
+/** El ancho de todo el tapete (del 0 a las columnas). */
+export const FELT_W = ROULETTE_FELT.zeroW + NUMBERS_W + ROULETTE_FELT.columnW;
+/** El alto de todo el tapete (los números, las docenas y las de afuera). */
+export const FELT_H = NUMBERS_H + ROULETTE_FELT.bandH * 2;
+
 /** La casilla de la docena `d` (1–3). */
 export function dozenCell(d: number): Rect {
   const w = NUMBERS_W / 3;
@@ -128,15 +146,17 @@ export function outsideCell(kind: OutsideBet): Rect {
 }
 
 /** El marcador del número que salió, a la derecha de la rueda. */
-export const ROULETTE_BOARD = { x: 186, y: 34, w: 46, h: 40 } as const;
+export const ROULETTE_BOARD = { x: 388, y: 24, w: 64, h: 48 } as const;
+/** Debajo del marcador, el cartel del premio (su centro). */
+export const ROULETTE_PRIZE: Point = { x: 420, y: 122 };
 
 /** La Gata Ruleta, sentada a la izquierda de la rueda (abajo al medio del sprite). */
-export const ROULETTE_CAT: Point = { x: 38, y: 112 };
+export const ROULETTE_CAT: Point = { x: 112, y: 140 };
 
 /** Las bombitas de la baranda, en orden alrededor (como las de los Dados). */
 export const ROULETTE_BULBS: readonly Point[] = bulbsAround(
   ROULETTE_TABLE.w,
   ROULETTE_TABLE.h,
   ROULETTE_TABLE.r,
-  52,
+  92,
 );

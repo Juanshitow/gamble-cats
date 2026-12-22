@@ -10017,8 +10017,8 @@
       "id": "roulette_ball",
       "group": "sala vip",
       "size": [
-        5,
-        5
+        7,
+        7
       ],
       "animations": [
         {
@@ -10040,18 +10040,66 @@
       "id": "roulette_chip",
       "group": "sala vip",
       "size": [
-        11,
-        11
+        13,
+        13
       ],
       "animations": [
         {
-          "name": "default",
-          "key": "roulette_chip/default",
+          "name": "c0",
+          "key": "roulette_chip/c0",
           "fps": 1,
           "loop": false,
           "frames": [
             {
-              "name": "roulette_chip/default/0",
+              "name": "roulette_chip/c0/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c1",
+          "key": "roulette_chip/c1",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_chip/c1/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c2",
+          "key": "roulette_chip/c2",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_chip/c2/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c3",
+          "key": "roulette_chip/c3",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_chip/c3/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "gold",
+          "key": "roulette_chip/gold",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_chip/gold/0",
               "ms": 1000
             }
           ]
@@ -10518,16 +10566,16 @@
       "id": "bg_roulette_table",
       "image": "bg_roulette_table.png",
       "size": [
-        244,
-        200
+        516,
+        284
       ]
     },
     {
       "id": "bg_roulette_wheel",
       "image": "bg_roulette_wheel.png",
       "size": [
-        940,
-        752
+        1240,
+        992
       ]
     },
     {

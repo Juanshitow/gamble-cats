@@ -9253,12 +9253,60 @@
       "repeat": 0
     },
     {
-      "key": "roulette_chip/default",
+      "key": "roulette_chip/c0",
       "type": "frame",
       "frames": [
         {
           "key": "sprites",
-          "frame": "roulette_chip/default/0"
+          "frame": "roulette_chip/c0/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_chip/c1",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_chip/c1/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_chip/c2",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_chip/c2/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_chip/c3",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_chip/c3/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "roulette_chip/gold",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "roulette_chip/gold/0"
         }
       ],
       "frameRate": 1,

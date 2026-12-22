@@ -55,8 +55,10 @@ describe('el giro de la Ruleta', () => {
       let prev = rouletteSpinAt(spin, 0).ball;
       for (let t = 16; t <= SPIN_TIMING.endAt; t += 16) {
         const { ball } = rouletteSpinAt(spin, t);
-        // A toda velocidad recorre unos 9 px por cuadro; más que eso sería un salto.
-        expect(Math.hypot(ball.x - prev.x, ball.y - prev.y), `t=${t}`).toBeLessThan(11);
+        // A toda velocidad recorre unos 0,2 radianes de la pista por cuadro (unos 13 px con la rueda
+        // grande); más que eso sería un salto.
+        const step = Math.hypot(ball.x - prev.x, ball.y - prev.y);
+        expect(step, `t=${t}`).toBeLessThan(0.22 * ROULETTE_GEOM.ballTrack);
         prev = ball;
       }
     }

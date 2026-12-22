@@ -6824,6 +6824,30 @@
             {
               "name": "egg_legendary/idle/1",
               "ms": 220
+            },
+            {
+              "name": "egg_legendary/idle/2",
+              "ms": 80
+            },
+            {
+              "name": "egg_legendary/idle/3",
+              "ms": 80
+            },
+            {
+              "name": "egg_legendary/idle/4",
+              "ms": 80
+            },
+            {
+              "name": "egg_legendary/idle/5",
+              "ms": 80
+            },
+            {
+              "name": "egg_legendary/idle/6",
+              "ms": 80
+            },
+            {
+              "name": "egg_legendary/idle/7",
+              "ms": 80
             }
           ]
         }
@@ -7202,6 +7226,54 @@
             },
             {
               "name": "ui_bar_fill/default/3",
+              "ms": 125
+            },
+            {
+              "name": "ui_bar_fill/default/4",
+              "ms": 125
+            },
+            {
+              "name": "ui_bar_fill/default/5",
+              "ms": 125
+            },
+            {
+              "name": "ui_bar_fill/default/6",
+              "ms": 125
+            },
+            {
+              "name": "ui_bar_fill/default/7",
+              "ms": 125
+            },
+            {
+              "name": "ui_bar_fill/default/8",
+              "ms": 125
+            },
+            {
+              "name": "ui_bar_fill/default/9",
+              "ms": 125
+            },
+            {
+              "name": "ui_bar_fill/default/10",
+              "ms": 125
+            },
+            {
+              "name": "ui_bar_fill/default/11",
+              "ms": 125
+            },
+            {
+              "name": "ui_bar_fill/default/12",
+              "ms": 125
+            },
+            {
+              "name": "ui_bar_fill/default/13",
+              "ms": 125
+            },
+            {
+              "name": "ui_bar_fill/default/14",
+              "ms": 125
+            },
+            {
+              "name": "ui_bar_fill/default/15",
               "ms": 125
             }
           ]

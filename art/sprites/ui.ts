@@ -17,23 +17,24 @@ import {
 } from './dsl.ts';
 import { PROGRESS_BAR, PROGRESS_FILL } from '../backgrounds/casinoLayout.ts';
 
-// Marco dorado biselado (luz arriba-izquierda) con remaches en las esquinas y fondo night_2.
+// Marco déco: filo de luz, oro, y un filete oscuro que hunde el fondo. En cada esquina, un cuarto de
+// abanico dorado (las esquinas de 6×6 no se estiran).
 const panel = art`
   ..kkkkkkkkkkkkkk..
-  .kyyyyyyyyyyyyyyk.
-  kyYYYYYYYYYYYYYYUk
-  kyYUUUUUUUUUUUUYUk
-  kyYUly222222lyUYUk
-  kyYUyY222222yYUYUk
-  kyYU2222222222UYUk
-  kyYU2222222222UYUk
-  kyYU2222222222UYUk
-  kyYU2222222222UYUk
-  kyYU2222222222UYUk
-  kyYU2222222222UYUk
-  kyYUly222222lyUYUk
-  kyYUyY222222yYUYUk
-  kyYUUUUUUUUUUUUYUk
+  .kllllllllllllyYk.
+  klyYYYYYYYYYYYYYUk
+  klYUuuuuuuuuuuUYUk
+  klYulYu2222uYyuYUk
+  klYuYu222222uYuYUk
+  klYuu22222222uuYUk
+  klYu2222222222uYUk
+  klYu2222222222uYUk
+  klYu2222222222uYUk
+  klYu2222222222uYUk
+  klYuu22222222uuYUk
+  klYuYu222222uYuYUk
+  klYuyYu2222uYyuYUk
+  klYUuuuuuuuuuuUYUk
   kyYYYYYYYYYYYYYYUk
   .kUUUUUUUUUUUUUUk.
   ..kkkkkkkkkkkkkk..
@@ -43,6 +44,7 @@ export const uiPanel = defineSprite({
   id: 'ui_panel',
   group: 'interfaz',
   size: [18, 18],
+  legend: { u: 'gold_0' },
   animations: { default: { fps: 1, loop: false, frames: [panel] } },
 });
 
@@ -190,9 +192,10 @@ function barFill(step: number): Rows {
   return Array.from({ length: h }, (_, y) => {
     let row = '';
     for (let x = 0; x < w; x++) {
-      if (y === 0) row += 'p';
-      else if (y === h - 1) row += 'r';
-      else if (y === h - 2) row += 't';
+      // Tubo de neón líquido: brillo arriba, rayas que corren y la panza en sombra.
+      if (y === 0) row += (x - step * 2 + STRIPE_PERIOD * 100) % 32 < 10 ? 'w' : 'p';
+      else if (y === h - 1) row += 'v';
+      else if (y === h - 2) row += 'V';
       else row += (x - y - step * 2 + STRIPE_PERIOD * 100) % STRIPE_PERIOD < 3 ? 'p' : 'm';
     }
     return row;
@@ -203,12 +206,12 @@ export const uiBarFill = defineSprite({
   id: 'ui_bar_fill',
   group: 'interfaz',
   size: [PROGRESS_FILL.w, PROGRESS_FILL.h],
-  legend: { m: 'rare_mythic' },
+  legend: { m: 'rare_mythic', V: 'plum_3', v: 'plum_2' },
   animations: {
     default: {
       fps: 8,
       loop: true,
-      frames: Array.from({ length: STRIPE_PERIOD / 2 }, (_, step) => barFill(step)),
+      frames: Array.from({ length: 16 }, (_, step) => barFill(step)),
     },
   },
 });

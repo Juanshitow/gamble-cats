@@ -13,6 +13,7 @@ import {
   mirror,
   outline,
   overlay,
+  place,
   recolorMask,
   shade,
   symmetric,
@@ -273,52 +274,47 @@ export const michiPan = defineSprite({
 });
 
 // ---- Ícono del Catdex (24×24) ----------------------------------------------------------------
-// prettier-ignore
-const iconStarts = [
-  null, null, null, null, null, null,
-  6, 4, 3, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3,
-  null, null,
-];
-const iconCrumb = symmetric(
-  halfShape(
-    12,
-    iconStarts.map((s, i) => (s === null || i < 8 || i > 20 ? null : s + 1)),
-    '#',
-  ),
-);
-
 const iconRows = (() => {
-  let l = symmetric(halfShape(12, iconStarts, 'o'));
-  l = recolorMask(l, iconCrumb, 0, 0, { o: 'c' });
-  l = shade(l, { side: 'top', depth: 1, from: 'o', to: 'O' });
-  l = shade(l, { side: 'right', depth: 1, from: 'o', to: 'O' });
-  const eye = art`
-    wk
-    kk
-    kk
-  `;
-  l = overlay(l, eye, 7, 13);
-  l = overlay(l, eye, 15, 13);
-  l = overlay(
-    l,
-    art`
-      .pp.
-      k..k
-      .kk.
-    `,
-    10,
-    16,
+  const starts = [5, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4];
+  const shape = (ch: string): Rows => place(symmetric(halfShape(11, starts, ch)), 24, 24, 0, 6);
+  const crumb = symmetric(
+    halfShape(
+      11,
+      starts.map((s, i) => (i < 1 || i > 14 ? null : s + 2)),
+      '#',
+    ),
   );
-  const iconEars = symmetric(art`
-    ............
-    ...O........
-    ...OO.......
-    ..OpOO......
-    ..OOOOO.....
-  `);
+  let front = recolorMask(shape('o'), crumb, 0, 6, { o: 'c' });
+  front = shade(front, { side: 'top', depth: 1, from: 'o', to: 'x' });
+  front = shade(front, { side: 'right', depth: 1, from: 'o', to: 'O' });
+  const eye = art`
+    wkk
+    kkk
+    kYk
+  `;
+  front = overlay(front, eye, 6, 13);
+  front = overlay(front, eye, 13, 13);
+  front = overlay(front, ['.pp.', 'K..K', '.KK.'], 9, 16);
+  const earIcon = art`
+    .x...
+    .xo..
+    xPpo.
+    xpppo
+  `;
+  const butterIcon = art`
+    ..lwllll..
+    .lwllllyY.
+    .yyyyyYYY.
+    lllyyllyll
+    .ll..ll.y.
+    .yy.......
+  `;
   return compose(24, 24, [
-    { rows: outline(iconEars), x: 0, y: 3 },
-    { rows: outline(l), x: 0, y: 0 },
+    { rows: outline(place(earIcon, 24, 24, 2, 4)), x: 0, y: 0 },
+    { rows: outline(place(mirror(earIcon), 24, 24, 15, 4)), x: 0, y: 0 },
+    { rows: outline(shape('O')), x: 1, y: 0 },
+    { rows: softOutline(outline(front), 'k', 'K'), x: 0, y: 0 },
+    { rows: outline(place(butterIcon, 24, 24, 6, 3)), x: 0, y: 0 },
   ]);
 })();
 
@@ -326,6 +322,7 @@ export const michiPanIcon = defineSprite({
   id: 'cat_michi_pan_icon',
   group: 'íconos del Catdex',
   size: [24, 24],
+  legend: LEGEND,
   silhouette: true,
   animations: { default: { fps: 1, loop: false, frames: [iconRows] } },
 });

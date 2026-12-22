@@ -7231,6 +7231,36 @@
           "key": "sprites",
           "frame": "egg_legendary/idle/1",
           "duration": 220
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_legendary/idle/2",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_legendary/idle/3",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_legendary/idle/4",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_legendary/idle/5",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_legendary/idle/6",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_legendary/idle/7",
+          "duration": 80
         }
       ],
       "frameRate": 3,
@@ -7471,6 +7501,54 @@
         {
           "key": "sprites",
           "frame": "ui_bar_fill/default/3"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_bar_fill/default/4"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_bar_fill/default/5"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_bar_fill/default/6"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_bar_fill/default/7"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_bar_fill/default/8"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_bar_fill/default/9"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_bar_fill/default/10"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_bar_fill/default/11"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_bar_fill/default/12"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_bar_fill/default/13"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_bar_fill/default/14"
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_bar_fill/default/15"
         }
       ],
       "frameRate": 8,

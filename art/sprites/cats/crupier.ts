@@ -404,74 +404,91 @@ export const crupier = defineSprite({
   },
 });
 
-// ---- Ícono del Catdex (24×24): cabeza con visera -------------------------------------------
-// prettier-ignore
-const iconStarts = [
-  null, null, null, null, 6, 4, 3, 2, 2, 1, 1, 1, 1, 1, 1, 1,
-  1, 2, 3, 5, null,
-];
+// ---- Ícono del Catdex (24×24) ----------------------------------------------------------------
 const iconRows = (() => {
-  let h = symmetric(halfShape(12, iconStarts, 'b'));
-  h = overlay(
-    h,
-    symmetric(art`
-      ............
-      ..b.........
-      ..bb........
-      .bpbb.......
-      .bbbbb......
-    `),
-    0,
-    0,
+  let half = halfShape(
+    12,
+    blobStarts(11, 24, 5, 22, 2.2, 2.6).map((s) => (s === null ? null : s + 1)),
+    'b',
   );
+  half = overlay(
+    half,
+    polygon(
+      12,
+      24,
+      [
+        [2.5, 1],
+        [2, 10],
+        [9, 6],
+      ],
+      'b',
+    ),
+  );
+  half = overlay(
+    half,
+    polygon(
+      12,
+      24,
+      [
+        [3, 14],
+        [0.8, 19],
+        [5, 20],
+      ],
+      'b',
+    ),
+  );
+  let h = symmetric(half);
+  h = recolorMask(h, ellipse(24, 24, 12, 19, 6, 3.6, '#'), 0, 0, { b: 'w' });
   h = recolorMask(
     h,
-    art`
-      ..####..
-      .######.
-      ########
-      .######.
-      ...##...
-    `,
-    8,
-    14,
+    polygon(
+      24,
+      24,
+      [
+        [12, 10],
+        [9.5, 18],
+        [14.5, 18],
+      ],
+      '#',
+    ),
+    0,
+    0,
     { b: 'w' },
   );
+  h = volume(h, { cx: 11.5, cy: 14, rx: 12, ry: 10 }, FUR, undefined, {
+    light: 0.94,
+    base: 0.05,
+    shade: -0.25,
+  });
+  h = overlay(h, ['P.', 'pP'], 4, 4);
+  h = overlay(h, ['.P', 'Pp'], 18, 4);
   const eye = art`
-    wy
-    yk
-    YY
+    kkkk
+    lkyk
+    ykYk
   `;
-  h = overlay(h, eye, 6, 11);
-  h = overlay(h, eye, 16, 11);
-  h = overlay(h, art`pp`, 11, 15);
-  h = overlay(
-    h,
-    art`
-      k..k
-      .kk.
-    `,
-    10,
-    16,
-  );
+  h = overlay(h, eye, 4, 12);
+  h = overlay(h, eye, 15, 12);
+  h = overlay(h, ['.pp.', 'k..k', '.kk.'], 10, 16);
   h = outline(h);
-  const iconVisor = outline(art`
+  h = rimLight(h, { side: 'left', ch: 'i', lines: 'k', y0: 3, y1: 21 });
+  h = rimLight(h, { side: 'right', ch: 'm', lines: 'k', y0: 3, y1: 21 });
+  const visorIcon = art`
     ........................
-    ...GGGGGGGGGGGGGGGGGG...
-    .hhhhhhhhhhhhhhhhhhhhhh.
-    .gggggggggggggggggggggg.
+    ....yyyyyyyyyyyyyYYY....
+    ..hhhhhhhhhhhhhhhggggg..
+    .hhhhhhhhhhhhhhhggggggg.
+    .HHHHHHHHHHHHHHhhhhhhhh.
     ........................
-  `);
-  return compose(24, 24, [
-    { rows: h, x: 0, y: 1 },
-    { rows: iconVisor, x: 0, y: 5 },
-  ]);
+  `;
+  return overlay(h, outline(visorIcon), 0, 6);
 })();
 
 export const crupierIcon = defineSprite({
   id: 'cat_crupier_icon',
   group: 'íconos del Catdex',
   size: [24, 24],
+  legend: LEGEND,
   silhouette: true,
   animations: { default: { fps: 1, loop: false, frames: [iconRows] } },
 });

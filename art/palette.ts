@@ -37,7 +37,7 @@ export const PALETTE = {
   pastel_blue: '#9fd8ff',
   pastel_lilac: '#c4a6ff',
   pastel_mint: '#a6f0c4',
-  // Prueba de estilo "art déco felino con neón": sombras que cambian de tono (hacia el violeta) y
+  // Estilo "art déco felino con neón": sombras que cambian de tono (hacia el violeta) y
   // tonos intermedios para que la luz de neón tiña lo que toca.
   velvet_0: '#2b0a22',
   gold_0: '#43261f',

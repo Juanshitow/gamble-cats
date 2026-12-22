@@ -15,7 +15,6 @@ import {
   overlay,
   polygon,
   recolorMask,
-  shade,
   symmetric,
   type Rows,
 } from '../dsl.ts';
@@ -381,64 +380,67 @@ export const reyPoker = defineSprite({
   },
 });
 
-// ---- Ícono del Catdex (24×24): cabeza plateada con corona -------------------------------------
-// prettier-ignore
-const iconStarts = [
-  null, null, null, null, null, null, 6, 4, 3, 2, 2, 1, 1, 1, 1, 1,
-  1, 1, 2, 3, 5, null,
-];
+// ---- Ícono del Catdex (24×24) ----------------------------------------------------------------
 const iconRows = (() => {
-  let h = symmetric(halfShape(12, iconStarts, 'q'));
-  h = overlay(
-    h,
-    symmetric(art`
-      ............
-      ............
-      ..q.........
-      ..qq........
-      .qpqq.......
-      .qqqqq......
-    `),
-    0,
-    1,
+  let half = halfShape(
+    12,
+    blobStarts(10, 24, 7, 21, 2.2, 2.6).map((s) => (s === null ? null : s + 2)),
+    'q',
   );
-  h = shade(h, { side: 'right', depth: 1, from: 'q', to: 's' });
+  const tufts: readonly (readonly [number, number][])[] = [
+    [
+      [2.5, 3],
+      [2.5, 10],
+      [8, 8],
+    ],
+    [
+      [4, 11],
+      [0.8, 14],
+      [4, 16],
+    ],
+    [
+      [4, 15],
+      [1, 20],
+      [7, 20],
+    ],
+  ];
+  for (const tuft of tufts) half = overlay(half, polygon(12, 24, tuft, 'q'));
+  let h = volume(symmetric(half), { cx: 11.5, cy: 14, rx: 12, ry: 10 }, FUR, undefined, {
+    light: 0.95,
+    base: 0.08,
+    shade: -0.25,
+  });
+  h = recolorMask(h, ellipse(24, 24, 12, 18, 4.6, 2.8, '#'), 0, 0, { q: 'w', s: 'q' });
   const eye = art`
-    wh
-    hk
-    gg
+    kkkk
+    wkhk
+    kghk
   `;
-  h = overlay(h, eye, 6, 12);
-  h = overlay(h, eye, 16, 12);
-  h = overlay(h, art`pp`, 11, 16);
-  h = overlay(
-    h,
-    art`
-      k..k
-      .kk.
-    `,
-    10,
-    17,
-  );
-  const iconCrown = outline(art`
-    ..........
-    .l..ll..l.
-    .yy.yy.yY.
-    .yyyyyyyY.
-    .ytyhhytY.
-    .YYYYYYYU.
-    ..........
-  `);
-  return compose(24, 24, [
-    { rows: outline(h), x: 0, y: 2 },
-    { rows: iconCrown, x: 7, y: 2 },
-  ]);
+  h = overlay(h, eye, 5, 12);
+  h = overlay(h, eye, 15, 12);
+  h = overlay(h, ['.pp.', 'K..K', '.KK.'], 10, 16);
+  h = outline(h);
+  h = rimLight(h, { side: 'right', ch: 'p', lines: 'kK', y0: 8, y1: 20 });
+  h = softOutline(h, 'k', 'K');
+  const crownIcon = art`
+    .k.....kk.....k.
+    klk...kwtk...kYk
+    klyk.kltrYk.kYYk
+    klyykyytrYykyYUk
+    klyyyyyyyyyyyYUk
+    kyhyyryyyyryyhUk
+    kUUUUUUUUUUUUUUk
+    .kCCbCCCCbCCqqk.
+    ..kkkkkkkkkkkk..
+  `;
+  return overlay(h, crownIcon, 4, 1);
 })();
 
 export const reyPokerIcon = defineSprite({
   id: 'cat_rey_poker_icon',
   group: 'íconos del Catdex',
   size: [24, 24],
+  legend: LEGEND,
   silhouette: true,
   animations: { default: { fps: 1, loop: false, frames: [iconRows] } },
 });

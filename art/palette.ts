@@ -37,6 +37,22 @@ export const PALETTE = {
   pastel_blue: '#9fd8ff',
   pastel_lilac: '#c4a6ff',
   pastel_mint: '#a6f0c4',
+  // Estilo "art déco felino con neón": sombras que cambian de tono (hacia el violeta) y
+  // tonos intermedios para que la luz de neón tiña lo que toca.
+  velvet_0: '#2b0a22',
+  gold_0: '#43261f',
+  felt_0: '#0a2630',
+  felt_lit: '#22835a',
+  plum_1: '#3b1a4a',
+  plum_2: '#652a68',
+  plum_3: '#a3448a',
+  teal_1: '#173a58',
+  teal_2: '#22788f',
+  fur_cream_1: '#e3bfa8',
+  fur_cream_0: '#b58799',
+  fur_orange_0: '#8a4545',
+  fur_black_1: '#64577a',
+  line_warm: '#4b2238',
 } as const;
 
 export type PaletteName = keyof typeof PALETTE;

@@ -18,7 +18,8 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   (escenas, game loop, tweens, atlas, etc.) la primera vez que aparezcan, en 1–3 frases.
 - Habla español. **Conversación, documentación y comentarios en español. Código (identificadores) en inglés.**
 - Usa Windows 10/11. Terminal: PowerShell o Git Bash. Ten en cuenta rutas y comandos de Windows.
-- Claude Code (tú) hace también los dibujos y animaciones siguiendo `docs/ARTE_Y_SONIDO.md`.
+- Claude Code (tú) hace también los dibujos y animaciones siguiendo `docs/ARTE_Y_SONIDO.md`. Estilo vigente: "art déco
+  felino con neón" (§15). Antes de dibujar cualquier cosa, usa la skill `estilo-gamble-cats`.
 
 ## Stack (decidido, no cambiar sin preguntar)
 - **TypeScript** (strict) + **Phaser 4** + **Vite**. Proyecto basado en la plantilla oficial
@@ -89,6 +90,8 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
 - `npm run art` — valida el arte de `art/` y regenera atlas, animaciones, siluetas, fondos y fuentes en
   `public/assets/generated/`. Si hay errores no escribe nada. Galería: http://localhost:8080/tools/gallery.html
   (con `npm run dev` corriendo). Arriba de todo, los sonidos con botón ▶ para escucharlos.
+- `npm run peek -- <escala> <id[:anim[:frame]]>…` — vista previa rápida de sprites ampliados en `screenshots/peek.png`, sin
+  regenerar el atlas (`anim:*` = todos sus frames; `bg:<fondo> x y w h` recorta un fondo). Para mirar mientras se dibuja.
 - `npm run sfx` — regenera los efectos de sonido (`.wav`) desde `tools/sfx-presets.ts`. Se escuchan en la galería.
 - `npm run sim` — simulador de balance: 20 partidas de jugadores simulados que compran lo que más rinde;
   imprime la mediana (y p10–p90) de cada hito de progreso del GDD §11 y si cumple el objetivo. Juega 3
@@ -128,12 +131,14 @@ art/
   assetKeys.ts            # nombres/rutas de lo generado; los comparten tools/ y las escenas
   sprites/dsl.ts          # el DSL: leyenda estándar, transformaciones y validación
   sprites/canvas.ts       # PixelCanvas: lienzo con primitivas para dibujos grandes (fondos)
+  sprites/volume.ts       # volumen y luz de los sprites: volume, rimLight (filo de neón), softOutline
   sprites/                # sprites como texto, un archivo por grupo (mom, eggs, items, ui, cats/...)
   backgrounds/            # fondos (casino.ts frontal, casinoTop.ts cenital, pieces.ts compartidas) y su
-                          #   layout compartido con el juego (casinoLayout.ts)
+                          #   layout compartido con el juego (casinoLayout.ts); light.ts (luz de neón) y deco.ts
+                          #   (telas, columnas, papel tapiz, máquinas)
   fonts/                  # fuente bitmap propia gc_small (DSL de letras)
   png/                    # PNG dibujados a mano (Aseprite/LibreSprite) que se incluyen en el atlas
-tools/                    # build-sprites.ts, build-sfx.ts, sim.ts, snap.ts, gallery.html (+ lib/)
+tools/                    # build-sprites.ts, peek.ts, build-sfx.ts, sim.ts, snap.ts, gallery.html (+ lib/)
 tests/                    # tests de Vitest (espejo de src/core)
 public/assets/generated/  # salida de `npm run art` y `npm run sfx` (SÍ se commitea)
 ```

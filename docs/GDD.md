@@ -821,3 +821,5 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-22 | Mesa del Blackjack en el Árbol a **120 fichas** (camino ♠ de 260) | Como los Dados: la mesa del segundo renacer si ya compraste la rama |
 | 2026-12-22 | Guardado **v11**: la mano de Blackjack sin cobrar y la cuenta de naturales | Recargar a mitad de la mano no la pierde ni la cambia; una mano imposible se descarta |
 | 2026-12-22 | Blackjack **en primera persona** (reemplaza la mesa vista desde arriba): el Crupier grande (200×164) sentado enfrente, el salón detrás y la mesa abajo | Pedido del dueño con boceto: el Crupier se veía chico, como sentado arriba de la mesa. Es solo presentación |
+| 2026-12-22 | **Rediseño de arte "art déco felino con neón"** antes del Hito 9 (`v0.8.5`, en fases, un PR cada una) | Pedido del dueño: un pixel art más prolijo, completo y propio. Va antes del pulido para no pulir dos veces lo mismo. Es solo presentación: ni reglas ni números cambian |
+| 2026-12-22 | Los huevos tienen **orejitas de gato** | Los hace propios del juego y se leen mejor sobre el fieltro; la rareza sigue en el cascarón |

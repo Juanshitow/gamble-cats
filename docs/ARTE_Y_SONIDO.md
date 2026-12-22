@@ -2,6 +2,7 @@
 
 > Claude Code dibuja, anima y sonoriza el juego. Este documento es la guía de estilo y el pipeline.
 > Regla de oro: **el dueño aprueba el estilo en el Hito 1 antes de producir en cantidad.**
+> **Estilo vigente: "art déco felino con neón" (§15)**, aprobado el 2026-12-22. Donde choque con lo anterior, manda §15.
 
 ## 1. Dirección de arte
 - **Ambiente**: casino de noche, lujoso pero caricaturesco. Terciopelo rojo, fieltro verde, dorados, neón.
@@ -67,8 +68,25 @@ Ningún sprite usa colores fuera de esta paleta. Se puede ampliar, pero se docum
 | pastel_blue | `#9fd8ff` | pastel: melena del Gaticornio (Hito 4) |
 | pastel_lilac | `#c4a6ff` | pastel: melena del Gaticornio (Hito 4) |
 | pastel_mint | `#a6f0c4` | pastel: melena del Gaticornio (Hito 4) |
+| velvet_0 | `#2b0a22` | pliegue más hondo del terciopelo |
+| gold_0 | `#43261f` | oro en penumbra |
+| felt_0 | `#0a2630` | fieltro en penumbra |
+| felt_lit | `#22835a` | fieltro entre base y luz |
+| plum_1 | `#3b1a4a` | pared bajo neón rosa, escalón 1 |
+| plum_2 | `#652a68` | pared bajo neón rosa, escalón 2 |
+| plum_3 | `#a3448a` | pared bajo neón rosa, escalón 3 |
+| teal_1 | `#173a58` | pared bajo neón celeste, escalón 1 |
+| teal_2 | `#22788f` | pared bajo neón celeste, escalón 2 |
+| fur_cream_1 | `#e3bfa8` | sombra cálida del pelaje crema |
+| fur_cream_0 | `#b58799` | sombra malva del pelaje crema |
+| fur_orange_0 | `#8a4545` | sombra honda del pelaje naranja |
+| fur_black_1 | `#64577a` | luz del pelaje negro |
+| line_warm | `#4b2238` | contorno del lado de la luz |
 
 Rareza Cósmica: ciclo animado por `rare_*` + `white`.
+
+Las 14 últimas (`velvet_0` a `line_warm`) son del rediseño art déco (§15): sombras que cambian de tono y
+escalones intermedios para que el neón tiña lo que toca.
 
 Los tres pastel se agregaron en el Hito 4 para que el Gaticornio (pedido especial del dueño) quedara
 fiel a su boceto; el rosa y el amarillo pastel de su melena son `pink` y `gold_4`. Úsalos con
@@ -134,12 +152,20 @@ export const coin = defineSprite({
 - [ ] La animación idle es sutil (respiración 1 px, parpadeo cada ~3 s, cola).
 
 ## 5. Huevos por rareza
-Misma forma, distinto cascarón: Común manchas grises · Poco común lunares verdes · Especial rayas cian ·
-Épico zigzag morado con brillo · Legendario dorado con gema · Mítico rosa neón con aura pulsante ·
-Cósmico negro estrellado con colores ciclando. Más rareza = más brillo/aura animada.
-*(Hito 4, definitivos: Poco común lunares verdes, Especial rayas cian, Épico zigzag con un brillo que
-lo cruza, Cósmico franja de arcoíris ondulada sobre nebulosa. El aura de Mítico y Cósmico es un sprite
-blanco tramado que el juego tiñe del color de la rareza —arcoíris en el Cósmico— y late.)*
+Todos comparten la silueta, **con orejitas de gato** (rediseño, §15). Cambia el cascarón y crece el brillo:
+
+| Rareza | Cascarón | Al esperar |
+|---|---|---|
+| Común | crema atigrado, con la "M" en la frente | un brillo |
+| Poco común | crema con huellitas verde neón | un brillo |
+| Especial | rayas diagonales celestes y blancas | destello |
+| Épico | morado con dos zigzags rosa | un brillo que lo cruza |
+| Legendario | oro con rayos déco y un rubí | destello y un brillo que lo cruza |
+| Mítico | rosa neón, dos cordones de oro y un corazón | destellos + aura rosa que late |
+| Cósmico | noche estrellada, nebulosa y franja de arcoíris | la franja corre + aura arcoíris |
+
+El aura de Mítico y Cósmico es un sprite blanco tramado que el juego tiñe del color de la rareza y late. Las
+grietas (`egg_crack`) se superponen a cualquiera: si cambia la silueta, hay que revisarlas.
 
 ## 6. Tipografía
 Fuente pixel con **soporte para á é í ó ú ü ñ ¡ ¿**. Verificar con una captura de una frase de prueba:
@@ -434,3 +460,35 @@ que todos lo tengan).*
 - **Sonidos del Blackjack**: `card_deal` ("fwip" de papel por el paño), `card_flip` (chasquido de cartulina) y
   `card_shuffle` (brrrt de cartas intercaladas). Las fichas suenan con `chip_drop`; el suspenso, con el corazón.
 - El atlas mide **2048×2188** (198 sprites).
+
+## 15. Rediseño "art déco felino con neón" (vigente)
+El dueño lo aprobó el 2026-12-22 ("ahora se siente mucho más vivo"). Capturas: `docs/capturas/prueba-estilo-*.png`.
+La idea: **un casino de los años 20 hecho por gatos, iluminado con neón.** El resumen para dibujar, con la lista de
+revisión, está en la skill `.claude/skills/estilo-gamble-cats`.
+
+**Luz**
+- Dos luces: la general, de arriba-izquierda, y la de los **neones** (rosa del nicho y del cartel, celeste del pez).
+- El neón **tiñe lo que toca**: `relight()` corre cada color a su versión iluminada según una rampa (`PINK_LIGHT`,
+  `CYAN_LIGHT`, `GREEN_LIGHT` en `art/backgrounds/light.ts`). Escalones limpios, con una franja **angosta** de
+  tramado entre uno y otro. El tramado general quedó atrás: ensuciaba. `neon()` y `neonWord()` dibujan los tubos.
+- Las sombras **cambian de tono** (crema → malva, rojo → violeta, oro → marrón): es lo que más vida le dio.
+
+**Volumen** (`art/sprites/volume.ts`)
+- `volume()` sombrea una forma como si fuera una pelota, con 4 tonos por material: `light` · `base` · `shade` ·
+  `deep`. Reemplaza a las franjas de `shade` en todo lo redondo.
+- `rimLight()`: el filo de neón, celeste a la izquierda y rosa a la derecha, solo donde el borde es empinado.
+- `softOutline()`: contorno `line_warm` del lado de la luz y tinta del otro.
+
+**Formas**
+- Vocabulario déco: abanicos, rayos, rombos, molduras escalonadas, columnas acanaladas. Todo con gatos adentro:
+  capiteles con carita, máquinas con orejas, medallones con huellita, el nicho con forma de cabeza de gato.
+- Una **huellita** son 3 deditos sueltos y una almohadilla. Con ojos y boca posibles, se lee como carita: rehacer.
+- Las telas usan `foldTone()` (`art/backgrounds/deco.ts`): pliegues anchos y angostos alternados, no un patrón parejo.
+
+**Movimiento**
+- Idle de 7–12 frames con **una acción propia** por gato, además de respirar y parpadear.
+- Lo repetido (máquinas, luces) arranca en frames distintos para que no parpadee todo junto.
+
+**Interfaz**
+- `ui_panel`: filo de luz, oro y un filete oscuro (`gold_0`) que hunde el fondo, con un cuarto de abanico en cada
+  esquina. La barra de Mamá es un tubo de neón: brillo que corre arriba, panza en sombra abajo.

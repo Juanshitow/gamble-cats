@@ -16,6 +16,7 @@ import {
   LOUNGE_TITLE,
   signDrop,
 } from '../backgrounds/loungeLayout.ts';
+import { foldTone, VELVET } from '../backgrounds/deco.ts';
 import { mod } from '../backgrounds/pieces.ts';
 import type { PaletteName } from '../palette.ts';
 import type { PixelCanvas } from './canvas.ts';
@@ -52,21 +53,14 @@ function inArch(x: number, y: number, r: number): boolean {
   return y < R ? dx * dx + dy * dy <= r * r : Math.abs(dx) <= r;
 }
 
-const CURTAIN_FOLDS: readonly PaletteName[] = [
-  'velvet_1',
-  'velvet_2',
-  'velvet_3',
-  'velvet_2',
-  'velvet_2',
-  'velvet_1',
-];
-
 /** El pasillo: paredes en penumbra, alfombra roja y la sala brillando al fondo. */
 function drawHallway(c: PixelCanvas): void {
   const { h } = DOOR;
-  c.rect(DOOR.hole.x, DOOR.hole.y, DOOR.hole.w, h - DOOR.hole.y, 'velvet_1');
-  c.ditherEllipse(R, 76, 34, 56, 'gold_1', 8);
-  c.ditherEllipse(R, 78, 20, 36, 'gold_2', 4);
+  c.rect(DOOR.hole.x, DOOR.hole.y, DOOR.hole.w, h - DOOR.hole.y, 'velvet_0');
+  // La luz de la sala llena el pasillo en óvalos, sin tramado.
+  c.ellipse(R, 76, 32, 52, 'velvet_1');
+  c.ellipse(R, 77, 25, 42, 'gold_0');
+  c.ellipse(R, 78, 18, 32, 'gold_1');
   // Molduras que se juntan al fondo.
   for (let i = 0; i <= 24; i++) {
     const y = Math.round(40 + i * 0.75);
@@ -79,8 +73,8 @@ function drawHallway(c: PixelCanvas): void {
     const floor = Math.round(11 + t * 34);
     c.rect(R - floor, y, floor * 2, 1, 'gold_1');
     const half = Math.round(6 + t * 16);
-    c.rect(R - half, y, half * 2, 1, 'velvet_3');
-    c.ditherOver(R - half, y, half * 2, 1, 'velvet_2', 5);
+    c.rect(R - half, y, half * 2, 1, 'velvet_2');
+    c.rect(R - Math.round(half * 0.55), y, Math.round(half * 1.1), 1, 'velvet_3');
     c.set(R - half, y, 'gold_3');
     c.set(R + half - 1, y, 'gold_3');
   }
@@ -96,7 +90,8 @@ function drawHallway(c: PixelCanvas): void {
       else if (inside(11.5)) c.set(x, y, 'ink');
     }
   }
-  c.ditherOver(R - 8, 84, 16, 17, 'gold_3', 7);
+  c.rect(R - 5, 60, 10, 41, 'white');
+  c.rect(R - 8, 94, 16, 7, 'gold_3');
 }
 
 /**
@@ -112,10 +107,8 @@ function drawDoorCurtains(c: PixelCanvas, t: number): void {
         : 7 + Math.min(1, (y - tie) / 18) * 5;
     const w = Math.round(INNER + (tied - INNER) * t);
     for (let i = 0; i < w; i++) {
-      const fold = Math.floor(((i / w) * 3.5 * CURTAIN_FOLDS.length) % CURTAIN_FOLDS.length);
-      const color = CURTAIN_FOLDS[fold] ?? 'velvet_2';
-      c.set(DOOR.hole.x + i, y, color);
-      c.set(DOOR.w - 1 - DOOR.hole.x - i, y, color);
+      c.set(DOOR.hole.x + i, y, foldTone(i / w, true));
+      c.set(DOOR.w - 1 - DOOR.hole.x - i, y, foldTone(i / w, false));
     }
     c.set(DOOR.hole.x + w - 1, y, 'ink');
     c.set(DOOR.w - DOOR.hole.x - w, y, 'ink');
@@ -135,8 +128,11 @@ function drawDoorCurtains(c: PixelCanvas, t: number): void {
   for (let x = DOOR.hole.x; x < DOOR.w - DOOR.hole.x; x++) {
     const u = (mod(x - DOOR.hole.x, 22) - 11) / 11;
     const edge = 30 + Math.round(7 * Math.sqrt(Math.max(0, 1 - u * u)));
-    for (let y = DOOR.hole.y; y < edge; y++)
-      c.set(x, y, mod(x - DOOR.hole.x, 22) === 0 ? 'velvet_1' : y < 22 ? 'velvet_3' : 'velvet_2');
+    for (let y = DOOR.hole.y; y < edge; y++) {
+      const k = mod(((y - 12) / (edge - 12)) * 3, 1);
+      const tone = k < 0.25 ? 1 : k < 0.6 ? (u < 0.3 ? 3 : 2) : 2;
+      c.set(x, y, Math.abs(u) > 0.93 ? 'velvet_0' : (VELVET[tone] ?? 'velvet_2'));
+    }
     c.set(x, edge, x % 2 === 0 ? 'gold_4' : 'gold_2');
     c.set(x, edge + 1, 'gold_2');
     c.set(x, edge + 2, 'ink');
@@ -155,32 +151,63 @@ function drawArch(c: PixelCanvas): void {
       const dx = x + 0.5 - R;
       const r = y < R ? Math.hypot(dx, y + 0.5 - R) : Math.abs(dx);
       const lit = dx < 0 || y < 16;
+      // De afuera hacia adentro: moldura dorada, esmalte ciruela con rayitos de oro, y otra moldura.
+      const angle = y < R ? Math.atan2(R - y - 0.5, dx) : null;
+      const tick =
+        angle === null ? mod(y, 8) < 1 : mod((angle / Math.PI) * 36 + 0.5, 1) * r * 0.087 < 1;
       let color: PaletteName;
       if (r > R - 1 || r < INNER + 1) color = 'ink';
-      else if (r > R - 3) color = lit ? 'gold_4' : 'gold_2';
-      else if (r > R - 4) color = 'gold_1';
-      else if (r < INNER + 3) color = lit ? 'gold_1' : 'gold_3';
-      else if (r < INNER + 4) color = 'gold_1';
-      else color = lit ? 'gold_3' : 'gold_2';
+      else if (r > R - 2) color = lit ? 'gold_4' : 'gold_3';
+      else if (r > R - 3.4) color = lit ? 'gold_3' : 'gold_2';
+      else if (r > R - 4.4) color = 'gold_1';
+      else if (r > R - 5.4) color = 'ink';
+      else if (r < INNER + 2) color = lit ? 'gold_1' : 'gold_3';
+      else if (r < INNER + 3.4) color = lit ? 'gold_2' : 'gold_4';
+      else if (r < INNER + 4.4) color = 'ink';
+      else if (tick) color = lit ? 'gold_2' : 'gold_1';
+      else color = r > R - 7 ? 'plum_1' : lit ? 'plum_2' : 'plum_1';
       c.set(x, y, color);
     }
   }
-  // Columnas: adornos en rombo, capitel y base.
+  // Pilares: capitel con carita de gato, tres rombos y base escalonada.
+  const face = [
+    '.kk.........kk.',
+    'klyk.......kyYk',
+    'klyykkkkkkkyyYk',
+    'klyyyyyyyyyyyYk',
+    'klyyyyyyyyyyyYk',
+    'kykkkyyyyykkkYk',
+    'kyyyykyyykyyyYk',
+    'kyyyyyyRyyyyYUk',
+    'kYyyykykykyyYUk',
+    '.kYyyykykyyYUk.',
+    '..kUYYYYYYYUk..',
+    '...kkkkkkkkk...',
+  ];
   for (const side of [0, 1]) {
-    const cx = side === 0 ? 7 : w - 8;
-    for (let y = 66; y < 106; y += 10) {
-      c.rect(cx - 1, y, 3, 5, 'gold_1');
-      c.rect(cx, y - 1, 1, 7, 'gold_1');
-      c.set(cx, y + 2, 'gold_4');
-    }
     const x0 = side === 0 ? 0 : w - 15;
-    c.rect(x0, 52, 15, 6, 'ink');
-    c.rect(x0 + 1, 53, 13, 4, 'gold_3');
-    c.hline(x0 + 1, 53, 13, 'gold_4');
-    c.rect(x0, h - 12, 15, 12, 'ink');
-    c.rect(x0 + 1, h - 11, 13, 10, 'gold_2');
-    c.rect(x0 + 1, h - 11, 13, 2, 'gold_4');
-    c.hline(x0 + 1, h - 5, 13, 'gold_1');
+    const cx = x0 + 7;
+    for (let y = 70; y < 106; y += 12) {
+      for (let k = -4; k <= 4; k++) {
+        const half = Math.round((4 - Math.abs(k)) * 0.75);
+        c.hline(cx - half, y + k, half * 2 + 1, k < 0 ? 'gold_3' : 'gold_2');
+      }
+      c.set(cx, y - 1, 'gold_4');
+      c.set(cx, y, 'gold_1');
+    }
+    c.stamp(
+      face,
+      { '.': null, k: 'ink', l: 'gold_4', y: 'gold_3', Y: 'gold_2', U: 'gold_1', R: 'velvet_2' },
+      x0,
+      49,
+    );
+    c.rect(x0, h - 14, 15, 14, 'ink');
+    c.rect(x0 + 2, h - 13, 11, 3, 'gold_2');
+    c.hline(x0 + 2, h - 13, 11, 'gold_4');
+    c.rect(x0 + 1, h - 9, 13, 8, 'gold_2');
+    c.hline(x0 + 1, h - 9, 13, 'gold_4');
+    c.hline(x0 + 1, h - 8, 13, 'gold_3');
+    c.rect(x0 + 1, h - 3, 13, 2, 'gold_1');
   }
 }
 
@@ -232,7 +259,7 @@ function drawBand(c: PixelCanvas, phase: 0 | 1 | null, y: number): void {
     c.set(x, top + 5, 'ink');
     c.set(x, top + BAND - 6, 'ink');
     if (phase !== null) {
-      c.ditherOver(x, top + 7, 1, BAND - 14, 'velvet_2', 8);
+      c.vline(x, top + 8, BAND - 16, 'velvet_2');
     }
   }
   c.vline(1, signTop(cx - 1.5), BAND, 'gold_4');

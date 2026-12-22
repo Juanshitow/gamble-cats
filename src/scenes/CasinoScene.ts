@@ -236,8 +236,9 @@ export class CasinoScene extends Scene {
       const lights = this.add
         .sprite(m.x + SLOT_LIGHTS_OFFSET.x, m.y + SLOT_LIGHTS_OFFSET.y, ATLAS.key)
         .setOrigin(0, 0)
-        // Máquinas vecinas empiezan en frames distintos: las luces "corren" a lo largo de la fila.
-        .play({ key: animKey('bg_slot_lights', 'blink'), startFrame: i % 2 });
+        // Cada máquina empieza en un frame distinto: las luces "corren" por la fila y no
+        // parpadean todas a la vez.
+        .play({ key: animKey('bg_slot_lights', 'blink'), startFrame: (i * 5) % 14 });
       this.slotLights.push(lights);
     });
   }

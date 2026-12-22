@@ -1073,6 +1073,78 @@ export const SFX_PRESETS: Readonly<Record<SfxId, SfxPreset>> = {
     ],
   },
 
+  card_deal: {
+    description: 'El Crupier reparte una carta: "fwip" de papel que se desliza por el paño.',
+    peak: 0.45,
+    layers: [
+      {
+        at: 0,
+        gain: 0.55,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.55,
+          p_freq_ramp: -0.12,
+          p_env_attack: ms(10),
+          p_env_sustain: ms(30),
+          p_env_decay: ms(70),
+          p_hpf_freq: 0.28,
+          p_lpf_freq: 0.75,
+        },
+      },
+      { ...note(95, 760, 2, 18, { p_duty: 0.35, p_hpf_freq: 0.2 }), gain: 0.35 },
+    ],
+  },
+
+  card_flip: {
+    description: 'Se da vuelta una carta: "flap" corto, un chasquido de cartulina.',
+    peak: 0.5,
+    layers: [
+      {
+        at: 0,
+        gain: 0.5,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.7,
+          p_env_sustain: ms(6),
+          p_env_decay: ms(34),
+          p_hpf_freq: 0.32,
+        },
+      },
+      note(4, 980, 2, 20, { p_duty: 0.3, p_freq_ramp: -0.2, p_hpf_freq: 0.2 }),
+      { ...note(40, 620, 2, 22, { p_duty: 0.4, p_env_punch: 0.4 }), gain: 0.45 },
+    ],
+  },
+
+  card_shuffle: {
+    description: 'El Crupier baraja: "brrrrt" de cartas que se intercalan y un toque al juntarlas.',
+    peak: 0.35,
+    layers: [
+      ...[0, 22, 42, 60, 77, 93, 108, 122, 135, 147, 158].map((at, i) => ({
+        at,
+        gain: 0.32 + (i % 3) * 0.06,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.62 + (i % 2) * 0.08,
+          p_env_sustain: ms(3),
+          p_env_decay: ms(14),
+          p_hpf_freq: 0.34,
+        },
+      })),
+      { ...note(205, 420, 4, 40, { p_duty: 0.45, p_env_punch: 0.5 }), gain: 0.5 },
+      {
+        at: 205,
+        gain: 0.3,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.45,
+          p_env_sustain: ms(4),
+          p_env_decay: ms(36),
+          p_lpf_freq: 0.6,
+        },
+      },
+    ],
+  },
+
   dice_risk: {
     description: '¡Doble o nada!: redoble grave y una nota que sube y queda en el aire.',
     peak: 0.7,

@@ -13,7 +13,13 @@ import {
   type DealerOffer,
   type Reward,
 } from '../data/events.ts';
-import { FREE_PLAY_MINUTES, TABLES, type RouletteBet, type TableId } from '../data/minigames.ts';
+import {
+  BLACKJACK_RULES,
+  FREE_PLAY_MINUTES,
+  TABLES,
+  type RouletteBet,
+  type TableId,
+} from '../data/minigames.ts';
 import { getRarity, rarityIndex, type RarityId } from '../data/rarities.ts';
 import { getUpgrade } from '../data/upgrades.ts';
 import { AUTO_OPEN_MAX_RARITY, AUTO_OPEN_MS, getVip } from '../data/vip.ts';
@@ -30,6 +36,17 @@ import {
 import { achievementMult, newAchievements } from './achievements.ts';
 import { EventBus, type GameEvents, type TableResult } from './events.ts';
 import { createIncomeMeter } from './income.ts';
+import {
+  blackjackMult,
+  blackjackOutcome,
+  dealBlackjack,
+  dealerPlay,
+  drawCard,
+  handTotal,
+  isBust,
+  isNatural,
+  settledOnDeal,
+} from './minigames/blackjack.ts';
 import { canDouble, diceMult, diceWon, rollDice } from './minigames/dice.ts';
 import {
   copyRouletteBet,
@@ -48,6 +65,7 @@ import { rollEgg, type RollOptions } from './rarity.ts';
 import { chipsOf, rebirthState, type ChipsSummary } from './rebirth.ts';
 import { createRng, type Rng } from './rng.ts';
 import type {
+  BlackjackHand,
   Buff,
   DiceGame,
   Egg,
@@ -220,6 +238,25 @@ export interface GameCore {
   playRoulette(wagers: readonly RouletteWager[], gift?: RouletteBet | null): RouletteSpin | null;
   /** Cobra la tirada en curso (y anota el número exacto, si fue). `null` si no había. */
   claimRoulette(): TableResult | null;
+  /**
+   * Blackjack: cobra lo que hay en el círculo (`stake`) o usa la jugada gratis ('free') y reparte (la
+   * mano queda en `state.blackjack`). Lo pagado no pasa del tope ni de tu dinero y espera a que la
+   * mesa esté lista. Si alguien tiene Blackjack, la mano ya termina. `null` si no se pudo.
+   */
+  dealBlackjack(stake: Decimal | 'free'): BlackjackHand | null;
+  /** Pide una carta. Si te pasas, o llegas a 21 (y juega la casa), la mano termina. */
+  hitBlackjack(): BlackjackHand | null;
+  /** Te plantas: juega la casa y la mano termina. */
+  standBlackjack(): BlackjackHand | null;
+  /**
+   * Doblas: pones lo mismo otra vez (en la jugada gratis lo pone la casa), recibes una carta más y te
+   * plantas. Lo de más alarga la espera de la mesa. `null` si no se puede.
+   */
+  doubleBlackjack(): BlackjackHand | null;
+  /** ¿Se puede doblar ahora? Solo con las dos primeras cartas y si te alcanza el dinero. */
+  canDoubleBlackjack(): boolean;
+  /** Cobra la mano (si seguía, te plantas) y anota el Blackjack natural. `null` si no había. */
+  claimBlackjack(): TableResult | null;
   /** Suma un giro gratis a la Rueda (lo usa el crupier; también la depuración). */
   grantFreeSpin(): void;
   /**
@@ -598,6 +635,20 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     return { stake, free, doubles, throws, payout };
   };
 
+  /** Termina una mano de Blackjack: juega la casa (si hace falta) y queda lo que paga. */
+  const finishBlackjack = (hand: BlackjackHand): BlackjackHand => {
+    hand.dealer = dealerPlay(eventRng, hand.player, hand.dealer);
+    hand.done = true;
+    const mult = blackjackMult(blackjackOutcome(hand.player, hand.dealer), hand.doubled);
+    hand.payout = tablePayout(hand.stake, mult, vipMods().tableTip);
+    return hand;
+  };
+  /** La mano de Blackjack que sigue en juego, si hay. */
+  const liveBlackjack = (): BlackjackHand | null =>
+    state.blackjack && !state.blackjack.done ? state.blackjack : null;
+  const blackjackCanDouble = (hand: BlackjackHand): boolean =>
+    hand.player.length === 2 && (hand.free || state.money.gte(hand.stake));
+
   /** Cuenta regresiva de la Ficha y del crupier: aparecen, y se van si nadie los clickea. */
   const advanceEvents = (dt: number): void => {
     if (chip) {
@@ -921,6 +972,89 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
       // Lo apostado es lo que pagaste: la ficha de la casa, si ganó, es todo ganancia.
       const stake = wagersTotal(wagers);
       const result: TableResult = { table: 'roulette', stake, free: stake.lte(0), payout };
+      payTable(result);
+      return result;
+    },
+
+    dealBlackjack(choice) {
+      const status = tableStatus('blackjack');
+      if (state.blackjack || !status.unlocked) return null;
+      let stake: Decimal;
+      if (choice === 'free') {
+        if (status.freePlays <= 0) return null;
+        stake = useFreePlay('blackjack');
+      } else {
+        stake = choice.floor();
+        if (status.waitMs > 0 || stake.lt(1) || stake.gt(state.money) || stake.gt(currentCap())) {
+          return null;
+        }
+        chargeBet('blackjack', stake, betWait(stake, currentCap(), vipMods().betCapMult));
+      }
+      const { player, dealer } = dealBlackjack(eventRng);
+      const hand: BlackjackHand = {
+        stake,
+        free: choice === 'free',
+        doubled: false,
+        player,
+        dealer,
+        done: false,
+        payout: new Decimal(0),
+      };
+      state.blackjack = settledOnDeal(player, dealer) ? finishBlackjack(hand) : hand;
+      return state.blackjack;
+    },
+    hitBlackjack() {
+      const hand = liveBlackjack();
+      if (!hand) return null;
+      hand.player.push(drawCard(eventRng));
+      if (isBust(hand.player) || handTotal(hand.player).total >= BLACKJACK_RULES.target) {
+        finishBlackjack(hand);
+      }
+      return hand;
+    },
+    standBlackjack() {
+      const hand = liveBlackjack();
+      return hand && finishBlackjack(hand);
+    },
+    doubleBlackjack() {
+      const hand = liveBlackjack();
+      if (!hand || !blackjackCanDouble(hand)) return null;
+      if (!hand.free) {
+        // Lo de más se paga y alarga la espera: la de la mesa sale de todo lo puesto.
+        const cap = currentCap();
+        const { betCapMult } = vipMods();
+        const extraMs =
+          betWait(hand.stake.mul(2), cap, betCapMult) - betWait(hand.stake, cap, betCapMult);
+        const wait = state.tables.blackjack ?? { cooldownMs: 0, totalMs: 0 };
+        state.tables.blackjack =
+          wait.cooldownMs > 0
+            ? { cooldownMs: wait.cooldownMs + extraMs, totalMs: wait.totalMs + extraMs }
+            : { cooldownMs: extraMs, totalMs: extraMs };
+        state.money = state.money.sub(hand.stake);
+        events.emit('table:played', { table: 'blackjack', stake: hand.stake, free: false });
+        emitMoney(hand.stake.neg());
+      }
+      hand.doubled = true;
+      hand.player.push(drawCard(eventRng));
+      return finishBlackjack(hand);
+    },
+    canDoubleBlackjack() {
+      const hand = liveBlackjack();
+      return hand !== null && blackjackCanDouble(hand);
+    },
+    claimBlackjack() {
+      const open = state.blackjack;
+      if (!open) return null;
+      const hand = open.done ? open : finishBlackjack(open);
+      state.blackjack = null;
+      if (isNatural(hand.player)) state.stats.blackjackNaturals++;
+      const stake = hand.doubled ? hand.stake.mul(2) : hand.stake;
+      const result: TableResult = {
+        table: 'blackjack',
+        stake,
+        free: hand.free,
+        payout: hand.payout,
+      };
       payTable(result);
       return result;
     },

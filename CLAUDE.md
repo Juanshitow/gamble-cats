@@ -47,7 +47,7 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
 - `npm run typecheck` · `npm run lint` · `npm run test` — deben pasar antes de cada commit.
   `lint` = ESLint + `prettier --check`; `npm run format` arregla el formato.
 - `npm run snap` — (`-- --only=casino,juice` corre solo esas secciones; son independientes y se pueden correr
-  varias a la vez en procesos separados, de a dos: base, tienda, eventos, renacer, casino, rasca, tragamonedas, dados, ruleta, juice, secuencias, galeria)
+  varias a la vez en procesos separados, de a dos: base, tienda, eventos, renacer, casino, rasca, tragamonedas, dados, ruleta, blackjack, juice, secuencias, galeria)
   capturas con Playwright en `screenshots/`: el bucle completo a 1× y 2× (clicks,
   huevo, tarjeta; comprueba que la tarjeta espera el click), recarga (y comprueba que se guardó), partida
   de muestra con huevos de cada rareza, canasta llena (100 huevos), inglés, guardado corrupto, el juice
@@ -68,7 +68,9 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   suspenso, máximo, siete, empate; `dados-tira.png` y `dados-maximo-tira.png`; `game-sala-dados*`; `game-salon-dados`;
   `game-en-dados*`), la Ruleta (sección ruleta: `game-salon-ruleta*`: cerrada, a la venta, comprada; `game-sala-ruleta`;
   `game-ruleta*`: ventana, fichas, probabilidades, cerca (la cámara acercada), resultado, pleno, cero, perdida, reducido;
-  `ruleta-tira.png`; `game-en-ruleta*`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
+  `ruleta-tira.png`; `game-en-ruleta*`), el Blackjack (sección blackjack: `game-salon-blackjack*`; `game-sala-blackjack`;
+  `game-blackjack*`: ventana, fichas, probabilidades, mano, resultado, decide, doblar, doblado, natural, pasaste, empate,
+  casa-blackjack, suspenso, casa-se-pasa, reducido; `blackjack-tira.png` y `blackjack-natural-tira.png`; `game-en-blackjack*`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
   Las escenas publican puntos clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`,
   `shopDemo()` (Tienda comprada), `readyAbilities()`, `spawnChip()`, `summonDealer()`, `freeSpin()`, `eventBuffs()`,
   `readyRebirth()` (inventario para ~160 fichas), `richChips()` (+5000 fichas), `casinoDemo()` (Rasca y Gana comprado),
@@ -78,7 +80,11 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   `diceJackpot()` (quinto doble), `diceLose()` (7 a 7) o `diceTie()` (empate y otra vez), `rouletteReady()` (dos mesas: el
   cero verde a la venta), `rouletteDemo()` (Ruleta comprada), `rouletteFree()`, y tiradas a medias con fichas repartidas:
   `rouletteNumber()` (pleno al 17 con el rojo y su docena), `rouletteWin()` (rojo y una columna, sale el 32),
-  `rouletteLose()` (rojo y la primera docena, sale el 15) o `rouletteZero()` (una docena, el negro y el 26: sale el 0)
+  `rouletteLose()` (rojo y la primera docena, sale el 15) o `rouletteZero()` (una docena, el negro y el 26: sale el 0),
+  `blackjackReady()` (la rama ♠ comprada hasta el Combo Eterno), `blackjackDemo()` (Blackjack comprado), `blackjackFree()`, y
+  manos a medias: `blackjackDecide()` (12 contra un 6), `blackjackDouble()` (11 contra un 7), o ya jugadas, que la ventana
+  muestra: `blackjackNatural()`, `blackjackBust()`, `blackjackHouseBust()` (la casa pide con 16 y se pasa), `blackjackPush()` o
+  `blackjackHouseNatural()`
   (`src/debug/snapHooks.ts`, `src/debug/showcase.ts`).
 - `npm run art` — valida el arte de `art/` y regenera atlas, animaciones, siluetas, fondos y fuentes en
   `public/assets/generated/`. Si hay errores no escribe nada. Galería: http://localhost:8080/tools/gallery.html

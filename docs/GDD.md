@@ -292,7 +292,7 @@ cada `N` copias de **una misma especie** forman un **lote**.
 Antes "Tienda VIP" y "Salón VIP". Son (rediseño del Hito 7, sobre el boceto del dueño) cuatro ramas, una por palo,
 que salen del aro de una ruleta cósmica que gira detrás de Mamá. Un nodo se puede comprar cuando su padre
 tiene al menos un nivel (las raíces, siempre). Cerca de la punta de cada rama hay una **mesa del casino**
-(§8); las que todavía no están hechas aparecen con candado y "Próximamente".
+(§8); desde el Hito 8 están todas (antes, las que faltaban aparecían con candado y "Próximamente").
 
 | Rama | id | ES | EN | Padre | Efecto | Costo base | Crec. | Máx |
 |---|---|---|---|---|---|---:|---:|---:|
@@ -307,7 +307,7 @@ tiene al menos un nivel (las raíces, siempre). Cerca de la punta de cada rama h
 | ♠ | sharp_claw | Garra Afilada | Sharp Claw | veteran_mom | +2% de crítico por nivel | 40 | 1.8 | 10 |
 | ♠ | inherited_paw | Patita Heredada | Inherited Paw | feline_strength | +0,5 clicks automáticos/s por nivel | 80 | 2.2 | 8 |
 | ♠ | eternal_combo | Combo Eterno | Eternal Combo | sharp_claw | combo máximo +10 por nivel | 60 | 2.5 | 5 |
-| ♠ | blackjack_table | Blackjack | Blackjack | eternal_combo | mesa (Hito 8) | – | – | – |
+| ♠ | blackjack_table | Blackjack | Blackjack | eternal_combo | abre el Blackjack (§8) | 120 | – | 1 |
 | ♥ huevos | generous_nest | Nido Generoso | Generous Nest | – | +20% de chance de un huevo de más por barra | 50 | 2.2 | 5 |
 | ♥ | golden_glow | Brillo Dorado | Golden Glow | generous_nest | dorados ×1,25 más seguido por nivel | 40 | 2.0 | 10 |
 | ♥ | auto_opener | Abrelatas | Can Opener | generous_nest | los huevos hasta Épico se abren solos tras 3 s | 150 | – | 1 |
@@ -339,6 +339,8 @@ Precios del Hito 7 (escala de 150+ fichas por renacer; validados con `npm run si
 - **Dados** cuesta 120: con Suerte de Nacimiento 40 y Cliente Habitual 50 son 210, la mesa del segundo renacer si
   vas directo (o del cuarto, si antes compras las otras dos). Detrás queda **Crupier Amigo**, que ya se puede comprar.
 - **Ruleta** cuesta 150, un renacer entero, porque antes hay que pagar dos mesas (de 60 a 120 cada una).
+- **Blackjack** cuesta 120: con Mamá Veterana 40, Garra Afilada 40 y Combo Eterno 60 son 260, casi dos renaceres si
+  vas directo (el camino también da menos clicks por huevo, crítico y combo).
 
 ---
 
@@ -381,7 +383,7 @@ Reglas comunes:
 | **Tragamonedas** | 3 rodillos y una línea: pescado, ovillo, huella, campana, 7 dorado, Mamá (comodín). Pagos por tabla. | Rodillos con desaceleración, luces que corren, lluvia de monedas en jackpot |
 | **Dados (Doble o Nada)** | Tira 2d6 vs el crupier. Si ganas puedes cobrar o arriesgar todo por el doble (hasta 5 veces). | Dados con rebote, corazón y sonidos que suben con cada doble (la música llega en el Hito 9) |
 | **Ruleta** | Europea (0–36). Fichas repartidas por el tapete: Rojo/Negro 1:1, Par/Impar 1:1, Docena 2:1, Columna 2:1, Número 35:1. | Bola que gira y rebota, cámara que se acerca, la casa se lleva las fichas |
-| **Blackjack** | Pedir / Plantarse / Doblar. Crupier se planta en 17. Blackjack paga 3:2. | Cartas que se voltean, el crupier es un gato con cara de póker |
+| **Blackjack** | Una mano contra la casa: Pedir / Plantarse / Doblar. La casa se planta en 17. Blackjack paga 3 a 2. | Cartas que salen del zapato y se dan vuelta, el Crupier con cara de póquer |
 
 **Rasca y Gana** (hecho, PR 1 del Hito 8). Tres símbolos iguales pagan (nunca hay dos tríos en una tarjeta):
 
@@ -472,7 +474,42 @@ final de cada fila, las tres docenas y Par / Rojo / Negro / Impar) y GIRAR cobra
   el giro, y la ventana dice que el resultado no cambia.
 - Acertar un **número** (con cualquier ficha, también la de la casa) da el logro "Pleno".
 
-Reglas ya decididas para la que falta: el **Blackjack** con estas reglas da 98,9% jugando perfecto (unos 98,6% con una estrategia simple) y se acepta así.
+**Blackjack** (hecho, PR 7 del Hito 8). Una mano contra la casa, que atiende el **Crupier** (el gato esmoquin de la
+Sala VIP), y se ve **en primera persona**: sentado a la mesa, con el Crupier grande enfrente, el salón detrás y la mesa
+de media luna abajo (boceto del dueño). A la izquierda, la misma barra de fichas que la Ruleta.
+
+- **Reglas**: llegar a 21 sin pasarse; las figuras valen 10 y el As 1 u 11. **Pedir**, **Plantarse** o **Doblar** (solo con
+  las dos primeras cartas: pones otra vez tu apuesta, recibes una sola carta y te plantas). **La casa se planta en 17**,
+  también con 17 blando. Gana el que queda más cerca de 21 sin pasarse; empatar devuelve lo apostado. Sin dividir pares,
+  seguro ni rendición.
+- **Baraja infinita**: cada carta sale al azar de las 52, sin acordarse de las anteriores (contar cartas no sirve).
+- **La casa espía**: con un As o un 10 a la vista mira su carta tapada; si tiene Blackjack, la mano termina ahí (no llegas
+  a doblar para perder el doble).
+- **Una sola mano** por vez. Las fichas van al **círculo**; REPARTIR cobra lo que hay. **Doblar** cobra otra vez lo mismo,
+  con tu dinero aunque pase el tope, y alarga la espera de la mesa lo que corresponde a lo puesto de más. La **jugada
+  gratis del Crupier** es la ficha dorada de la casa, sola en el círculo; si doblas, la casa pone otra.
+- Las cartas se deciden y se guardan **en cada jugada** (repartir, pedir, doblar, plantarse): recargar deja la mano tal
+  cual. Cerrar la ventana a mitad de la mano es plantarse, y se cobra.
+
+| Resultado | Blackjack (As y un 10) | Le ganas | Empate | Gana la casa |
+|---|---:|---:|---:|---:|
+| Paga | ×2,5 (3 a 2) | ×2 (doblando, ×2 sobre el doble) | ×1 (lo apostado) | – |
+| Probabilidad (jugando perfecto) | 4,5% | 38,7% | 8,6% | 48,1% |
+
+- Devuelve **98,91%** jugando perfecto (contado exacto: todas las manos posibles con la mejor jugada en cada paso), y la
+  simulación de 10M de manos con semilla da lo mismo ±0,5%. Lo que pones de más al doblar no lleva la propina del Crupier
+  Amigo (con 5 niveles, 109,7%).
+- **Mientras decides**, abajo, siempre: la probabilidad de **pasarte si pides** y la de que **la casa se pase** con la
+  carta que muestra (con un 6, 42%; con un As, 17%). La tabla de pagos está en el desplegable
+  Probabilidades.
+- **Suspenso honesto**: cuando juega la casa, la carta que puede pasarla (pide con 12 a 16) viene despacio, con latidos; las
+  demás, a su ritmo. Si ya te pasaste, no hay suspenso. Un click en la mesa apura y la ventana dice que no cambia nada.
+- **El Crupier tiene cara de póquer**: respira, baraja mientras la mesa espera, reparte deslizando las cartas, espía su
+  carta tapada, se toca la visera cuando ganas y te paga de su caja, sonríe apenas cuando gana la casa y se lleva tus
+  fichas. Solo un **Blackjack natural** le rompe la cara de póquer: aplaude (y da el logro "Blackjack natural").
+- Juice: "¡BLACKJACK!" con rayos y monedas, "¡TE PASASTE!", "¡LA CASA SE PASA!", el total que brilla con 21, el foco con
+  polvito y destellos en los dorados. Con **Reducir efectos** no hay polvito, destellos, fichas que vuelan ni temblores; el
+  Crupier se sigue moviendo.
 
 ---
 
@@ -645,7 +682,7 @@ Cada logro: +2% dinero permanente.
 
 *(Hito 6)* Los +2% se **suman** (10 logros = ×1,20). Se ven en la pestaña **Logros** del Catdex: los
 conseguidos con su trofeo y los que faltan en silueta con la condición; los de renacer y minijuegos dicen
-"Próximamente" hasta que llega su mesa (ya solo le pasa al del Blackjack). Al conseguir uno baja un cartel arriba; si se juntan más de 3 esperando, se
+"Próximamente" hasta que llegaba su mesa (con el Blackjack ya no queda ninguno). Al conseguir uno baja un cartel arriba; si se juntan más de 3 esperando, se
 muestran juntos en un solo cartel ("¡10 logros nuevos!"). Mamá también avisa cada 10 niveles (cartel de hito).
 
 ---
@@ -778,3 +815,9 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-22 | Ruleta: la jugada gratis es una **ficha dorada** que se pone en el tapete; sola no espera a la mesa, y las fichas pagadas sí | Mismo valor que antes y la espera sigue saliendo de lo que pagas |
 | 2026-12-22 | Ruleta **con vida**: la Gata Ruleta de crupier (dibujo propio de 56×48 con las piezas del Catdex) que reacciona a la mesa, la caja de fichas de la casa, tus fichas, el foco y la base de la rueda | Pedido del dueño con boceto: la mesa se veía simple y la gata solo giraba. Es solo presentación: ni las reglas ni el guardado cambian |
 | 2026-12-22 | Guardado **v10**: la tirada de Ruleta sin cobrar guarda las pilas (`wagers`) y la ficha de la casa (`gift`) | La de v9 pasa a ser una pila sola (o la ficha de la casa, si era gratis) |
+| 2026-12-22 | **Blackjack**: una mano, Pedir / Plantarse / Doblar (solo con 2 cartas), la casa se planta en 17 blando, espía con As o 10, Blackjack paga 3 a 2, sin dividir ni seguro; **baraja infinita** | Aprobado por el dueño en el plan: da 98,91% exacto (con 17 blando que pide, 98,70%; sin espiar, 98,83%) |
+| 2026-12-22 | Blackjack: doblar cobra otra vez con tu dinero aunque pase el tope y alarga la espera; gratis, la casa pone la otra ficha dorada | El tope es de lo que apuestas al empezar; doblar es parte de la misma mano |
+| 2026-12-22 | Blackjack: se ven siempre las probabilidades de pasarte y de que se pase la casa (la ★ que marcaba la jugada que más devuelve se sacó a pedido del dueño: no hacía falta) | Diseño responsable: los números reales, a la vista |
+| 2026-12-22 | Mesa del Blackjack en el Árbol a **120 fichas** (camino ♠ de 260) | Como los Dados: la mesa del segundo renacer si ya compraste la rama |
+| 2026-12-22 | Guardado **v11**: la mano de Blackjack sin cobrar y la cuenta de naturales | Recargar a mitad de la mano no la pierde ni la cambia; una mano imposible se descarta |
+| 2026-12-22 | Blackjack **en primera persona** (reemplaza la mesa vista desde arriba): el Crupier grande (200×164) sentado enfrente, el salón detrás y la mesa abajo | Pedido del dueño con boceto: el Crupier se veía chico, como sentado arriba de la mesa. Es solo presentación |

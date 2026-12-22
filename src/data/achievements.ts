@@ -32,6 +32,8 @@ export type AchievementCondition =
   | { kind: 'diceDoubles'; count: number }
   /** Números exactos acertados en la Ruleta. */
   | { kind: 'rouletteNumbers'; count: number }
+  /** Blackjacks naturales (As y figura de entrada). */
+  | { kind: 'blackjackNaturals'; count: number }
   /** Depende de algo que llega en otro hito (renacer, casino): se ve como "Próximamente". */
   | { kind: 'comingSoon' };
 
@@ -60,7 +62,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: 'first_rebirth', condition: { kind: 'rebirths', count: 1 } },
   { id: 'rebirths_10', condition: { kind: 'rebirths', count: 10 } },
   { id: 'slots_jackpot', condition: { kind: 'jackpots', count: 1 } },
-  { id: 'blackjack_natural', condition: { kind: 'comingSoon' } },
+  { id: 'blackjack_natural', condition: { kind: 'blackjackNaturals', count: 1 } },
   { id: 'dice_doubles_5', condition: { kind: 'diceDoubles', count: DICE_MAX_DOUBLES } },
   { id: 'roulette_exact', condition: { kind: 'rouletteNumbers', count: 1 } },
 ];

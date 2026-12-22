@@ -34,6 +34,8 @@ export function conditionMet(state: GameState, condition: AchievementCondition):
       return state.stats.diceDoubles >= condition.count;
     case 'rouletteNumbers':
       return state.stats.rouletteNumbers >= condition.count;
+    case 'blackjackNaturals':
+      return state.stats.blackjackNaturals >= condition.count;
     case 'comingSoon':
       return false;
   }

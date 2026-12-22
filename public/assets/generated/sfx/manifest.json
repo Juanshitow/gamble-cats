@@ -248,5 +248,20 @@
     "id": "roulette_land",
     "description": "La bola cae en su casilla: \"cla-clac\" de dos golpecitos que se asientan.",
     "ms": 149
+  },
+  {
+    "id": "card_deal",
+    "description": "El Crupier reparte una carta: \"fwip\" de papel que se desliza por el paño.",
+    "ms": 115
+  },
+  {
+    "id": "card_flip",
+    "description": "Se da vuelta una carta: \"flap\" corto, un chasquido de cartulina.",
+    "ms": 64
+  },
+  {
+    "id": "card_shuffle",
+    "description": "El Crupier baraja: \"brrrrt\" de cartas que se intercalan y un toque al juntarlas.",
+    "ms": 249
   }
 ]

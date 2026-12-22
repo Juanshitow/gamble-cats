@@ -18,6 +18,7 @@ import {
   DICE_MAX_DOUBLES,
   SCRATCH_CELLS,
   SLOTS_REELS,
+  BLACKJACK_RULES,
   TABLES,
   isCasinoSymbol,
   isTableId,
@@ -27,12 +28,14 @@ import {
 import { getUpgrade } from '../data/upgrades.ts';
 import { isVariantId } from '../data/variants.ts';
 import { getVip } from '../data/vip.ts';
+import { handTotal, isCard } from './minigames/blackjack.ts';
 import { DIE_FACES, throwOutcome, type DicePair } from './minigames/dice.ts';
 import { copyRouletteBet, isRouletteBet, ROULETTE_MAX } from './minigames/roulette.ts';
 import {
   DEFAULT_VOLUME,
   LANGS,
   type AbilityState,
+  type BlackjackHand,
   type Buff,
   type CatdexEntry,
   type DiceGame,
@@ -48,7 +51,7 @@ import {
   type Volume,
 } from './state.ts';
 
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 export const SAVE_GAME_ID = 'gamble-cats';
 
 export const SAVE_KEY = 'gamble-cats/save';
@@ -126,6 +129,12 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
       roulette: { wagers: free ? [] : [wager], gift: free ? wager : null, number, payout },
     };
   },
+  // v11 (Hito 8): Blackjack (mano sin cobrar y los naturales).
+  10: (s) => ({
+    ...s,
+    blackjack: null,
+    stats: { ...(isObject(s.stats) ? s.stats : {}), blackjackNaturals: 0 },
+  }),
 };
 
 export type SaveErrorCode =
@@ -169,6 +178,13 @@ function stateToJson(state: GameState): Json {
       gift: state.roulette.gift && wagerJson(state.roulette.gift),
       number: state.roulette.number,
       payout: state.roulette.payout.toString(),
+    },
+    blackjack: state.blackjack && {
+      ...state.blackjack,
+      player: [...state.blackjack.player],
+      dealer: [...state.blackjack.dealer],
+      stake: state.blackjack.stake.toString(),
+      payout: state.blackjack.payout.toString(),
     },
     stats: { ...state.stats, moneyEarned: state.stats.moneyEarned.toString() },
   };
@@ -434,6 +450,42 @@ function parseDice(v: unknown): DiceGame | null {
   };
 }
 
+/** Las cartas guardadas, o `null` si alguna no existe. */
+function parseCards(v: unknown): number[] | null {
+  if (!Array.isArray(v) || !v.every(isCard)) return null;
+  return [...(v as number[])];
+}
+
+/**
+ * Mano de Blackjack sin cobrar: una imposible se descarta (es un guardado tocado a mano: ninguno del
+ * juego queda así). Doblando hay exactamente una carta más; si sigue, no te pasaste ni llegaste a 21.
+ */
+function parseBlackjack(v: unknown): BlackjackHand | null {
+  if (v === null || v === undefined) return null;
+  const hand = obj(v, 'state.blackjack');
+  const player = parseCards(hand.player);
+  const dealer = parseCards(hand.dealer);
+  if (!player || !dealer || player.length < 2 || dealer.length < 2) return null;
+  const doubled = hand.doubled === true;
+  const done = hand.done === true;
+  if (doubled && player.length !== 3) return null;
+  if (
+    !done &&
+    (doubled || dealer.length !== 2 || handTotal(player).total >= BLACKJACK_RULES.target)
+  ) {
+    return null;
+  }
+  return {
+    stake: money(hand.stake, 'state.blackjack.stake'),
+    free: hand.free === true,
+    doubled,
+    player,
+    dealer,
+    done,
+    payout: money(hand.payout, 'state.blackjack.payout'),
+  };
+}
+
 function wagerJson(w: RouletteWager): { bet: RouletteBet; stake: string } {
   return { bet: copyRouletteBet(w.bet), stake: w.stake.toString() };
 }
@@ -526,6 +578,7 @@ export function parseState(raw: unknown): GameState {
     slots: parseSlots(s.slots),
     dice: parseDice(s.dice),
     roulette: parseRoulette(s.roulette),
+    blackjack: parseBlackjack(s.blackjack),
     chips: int(s.chips, 'state.chips'),
     vip: parseVip(s.vip),
     stats: {
@@ -540,6 +593,7 @@ export function parseState(raw: unknown): GameState {
       jackpots: int(stats.jackpots, 'state.stats.jackpots'),
       diceDoubles: int(stats.diceDoubles, 'state.stats.diceDoubles'),
       rouletteNumbers: int(stats.rouletteNumbers, 'state.stats.rouletteNumbers'),
+      blackjackNaturals: int(stats.blackjackNaturals, 'state.stats.blackjackNaturals'),
     },
     settings: {
       lang,

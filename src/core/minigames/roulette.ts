@@ -9,8 +9,6 @@
  */
 import Decimal from 'break_eternity.js';
 import {
-  ROULETTE_CHIPS,
-  ROULETTE_CHIP_SERIES,
   ROULETTE_PAYS,
   ROULETTE_RED,
   ROULETTE_WHEEL,
@@ -124,40 +122,6 @@ export function copyRouletteBet(bet: RouletteBet): RouletteBet {
 }
 
 // ---- Varias fichas por tirada -------------------------------------------------------------------
-
-/** El valor `index` de la serie 1, 2, 5, 10, 20, 50… (0 = 1). */
-function seriesValue(index: number): Decimal {
-  const n = ROULETTE_CHIP_SERIES.length;
-  const decade = Math.floor(index / n);
-  return Decimal.pow(10, decade).mul(ROULETTE_CHIP_SERIES[index % n] ?? 1);
-}
-
-/** El lugar en la serie del valor redondo más grande que no pasa de `x` (0 si `x` < 1). */
-function seriesIndexBelow(x: Decimal): number {
-  if (x.lt(1)) return 0;
-  const n = ROULETTE_CHIP_SERIES.length;
-  const decade = Math.floor(x.log10().toNumber() + 1e-9);
-  // Por si el logaritmo cae justo en el borde, se corrige mirando los valores de verdad.
-  let index = decade * n + n - 1;
-  while (index > 0 && seriesValue(index).gt(x)) index--;
-  while (seriesValue(index + 1).lte(x)) index++;
-  return index;
-}
-
-/**
- * Los valores de las fichas para lo que puedes apostar (`limit`: tu dinero, hasta el tope), de la
- * más chica a la más grande y sin repetir. Siempre hay al menos una ficha de 1.
- */
-export function rouletteChips(limit: Decimal): Decimal[] {
-  const { count, topShare, steps } = ROULETTE_CHIPS;
-  const top = seriesIndexBelow(limit.div(topShare));
-  const chips: Decimal[] = [];
-  for (let i = count - 1; i >= 0; i--) {
-    const value = seriesValue(Math.max(0, top - i * steps));
-    if (!chips.some((c) => c.eq(value))) chips.push(value);
-  }
-  return chips;
-}
 
 /** Junta las fichas por casilla (una pila por apuesta) y descarta las que no valen nada. */
 export function mergeWagers(wagers: readonly RouletteWager[]): RouletteWager[] {

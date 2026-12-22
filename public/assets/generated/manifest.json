@@ -9517,6 +9517,45 @@
       "silhouette": null
     },
     {
+      "id": "station_blackjack",
+      "group": "sala vip",
+      "size": [
+        144,
+        64
+      ],
+      "animations": [
+        {
+          "name": "open",
+          "key": "station_blackjack/open",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "station_blackjack/open/0",
+              "ms": 250
+            },
+            {
+              "name": "station_blackjack/open/1",
+              "ms": 250
+            }
+          ]
+        },
+        {
+          "name": "closed",
+          "key": "station_blackjack/closed",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "station_blackjack/closed/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "cover_roulette",
       "group": "sala vip",
       "size": [
@@ -9544,7 +9583,7 @@
       "group": "sala vip",
       "size": [
         148,
-        64
+        66
       ],
       "animations": [
         {
@@ -10483,6 +10522,976 @@
       "silhouette": null
     },
     {
+      "id": "card",
+      "group": "sala vip",
+      "size": [
+        23,
+        31
+      ],
+      "animations": [
+        {
+          "name": "back",
+          "key": "card/back",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/back/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "f0",
+          "key": "card/f0",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/f0/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "f1",
+          "key": "card/f1",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/f1/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "f2",
+          "key": "card/f2",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/f2/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c0",
+          "key": "card/c0",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c0/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c1",
+          "key": "card/c1",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c1/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c2",
+          "key": "card/c2",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c2/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c3",
+          "key": "card/c3",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c3/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c4",
+          "key": "card/c4",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c4/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c5",
+          "key": "card/c5",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c5/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c6",
+          "key": "card/c6",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c6/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c7",
+          "key": "card/c7",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c7/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c8",
+          "key": "card/c8",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c8/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c9",
+          "key": "card/c9",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c9/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c10",
+          "key": "card/c10",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c10/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c11",
+          "key": "card/c11",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c11/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c12",
+          "key": "card/c12",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c12/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c13",
+          "key": "card/c13",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c13/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c14",
+          "key": "card/c14",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c14/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c15",
+          "key": "card/c15",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c15/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c16",
+          "key": "card/c16",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c16/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c17",
+          "key": "card/c17",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c17/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c18",
+          "key": "card/c18",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c18/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c19",
+          "key": "card/c19",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c19/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c20",
+          "key": "card/c20",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c20/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c21",
+          "key": "card/c21",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c21/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c22",
+          "key": "card/c22",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c22/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c23",
+          "key": "card/c23",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c23/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c24",
+          "key": "card/c24",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c24/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c25",
+          "key": "card/c25",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c25/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c26",
+          "key": "card/c26",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c26/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c27",
+          "key": "card/c27",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c27/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c28",
+          "key": "card/c28",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c28/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c29",
+          "key": "card/c29",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c29/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c30",
+          "key": "card/c30",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c30/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c31",
+          "key": "card/c31",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c31/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c32",
+          "key": "card/c32",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c32/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c33",
+          "key": "card/c33",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c33/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c34",
+          "key": "card/c34",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c34/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c35",
+          "key": "card/c35",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c35/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c36",
+          "key": "card/c36",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c36/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c37",
+          "key": "card/c37",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c37/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c38",
+          "key": "card/c38",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c38/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c39",
+          "key": "card/c39",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c39/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c40",
+          "key": "card/c40",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c40/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c41",
+          "key": "card/c41",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c41/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c42",
+          "key": "card/c42",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c42/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c43",
+          "key": "card/c43",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c43/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c44",
+          "key": "card/c44",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c44/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c45",
+          "key": "card/c45",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c45/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c46",
+          "key": "card/c46",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c46/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c47",
+          "key": "card/c47",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c47/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c48",
+          "key": "card/c48",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c48/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c49",
+          "key": "card/c49",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c49/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c50",
+          "key": "card/c50",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c50/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c51",
+          "key": "card/c51",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card/c51/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "blackjack_dealer",
+      "group": "sala vip",
+      "size": [
+        200,
+        164
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "blackjack_dealer/idle",
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            {
+              "name": "blackjack_dealer/idle/0",
+              "ms": 1100
+            },
+            {
+              "name": "blackjack_dealer/idle/1",
+              "ms": 1100
+            }
+          ]
+        },
+        {
+          "name": "blink",
+          "key": "blackjack_dealer/blink",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "blackjack_dealer/blink/0",
+              "ms": 120
+            },
+            {
+              "name": "blackjack_dealer/blink/1",
+              "ms": 60
+            }
+          ]
+        },
+        {
+          "name": "twitch",
+          "key": "blackjack_dealer/twitch",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "blackjack_dealer/twitch/0",
+              "ms": 90
+            },
+            {
+              "name": "blackjack_dealer/twitch/1",
+              "ms": 90
+            },
+            {
+              "name": "blackjack_dealer/twitch/2",
+              "ms": 90
+            },
+            {
+              "name": "blackjack_dealer/twitch/3",
+              "ms": 60
+            }
+          ]
+        },
+        {
+          "name": "look",
+          "key": "blackjack_dealer/look",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "blackjack_dealer/look/0",
+              "ms": 560
+            },
+            {
+              "name": "blackjack_dealer/look/1",
+              "ms": 140
+            },
+            {
+              "name": "blackjack_dealer/look/2",
+              "ms": 420
+            },
+            {
+              "name": "blackjack_dealer/look/3",
+              "ms": 80
+            }
+          ]
+        },
+        {
+          "name": "shuffle",
+          "key": "blackjack_dealer/shuffle",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            {
+              "name": "blackjack_dealer/shuffle/0",
+              "ms": 220
+            },
+            {
+              "name": "blackjack_dealer/shuffle/1",
+              "ms": 120
+            },
+            {
+              "name": "blackjack_dealer/shuffle/2",
+              "ms": 90
+            },
+            {
+              "name": "blackjack_dealer/shuffle/3",
+              "ms": 120
+            },
+            {
+              "name": "blackjack_dealer/shuffle/4",
+              "ms": 90
+            },
+            {
+              "name": "blackjack_dealer/shuffle/5",
+              "ms": 260
+            }
+          ]
+        },
+        {
+          "name": "deal",
+          "key": "blackjack_dealer/deal",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "blackjack_dealer/deal/0",
+              "ms": 110
+            },
+            {
+              "name": "blackjack_dealer/deal/1",
+              "ms": 170
+            },
+            {
+              "name": "blackjack_dealer/deal/2",
+              "ms": 70
+            }
+          ]
+        },
+        {
+          "name": "flip",
+          "key": "blackjack_dealer/flip",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "blackjack_dealer/flip/0",
+              "ms": 120
+            },
+            {
+              "name": "blackjack_dealer/flip/1",
+              "ms": 140
+            },
+            {
+              "name": "blackjack_dealer/flip/2",
+              "ms": 60
+            }
+          ]
+        },
+        {
+          "name": "peek",
+          "key": "blackjack_dealer/peek",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "blackjack_dealer/peek/0",
+              "ms": 140
+            },
+            {
+              "name": "blackjack_dealer/peek/1",
+              "ms": 620
+            },
+            {
+              "name": "blackjack_dealer/peek/2",
+              "ms": 120
+            },
+            {
+              "name": "blackjack_dealer/peek/3",
+              "ms": 80
+            }
+          ]
+        },
+        {
+          "name": "tip",
+          "key": "blackjack_dealer/tip",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "blackjack_dealer/tip/0",
+              "ms": 80
+            },
+            {
+              "name": "blackjack_dealer/tip/1",
+              "ms": 380
+            },
+            {
+              "name": "blackjack_dealer/tip/2",
+              "ms": 90
+            },
+            {
+              "name": "blackjack_dealer/tip/3",
+              "ms": 60
+            }
+          ]
+        },
+        {
+          "name": "pay",
+          "key": "blackjack_dealer/pay",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "blackjack_dealer/pay/0",
+              "ms": 160
+            },
+            {
+              "name": "blackjack_dealer/pay/1",
+              "ms": 240
+            },
+            {
+              "name": "blackjack_dealer/pay/2",
+              "ms": 80
+            }
+          ]
+        },
+        {
+          "name": "smirk",
+          "key": "blackjack_dealer/smirk",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "blackjack_dealer/smirk/0",
+              "ms": 200
+            },
+            {
+              "name": "blackjack_dealer/smirk/1",
+              "ms": 150
+            },
+            {
+              "name": "blackjack_dealer/smirk/2",
+              "ms": 180
+            },
+            {
+              "name": "blackjack_dealer/smirk/3",
+              "ms": 150
+            },
+            {
+              "name": "blackjack_dealer/smirk/4",
+              "ms": 700
+            }
+          ]
+        },
+        {
+          "name": "cheer",
+          "key": "blackjack_dealer/cheer",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "blackjack_dealer/cheer/0",
+              "ms": 160
+            },
+            {
+              "name": "blackjack_dealer/cheer/1",
+              "ms": 160
+            }
+          ]
+        },
+        {
+          "name": "watch_down",
+          "key": "blackjack_dealer/watch_down",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "blackjack_dealer/watch_down/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "fx_heart",
       "group": "efectos",
       "size": [
@@ -10951,6 +11960,14 @@
       "size": [
         1240,
         992
+      ]
+    },
+    {
+      "id": "bg_blackjack_table",
+      "image": "bg_blackjack_table.png",
+      "size": [
+        516,
+        284
       ]
     },
     {

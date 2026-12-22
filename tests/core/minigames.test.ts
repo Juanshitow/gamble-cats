@@ -33,7 +33,6 @@ import {
   mergeWagers,
   rouletteBest,
   rouletteChance,
-  rouletteChips,
   rouletteCoverage,
   roulettePayout,
   rouletteColor,
@@ -43,7 +42,7 @@ import {
   spinRoulette,
   wagersTotal,
 } from '../../src/core/minigames/roulette';
-import { betCap, quoteBet, tablePayout } from '../../src/core/minigames/table';
+import { betCap, quoteBet, tableChips, tablePayout } from '../../src/core/minigames/table';
 import { createRng } from '../../src/core/rng';
 import { createInitialState } from '../../src/core/state';
 import {
@@ -614,7 +613,7 @@ describe('Ruleta: las reglas', () => {
   });
 
   it('las fichas: valores redondos 1-2-5 según lo que puedes apostar, sin repetir', () => {
-    const values = (limit: number) => rouletteChips(new Decimal(limit)).map((c) => c.toNumber());
+    const values = (limit: number) => tableChips(new Decimal(limit)).map((c) => c.toNumber());
     expect(values(4_200_000)).toEqual([10_000, 50_000, 200_000, 1_000_000]);
     expect(values(10_000)).toEqual([20, 100, 500, 2000]);
     expect(values(1000)).toEqual([2, 10, 50, 200]);
@@ -623,7 +622,7 @@ describe('Ruleta: las reglas', () => {
     // Justo en el borde (4 × 5000) entra la de 5000; con un peso menos, no.
     expect(values(20_000).at(-1)).toBe(5000);
     expect(values(19_999).at(-1)).toBe(2000);
-    const huge = rouletteChips(new Decimal('4e40'));
+    const huge = tableChips(new Decimal('4e40'));
     expect(huge.at(-1)?.eq('1e40')).toBe(true);
     // Con números así, 5e38 queda como 4,999…e38: se compara cuánto se parecen.
     const expected = ['1e38', '5e38', '2e39', '1e40'];

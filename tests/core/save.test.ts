@@ -52,6 +52,7 @@ function sampleState(): GameState {
     jackpots: 1,
     diceDoubles: 3,
     rouletteNumbers: 2,
+    blackjackNaturals: 4,
   };
   s.chips = 37;
   s.vip = { feline_legacy: 3, telescope: 1 };
@@ -354,6 +355,65 @@ describe('migraciones', () => {
     none.version = 9;
     none.state.roulette = null;
     expect(deserializeState(JSON.stringify(none))).toMatchObject({ roulette: null, momLevel: 3 });
+  });
+
+  it('v10 → v11: un guardado de la Ruleta recibe el Blackjack sin perder nada', () => {
+    const v10 = JSON.parse(serializeState(sampleState(), NOW));
+    v10.version = 10;
+    delete v10.state.blackjack;
+    delete v10.state.stats.blackjackNaturals;
+    const back = deserializeState(JSON.stringify(v10));
+    expect(back).toMatchObject({ blackjack: null, chips: 37, momLevel: 3 });
+    expect(back.stats).toMatchObject({ blackjackNaturals: 0, rouletteNumbers: 2, momClicks: 321 });
+  });
+
+  it('Blackjack: la mano a medias vuelve igual; una imposible se descarta', () => {
+    const state = sampleState();
+    state.blackjack = {
+      stake: new Decimal('5e30'),
+      free: true,
+      doubled: false,
+      player: [9, 5],
+      dealer: [5, 22],
+      done: false,
+      payout: new Decimal(0),
+    };
+    state.tables = { blackjack: { cooldownMs: 9000, totalMs: 20_000 } };
+    const file = JSON.parse(serializeState(state, NOW));
+    const back = deserializeState(JSON.stringify(file));
+    expect(back.blackjack).toMatchObject({ free: true, doubled: false, done: false });
+    expect(back.blackjack?.player).toEqual([9, 5]);
+    expect(back.blackjack?.dealer).toEqual([5, 22]);
+    expect(back.blackjack?.stake.eq('5e30')).toBe(true);
+    expect(back.tables.blackjack).toEqual({ cooldownMs: 9000, totalMs: 20_000 });
+    const done = {
+      ...file.state.blackjack,
+      doubled: true,
+      done: true,
+      player: [9, 5, 3],
+      dealer: [5, 22, 7],
+      payout: '2e31',
+    };
+    file.state.blackjack = done;
+    expect(deserializeState(JSON.stringify(file)).blackjack?.payout.eq('2e31')).toBe(true);
+    const ok = file.state.blackjack;
+    const broken: unknown[] = [
+      { ...ok, player: [9] },
+      { ...ok, player: [9, 52] },
+      { ...ok, dealer: [5, -1] },
+      { ...ok, dealer: null },
+      { ...ok, player: [9, 5], doubled: true },
+      { ...ok, done: false },
+      { ...ok, done: false, doubled: false, player: [9, 0] },
+      { ...ok, done: false, doubled: false, player: [9, 5, 12] },
+    ];
+    for (const blackjack of broken) {
+      file.state.blackjack = blackjack;
+      expect(deserializeState(JSON.stringify(file))).toMatchObject({
+        blackjack: null,
+        momLevel: 3,
+      });
+    }
   });
 
   it('Ruleta: la tirada sin cobrar vuelve igual; una con número o apuesta imposibles se descarta', () => {

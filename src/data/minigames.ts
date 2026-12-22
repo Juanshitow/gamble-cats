@@ -7,7 +7,7 @@
  * src/minigames/. Su lugar en la Sala VIP ya está (LOUNGE_STATIONS): hasta entonces, tapado.
  */
 
-export type TableId = 'scratch' | 'slots' | 'dice' | 'roulette';
+export type TableId = 'scratch' | 'slots' | 'dice' | 'roulette' | 'blackjack';
 
 export interface TableDef {
   id: TableId;
@@ -20,6 +20,7 @@ export const TABLES: readonly TableDef[] = [
   { id: 'slots', vip: 'slots_table' },
   { id: 'dice', vip: 'dice_table' },
   { id: 'roulette', vip: 'roulette_table' },
+  { id: 'blackjack', vip: 'blackjack_table' },
 ];
 
 export function getTable(id: TableId): TableDef {
@@ -188,11 +189,32 @@ export const ROULETTE_PAYS: Readonly<Record<RouletteBetKind, number>> = {
   column: 3,
   number: 36,
 };
+
+// ---- Fichas (Ruleta y Blackjack) -----------------------------------------------------------------
 /**
- * Las fichas de la mesa: valores redondos de la serie 1, 2, 5, 10, 20, 50… según lo que puedes
+ * Las fichas de las mesas: valores redondos de la serie 1, 2, 5, 10, 20, 50… según lo que puedes
  * apostar (tu dinero, hasta el tope). La más grande es la mayor de la serie que entra `topShare`
  * veces; cada una de las otras está `steps` lugares más abajo en la serie (1M, 200K, 50K, 10K).
  */
-export const ROULETTE_CHIPS = { count: 4, topShare: 4, steps: 2 } as const;
+export const TABLE_CHIPS = { count: 4, topShare: 4, steps: 2 } as const;
 /** La serie de valores redondos: cada década tiene estos tres. */
-export const ROULETTE_CHIP_SERIES: readonly number[] = [1, 2, 5];
+export const TABLE_CHIP_SERIES: readonly number[] = [1, 2, 5];
+
+// ---- Blackjack -----------------------------------------------------------------------------------
+/**
+ * Pagos del Blackjack: la apuesta × esto (doblando, sobre lo que pusiste al principio va el doble).
+ * El Blackjack natural (As y figura en las dos primeras) paga 3 a 2; ganar, 1 a 1; el empate te
+ * devuelve lo puesto. Con BLACKJACK_RULES el retorno jugando perfecto es 98,91% (decidido en el plan
+ * del Hito 8: mejor que el 97% de las otras mesas, y se acepta así).
+ */
+export const BLACKJACK_PAYS = { natural: 2.5, win: 2, push: 1 } as const;
+/**
+ * Las reglas de la mesa. Cada carta sale al azar de una baraja de 52, como un zapato que se baraja
+ * después de cada carta (mazo infinito): así el retorno se calcula exacto.
+ * - La casa pide hasta `dealerStands` y se planta ahí, también en el blando (As que vale 11).
+ * - Con un As o un 10 a la vista, la casa mira su carta tapada: si tiene Blackjack, la mano termina
+ *   ahí y no pierdes lo que habrías doblado.
+ * - Doblar solo con las dos primeras cartas: pones lo mismo otra vez y recibes una carta más.
+ * - Sin dividir, sin seguro y sin rendirse.
+ */
+export const BLACKJACK_RULES = { target: 21, dealerStands: 17 } as const;

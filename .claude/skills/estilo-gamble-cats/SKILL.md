@@ -30,6 +30,14 @@ después" en `docs/capturas/prueba-estilo-*.png`. Ejemplos ya hechos, para copia
 - No cambiar ids, tamaños ni nombres de animación: el juego, el Catdex y las variantes dependen de ellos.
 - Los pedidos especiales (Gaticornio, Ramis) siguen **fieles al boceto del dueño**: solo reciben luz y volumen.
 
+## Objetos e íconos (16×16 y chicos)
+- Piezas en `art/sprites/objectKit.ts`: `finishIcon` (contorno), `catMark`, `chipFace`, `spinFrames`, `catEgg`,
+  `MONEY_BAG`. Ejemplos: `art/sprites/shop.ts` y `events.ts`.
+- Tonos puestos a mano (luz arriba-izquierda). Sin filo de neón, salvo lo que va sobre la escena.
+- **Huellitas solo de 7 px para arriba**; más chicas parecen caritas. Ahí va una cabeza de gato (`catMark`).
+- Contornear cada parte una sola vez y después apilar. Mirarlo sobre su fondo real: el panel oscuro, no solo el fieltro.
+- Lo que el jugador tiene que ver pasar (Ficha Dorada) necesita la cara clara; la sombra, solo en el canto.
+
 ## Flujo
 1. Dibujar y mirar con `npm run peek -- 6 cat_<id> cat_<id>_icon` (1 segundo, sin regenerar el atlas;
    `cat_<id>:idle:*` muestra todos los frames; `bg:<fondo> x y w h` recorta un fondo).

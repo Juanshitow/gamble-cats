@@ -295,8 +295,8 @@ que todos lo tengan).*
   - `holo`: bandas diagonales de arcoíris (7 pares de colores de la paleta) que avanzan en cada frame;
     el largo es múltiplo de 7 frames para que el bucle no salte. Las sombras se oscurecen.
   - La tinta (`ink` y casi negros) se conserva, y todo sale de la paleta.
-- **Sellos** `stamp_golden` (moneda con estrella) y `stamp_holo` (moneda arcoíris), 11×11: marcan en el
-  Catdex las variantes que ya viste.
+- **Sellos** `stamp_golden` (medalla de oro) y `stamp_holo` (arcoíris), 11×11, con una cabeza de gato grabada:
+  marcan en el Catdex las variantes que ya viste.
 - **Bocetos del dueño**: son referencias (JPG con muchos tonos), nunca se importan. Se redibujan a 48×48
   con la paleta. Los "pedidos especiales" (Gaticornio, Ramis) quedan lo más fieles posible al boceto;
   un boceto realista (Ramis) se pasa a chibi conservando sus rasgos.
@@ -305,24 +305,26 @@ que todos lo tengan).*
 ## 12. Tienda, Patita Mecánica y accesorios (Hito 5)
 - **Íconos de la Tienda** (`art/sprites/shop.ts`, 16×16): `upgrade_<id>` y `ability_<id>`. La patita de
   Patitas Fuertes (`PAW`) está dibujada a mano con 1 px de hueco entre dedos, así el contorno los
-  separa; Toque de Midas y la mano de la Patita Mecánica son la misma patita recoloreada. Las piezas
-  que se tocan (hojas del trébol, huevos del nido) se contornean **por separado** y después se juntan:
-  queda una línea de tinta entre ellas en vez de una mancha.
-- `fx_flame` (8×11, 4 frames en bucle): la llamita del medidor de combo; crece con el combo (escala de
-  juice, permitida).
-- `robo_paw` (40×40): pedestal dorado, brazo gris y la patita al final; `idle` parpadea un LED y `tap`
-  estira el brazo (3 frames, 220 ms). Va a la izquierda del cojín (`ROBO_PAW` en `casinoLayout.ts`).
+  separa; Toque de Midas, la Barredora, Clic Furioso y la mano de la Patita Mecánica son la misma patita
+  con otra rampa (`pawIn`). Las piezas que se tocan (hojas del trébol, huevos del nido) se contornean
+  **por separado** y después se juntan: queda una línea de tinta entre ellas en vez de una mancha.
+- `fx_flame` (8×11, 4 frames en bucle): la llamita del medidor de combo, con dos lenguas que suben y bajan
+  como orejas; crece con el combo (escala de juice, permitida).
+- `robo_paw` (40×40): una cabeza de gato de latón con collar de terciopelo, brazo de acero con bisagra de oro
+  y la patita al final; en `idle` los ojos se prenden y se apagan, y `tap` estira el brazo (3 frames, 220 ms).
+  Va a la izquierda del cojín (`ROBO_PAW` en `casinoLayout.ts`).
 - **Accesorios de Mamá** (`art/sprites/momAccessories.ts`, `mom_acc_<id>`): sprites aparte, no frames
   de Mamá. `MOM_ACCESSORY_LAYOUT` dice dónde va cada uno dentro del cuadro de 96×96 y `MOM_HEAD_DY`
   cuánto baja la cabeza en cada frame de `idle` y `click` (lo usan el dibujo de Mamá y el juego). En el
   juego (`src/scenes/momAccessory.ts`) el accesorio copia en cada frame la posición, la escala y la
-  bajada de cabeza de Mamá, así acompaña el squash & stretch.
+  bajada de cabeza de Mamá, así acompaña el squash & stretch. Llevan su misma luz: volumen de cilindro
+  (`turned`) y filo de neón celeste y rosa.
 - `ui_cooldown` (18×18, 24 frames): el "reloj" de espera de las habilidades. Un círculo tramado en tinta
   (1 de cada 2 píxeles, como el fondo oscurecido) que tapa la parte que falta, en sentido horario desde
-  las 12; se genera por código, sin colores fuera de la paleta ni transparencias.
-- `upgrade_sweeping_paw` (Patita Barredora): la misma patita en celeste (`pastel_blue` con sombra
-  `rare_special`, para no confundirla con Patitas Fuertes), rayas de viento a la izquierda y un
-  pedacito de cascarón saltando a la derecha.
+  las 12; se genera por código, sin colores fuera de la paleta ni transparencias. Una marca de oro corre por
+  el borde: corta, para no tapar el tiempo que el juego escribe encima.
+- `upgrade_sweeping_paw` (Patita Barredora): la misma patita en celeste (para no confundirla con Patitas
+  Fuertes), rayas de viento a la izquierda y un pedacito de cascarón saltando a la derecha.
 - **Columna de últimos gatos** (`src/ui/catFeed.ts`, revelación rápida): sin sprites nuevos. Cada entrada
   es un rectángulo `night_1` con borde del color de la rareza, el ícono de 24×24 del gato, su nombre del
   color de la rareza, "+$X" en `gold_3` y, si es dorado u holo, su sello encima del ícono. Entra desde la
@@ -332,25 +334,26 @@ que todos lo tengan).*
 
 ## 13. Eventos y logros (Hito 6)
 - **Ficha Dorada** (`golden_chip`, `art/sprites/events.ts`): 16×16, 8 fotogramas `spin` a 10 fps
-  (la ficha se angosta, muestra el canto y vuelve). En el juego se dibuja **al doble** y flota; suelta
-  brillitos dorados y parpadea en sus últimos 3 s.
+  (`spinFrames`: la cara se angosta y asoma el canto). En el juego se dibuja **al doble** y flota; suelta
+  brillitos dorados y parpadea en sus últimos 3 s. Tiene que brillar sobre la escena: cara clara, sombra solo en
+  el canto.
 - **Rueda de la Fortuna** (`bg_wheel`, `art/backgrounds/wheel.ts`, fondo **transparente** de 240×280):
-  la rueda de 232 px sobre un poste dorado con nudo y una base de terciopelo con tachas. Casillas
-  rojo/`night_2` alternadas y la Legendaria dorada, con canto de luz junto al aro, tramado (Bayer 4×4)
-  hacia el centro y una tacha dorada en cada una; rayos dorados con canto oscuro; aro con luz arriba a
-  la izquierda y 50 zócalos; centro de terciopelo con una patita. **No rota** (rotar pixel art rompe
-  los píxeles): encima van 50 focos (`wheel_bulb`, 7×7, `off`/`on`) y una luz que los recorre y frena
-  en la casilla ganadora. Los íconos van al doble en las casillas anchas y a 1× en la del Legendario
+  la rueda de 232 px sobre una columna acanalada y una base escalonada con dos patitas de gato. Casillas
+  rojo/ciruela alternadas y la Legendaria en oro oscuro (para que el huevo se despegue), con borde de
+  abanicos (uno por foco), un sol alrededor del centro y la sombra que proyecta el aro; rayos dorados que
+  terminan en un rombo; aro de dos labios de oro biselados con un canal oscuro para los 50 focos; medallón de
+  terciopelo con huellita en el centro. **No rota** (rotar pixel art rompe los píxeles): encima van 50 focos
+  (`wheel_bulb`, 7×7, `off`/`on`) y una luz que los recorre y frena en la casilla ganadora. Los íconos van al doble en las casillas anchas y a 1× en la del Legendario
   (4%: no entra uno de 32 px). Al ganar, el premio aparece al doble en el centro y las demás casillas
   se apagan. Las medidas viven en `art/backgrounds/wheelLayout.ts` y las comparten dibujo y escena.
-- **Rayos** (`bg_wheel_burst`, 360×360) detrás de la rueda: 32 cuñas alternadas, tramadas en
-  `night_3`/`night_2`, que se apagan hacia afuera. **Cinta del título** (`bg_wheel_ribbon`, 300×36):
-  banda de terciopelo con ribete dorado y colas dobladas con corte en V. El Crupier (`cat_crupier` al
+- **Sol y orejas** (`bg_wheel_burst`, 360×360) detrás de la rueda: 16 rayos ciruela en escalones limpios con
+  filete de oro, que tapan el desorden de atrás, y las dos orejas de gato con tubo de neón rosa.
+  **Cinta del título** (`bg_wheel_ribbon`, 300×36): banda de terciopelo con ribete dorado y colas dobladas con corte en V. El Crupier (`cat_crupier` al
   doble) presenta la rueda a la izquierda con un globo que cambia ("¡Gira y gana!", "¡Vamos,
   vamos…!", "¡Felicidades!").
 - **Íconos de premios** (16×16): `reward_loot`, `reward_loot_big` (bolsas), `reward_eggs`,
   `reward_eggs_many`, `reward_epic_egg`, `reward_legendary_egg` (con destellos sueltos: `allowOrphans`),
-  `reward_frenzy` (ficha con ×7), `reward_click_frenzy` (patita con rayos), `reward_free_spin` (mini rueda).
+  `reward_frenzy` (moneda con un 7), `reward_click_frenzy` (patita con rayo), `reward_free_spin` (mini rueda).
 - `upgrade_chip_magnet` (imán con la ficha) e `icon_trophy` (con silueta, para los logros que faltan).
 - **Crupier**: sin sprites nuevos, es `cat_crupier` cruzando a saltitos con un globo de diálogo.
 - **Carteles**: logros y hitos bajan desde arriba (panel 9-slice, ícono y dos líneas); los premios salen
@@ -499,3 +502,12 @@ revisión, está en la skill `.claude/skills/estilo-gamble-cats`.
 **Interfaz**
 - `ui_panel`: filo de luz, oro y un filete oscuro (`gold_0`) que hunde el fondo, con un cuarto de abanico en cada
   esquina. La barra de Mamá es un tubo de neón: brillo que corre arriba, panza en sombra abajo.
+
+**Objetos e íconos** (`art/sprites/objectKit.ts`)
+- Íconos de 16×16: se dibuja el relleno con los tonos ya puestos, píxel por píxel, y `finishIcon` pone el contorno
+  con peso. El filo de neón queda para lo que va sobre la escena (los accesorios de Mamá); en un ícono ensucia.
+- **A 5–6 px una huellita se lee como carita triste o sonriente**: en monedas, tapas y medallas va una cabeza de
+  gato (`catMark`), con ojos si entra. Huellitas, de 7 px para arriba.
+- Compartidas: `chipFace` (ficha con canto, muescas y gato), `spinFrames` (giro de monedas y fichas),
+  `MONEY_BAG` (saco con orejas) y `catEgg` (huevos con orejitas, en 2 tamaños y 4 colores).
+- Cada parte se contornea una sola vez y después se apila: pasar `finishIcon` dos veces deja el borde doble.

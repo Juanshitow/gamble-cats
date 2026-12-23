@@ -388,12 +388,18 @@ que todos lo tengan).*
   con las orejas del cartel. El ruedo va bien abajo, para que el precio quede sobre la tela lisa. Si se usa un tono nuevo de
   la paleta, sumarlo a `DIM` (`canvasSprite.ts`) o no se apaga con el resto.
 - **Sonido nuevo**: `curtain` (terciopelo que se corre): telón, puerta y telas.
-- **Tragamonedas grande** (`bg_slots_machine`, 176×202, medidas en `art/backgrounds/slotsLayout.ts`): gabinete rojo con
-  molduras doradas y **tres huecos transparentes**. Los símbolos giran por detrás y el gabinete tapa lo que sobra, así no
+- **Tragamonedas grande** (`bg_slots_machine`, 176×202, medidas en `art/backgrounds/slotsLayout.ts`): es un gato, con
+  orejas a los lados de la marquesina, la bandeja de monedas como boca (nariz y bigotes) y patitas en la base; esmalte rojo
+  con un tubo de neón rosa por costado y **tres huecos transparentes**. La curva del cilindro son pocas líneas oscuras
+  arriba y abajo, sin tramado, para no ensuciar los símbolos. Los símbolos giran por detrás y el gabinete tapa lo que sobra, así no
   hace falta recortar nada; la sombra de arriba y abajo, tramada sobre el hueco, los hace ver como cilindros. Sueltas van la
   palanca (`slots_lever`: `idle` · `pull`) y las bombitas (`slots_bulb`), una por punto de `SLOTS_BULBS`.
 - **Símbolos borrosos**: cada `sym_<id>` tiene su `blur` (el dibujo desdoblado línea por medio) para cuando el rodillo va
   rápido. Se genera solo a partir del símbolo.
+- **Símbolos y tarjeta** (`art/sprites/casino.ts`, `art/backgrounds/scratchCard.ts`): cada símbolo conserva su color (celeste,
+  rosa, violeta, oro, rojo, tricolor) porque así se reconoce de un vistazo. El 7 tiene orejas, la campana lleva un gato
+  grabado y `sym_mom` es la cara de Mamá de la pantalla principal (mismas manchas y ojos): si cambia una, cambia la otra.
+  La lámina (`scratch_foil`) lleva un gato en relieve, y el cartón es claro para que se lea la línea de abajo.
 - **Sonidos de la Tragamonedas**: `slots_lever` (cla-chunk), `slots_spin` (trinquete, se repite mientras giran), `reel_stop`
   (clac, más agudo en cada rodillo) y `slots_jackpot` (campana de casino con fanfarria).
 - **Mesa de Dados** (`bg_dice_table`, 244×178, medidas en `art/backgrounds/diceLayout.ts`): fieltro verde con baranda

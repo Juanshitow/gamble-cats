@@ -397,6 +397,12 @@ export const PATCH = {
   black: { w: 'b', q: 'b', s: 'B' },
 } as const;
 
+/** Lo mismo sobre pelaje crema (Mamá). */
+export const PATCH_CREAM = {
+  orange: { C: 'o', c: 'o', d: 'O', D: 'Q' },
+  black: { C: 'n', c: 'b', d: 'b', D: 'B' },
+} as const;
+
 /** Pinta una mancha solo sobre el pelaje, respetando la sombra. */
 export function patch(rows: Rows, mask: Rows, map: Readonly<Record<string, string>>): Rows {
   return recolorMask(rows, mask, 0, 0, map);

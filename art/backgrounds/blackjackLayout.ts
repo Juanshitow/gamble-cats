@@ -88,15 +88,18 @@ export const DOUBLE_STACK: Point = { x: 292, y: 247 };
 /** Los botones de la mano (PEDIR, PLANTARSE, DOBLAR), sobre la baranda: centro de cada uno. */
 export const HAND_BUTTONS = { y: 266, w: 74, h: 20, xs: [176, 258, 340] } as const;
 
-/** Tus fichas, a la izquierda (el centro de abajo de cada pila): suben y bajan con tu dinero. */
+/**
+ * Tus fichas, a la izquierda, en fila siguiendo la baranda (el centro de abajo de cada pila): suben y bajan con tu
+ * dinero. Son las fichas grandes de la Ruleta (`ROULETTE_PILE`).
+ */
 export const BLACKJACK_PURSE = {
   slots: [
-    { x: 70, y: 196 },
-    { x: 84, y: 199 },
-    { x: 98, y: 196 },
-    { x: 112, y: 199 },
+    { x: 64, y: 183 },
+    { x: 83, y: 189 },
+    { x: 102, y: 193 },
+    { x: 121, y: 196 },
   ],
-  max: 8,
+  max: 6,
 } as const;
 
 /** El cartel del premio (su centro), a la derecha, sobre el tapete. */

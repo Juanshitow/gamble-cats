@@ -12511,11 +12511,21 @@
         {
           "key": "sprites",
           "frame": "blackjack_dealer/blink/0",
-          "duration": 120
+          "duration": 50
         },
         {
           "key": "sprites",
           "frame": "blackjack_dealer/blink/1",
+          "duration": 110
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/blink/2",
+          "duration": 50
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/blink/3",
           "duration": 60
         }
       ],

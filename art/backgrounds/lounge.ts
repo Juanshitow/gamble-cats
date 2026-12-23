@@ -50,7 +50,7 @@ const CX = W / 2;
 const DADO_Y = 168;
 
 // ---- Pared -----------------------------------------------------------------------------------------
-const RED_FANS: FanTones = {
+export const RED_FANS: FanTones = {
   edge: 'velvet_2',
   side: 'velvet_1',
   ring: 'velvet_1',
@@ -137,24 +137,40 @@ const SPADE: readonly Path[] = [
   ],
 ];
 
+const place = (path: Path, cx: number, cy: number, k: number): Path =>
+  path.map(([x, y]) => [cx + x * k, cy + y * k] as const);
+
+/** Un cartel: una cabeza de gato de neón de `size` px de radio, con un palo de cartas adentro. */
+export function neonCat(
+  c: PixelCanvas,
+  cx: number,
+  cy: number,
+  suit: 'spade' | 'heart',
+  size = 16,
+): void {
+  const [head, inner] = suit === 'spade' ? [CYAN_SIGN, NEON_PINK] : [NEON_PINK, CYAN_SIGN];
+  const paths = suit === 'spade' ? SPADE : [HEART];
+  neon(c, [place(HEAD, cx, cy, size)], head, { reach: size + 6, power: 2.2, radius: 1.4 });
+  neon(
+    c,
+    paths.map((p) => place(p, cx, cy + 1, size - 2)),
+    inner,
+    { reach: 5, power: 1, radius: 1.2 },
+  );
+}
+
 /** Dos cabezas de gato de neón, cada una con su palo, entre los focos. */
 function drawNeonCats(c: PixelCanvas): void {
-  const at = (path: Path, cx: number, cy: number, k: number): Path =>
-    path.map(([x, y]) => [cx + x * k, cy + y * k] as const);
   const y = 102;
-  const sign = (cx: number, head: NeonColors, suit: readonly Path[], inner: NeonColors): void => {
+  const signs = [
+    [129, 'spade'],
+    [511, 'heart'],
+  ] as const;
+  for (const [cx, suit] of signs) {
     for (const dx of [-9, 8])
       for (let yy = 26; yy < y - 14; yy += 3) c.vline(cx + dx, yy, 2, 'gold_1');
-    neon(c, [at(HEAD, cx, y, 16)], head, { reach: 22, power: 2.2, radius: 1.4 });
-    neon(
-      c,
-      suit.map((p) => at(p, cx, y + 1, 14)),
-      inner,
-      { reach: 5, power: 1, radius: 1.2 },
-    );
-  };
-  sign(129, CYAN_SIGN, SPADE, NEON_PINK);
-  sign(511, NEON_PINK, [HEART], CYAN_SIGN);
+    neonCat(c, cx, y, suit);
+  }
 }
 
 // ---- Nicho del Crupier -------------------------------------------------------------------------------

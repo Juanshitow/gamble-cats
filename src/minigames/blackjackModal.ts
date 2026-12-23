@@ -27,6 +27,7 @@ import {
   HAND_BUTTONS,
   PLAYER_CARDS,
 } from '../../art/backgrounds/blackjackLayout';
+import { ROULETTE_PILE } from '../../art/backgrounds/rouletteLayout';
 import { SCREEN } from '../../art/backgrounds/casinoLayout';
 import { paletteInt, type PaletteName } from '../../art/palette';
 import { sfx } from '../audio';
@@ -76,7 +77,7 @@ const SUMMARY_PAD = 9;
 /** El cartito con el total de cada mano, a la izquierda de sus cartas. */
 const TOTAL = { w: 30, h: 16, gap: 4 } as const;
 /** Las fichas del círculo: cuántas se ven de cada pila y cuánto sube cada una. */
-const STACK = { shown: 4, step: 2 } as const;
+const STACK = { shown: 4, step: ROULETTE_PILE.step, base: 6 } as const;
 /** Los tiempos de la mano (ms a velocidad normal; un click en la mesa los apura). */
 const PACE = {
   between: 340,
@@ -616,13 +617,17 @@ export class BlackjackModal extends TableModal {
     for (const img of this.stacks) img.destroy();
     this.stacks = [];
     const pile = (chips: readonly Chip[], at: Pt): void => {
-      const images = chips
-        .slice(-STACK.shown)
-        .map((chip, i) =>
-          this.scene.add
-            .image(at.x, at.y - i * STACK.step, ATLAS.key, frameName('roulette_chip', chip.look, 0))
-            .setOrigin(0.5, 0.5),
-        );
+      const images = chips.slice(-STACK.shown).map((chip, i) =>
+        this.scene.add
+          .image(
+            at.x,
+            at.y + STACK.base - i * STACK.step,
+            ATLAS.key,
+            frameName('roulette_pile', chip.look, 0),
+          )
+          // Apoya en el centro de abajo, en píxeles enteros.
+          .setDisplayOrigin(Math.floor(ROULETTE_PILE.w / 2), ROULETTE_PILE.h),
+      );
       root.add(images);
       this.stacks.push(...images);
       const top = images.at(-1);

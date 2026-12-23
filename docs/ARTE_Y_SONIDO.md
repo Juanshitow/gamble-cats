@@ -456,30 +456,34 @@ que todos lo tengan).*
   más lento y grave mientras frena), `roulette_bounce` (tic seco en cada rebote) y `roulette_land` (cla-clac al quedar en
   la casilla). En los rebotes suena el corazón de siempre.
 - **Mesa de Blackjack en primera persona** (`bg_blackjack_table`, 516×284, medidas en
-  `art/backgrounds/blackjackLayout.ts`; boceto del dueño): como sentado a la mesa, con el Crupier enfrente. Arriba, el
-  salón: techo con la araña y dos focos, la pared de terciopelo con su flor de lis y la luz detrás del Crupier (para que el
-  pelaje negro se despegue), cuatro columnas de madera con apliques encendidos, las cortinas recogidas a los costados y el
-  zócalo. Abajo, la mesa de media luna vista desde tu silla (`BLACKJACK_FELT`: la recta de la casa y el arco de tu lado;
-  `insideTable` dice qué píxel cae en el tapete), con la baranda de madera y sus lamparitas, el **zapato** a tu derecha y
-  la **bandeja de las usadas** a tu izquierda, el halo del foco y el **círculo** achatado por la perspectiva. Las dos frases
-  del tapete las escribe el juego con `curvedText` entre dos líneas doradas que suben a los costados. Alrededor, el marco con
-  canto dorado; las bombitas corren por el marco (`blackjackBulbs`).
+  `art/backgrounds/blackjackLayout.ts`; boceto del dueño): como sentado a la mesa, con el Crupier enfrente. El salón es un
+  rincón de la **Sala VIP** y usa sus mismas piezas: papel tapiz de abanicos, cenefa y cortinas (`deco.ts`), columnas con
+  capitel de gato y dos **neones** de cabeza de gato con pica y corazón (`neonCat`, de `lounge.ts`). Detrás del Crupier, un
+  **arco déco** con rayos morados y tubo rosa, para que el pelaje negro se despegue. Abajo, la mesa de media luna vista
+  desde tu silla (`BLACKJACK_FELT`: la recta de la casa y el arco de tu lado; `insideTable` dice qué píxel cae en el
+  tapete), con la baranda de terciopelo y sus tachas de cabeza de gato, el **zapato** a tu derecha y la **bandeja de las
+  usadas** a tu izquierda (de madera, como la caja de fichas), la luz del foco en escalones limpios y el **círculo** de la
+  apuesta, con orejas. Las dos frases del tapete las escribe el juego con `curvedText` sobre una cinta de paño oscuro con dos líneas doradas que suben a
+  los costados. El marco es el de las otras mesas (`feltTable`); las bombitas corren por él (`blackjackBulbs`).
 - **Las cartas** (`card`, 23×31: la carta de 22×30 y su sombra de 1 px, `art/sprites/cards.ts`): `c0`…`c51` en el
   orden del core (palo × 13 + figura). Arriba a la izquierda, la figura y el palo chicos; abajo a la derecha, el palo dado
   vuelta (la figura dada vuelta, a este tamaño, se confundía: un 9 parecía un 6); en el medio, el palo grande con su brillo.
   El As lleva un aro dorado. **J, Q y K son retratos de gatos**: un gatito gris con boina y pluma, una gata blanca con
-  tiara y un gato naranja con corona. El dorso: terciopelo rojo con rombos, filete dorado y una huella.
+  tiara y un gato naranja con corona. El dorso: terciopelo rojo con rayos déco, filete dorado y una cabeza de gato de oro.
 - **Darla vuelta sin rotar nada**: `back` → `f0` (el dorso angosto) → `f1` (de canto) → `f2` (el frente angosto, en
   blanco) → la carta. El vuelo desde el zapato y los cuadros de la vuelta salen de `src/fx/cardFlight.ts` (con su test).
 - **El Crupier de mesa** (`blackjack_dealer`, 200×164, `art/sprites/blackjackDealer.ts`): el gato esmoquin del Catdex
-  grande, sentado frente a ti, dibujado con el lienzo por partes (torso con chaleco y moño, cabeza con visera, cada manga y
-  cada pata), cada una con su contorno. Una **pose** dice dónde van el codo y la pata de cada brazo y qué cara pone; cada
+  grande, sentado frente a ti: visera verde translúcida con filete de oro, ligas doradas en las mangas, chaleco con una carta
+  en el bolsillo, moño de satén y neón celeste y rosa en el pelaje. Se dibuja con volumen, igual que la Gata Ruleta: las
+  herramientas (`tube`, `dome`, `triangle`, `paint`, `part` y `bowTie`) están en **`art/sprites/sculpt.ts`**, para cualquier
+  gato grande. Una **pose** dice dónde van el codo y la pata de cada brazo y qué cara pone; cada
   cuadro es una pose. De la fila `table` para abajo lo tapa la mesa y solo asoman los brazos: va **delante** de su caja de
   fichas, así apoya las patas encima. Animaciones: `idle` (respira), `blink`, `twitch`, `look`, `shuffle` (las dos
   mitades del mazo se intercalan entre las patas), `deal` (la pata al zapato y la carta por el paño), `flip`, `peek`,
   `tip` (se toca la visera), `pay`, `smirk` (párpados a media asta, la sonrisita y arrastra tus fichas), `cheer` (ojos ^ ^,
   boca abierta y aplaude: solo con un natural) y `watch_down`. La ventana elige cuál (`src/minigames/blackjackDecor.ts`).
-  La caja de la casa y sus pilas (`roulette_tray` y `roulette_stack`) están en `art/sprites/roulette.ts`.
+  La caja de la casa y sus pilas (`roulette_tray` y `roulette_stack`) están en `art/sprites/roulette.ts`. Tus fichas y las
+  del círculo son las grandes de la Ruleta (`roulette_pile`).
 - **Puesto del Blackjack** (`station_blackjack`, 144×64): una mesa de media luna delante del nicho, con el frente curvo de
   terciopelo, bombitas en la moldura, cartas chiquitas, el zapato y unas fichas. No trae gato: lo atiende el mismo Crupier de
   la sala, que queda parado detrás.

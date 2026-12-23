@@ -18,7 +18,11 @@ import {
   BLACKJACK_SPOT,
   BLACKJACK_TRAY,
 } from '../../art/backgrounds/blackjackLayout';
-import { ROULETTE_CHIP_STATES, ROULETTE_STACK } from '../../art/backgrounds/rouletteLayout';
+import {
+  ROULETTE_CHIP_STATES,
+  ROULETTE_PILE,
+  ROULETTE_STACK,
+} from '../../art/backgrounds/rouletteLayout';
 import { paletteInt } from '../../art/palette';
 import type { BlackjackOutcome } from '../core/minigames/blackjack';
 import { effectsReduced } from '../fx/effects';
@@ -277,7 +281,18 @@ export class BlackjackDecor {
       const at = BLACKJACK_PURSE.slots[i];
       const look = ROULETTE_CHIP_STATES[i];
       if (!at || !look) return;
-      for (let k = 0; k < n; k++) this.purse.add(this.stackChip(look, at.x, at.y, k));
+      const { w, h, step } = ROULETTE_PILE;
+      for (let k = 0; k < n; k++) {
+        const chip = this.deps.scene.add
+          .image(
+            at.x - Math.floor(w / 2),
+            at.y - h - k * step,
+            ATLAS.key,
+            frame('roulette_pile', look),
+          )
+          .setOrigin(0, 0);
+        this.purse.add(chip);
+      }
     });
   }
 

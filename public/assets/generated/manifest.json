@@ -12967,10 +12967,18 @@
           "frames": [
             {
               "name": "blackjack_dealer/blink/0",
-              "ms": 120
+              "ms": 50
             },
             {
               "name": "blackjack_dealer/blink/1",
+              "ms": 110
+            },
+            {
+              "name": "blackjack_dealer/blink/2",
+              "ms": 50
+            },
+            {
+              "name": "blackjack_dealer/blink/3",
               "ms": 60
             }
           ]

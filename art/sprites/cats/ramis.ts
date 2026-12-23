@@ -1,8 +1,8 @@
 /**
- * Ramis (Cósmico, pedido especial del dueño: fiel al boceto, en estilo chibi): un Maine Coon lila
- * con orejas altas de lince (con pincelitos en la punta), lentes negros, ojos violeta, melena en el
- * pecho y una cola enorme de plumero. A su lado flota el libro de las probabilidades, con un aura
- * violeta y páginas de galaxia que cambian de color. Guiña un ojo.
+ * Ramis (Cósmico, pedido especial del dueño: fiel al boceto, en estilo chibi): un Maine Coon lila con orejas
+ * altas de lince (con pincelitos en la punta), lentes negros, ojos violeta, melena en el pecho y una cola
+ * enorme de plumero. A su lado flota el libro de las probabilidades, con un aura violeta y páginas de galaxia:
+ * pasa la hoja solo, le brillan los lentes y guiña un ojo.
  * "Leyó el libro de las probabilidades. Ya sabe qué huevo sigue."
  */
 import {
@@ -14,89 +14,107 @@ import {
   mirror,
   outline,
   overlay,
-  polygon,
-  shade,
-  stroke,
+  recolor,
+  type Layer,
   type Rows,
 } from '../dsl.ts';
+import { volume } from '../volume.ts';
 import {
-  catBody,
-  catHead,
-  catPaw,
-  eyeClosed,
-  eyeColored,
-  iconEyeColored,
-  iconHead,
-  EYES,
-  HEAD_H,
-  HEAD_W,
-  nose,
-} from './parts.ts';
+  DECO,
+  FUR,
+  GLINT,
+  cheek,
+  eyeHappy,
+  eyeIris,
+  eyeSleepy,
+  finish,
+  iconEyeIris,
+  litHead,
+  litIcon,
+  pair,
+  pawFront,
+  stripes,
+  tube,
+} from './deco.ts';
 
-const SIZE = 48;
-const LEGEND = {
-  E: 'rare_epic',
-  M: 'rare_mythic',
-  N: 'rare_special',
-  V: 'rare_uncommon',
-  L: 'pastel_lilac',
-} as const;
-const FUR = { base: 's', shade: 'S', deep: 'S', light: 'q' };
-/** Dónde cae la cabeza (36×26) en el fotograma; las orejas suben 10 px por encima. */
-const HEAD = { x: 6, y: 10 } as const;
+const PLAIN = { left: null, right: null } as const;
 
-// ---- Cabeza: orejas de lince, mejillas peludas y lentes ----------------------------------------
-/** Oreja alta (izquierda) con el interior rosado y mechones claros; el pincel va aparte. */
-const ear = (() => {
-  let e = polygon(
-    10,
-    14,
-    [
-      [0.5, 13.5],
-      [3.5, 0.5],
-      [9.5, 11],
+// ---- Cabeza (40×36): orejas de lince, cachetes peludos y lentes --------------------------------------------------------
+const headBase = (() => {
+  let h = litHead({
+    ch: 's',
+    ramps: FUR.grey,
+    half: 20,
+    h: 36,
+    inset: 3,
+    top: 13,
+    bottom: 34,
+    nTop: 2.3,
+    nBottom: 2.4,
+    ear: [
+      [7.4, 2],
+      [4, 19],
+      [15, 14.6],
     ],
-    's',
-  );
-  e = overlay(
-    e,
-    polygon(
-      10,
-      14,
+    inner: [
+      [7.8, 7],
+      [6.6, 17],
+      [12, 14.6],
+    ],
+    tufts: [
       [
-        [2.5, 12.5],
-        [4, 5],
-        [7.5, 11],
+        [6, 19],
+        [1.8, 23],
+        [6, 25],
       ],
-      'p',
+      [
+        [5, 23],
+        [0.8, 27.5],
+        [6, 29],
+      ],
+      [
+        [5, 27],
+        [2.4, 32],
+        [10, 33],
+      ],
+    ],
+    drop: stripes(
+      40,
+      36,
+      [
+        [
+          [15, 13],
+          [16, 17],
+        ],
+        [
+          [25, 13],
+          [24, 17],
+        ],
+        [
+          [20, 12],
+          [20, 17],
+        ],
+      ],
+      0.7,
     ),
+    cuts: { light: 0.93, base: 0.1, shade: -0.26 },
+  });
+  // Mechones claros adentro de las orejas.
+  h = overlay(
+    overlay(h, ['q...', '.q..', 'qq..', '.qq.', '..qq'], 8, 13),
+    mirror(['q...', '.q..', 'qq..', '.qq.', '..qq']),
+    28,
+    13,
   );
-  e = overlay(e, art`q`, 4, 9);
-  e = overlay(e, art`q`, 5, 11);
-  return shade(e, { side: 'left', depth: 1, from: 's', to: 'q' });
+  return h;
 })();
 
-/** Pincel de lince en la punta de la oreja (3 pelitos oscuros). */
-const tuft = art`
-  k.k
-  .k.
-`;
-
-/** Mechones de las mejillas (lado izquierdo; el derecho es el espejo). */
-const cheekFluff = art`
-  ..s
-  .ss
-  sss
-  .ss
-  sss
-  .ss
-  ..s
-`;
-
-const glasses = (() => {
-  const lens = art`
+/** Lentes negros con el vidrio apenas claro; `shine` = por dónde va el reflejo que los cruza. */
+function glasses(rows: Rows, shine: number | null): Rows {
+  const frameRows = art`
+    .kkkkkkkk.
     kkkkkkkkkk
-    kkkkkkkkkk
+    k........k
     k........k
     k........k
     k........k
@@ -105,240 +123,265 @@ const glasses = (() => {
     k........k
     .kkkkkkkk.
   `;
-  let g: Rows = Array.from({ length: 9 }, () => '.'.repeat(HEAD_W));
-  g = overlay(g, lens, EYES.left.x - 2, 0);
-  g = overlay(g, lens, EYES.right.x - 2, 0);
-  // Puente y patillas.
-  g = overlay(g, ['kkkkkk'], EYES.left.x + 8, 2);
-  g = overlay(g, ['kk'], EYES.left.x - 4, 2);
-  g = overlay(g, ['kk'], EYES.right.x + 8, 2);
-  return g;
-})();
-
-/** Boca seria de lector ("ㅅ"). */
-const mouthSerious = art`
-  .k..k.
-  k....k
-`;
-
-function head(left: Rows, right: Rows): Rows {
-  const w = HEAD_W + 4;
-  let h = compose(w, HEAD_H + 12, [
-    { rows: ear, x: 4, y: 0 },
-    { rows: mirror(ear), x: w - 14, y: 0 },
-    { rows: cheekFluff, x: 0, y: 26 },
-    { rows: mirror(cheekFluff), x: w - 3, y: 26 },
-    { rows: catHead(FUR), x: 2, y: 10 },
-  ]);
-  h = overlay(h, left, 2 + EYES.left.x, 10 + EYES.left.y);
-  h = overlay(h, right, 2 + EYES.right.x, 10 + EYES.right.y);
-  h = overlay(h, glasses, 2, 10 + EYES.left.y - 2);
-  h = overlay(h, nose, 2 + 16, 10 + 19);
-  h = overlay(h, mouthSerious, 2 + 15, 10 + 21);
-  h = outline(h);
-  h = overlay(h, tuft, 6, 0);
-  h = overlay(h, mirror(tuft), w - 9, 0);
-  h = overlay(h, art`k`, 7, 1);
-  h = overlay(h, art`k`, w - 8, 1);
-  return h;
-}
-
-// ---- Melena del pecho y cola de plumero --------------------------------------------------------
-const bib = (() => {
-  // Pelo largo y claro que cae del cuello en mechones de punta (como el boceto).
-  let b = ellipse(20, 13, 10, 4, 9, 6.5, 'q');
-  b = b.map((row, y) =>
-    y < 7
+  let g = pair(rows, frameRows, 7, 18);
+  g = overlay(overlay(overlay(g, ['kkkkkk'], 17, 20), ['kkk'], 4, 20), ['kkk'], 33, 20);
+  // Filo de luz en el armazón.
+  g = overlay(overlay(g, ['nnn'], 9, 18), ['nnn'], 25, 18);
+  if (shine === null) return g;
+  return g.map((row, y) =>
+    y < 20 || y > 26
       ? row
-      : [...row].map((ch, x) => (ch === 'q' && (x % 3) + (y - 7) > 3 ? '.' : ch)).join(''),
+      : [...row]
+          .map((c, x) => {
+            const glass = (x > 7 && x < 16) || (x > 23 && x < 32);
+            const d = x + (y - 20) * 0.8 - shine;
+            return glass && ((d >= 0 && d < 3) || (d >= 4.4 && d < 5.4)) ? 'w' : c;
+          })
+          .join(''),
   );
-  b = overlay(b, art`w.w`, 8, 6);
-  return shade(b, { side: 'right', depth: 1, from: 'q', to: 's' });
-})();
-
-function tail(sway: number): Rows {
-  const pts: [number, number][] = [
-    [33, 45],
-    [39, 43],
-    [43.5, 38],
-    [45 + sway * 0.5, 32],
-    [44 + sway, 26],
-    [41 + sway, 23],
-  ];
-  let t = stroke(SIZE, SIZE, pts, 3.4, 's');
-  // Puntas de pelo en el borde de afuera (cada 4 filas, un pico de 1 px).
-  t = t.map((row, y) =>
-    [...row].map((ch, x) => (ch === '.' && row[x - 1] === 's' && y % 4 === 1 ? 's' : ch)).join(''),
-  );
-  t = shade(t, { side: 'right', depth: 2, from: 's', to: 'S' });
-  t = shade(t, { side: 'left', depth: 1, from: 's', to: 'q' });
-  return outline(t);
+}
+const serious = art`
+  .PppP.
+  ..PP..
+  .K..K.
+  K....K
+`;
+const OPEN = eyeIris('E', 'Z');
+type Mood = 'open' | 'wink' | 'shut';
+const MOODS: Readonly<Record<Mood, readonly [left: Rows, right: Rows]>> = {
+  open: [OPEN, OPEN],
+  wink: [eyeHappy, OPEN],
+  shut: [eyeSleepy, eyeSleepy],
+};
+function head(mood: Mood, shine: number | null): Rows {
+  const [left, right] = MOODS[mood];
+  let h = pair(headBase, left, 8, 19, right);
+  h = glasses(h, shine);
+  h = overlay(h, serious, 17, 28);
+  h = pair(h, cheek, 7, 29);
+  h = finish(h, { y0: 6, y1: 33 });
+  // Pincelitos de lince.
+  const brush = ['K.k', 'kk.', '.k.'];
+  return overlay(overlay(h, brush, 6, 0), mirror(brush), 31, 0);
 }
 
-// ---- El libro de las probabilidades (páginas de galaxia, aura violeta) -------------------------
-/**
- * Libro abierto de frente: hojas crema alrededor, las dos páginas de galaxia (`g`), el lomo al
- * medio y la tapa violeta asomando abajo.
- */
+// ---- Cuerpo, melena del pecho y cola de plumero ---------------------------------------------------------------------------
+const body = finish(
+  volume(
+    ellipse(28, 20, 14, 11, 12, 10.5, 's').map((r, y) => (y > 17 ? '.'.repeat(28) : r)),
+    { cx: 13, cy: 9, rx: 13, ry: 12 },
+    FUR.grey,
+  ),
+  { left: null, y0: 3, y1: 16 },
+);
+/** Pelo largo y claro que cae del cuello en mechones de punta. */
+const bib = finish(
+  art`
+    ...................
+    .wwwwwwqqqqqqqqqss.
+    .wwwwwwwqqqqqqqsss.
+    .wwwwwwwwqqqqqqqss.
+    ..wwwwwwwqqqqqqss..
+    ..wwqwwwwqqqsqqss..
+    ...wqqwwwqqqssqs...
+    ...qs.wwwqqq.sss...
+    ....s.wwqqqs..s....
+    .......wqqs........
+    .......qqs.........
+    ........s..........
+    ...................
+  `,
+  PLAIN,
+);
+const paw = pawFront('s', 'S');
+function tail(sway: number): Rows {
+  let t = tube(
+    48,
+    48,
+    [
+      [32, 45, 3],
+      [38, 43, 4.2],
+      [41.6, 37, 5],
+      [41.8 + sway * 0.5, 30, 5],
+      [42.4 + sway, 24, 3.8],
+      [44 + sway, 18.4, 0.8],
+    ],
+    's',
+  );
+  // Mechones del borde de afuera: picos que apuntan hacia arriba.
+  t = t.map((row, y) =>
+    [...row]
+      .map((c, x) => (c === '.' && y > 20 && row[x - 1] === 's' && y % 5 < 2 ? 's' : c))
+      .join(''),
+  );
+  t = volume(t, { cx: 38, cy: 30, rx: 11, ry: 17 }, FUR.grey, (x, y) =>
+    (x * 2 + y) % 13 === 0 && x > 37 ? 1 : 0,
+  );
+  return finish(t, { left: null, y0: 20, y1: 44 });
+}
+
+// ---- El libro de las probabilidades ------------------------------------------------------------------------------------------
+/** Abierto de frente: hojas crema que se curvan hacia el lomo, páginas de galaxia (`g`) y tapa violeta. */
 const BOOK = art`
-  .CCCCC..CCCCC.
-  CgggggCCgggggC
-  CgggggkkgggggC
-  CgggggkkgggggC
-  CgggggkkgggggC
-  CgggggkkgggggC
-  CCCCCCkkCCCCCC
-  EEEEEEEE333333
+  ..CCCCCc.cCCCCCc..
+  .CggggggCggggggc..
+  .CggggggcggggggcE.
+  ECggggggcggggggcE.
+  ECggggggcggggggcZ.
+  ECggggggcggggggcZ.
+  ECggggggcggggggcZ.
+  ECCCCCcccCCCCCcdZ.
+  EELEEEZddZEEEEEZZ.
+  .EEEEEEZZEEEZZZZ..
 `;
-
-/** Estrellas de las páginas: cambian de color en cada fotograma (como la rareza Cósmica). */
-const STAR_COLORS = ['w', 'N', 'M', 'l', 'V', 'x'] as const;
-const STARS: readonly [number, number][] = [
-  [2, 2],
-  [4, 4],
-  [1, 5],
-  [9, 2],
-  [11, 4],
-  [12, 1],
+/** La hoja que pasa: se levanta a la derecha, se para en el lomo y cae a la izquierda. */
+const PAGE: readonly Layer[] = [
+  {
+    rows: ['....CCCC', '..CCCCCc', '.CCCCCcc', '.CCCCccd', '.CCCcc..', '.Ccc....', '.c......'],
+    x: 8,
+    y: -2,
+  },
+  { rows: ['.C..', '.Cc.', '.Cc.', '.Cc.', '.Cc.', '.Cc.', '.Cc.', '.Cd.', '..d.'], x: 7, y: -3 },
+  {
+    rows: ['CCCC....', 'CCCCCc..', 'CCCCCcc.', 'cCCCCcc.', '..cCCcc.', '....cCc.', '......c.'],
+    x: 1,
+    y: -2,
+  },
 ];
-
-function book(step: number): Rows {
+const STAR_COLORS = ['w', 'N', 'm', 'l', 'H', 'x'] as const;
+const STARS: readonly (readonly [x: number, y: number])[] = [
+  [3, 2],
+  [6, 4],
+  [2, 5],
+  [10, 5],
+  [13, 3],
+  [11, 2],
+];
+function book(step: number, page: number | null): Rows {
   // Nebulosa: franjas violetas en diagonal sobre el fondo de noche.
   let b: Rows = BOOK.map((row, y) =>
-    [...row].map((ch, x) => (ch !== 'g' ? ch : (x + y) % 5 === 0 ? '3' : '2')).join(''),
+    [...row]
+      .map((c, x) =>
+        c !== 'g' ? c : (x + y + step) % 7 < 1 ? 'Z' : (x + y + step) % 7 < 3 ? '3' : '1',
+      )
+      .join(''),
   );
   STARS.forEach(([x, y], i) => {
     b = overlay(b, [STAR_COLORS[(i + step) % STAR_COLORS.length] ?? 'w'], x, y);
   });
-  // Contorno y, alrededor, el aura violeta (con margen: `outline` no agranda el lienzo).
-  const framed = compose(18, 12, [{ rows: b, x: 2, y: 2 }]);
+  const leaf = page === null ? undefined : PAGE[page];
+  const framed = compose(22, 18, [
+    { rows: b, x: 2, y: 6 },
+    ...(leaf ? [{ rows: outline(compose(18, 14, [{ ...leaf, y: leaf.y + 4 }])), x: 2, y: 2 }] : []),
+    // La hoja tapa su propio contorno donde se une al libro.
+    ...(leaf ? [{ rows: leaf.rows, x: leaf.x + 2, y: leaf.y + 6 }] : []),
+  ]);
   return outline(outline(framed), 'E');
 }
-
-const sparkBig = art`
-  .E.
-  EwE
-  .E.
-`;
-
-/** Por fotograma: altura del libro, vaivén de la cola y destellos alrededor del libro. */
-const STEPS: readonly { bookY: number; sway: number; sparks: [number, number][] }[] = [
-  {
-    bookY: 31,
-    sway: 0,
-    sparks: [
-      [1, 27],
-      [16, 42],
-    ],
-  },
-  {
-    bookY: 29,
-    sway: 1,
-    sparks: [
-      [16, 27],
-      [1, 42],
-    ],
-  },
-  {
-    bookY: 28,
-    sway: 1,
-    sparks: [
-      [0, 25],
-      [15, 41],
-    ],
-  },
-  {
-    bookY: 30,
-    sway: 0,
-    sparks: [
-      [17, 29],
-      [2, 43],
-    ],
-  },
+const violet = (size: keyof typeof GLINT): Rows => recolor(GLINT[size], { w: 'L', l: 'w' });
+const SPARKS: readonly (readonly [x: number, y: number])[] = [
+  [-1, 25],
+  [17, 43],
+  [18, 26],
+  [0, 43],
 ];
 
-function frame(step: number, wink = false, blink = false): Rows {
-  const s = STEPS[step] ?? STEPS[0];
-  if (!s) return [];
-  const open = eyeColored('E', '3');
-  const shut = eyeClosed('s');
-  const paw = catPaw('s', 'S');
-  const layers = [
-    { rows: tail(s.sway), x: 0, y: 0 },
-    { rows: catBody(FUR, 'q'), x: 11, y: 30 },
-    { rows: bib, x: 14, y: 30 },
+interface Pose {
+  mood?: Mood;
+  dy?: number;
+  sway?: number;
+  /** Altura del libro flotante. */
+  bookY?: number;
+  page?: number;
+  shine?: number;
+}
+function frame({ mood = 'open', dy = 0, sway = 0, bookY = 0, page, shine }: Pose, t: number): Rows {
+  const spark = (i: number, size: keyof typeof GLINT): Layer => {
+    const [x, y] = SPARKS[i % SPARKS.length] ?? [0, 0];
+    return { rows: violet(size), x, y };
+  };
+  return compose(48, 48, [
+    { rows: tail(sway), x: 0, y: 0 },
+    { rows: body, x: 11, y: 29 },
+    { rows: bib, x: 16, y: 32 + dy },
     { rows: paw, x: 16, y: 42 },
-    { rows: paw, x: 27, y: 42 },
-    { rows: head(blink || wink ? shut : open, blink ? shut : open), x: HEAD.x - 2, y: HEAD.y - 10 },
-    { rows: book(step), x: -1, y: s.bookY - 2 },
-  ];
-  for (const [x, y] of s.sparks) layers.push({ rows: sparkBig, x, y });
-  return compose(SIZE, SIZE, layers);
+    { rows: paw, x: 26, y: 42 },
+    { rows: head(mood, shine ?? null), x: 5, y: dy },
+    { rows: book(t, page ?? null), x: -2, y: 26 + bookY },
+    spark(t, 'big'),
+    spark(t + 1, 'small'),
+  ]);
 }
 
 export const ramis = defineSprite({
   id: 'cat_ramis',
   group: 'gatos',
-  size: [SIZE, SIZE],
-  legend: LEGEND,
+  size: [48, 48],
+  legend: DECO,
   allowOrphans: true,
   animations: {
-    // Como en el boceto: el libro flota a su lado, la cola se mece y guiña un ojo. Las estrellas
-    // del libro cambian de color en cada fotograma.
+    // Como en el boceto: el libro flota a su lado y la cola se mece. Pasa la hoja solo, un reflejo le cruza
+    // los lentes y guiña un ojo. Las estrellas del libro cambian de color en cada fotograma.
     idle: {
-      fps: 4,
+      fps: 5,
       loop: true,
       frames: [
-        hold(frame(0), 550),
-        hold(frame(1), 550),
-        hold(frame(2, true), 300),
-        hold(frame(3), 550),
+        hold(frame({ bookY: 1 }, 0), 380),
+        hold(frame({ sway: 1 }, 1), 300),
+        hold(frame({ sway: 1, bookY: -1, dy: 1 }, 2), 300),
+        hold(frame({ sway: 1, bookY: -1, dy: 1, page: 0 }, 3), 110),
+        hold(frame({ sway: 1, bookY: -1, page: 1 }, 4), 110),
+        hold(frame({ bookY: -1, page: 2 }, 5), 110),
+        hold(frame({ shine: 4 }, 6), 90),
+        hold(frame({ shine: 14 }, 7), 90),
+        hold(frame({ shine: 24 }, 8), 90),
+        hold(frame({ mood: 'wink', bookY: 1 }, 9), 480),
+        hold(frame({ bookY: 1, dy: 1 }, 10), 380),
+        hold(frame({ mood: 'shut', bookY: 1, dy: 1 }, 11), 140),
       ],
     },
   },
 });
 
-// ---- Ícono del Catdex (24×24): cabeza con lentes, orejas de lince y el libro -------------------
+// ---- Ícono del Catdex (24×24) ------------------------------------------------------------------
 const iconRows = (() => {
-  let h = iconHead(FUR, iconEyeColored('E', '3'));
-  // Lentes: marcos alrededor de los ojos (los ojos van en x 6 y 16, y 12).
-  h = overlay(h, ['kkkk', 'k..k', 'k..k', 'k..k', 'kkkk'], 5, 11);
-  h = overlay(h, ['kkkk', 'k..k', 'k..k', 'k..k', 'kkkk'], 15, 11);
-  h = overlay(h, iconEyeColored('E', '3'), 6, 12);
-  h = overlay(h, iconEyeColored('E', '3'), 16, 12);
-  h = overlay(h, ['kkkkkk'], 9, 12);
-  const iconEar = polygon(
-    7,
-    9,
-    [
-      [0.5, 8.5],
-      [2.5, 0.5],
-      [6.5, 7],
+  let h = litIcon({
+    ch: 's',
+    ramps: FUR.grey,
+    top: 8,
+    bottom: 21.5,
+    ear: [
+      [3.6, 1.4],
+      [1.6, 12],
+      [9, 9],
     ],
-    's',
-  );
-  const earIn = overlay(iconEar, ['p.', 'pp'], 2, 4);
-  const cat = outline(
-    compose(24, 24, [
-      { rows: earIn, x: 1, y: 0 },
-      { rows: mirror(earIn), x: 16, y: 0 },
-      { rows: h, x: 0, y: 3 },
-    ]),
-  );
-  return compose(24, 24, [
-    { rows: cat, x: 0, y: 0 },
-    { rows: art`k.k`, x: 2, y: 0 },
-    { rows: art`k.k`, x: 19, y: 0 },
-    { rows: sparkBig, x: 0, y: 19 },
-    { rows: sparkBig, x: 21, y: 17 },
-  ]);
+    inner: [
+      [4, 4.6],
+      [3.2, 10.6],
+      [7, 9],
+    ],
+    tufts: [
+      [
+        [3, 14],
+        [0.3, 18],
+        [5, 20],
+      ],
+    ],
+  });
+  const lens = ['kkkkkk', 'k....k', 'k....k', 'k....k', 'k....k', '.kkkk.'];
+  h = pair(h, iconEyeIris('E', 'Z'), 5, 12);
+  h = overlay(pair(h, lens, 4, 11), ['kkkk'], 10, 12);
+  h = overlay(h, ['.pp.', '.KK.', 'K..K'], 10, 17);
+  h = finish(h, { y0: 5, y1: 20 });
+  h = overlay(overlay(h, ['K.k', '.k.'], 2, 0), ['k.k', '.k.'], 19, 0);
+  return overlay(overlay(h, violet('small'), -1, 18), violet('small'), 20, 17);
 })();
 
 export const ramisIcon = defineSprite({
   id: 'cat_ramis_icon',
   group: 'íconos del Catdex',
   size: [24, 24],
-  legend: LEGEND,
+  legend: DECO,
   silhouette: true,
   allowOrphans: true,
   animations: { default: { fps: 1, loop: false, frames: [iconRows] } },

@@ -4919,51 +4919,51 @@
           "frames": [
             {
               "name": "cat_ruleta/idle/0",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/idle/1",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/idle/2",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/idle/3",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/idle/4",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/idle/5",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/idle/6",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/idle/7",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/idle/8",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/idle/9",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/idle/10",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/idle/11",
-              "ms": 110
+              "ms": 120
             }
           ]
         },
@@ -4975,51 +4975,51 @@
           "frames": [
             {
               "name": "cat_ruleta/golden/0",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/golden/1",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/golden/2",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/golden/3",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/golden/4",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/golden/5",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/golden/6",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/golden/7",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/golden/8",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/golden/9",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/golden/10",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/golden/11",
-              "ms": 110
+              "ms": 120
             },
             {
               "name": "cat_ruleta/golden/12",
@@ -5063,59 +5063,59 @@
           "frames": [
             {
               "name": "cat_ruleta/holo/0",
-              "ms": 94
+              "ms": 103
             },
             {
               "name": "cat_ruleta/holo/1",
-              "ms": 94
+              "ms": 103
             },
             {
               "name": "cat_ruleta/holo/2",
-              "ms": 94
+              "ms": 103
             },
             {
               "name": "cat_ruleta/holo/3",
-              "ms": 94
+              "ms": 103
             },
             {
               "name": "cat_ruleta/holo/4",
-              "ms": 94
+              "ms": 103
             },
             {
               "name": "cat_ruleta/holo/5",
-              "ms": 94
+              "ms": 103
             },
             {
               "name": "cat_ruleta/holo/6",
-              "ms": 94
+              "ms": 103
             },
             {
               "name": "cat_ruleta/holo/7",
-              "ms": 94
+              "ms": 103
             },
             {
               "name": "cat_ruleta/holo/8",
-              "ms": 94
+              "ms": 103
             },
             {
               "name": "cat_ruleta/holo/9",
-              "ms": 94
+              "ms": 103
             },
             {
               "name": "cat_ruleta/holo/10",
-              "ms": 94
+              "ms": 103
             },
             {
               "name": "cat_ruleta/holo/11",
-              "ms": 94
+              "ms": 103
             },
             {
               "name": "cat_ruleta/holo/12",
-              "ms": 94
+              "ms": 103
             },
             {
               "name": "cat_ruleta/holo/13",
-              "ms": 94
+              "ms": 103
             }
           ]
         }
@@ -5167,6 +5167,22 @@
             {
               "name": "cat_jackpot/idle/7",
               "ms": 120
+            },
+            {
+              "name": "cat_jackpot/idle/8",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/idle/9",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/idle/10",
+              "ms": 120
+            },
+            {
+              "name": "cat_jackpot/idle/11",
+              "ms": 150
             }
           ]
         },
@@ -5210,19 +5226,19 @@
             },
             {
               "name": "cat_jackpot/golden/8",
-              "ms": 40
+              "ms": 120
             },
             {
               "name": "cat_jackpot/golden/9",
-              "ms": 40
+              "ms": 120
             },
             {
               "name": "cat_jackpot/golden/10",
-              "ms": 40
+              "ms": 120
             },
             {
               "name": "cat_jackpot/golden/11",
-              "ms": 40
+              "ms": 150
             },
             {
               "name": "cat_jackpot/golden/12",
@@ -5239,6 +5255,22 @@
             {
               "name": "cat_jackpot/golden/15",
               "ms": 40
+            },
+            {
+              "name": "cat_jackpot/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_jackpot/golden/17",
+              "ms": 40
+            },
+            {
+              "name": "cat_jackpot/golden/18",
+              "ms": 40
+            },
+            {
+              "name": "cat_jackpot/golden/19",
+              "ms": 40
             }
           ]
         },
@@ -5250,31 +5282,59 @@
           "frames": [
             {
               "name": "cat_jackpot/holo/0",
-              "ms": 137
+              "ms": 105
             },
             {
               "name": "cat_jackpot/holo/1",
-              "ms": 137
+              "ms": 105
             },
             {
               "name": "cat_jackpot/holo/2",
-              "ms": 137
+              "ms": 105
             },
             {
               "name": "cat_jackpot/holo/3",
-              "ms": 137
+              "ms": 105
             },
             {
               "name": "cat_jackpot/holo/4",
-              "ms": 137
+              "ms": 105
             },
             {
               "name": "cat_jackpot/holo/5",
-              "ms": 137
+              "ms": 105
             },
             {
               "name": "cat_jackpot/holo/6",
-              "ms": 137
+              "ms": 105
+            },
+            {
+              "name": "cat_jackpot/holo/7",
+              "ms": 105
+            },
+            {
+              "name": "cat_jackpot/holo/8",
+              "ms": 105
+            },
+            {
+              "name": "cat_jackpot/holo/9",
+              "ms": 105
+            },
+            {
+              "name": "cat_jackpot/holo/10",
+              "ms": 105
+            },
+            {
+              "name": "cat_jackpot/holo/11",
+              "ms": 105
+            },
+            {
+              "name": "cat_jackpot/holo/12",
+              "ms": 105
+            },
+            {
+              "name": "cat_jackpot/holo/13",
+              "ms": 105
             }
           ]
         }
@@ -5292,87 +5352,143 @@
         {
           "name": "idle",
           "key": "cat_gato_noel/idle",
-          "fps": 4,
+          "fps": 6,
           "loop": true,
           "frames": [
             {
               "name": "cat_gato_noel/idle/0",
-              "ms": 600
+              "ms": 300
             },
             {
               "name": "cat_gato_noel/idle/1",
-              "ms": 500
+              "ms": 300
             },
             {
               "name": "cat_gato_noel/idle/2",
-              "ms": 400
+              "ms": 300
             },
             {
               "name": "cat_gato_noel/idle/3",
-              "ms": 500
+              "ms": 300
             },
             {
               "name": "cat_gato_noel/idle/4",
-              "ms": 160
+              "ms": 110
+            },
+            {
+              "name": "cat_gato_noel/idle/5",
+              "ms": 110
+            },
+            {
+              "name": "cat_gato_noel/idle/6",
+              "ms": 110
+            },
+            {
+              "name": "cat_gato_noel/idle/7",
+              "ms": 110
+            },
+            {
+              "name": "cat_gato_noel/idle/8",
+              "ms": 110
+            },
+            {
+              "name": "cat_gato_noel/idle/9",
+              "ms": 300
+            },
+            {
+              "name": "cat_gato_noel/idle/10",
+              "ms": 300
+            },
+            {
+              "name": "cat_gato_noel/idle/11",
+              "ms": 140
             }
           ]
         },
         {
           "name": "golden",
           "key": "cat_gato_noel/golden",
-          "fps": 4,
+          "fps": 6,
           "loop": true,
           "frames": [
             {
               "name": "cat_gato_noel/golden/0",
-              "ms": 600
+              "ms": 300
             },
             {
               "name": "cat_gato_noel/golden/1",
-              "ms": 500
+              "ms": 300
             },
             {
               "name": "cat_gato_noel/golden/2",
-              "ms": 400
+              "ms": 300
             },
             {
               "name": "cat_gato_noel/golden/3",
-              "ms": 500
+              "ms": 300
             },
             {
               "name": "cat_gato_noel/golden/4",
-              "ms": 160
+              "ms": 110
             },
             {
               "name": "cat_gato_noel/golden/5",
-              "ms": 40
+              "ms": 110
             },
             {
               "name": "cat_gato_noel/golden/6",
-              "ms": 40
+              "ms": 110
             },
             {
               "name": "cat_gato_noel/golden/7",
-              "ms": 40
+              "ms": 110
             },
             {
               "name": "cat_gato_noel/golden/8",
-              "ms": 40
+              "ms": 110
             },
             {
               "name": "cat_gato_noel/golden/9",
-              "ms": 40
+              "ms": 300
             },
             {
               "name": "cat_gato_noel/golden/10",
-              "ms": 40
+              "ms": 300
             },
             {
               "name": "cat_gato_noel/golden/11",
-              "ms": 40
+              "ms": 140
             },
             {
               "name": "cat_gato_noel/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_gato_noel/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_gato_noel/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_gato_noel/golden/15",
+              "ms": 40
+            },
+            {
+              "name": "cat_gato_noel/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_gato_noel/golden/17",
+              "ms": 40
+            },
+            {
+              "name": "cat_gato_noel/golden/18",
+              "ms": 40
+            },
+            {
+              "name": "cat_gato_noel/golden/19",
               "ms": 40
             }
           ]
@@ -5380,92 +5496,120 @@
         {
           "name": "holo",
           "key": "cat_gato_noel/holo",
-          "fps": 4,
+          "fps": 6,
           "loop": true,
           "frames": [
             {
               "name": "cat_gato_noel/holo/0",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/1",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/2",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/3",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/4",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/5",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/6",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/7",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/8",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/9",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/10",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/11",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/12",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/13",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/14",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/15",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/16",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/17",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/18",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/19",
-              "ms": 103
+              "ms": 89
             },
             {
               "name": "cat_gato_noel/holo/20",
-              "ms": 103
+              "ms": 89
+            },
+            {
+              "name": "cat_gato_noel/holo/21",
+              "ms": 89
+            },
+            {
+              "name": "cat_gato_noel/holo/22",
+              "ms": 89
+            },
+            {
+              "name": "cat_gato_noel/holo/23",
+              "ms": 89
+            },
+            {
+              "name": "cat_gato_noel/holo/24",
+              "ms": 89
+            },
+            {
+              "name": "cat_gato_noel/holo/25",
+              "ms": 89
+            },
+            {
+              "name": "cat_gato_noel/holo/26",
+              "ms": 89
+            },
+            {
+              "name": "cat_gato_noel/holo/27",
+              "ms": 89
             }
           ]
         }
@@ -5488,55 +5632,51 @@
           "frames": [
             {
               "name": "cat_schrodinger/idle/0",
-              "ms": 700
+              "ms": 640
             },
             {
               "name": "cat_schrodinger/idle/1",
-              "ms": 140
+              "ms": 480
             },
             {
               "name": "cat_schrodinger/idle/2",
-              "ms": 400
+              "ms": 140
             },
             {
               "name": "cat_schrodinger/idle/3",
-              "ms": 120
+              "ms": 90
             },
             {
               "name": "cat_schrodinger/idle/4",
-              "ms": 900
+              "ms": 90
             },
             {
               "name": "cat_schrodinger/idle/5",
-              "ms": 300
+              "ms": 90
             },
             {
               "name": "cat_schrodinger/idle/6",
-              "ms": 120
+              "ms": 420
             },
             {
               "name": "cat_schrodinger/idle/7",
-              "ms": 160
+              "ms": 260
             },
             {
               "name": "cat_schrodinger/idle/8",
-              "ms": 400
+              "ms": 260
             },
             {
               "name": "cat_schrodinger/idle/9",
-              "ms": 400
+              "ms": 90
             },
             {
               "name": "cat_schrodinger/idle/10",
-              "ms": 300
+              "ms": 90
             },
             {
               "name": "cat_schrodinger/idle/11",
-              "ms": 120
-            },
-            {
-              "name": "cat_schrodinger/idle/12",
-              "ms": 200
+              "ms": 480
             }
           ]
         },
@@ -5548,55 +5688,55 @@
           "frames": [
             {
               "name": "cat_schrodinger/golden/0",
-              "ms": 700
+              "ms": 640
             },
             {
               "name": "cat_schrodinger/golden/1",
-              "ms": 140
+              "ms": 480
             },
             {
               "name": "cat_schrodinger/golden/2",
-              "ms": 400
+              "ms": 140
             },
             {
               "name": "cat_schrodinger/golden/3",
-              "ms": 120
+              "ms": 90
             },
             {
               "name": "cat_schrodinger/golden/4",
-              "ms": 900
+              "ms": 90
             },
             {
               "name": "cat_schrodinger/golden/5",
-              "ms": 300
+              "ms": 90
             },
             {
               "name": "cat_schrodinger/golden/6",
-              "ms": 120
+              "ms": 420
             },
             {
               "name": "cat_schrodinger/golden/7",
-              "ms": 160
+              "ms": 260
             },
             {
               "name": "cat_schrodinger/golden/8",
-              "ms": 400
+              "ms": 260
             },
             {
               "name": "cat_schrodinger/golden/9",
-              "ms": 400
+              "ms": 90
             },
             {
               "name": "cat_schrodinger/golden/10",
-              "ms": 300
+              "ms": 90
             },
             {
               "name": "cat_schrodinger/golden/11",
-              "ms": 120
+              "ms": 480
             },
             {
               "name": "cat_schrodinger/golden/12",
-              "ms": 200
+              "ms": 40
             },
             {
               "name": "cat_schrodinger/golden/13",
@@ -5625,10 +5765,6 @@
             {
               "name": "cat_schrodinger/golden/19",
               "ms": 40
-            },
-            {
-              "name": "cat_schrodinger/golden/20",
-              "ms": 40
             }
           ]
         },
@@ -5640,115 +5776,115 @@
           "frames": [
             {
               "name": "cat_schrodinger/holo/0",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/1",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/2",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/3",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/4",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/5",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/6",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/7",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/8",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/9",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/10",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/11",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/12",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/13",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/14",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/15",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/16",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/17",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/18",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/19",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/20",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/21",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/22",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/23",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/24",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/25",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/26",
-              "ms": 152
+              "ms": 112
             },
             {
               "name": "cat_schrodinger/holo/27",
-              "ms": 152
+              "ms": 112
             }
           ]
         }
@@ -5766,96 +5902,112 @@
         {
           "name": "idle",
           "key": "cat_fenix/idle",
-          "fps": 8,
+          "fps": 7,
           "loop": true,
           "frames": [
             {
               "name": "cat_fenix/idle/0",
-              "ms": 120
+              "ms": 200
             },
             {
               "name": "cat_fenix/idle/1",
-              "ms": 120
+              "ms": 130
             },
             {
               "name": "cat_fenix/idle/2",
-              "ms": 120
+              "ms": 170
             },
             {
               "name": "cat_fenix/idle/3",
-              "ms": 120
+              "ms": 130
             },
             {
               "name": "cat_fenix/idle/4",
-              "ms": 120
+              "ms": 200
             },
             {
               "name": "cat_fenix/idle/5",
-              "ms": 120
+              "ms": 160
             },
             {
               "name": "cat_fenix/idle/6",
-              "ms": 120
+              "ms": 200
             },
             {
               "name": "cat_fenix/idle/7",
-              "ms": 120
+              "ms": 300
+            },
+            {
+              "name": "cat_fenix/idle/8",
+              "ms": 420
+            },
+            {
+              "name": "cat_fenix/idle/9",
+              "ms": 80
+            },
+            {
+              "name": "cat_fenix/idle/10",
+              "ms": 90
+            },
+            {
+              "name": "cat_fenix/idle/11",
+              "ms": 420
             }
           ]
         },
         {
           "name": "golden",
           "key": "cat_fenix/golden",
-          "fps": 8,
+          "fps": 7,
           "loop": true,
           "frames": [
             {
               "name": "cat_fenix/golden/0",
-              "ms": 120
+              "ms": 200
             },
             {
               "name": "cat_fenix/golden/1",
-              "ms": 120
+              "ms": 130
             },
             {
               "name": "cat_fenix/golden/2",
-              "ms": 120
+              "ms": 170
             },
             {
               "name": "cat_fenix/golden/3",
-              "ms": 120
+              "ms": 130
             },
             {
               "name": "cat_fenix/golden/4",
-              "ms": 120
+              "ms": 200
             },
             {
               "name": "cat_fenix/golden/5",
-              "ms": 120
+              "ms": 160
             },
             {
               "name": "cat_fenix/golden/6",
-              "ms": 120
+              "ms": 200
             },
             {
               "name": "cat_fenix/golden/7",
-              "ms": 120
+              "ms": 300
             },
             {
               "name": "cat_fenix/golden/8",
-              "ms": 40
+              "ms": 420
             },
             {
               "name": "cat_fenix/golden/9",
-              "ms": 40
+              "ms": 80
             },
             {
               "name": "cat_fenix/golden/10",
-              "ms": 40
+              "ms": 90
             },
             {
               "name": "cat_fenix/golden/11",
-              "ms": 40
+              "ms": 420
             },
             {
               "name": "cat_fenix/golden/12",
@@ -5872,42 +6024,142 @@
             {
               "name": "cat_fenix/golden/15",
               "ms": 40
+            },
+            {
+              "name": "cat_fenix/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_fenix/golden/17",
+              "ms": 40
+            },
+            {
+              "name": "cat_fenix/golden/18",
+              "ms": 40
+            },
+            {
+              "name": "cat_fenix/golden/19",
+              "ms": 40
             }
           ]
         },
         {
           "name": "holo",
           "key": "cat_fenix/holo",
-          "fps": 8,
+          "fps": 7,
           "loop": true,
           "frames": [
             {
               "name": "cat_fenix/holo/0",
-              "ms": 137
+              "ms": 89
             },
             {
               "name": "cat_fenix/holo/1",
-              "ms": 137
+              "ms": 89
             },
             {
               "name": "cat_fenix/holo/2",
-              "ms": 137
+              "ms": 89
             },
             {
               "name": "cat_fenix/holo/3",
-              "ms": 137
+              "ms": 89
             },
             {
               "name": "cat_fenix/holo/4",
-              "ms": 137
+              "ms": 89
             },
             {
               "name": "cat_fenix/holo/5",
-              "ms": 137
+              "ms": 89
             },
             {
               "name": "cat_fenix/holo/6",
-              "ms": 137
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/7",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/8",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/9",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/10",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/11",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/12",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/13",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/14",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/15",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/16",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/17",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/18",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/19",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/20",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/21",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/22",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/23",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/24",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/25",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/26",
+              "ms": 89
+            },
+            {
+              "name": "cat_fenix/holo/27",
+              "ms": 89
             }
           ]
         }
@@ -6172,72 +6424,96 @@
         {
           "name": "idle",
           "key": "cat_gaticornio/idle",
-          "fps": 4,
+          "fps": 6,
           "loop": true,
           "frames": [
             {
               "name": "cat_gaticornio/idle/0",
-              "ms": 700
+              "ms": 380
             },
             {
               "name": "cat_gaticornio/idle/1",
-              "ms": 600
+              "ms": 280
             },
             {
               "name": "cat_gaticornio/idle/2",
-              "ms": 220
+              "ms": 280
             },
             {
               "name": "cat_gaticornio/idle/3",
-              "ms": 500
+              "ms": 280
+            },
+            {
+              "name": "cat_gaticornio/idle/4",
+              "ms": 90
+            },
+            {
+              "name": "cat_gaticornio/idle/5",
+              "ms": 90
+            },
+            {
+              "name": "cat_gaticornio/idle/6",
+              "ms": 90
+            },
+            {
+              "name": "cat_gaticornio/idle/7",
+              "ms": 160
+            },
+            {
+              "name": "cat_gaticornio/idle/8",
+              "ms": 420
+            },
+            {
+              "name": "cat_gaticornio/idle/9",
+              "ms": 280
             }
           ]
         },
         {
           "name": "golden",
           "key": "cat_gaticornio/golden",
-          "fps": 4,
+          "fps": 6,
           "loop": true,
           "frames": [
             {
               "name": "cat_gaticornio/golden/0",
-              "ms": 700
+              "ms": 380
             },
             {
               "name": "cat_gaticornio/golden/1",
-              "ms": 600
+              "ms": 280
             },
             {
               "name": "cat_gaticornio/golden/2",
-              "ms": 220
+              "ms": 280
             },
             {
               "name": "cat_gaticornio/golden/3",
-              "ms": 500
+              "ms": 280
             },
             {
               "name": "cat_gaticornio/golden/4",
-              "ms": 40
+              "ms": 90
             },
             {
               "name": "cat_gaticornio/golden/5",
-              "ms": 40
+              "ms": 90
             },
             {
               "name": "cat_gaticornio/golden/6",
-              "ms": 40
+              "ms": 90
             },
             {
               "name": "cat_gaticornio/golden/7",
-              "ms": 40
+              "ms": 160
             },
             {
               "name": "cat_gaticornio/golden/8",
-              "ms": 40
+              "ms": 420
             },
             {
               "name": "cat_gaticornio/golden/9",
-              "ms": 40
+              "ms": 280
             },
             {
               "name": "cat_gaticornio/golden/10",
@@ -6246,98 +6522,122 @@
             {
               "name": "cat_gaticornio/golden/11",
               "ms": 40
+            },
+            {
+              "name": "cat_gaticornio/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_gaticornio/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_gaticornio/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_gaticornio/golden/15",
+              "ms": 40
+            },
+            {
+              "name": "cat_gaticornio/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_gaticornio/golden/17",
+              "ms": 40
             }
           ]
         },
         {
           "name": "holo",
           "key": "cat_gaticornio/holo",
-          "fps": 4,
+          "fps": 6,
           "loop": true,
           "frames": [
             {
               "name": "cat_gaticornio/holo/0",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/1",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/2",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/3",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/4",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/5",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/6",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/7",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/8",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/9",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/10",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/11",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/12",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/13",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/14",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/15",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/16",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/17",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/18",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/19",
-              "ms": 96
+              "ms": 112
             },
             {
               "name": "cat_gaticornio/holo/20",
-              "ms": 96
+              "ms": 112
             }
           ]
         }
@@ -6355,96 +6655,112 @@
         {
           "name": "idle",
           "key": "cat_infinito/idle",
-          "fps": 6,
+          "fps": 7,
           "loop": true,
           "frames": [
             {
               "name": "cat_infinito/idle/0",
-              "ms": 160
+              "ms": 140
             },
             {
               "name": "cat_infinito/idle/1",
-              "ms": 160
+              "ms": 140
             },
             {
               "name": "cat_infinito/idle/2",
-              "ms": 160
+              "ms": 140
             },
             {
               "name": "cat_infinito/idle/3",
-              "ms": 160
+              "ms": 140
             },
             {
               "name": "cat_infinito/idle/4",
-              "ms": 160
+              "ms": 140
             },
             {
               "name": "cat_infinito/idle/5",
-              "ms": 160
+              "ms": 140
             },
             {
               "name": "cat_infinito/idle/6",
-              "ms": 160
+              "ms": 140
             },
             {
               "name": "cat_infinito/idle/7",
-              "ms": 160
+              "ms": 140
+            },
+            {
+              "name": "cat_infinito/idle/8",
+              "ms": 140
+            },
+            {
+              "name": "cat_infinito/idle/9",
+              "ms": 140
+            },
+            {
+              "name": "cat_infinito/idle/10",
+              "ms": 140
+            },
+            {
+              "name": "cat_infinito/idle/11",
+              "ms": 140
             }
           ]
         },
         {
           "name": "golden",
           "key": "cat_infinito/golden",
-          "fps": 6,
+          "fps": 7,
           "loop": true,
           "frames": [
             {
               "name": "cat_infinito/golden/0",
-              "ms": 160
+              "ms": 140
             },
             {
               "name": "cat_infinito/golden/1",
-              "ms": 160
+              "ms": 140
             },
             {
               "name": "cat_infinito/golden/2",
-              "ms": 160
+              "ms": 140
             },
             {
               "name": "cat_infinito/golden/3",
-              "ms": 160
+              "ms": 140
             },
             {
               "name": "cat_infinito/golden/4",
-              "ms": 160
+              "ms": 140
             },
             {
               "name": "cat_infinito/golden/5",
-              "ms": 160
+              "ms": 140
             },
             {
               "name": "cat_infinito/golden/6",
-              "ms": 160
+              "ms": 140
             },
             {
               "name": "cat_infinito/golden/7",
-              "ms": 160
+              "ms": 140
             },
             {
               "name": "cat_infinito/golden/8",
-              "ms": 40
+              "ms": 140
             },
             {
               "name": "cat_infinito/golden/9",
-              "ms": 40
+              "ms": 140
             },
             {
               "name": "cat_infinito/golden/10",
-              "ms": 40
+              "ms": 140
             },
             {
               "name": "cat_infinito/golden/11",
-              "ms": 40
+              "ms": 140
             },
             {
               "name": "cat_infinito/golden/12",
@@ -6461,70 +6777,86 @@
             {
               "name": "cat_infinito/golden/15",
               "ms": 40
+            },
+            {
+              "name": "cat_infinito/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_infinito/golden/17",
+              "ms": 40
+            },
+            {
+              "name": "cat_infinito/golden/18",
+              "ms": 40
+            },
+            {
+              "name": "cat_infinito/golden/19",
+              "ms": 40
             }
           ]
         },
         {
           "name": "holo",
           "key": "cat_infinito/holo",
-          "fps": 6,
+          "fps": 7,
           "loop": true,
           "frames": [
             {
               "name": "cat_infinito/holo/0",
-              "ms": 91
+              "ms": 120
             },
             {
               "name": "cat_infinito/holo/1",
-              "ms": 91
+              "ms": 120
             },
             {
               "name": "cat_infinito/holo/2",
-              "ms": 91
+              "ms": 120
             },
             {
               "name": "cat_infinito/holo/3",
-              "ms": 91
+              "ms": 120
             },
             {
               "name": "cat_infinito/holo/4",
-              "ms": 91
+              "ms": 120
             },
             {
               "name": "cat_infinito/holo/5",
-              "ms": 91
+              "ms": 120
             },
             {
               "name": "cat_infinito/holo/6",
-              "ms": 91
+              "ms": 120
             },
             {
               "name": "cat_infinito/holo/7",
-              "ms": 91
+              "ms": 120
             },
             {
               "name": "cat_infinito/holo/8",
-              "ms": 91
+              "ms": 120
             },
             {
               "name": "cat_infinito/holo/9",
-              "ms": 91
+              "ms": 120
             },
             {
               "name": "cat_infinito/holo/10",
-              "ms": 91
+              "ms": 120
             },
             {
               "name": "cat_infinito/holo/11",
-              "ms": 91
+              "ms": 120
             },
             {
               "name": "cat_infinito/holo/12",
-              "ms": 91
+              "ms": 120
             },
             {
               "name": "cat_infinito/holo/13",
-              "ms": 91
+              "ms": 120
             }
           ]
         }
@@ -6542,24 +6874,24 @@
         {
           "name": "idle",
           "key": "cat_big_bang/idle",
-          "fps": 8,
+          "fps": 7,
           "loop": true,
           "frames": [
             {
               "name": "cat_big_bang/idle/0",
-              "ms": 110
+              "ms": 260
             },
             {
               "name": "cat_big_bang/idle/1",
-              "ms": 110
+              "ms": 220
             },
             {
               "name": "cat_big_bang/idle/2",
-              "ms": 110
+              "ms": 220
             },
             {
               "name": "cat_big_bang/idle/3",
-              "ms": 110
+              "ms": 220
             },
             {
               "name": "cat_big_bang/idle/4",
@@ -6571,35 +6903,51 @@
             },
             {
               "name": "cat_big_bang/idle/6",
-              "ms": 110
+              "ms": 90
             },
             {
               "name": "cat_big_bang/idle/7",
-              "ms": 110
+              "ms": 90
+            },
+            {
+              "name": "cat_big_bang/idle/8",
+              "ms": 70
+            },
+            {
+              "name": "cat_big_bang/idle/9",
+              "ms": 120
+            },
+            {
+              "name": "cat_big_bang/idle/10",
+              "ms": 260
+            },
+            {
+              "name": "cat_big_bang/idle/11",
+              "ms": 200
             }
           ]
         },
         {
           "name": "golden",
           "key": "cat_big_bang/golden",
-          "fps": 8,
+          "fps": 7,
           "loop": true,
           "frames": [
             {
               "name": "cat_big_bang/golden/0",
-              "ms": 110
+              "ms": 260
             },
             {
               "name": "cat_big_bang/golden/1",
-              "ms": 110
+              "ms": 220
             },
             {
               "name": "cat_big_bang/golden/2",
-              "ms": 110
+              "ms": 220
             },
             {
               "name": "cat_big_bang/golden/3",
-              "ms": 110
+              "ms": 220
             },
             {
               "name": "cat_big_bang/golden/4",
@@ -6611,27 +6959,27 @@
             },
             {
               "name": "cat_big_bang/golden/6",
-              "ms": 110
+              "ms": 90
             },
             {
               "name": "cat_big_bang/golden/7",
-              "ms": 110
+              "ms": 90
             },
             {
               "name": "cat_big_bang/golden/8",
-              "ms": 40
+              "ms": 70
             },
             {
               "name": "cat_big_bang/golden/9",
-              "ms": 40
+              "ms": 120
             },
             {
               "name": "cat_big_bang/golden/10",
-              "ms": 40
+              "ms": 260
             },
             {
               "name": "cat_big_bang/golden/11",
-              "ms": 40
+              "ms": 200
             },
             {
               "name": "cat_big_bang/golden/12",
@@ -6648,42 +6996,114 @@
             {
               "name": "cat_big_bang/golden/15",
               "ms": 40
+            },
+            {
+              "name": "cat_big_bang/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_big_bang/golden/17",
+              "ms": 40
+            },
+            {
+              "name": "cat_big_bang/golden/18",
+              "ms": 40
+            },
+            {
+              "name": "cat_big_bang/golden/19",
+              "ms": 40
             }
           ]
         },
         {
           "name": "holo",
           "key": "cat_big_bang/holo",
-          "fps": 8,
+          "fps": 7,
           "loop": true,
           "frames": [
             {
               "name": "cat_big_bang/holo/0",
-              "ms": 126
+              "ms": 94
             },
             {
               "name": "cat_big_bang/holo/1",
-              "ms": 126
+              "ms": 94
             },
             {
               "name": "cat_big_bang/holo/2",
-              "ms": 126
+              "ms": 94
             },
             {
               "name": "cat_big_bang/holo/3",
-              "ms": 126
+              "ms": 94
             },
             {
               "name": "cat_big_bang/holo/4",
-              "ms": 126
+              "ms": 94
             },
             {
               "name": "cat_big_bang/holo/5",
-              "ms": 126
+              "ms": 94
             },
             {
               "name": "cat_big_bang/holo/6",
-              "ms": 126
+              "ms": 94
+            },
+            {
+              "name": "cat_big_bang/holo/7",
+              "ms": 94
+            },
+            {
+              "name": "cat_big_bang/holo/8",
+              "ms": 94
+            },
+            {
+              "name": "cat_big_bang/holo/9",
+              "ms": 94
+            },
+            {
+              "name": "cat_big_bang/holo/10",
+              "ms": 94
+            },
+            {
+              "name": "cat_big_bang/holo/11",
+              "ms": 94
+            },
+            {
+              "name": "cat_big_bang/holo/12",
+              "ms": 94
+            },
+            {
+              "name": "cat_big_bang/holo/13",
+              "ms": 94
+            },
+            {
+              "name": "cat_big_bang/holo/14",
+              "ms": 94
+            },
+            {
+              "name": "cat_big_bang/holo/15",
+              "ms": 94
+            },
+            {
+              "name": "cat_big_bang/holo/16",
+              "ms": 94
+            },
+            {
+              "name": "cat_big_bang/holo/17",
+              "ms": 94
+            },
+            {
+              "name": "cat_big_bang/holo/18",
+              "ms": 94
+            },
+            {
+              "name": "cat_big_bang/holo/19",
+              "ms": 94
+            },
+            {
+              "name": "cat_big_bang/holo/20",
+              "ms": 94
             }
           ]
         }
@@ -6701,16 +7121,16 @@
         {
           "name": "idle",
           "key": "cat_ramis/idle",
-          "fps": 4,
+          "fps": 5,
           "loop": true,
           "frames": [
             {
               "name": "cat_ramis/idle/0",
-              "ms": 550
+              "ms": 380
             },
             {
               "name": "cat_ramis/idle/1",
-              "ms": 550
+              "ms": 300
             },
             {
               "name": "cat_ramis/idle/2",
@@ -6718,23 +7138,55 @@
             },
             {
               "name": "cat_ramis/idle/3",
-              "ms": 550
+              "ms": 110
+            },
+            {
+              "name": "cat_ramis/idle/4",
+              "ms": 110
+            },
+            {
+              "name": "cat_ramis/idle/5",
+              "ms": 110
+            },
+            {
+              "name": "cat_ramis/idle/6",
+              "ms": 90
+            },
+            {
+              "name": "cat_ramis/idle/7",
+              "ms": 90
+            },
+            {
+              "name": "cat_ramis/idle/8",
+              "ms": 90
+            },
+            {
+              "name": "cat_ramis/idle/9",
+              "ms": 480
+            },
+            {
+              "name": "cat_ramis/idle/10",
+              "ms": 380
+            },
+            {
+              "name": "cat_ramis/idle/11",
+              "ms": 140
             }
           ]
         },
         {
           "name": "golden",
           "key": "cat_ramis/golden",
-          "fps": 4,
+          "fps": 5,
           "loop": true,
           "frames": [
             {
               "name": "cat_ramis/golden/0",
-              "ms": 550
+              "ms": 380
             },
             {
               "name": "cat_ramis/golden/1",
-              "ms": 550
+              "ms": 300
             },
             {
               "name": "cat_ramis/golden/2",
@@ -6742,38 +7194,70 @@
             },
             {
               "name": "cat_ramis/golden/3",
-              "ms": 550
+              "ms": 110
             },
             {
               "name": "cat_ramis/golden/4",
-              "ms": 40
+              "ms": 110
             },
             {
               "name": "cat_ramis/golden/5",
-              "ms": 40
+              "ms": 110
             },
             {
               "name": "cat_ramis/golden/6",
-              "ms": 40
+              "ms": 90
             },
             {
               "name": "cat_ramis/golden/7",
-              "ms": 40
+              "ms": 90
             },
             {
               "name": "cat_ramis/golden/8",
-              "ms": 40
+              "ms": 90
             },
             {
               "name": "cat_ramis/golden/9",
-              "ms": 40
+              "ms": 480
             },
             {
               "name": "cat_ramis/golden/10",
-              "ms": 40
+              "ms": 380
             },
             {
               "name": "cat_ramis/golden/11",
+              "ms": 140
+            },
+            {
+              "name": "cat_ramis/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_ramis/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_ramis/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_ramis/golden/15",
+              "ms": 40
+            },
+            {
+              "name": "cat_ramis/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_ramis/golden/17",
+              "ms": 40
+            },
+            {
+              "name": "cat_ramis/golden/18",
+              "ms": 40
+            },
+            {
+              "name": "cat_ramis/golden/19",
               "ms": 40
             }
           ]
@@ -6781,92 +7265,120 @@
         {
           "name": "holo",
           "key": "cat_ramis/holo",
-          "fps": 4,
+          "fps": 5,
           "loop": true,
           "frames": [
             {
               "name": "cat_ramis/holo/0",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/1",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/2",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/3",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/4",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/5",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/6",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/7",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/8",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/9",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/10",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/11",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/12",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/13",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/14",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/15",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/16",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/17",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/18",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/19",
-              "ms": 93
+              "ms": 92
             },
             {
               "name": "cat_ramis/holo/20",
-              "ms": 93
+              "ms": 92
+            },
+            {
+              "name": "cat_ramis/holo/21",
+              "ms": 92
+            },
+            {
+              "name": "cat_ramis/holo/22",
+              "ms": 92
+            },
+            {
+              "name": "cat_ramis/holo/23",
+              "ms": 92
+            },
+            {
+              "name": "cat_ramis/holo/24",
+              "ms": 92
+            },
+            {
+              "name": "cat_ramis/holo/25",
+              "ms": 92
+            },
+            {
+              "name": "cat_ramis/holo/26",
+              "ms": 92
+            },
+            {
+              "name": "cat_ramis/holo/27",
+              "ms": 92
             }
           ]
         }

@@ -15,6 +15,7 @@ import {
   place,
   recolor,
   shade,
+  STD_LEGEND,
   type Rows,
   type SpriteDef,
 } from './dsl.ts';
@@ -31,7 +32,7 @@ function icon(id: string, rows: Rows, group = 'eventos', sparkles = false): Spri
     group,
     ...(sparkles ? { allowOrphans: true } : {}),
     size: [ICON, ICON],
-    legend: EPIC,
+    legend: { ...OBJ, ...EPIC },
     animations: { default: { fps: 1, loop: false, frames: [rows] } },
   });
 }
@@ -284,29 +285,47 @@ export const REWARD_ICON_SPRITES: readonly SpriteDef[] = [
   icon('reward_free_spin', miniWheel),
 ];
 
-// ---- Imán de Fichas (ícono de la Tienda) ------------------------------------------------------------
+// ---- Imán de Fichas (ícono de la Tienda): las puntas de acero son orejas ----------------------------
 const chipMagnet = (() => {
-  const magnet = art`
-    ..www......www..
-    ..rrr......rrr..
-    ..rrr......rrr..
-    ..rrr......rrr..
-    ..rrrr....rrrr..
-    ...rrrrrrrrrr...
-    ....rrrrrrrr....
-  `;
-  let m = place(magnet, ICON, ICON, 0, 7);
-  m = shade(m, { side: 'bottom', depth: 1, from: 'r', to: 'R' });
-  let chip = ellipse(ICON, ICON, 8, 3.4, 2.7, 2.7, 'y');
-  chip = overlay(chip, art`l`, 7, 2);
-  chip = shade(chip, { side: 'right', depth: 1, from: 'y', to: 'Y' });
+  const magnet = finishIcon(art`
+    ................
+    ................
+    ................
+    ................
+    ................
+    ..w..........q..
+    ..wq........qs..
+    ..wqs......wqs..
+    ..trr......trR..
+    ..trr......trR..
+    ..trrr....trrR..
+    ..rrrrttttrrRR..
+    ...rrrrrrrrRR...
+    ....RRRRRRvv....
+    ................
+    ................
+  `);
+  const chip = finishIcon(art`
+    ........
+    ..lyyy..
+    .lyyyyY.
+    .lyUlyY.
+    .yyUlYY.
+    .yyyYYU.
+    ..YYUU..
+    ........
+  `);
   return compose(ICON, ICON, [
-    { rows: outline(m), x: 0, y: 0 },
-    { rows: outline(chip), x: 0, y: 0 },
+    { rows: magnet, x: 0, y: 0 },
+    { rows: art`N........N`, x: 3, y: 3 },
+    { rows: chip, x: 4, y: 1 },
   ]);
 })();
 
-export const chipMagnetIcon = icon('upgrade_chip_magnet', chipMagnet, 'tienda');
+export const chipMagnetIcon: SpriteDef = {
+  ...icon('upgrade_chip_magnet', chipMagnet, 'tienda', true),
+  legend: { ...STD_LEGEND, ...OBJ },
+};
 
 // ---- Trofeo de los logros (con silueta para los que faltan) -----------------------------------------
 // Copa con una cabeza de gato grabada, asas de cola de gato y pie de terciopelo.

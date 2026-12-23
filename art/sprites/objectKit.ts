@@ -5,8 +5,8 @@
  * lectura a 1×, así que el volumen se decide píxel por píxel.
  */
 import { DECO, FUR, finish, type FinishOptions } from './cats/deco.ts';
-import { art, blank, overlay, recolor, width, type Legend, type Rows } from './dsl.ts';
-import type { Ramps } from './volume.ts';
+import { art, blank, ellipse, overlay, recolor, width, type Legend, type Rows } from './dsl.ts';
+import { volume, type Ramps } from './volume.ts';
 
 /** Leyenda de los objetos: la de los gatos déco (sombras ciruela, oro oscuro, neones). */
 export const OBJ: Legend = DECO;
@@ -83,4 +83,43 @@ export function spinFrames(
       }),
     );
   });
+}
+
+export interface ChipSpec {
+  /** Lado del lienzo y radio de la cara. */
+  size: number;
+  r: number;
+  /** Material del cuerpo (carácter base de `MATERIAL`) y color de las muescas. */
+  body: 'r' | 'y';
+  notch: 'C' | 'w' | 'r';
+}
+/**
+ * Ficha de casino vista casi de frente: cara con 8 muescas, un surco y una cabeza de gato en el
+ * centro y, abajo, el canto en sombra (es lo que le da peso). Sin contorno.
+ */
+export function chipFace({ size, r, body, notch }: ChipSpec): Rows {
+  const c = size / 2;
+  const cy = c - 0.5;
+  const ramps: Ramps = { ...MATERIAL.velvet, ...MATERIAL.gold, ...MATERIAL.cream };
+  const disc = (radius: number, y: number, ch: string) =>
+    ellipse(size, size, c, y, radius, radius, ch);
+  let face: Rows = disc(r, cy, body).map((row, y) =>
+    [...row]
+      .map((ch, x) => {
+        if (ch === '.') return ch;
+        const dx = x + 0.5 - c;
+        const dy = y + 0.5 - cy;
+        const step = Math.PI / 4;
+        const off = Math.abs(((Math.atan2(dy, dx) + step / 2 + Math.PI * 2) % step) - step / 2);
+        const d = Math.hypot(dx, dy);
+        return d > r - 1.9 && off * d < 1.1 ? notch : ch;
+      })
+      .join(''),
+  );
+  face = volume(face, { cx: c, cy, rx: r + 0.8, ry: r + 0.8 }, ramps);
+  // El surco: un aro un tono más oscuro que separa las muescas del centro.
+  face = overlay(face, disc(r - 1.8, cy, ramps[body]?.[2] ?? body));
+  face = overlay(face, disc(r - 2.7, cy, body));
+  face = overlay(face, catMark(6, body === 'r' ? 'C' : 'A'), c - 3, Math.round(cy) - 3);
+  return overlay(disc(r, cy + 1, ramps[body]?.[3] ?? 'v'), face);
 }

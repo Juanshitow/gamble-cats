@@ -290,7 +290,8 @@ export const uiArrow = defineSprite({
 // ---- Espera de una habilidad (18×18, 24 frames) ---------------------------------------------
 // Un círculo tramado (1 de cada 2 píxeles en tinta, como ui_dim) que tapa la parte de la espera
 // que falta: el frame i deja ver i/24 de la vuelta, en sentido horario desde arriba. Así el
-// "reloj" queda en la grilla de píxeles y sin colores fuera de la paleta. Una aguja de oro marca el borde.
+// "reloj" queda en la grilla de píxeles y sin colores fuera de la paleta. Una marca de oro corre por el borde, corta para no tapar el
+// tiempo que se escribe encima.
 export const COOLDOWN = { size: 18, frames: 24 } as const;
 
 function cooldownFrame(i: number): Rows {
@@ -313,7 +314,7 @@ function cooldownFrame(i: number): Rows {
     r + Math.sin(revealed) * len,
     r - Math.cos(revealed) * len,
   ];
-  return overlay(veil, stroke(size, size, [tip(3), tip(r - 0.6)], 0.62, 'y'));
+  return overlay(veil, stroke(size, size, [tip(r - 1.6), tip(r - 0.6)], 0.62, 'y'));
 }
 
 export const uiCooldown = defineSprite({

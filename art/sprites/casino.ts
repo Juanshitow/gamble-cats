@@ -23,7 +23,7 @@ import {
   type Rows,
   type SpriteDef,
 } from './dsl.ts';
-import { catMark, finishIcon, MATERIAL, OBJ } from './objectKit.ts';
+import { CAT_STAMP, catMark, finishIcon, MATERIAL, OBJ } from './objectKit.ts';
 import { volume, type Ramps } from './volume.ts';
 
 const SYM = 32;
@@ -419,27 +419,10 @@ const mom = (() => {
 
 // ---- Lámina y moneda de raspar -------------------------------------------------------------------
 const FOIL = 40;
-/** Cabeza de gato para estampar en la lámina (17×14). */
-const STAMP = art`
-  .#.............#.
-  .##...........##.
-  .####.......####.
-  .#####.....#####.
-  .###############.
-  #################
-  #################
-  ####..#####..####
-  ####..#####..####
-  #################
-  .######...######.
-  .#######.#######.
-  ..#############..
-  ....#########....
-`;
 /** Lámina plateada: abanicos en las esquinas, brillo en diagonal y un gato estampado en relieve. */
 const foil: Rows = (() => {
   const [sx, sy] = [12, 13];
-  const on = (x: number, y: number): boolean => STAMP[y - sy]?.[x - sx] === '#';
+  const on = (x: number, y: number): boolean => CAT_STAMP[y - sy]?.[x - sx] === '#';
   const last = FOIL - 1;
   return Array.from({ length: FOIL }, (_, y) =>
     Array.from({ length: FOIL }, (_, x) => {

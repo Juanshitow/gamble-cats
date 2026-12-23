@@ -16,7 +16,7 @@ export interface DieColors {
   faces: readonly [PaletteName, PaletteName, PaletteName];
   edge: PaletteName;
   pip: PaletteName;
-  /** El punto grande del 1. */
+  /** La cabeza de gato del 1. */
   one: PaletteName;
 }
 
@@ -87,6 +87,14 @@ export function tumblingDie(k: number): Mat {
   return mul(rotation([1, 0.6, 0.25], k * 360), restingDie(5));
 }
 
+/** El 1 es una cabeza de gato: óvalo con dos orejas (`u`, `v` de −1 a 1 en la cara). */
+function catPip(u: number, v: number): boolean {
+  if (Math.hypot(u / 0.42, (v - 0.08) / 0.34) < 1) return true;
+  // Oreja: triángulo que se afina hacia arriba y hacia afuera.
+  const t = (v + 0.5) / 0.45;
+  return t > 0 && t < 1 && Math.abs(u) < 0.42 && Math.abs(u) > 0.42 - t * 0.3;
+}
+
 const LIGHT: Vec = [-0.41, -0.57, 0.71];
 const dot = (a: Vec, b: Vec): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
@@ -128,11 +136,14 @@ export function drawDie(
       const shine = dot(face.n, LIGHT);
       let color = colors.faces[shine > 0.55 ? 0 : shine > 0.05 ? 1 : 2];
       if (Math.max(Math.abs(u), Math.abs(v)) > 1 - 1.9 / half && shine > 0.05) color = colors.edge;
-      const r = face.value === 1 ? 0.34 : Math.max(0.2, 1.1 / half);
+      const r = Math.max(0.2, 1.1 / half);
       // De canto, los puntos serían rayitas sueltas: esa cara va lisa.
       const pips = face.n[2] > 0.48 ? (PIPS[face.value] ?? []) : [];
-      if (pips.some(([a, b]) => Math.hypot(u - a, v - b) < r))
-        color = face.value === 1 ? colors.one : colors.pip;
+      const marked =
+        face.value === 1
+          ? pips.length > 0 && catPip(u, v)
+          : pips.some(([a, b]) => Math.hypot(u - a, v - b) < r);
+      if (marked) color = face.value === 1 ? colors.one : colors.pip;
       body.push([px, py, color]);
     }
   }
@@ -148,7 +159,7 @@ export function drawDie(
 
 /** Los tuyos, blancos con puntos negros; los de la casa, rojos con puntos crema. */
 export const DIE_YOU: DieColors = {
-  faces: ['cream', 'rare_common', 'grey_2'],
+  faces: ['cream', 'fur_cream_1', 'fur_cream_0'],
   edge: 'white',
   pip: 'ink',
   one: 'velvet_3',

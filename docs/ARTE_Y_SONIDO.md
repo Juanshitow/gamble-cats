@@ -283,9 +283,8 @@ que todos lo tengan).*
   con el fieltro verde y el oro del escenario.
 
 ## 11. Gatos, variantes y sellos (Hito 4)
-- **Piezas compartidas** (`art/sprites/cats/parts.ts`): cabeza chibi de 36×26 (`catHead` + `withFace`),
-  ojos oscuros o de color, ojo cerrado, nariz, boca y mejillas; cuerpo sentado, patitas y cola; cabeza
-  de ícono de 24×22. Un gato nuevo arranca de ahí y le suma lo suyo (accesorios, pelaje, efectos).
+- **Piezas compartidas** (`art/sprites/cats/deco.ts`, ver §15): cabezas con luz, ojos, hocicos, patitas, colas e íconos.
+  Un gato nuevo arranca de ahí y le suma lo suyo (accesorios, pelaje, efectos).
 - **Un archivo por gato** (`art/sprites/cats/<id>.ts`): el sprite `cat_<id>` (48×48, animación `idle`)
   y su ícono `cat_<id>_icon` (24×24, con silueta para el Catdex). Los efectos (monedas, llamas,
   destellos, el olor de Basurín) viven dentro del propio sprite.
@@ -402,38 +401,43 @@ que todos lo tengan).*
   La lámina (`scratch_foil`) lleva un gato en relieve, y el cartón es claro para que se lea la línea de abajo.
 - **Sonidos de la Tragamonedas**: `slots_lever` (cla-chunk), `slots_spin` (trinquete, se repite mientras giran), `reel_stop`
   (clac, más agudo en cada rodillo) y `slots_jackpot` (campana de casino con fanfarria).
-- **Mesa de Dados** (`bg_dice_table`, 244×178, medidas en `art/backgrounds/diceLayout.ts`): fieltro verde con baranda
-  roja y bombitas (las mismas `slots_bulb`, ahora en `src/minigames/bulbs.ts`), un marco por lado, sus sumas y la
-  escalera de dobles abajo (`dice_step`: `off` · `on` · `next`, que titila). Dadito va detrás: la baranda le tapa las patas.
+- **Mesa de Dados** (`bg_dice_table`, 244×178, medidas en `art/backgrounds/diceLayout.ts`): canto de oro y rollo de
+  terciopelo rojo con bombitas (las mismas `slots_bulb`, ahora en `src/minigames/bulbs.ts`), fieltro verde con un óvalo
+  de luz y abanicos en las esquinas, un marco escalonado de esmalte por lado, sus sumas y la escalera de dobles abajo
+  (`dice_step`: `off` · `on` · `next`, que titila). Dadito va detrás: la baranda le tapa las patas.
 - **Dados en 3D, píxel a píxel** (`art/sprites/cube.ts`): `npm run art` gira un cubo de verdad y pinta cada píxel con la
   cara que le toca. De ahí salen `die_you` (marfil) y `die_house` (rojo): `face` (los 6 números, quietos) y `roll` (12
   dibujos girando). Nada se rota en el juego. Las caras vistas muy de canto van sin puntos: en tan poco alto eran rayitas.
+  El punto grande del 1 es una **cabeza de gato**; el marfil tiene sombra cálida y el rojo, de terciopelo.
 - **Sonidos de los Dados**: `dice_roll` (tracatraca de madera), `dice_land` (toc, más suave en cada rebote), `dice_step`
   (escalón ganado, más agudo en cada doble) y `dice_risk` (redoble al arriesgar). El quinto doble usa `slots_jackpot`.
 - **Mesa de Ruleta** (`bg_roulette_table`, 516×284, casi toda la pantalla; medidas en
-  `art/backgrounds/rouletteLayout.ts`): la misma baranda y fieltro que los Dados (`feltTable` en `pieces.ts`), el plato
-  de madera con su pista y los 8 rombos dorados, el marcador de la derecha y el tapete (0 a 36 en 3×12 con casillas de
-  34×20, las columnas "2 a 1", docenas, Par / Rojo / Negro / Impar). Los números y las palabras del tapete los escribe el
-  juego, así se traducen. Alrededor de la rueda, el **halo del foco** (tapete más claro, tramado); debajo, su **base de
-  madera** (se ve el canto, como un cilindro) y su sombra; a la izquierda, el **platito** con la bola de repuesto y la
-  **pista dorada** que baja hasta el tapete. A la izquierda de la mesa, la barra de la apuesta.
-- **La Gata Ruleta de crupier** (`roulette_dealer`, 56×48, `art/sprites/rouletteDealer.ts`): la misma gata del Catdex
-  armada con sus piezas (`cats/parts.ts`), con corbata de moño roja y brazos que se mueven. Animaciones: `idle`
-  (respira y mece la cola), `blink`, `twitch` (la oreja negra), `look`, `throw` (estira la pata hasta la rueda),
-  `watch_up` · `watch_mid` · `watch_down` (sigue la bola corriendo los ojos 1 px), `happy` (ojos ^ ^ y aplaude) y
-  `smug` (párpados a media asta, sonrisa de lado y arrastra fichas). La ventana elige cuál según la mesa
-  (`src/minigames/rouletteDecor.ts`).
+  `art/backgrounds/rouletteLayout.ts`): la misma baranda y fieltro que los Dados (`feltTable` en `pieces.ts`), el cuenco
+  de la rueda (aro de oro con **orejas de gato**, pista de laca oscura y 8 destellos), el marcador de la derecha, también
+  con orejas, y el tapete (0 a 36 en 3×12 con casillas de 34×20, las columnas "2 a 1", docenas, Par / Rojo / Negro /
+  Impar, y un gato bordado en cada esquina libre). Los números y las palabras del tapete los escribe el juego, así se
+  traducen. Alrededor de la rueda, los **rayos del foco** (déco, en verde claro); debajo, su **base de madera** (se ve el
+  canto, como un cilindro) y su sombra; a la izquierda, el **platito** con la bola de repuesto y la **pista dorada** que
+  baja hasta el tapete. A la izquierda de la mesa, la barra de la apuesta. El rojo, el negro y el verde de las casillas
+  son información: no se tocan ni se tapan con brillos.
+- **La Gata Ruleta de crupier** (`roulette_dealer`, 56×48, `art/sprites/rouletteDealer.ts`): la misma gata del Catdex,
+  con **la misma cabeza** (`headBase`, `eye` y `finial` salen de `cats/ruleta.ts`), moño rojo con nudo de oro y brazos
+  cortos que en alto llegan al cachete. Animaciones: `idle` (respira y mece la cola), `blink`, `twitch` (la oreja negra),
+  `look`, `throw` (se inclina hacia la rueda y lanza), `watch_up` · `watch_mid` · `watch_down` (sigue la bola con las
+  pupilas), `happy` (ojos ^ ^ y aplaude) y `smug` (párpados a media asta, sonrisa de lado y arrastra fichas). La ventana
+  elige cuál según la mesa (`src/minigames/rouletteDecor.ts`).
 - **La caja de la casa** (`roulette_tray`, 64×18): `back` (el fondo con cuatro compartimentos) detrás de las pilas y
-  `front` (madera, filete y plaquita dorados) delante. Las pilas son `roulette_stack` (11×7, la ficha de canto, en los
+  `front` (madera con filete de oro y una cabeza de gato) delante. Las pilas son `roulette_stack` (11×7, la ficha de canto, en los
   colores de las del tapete) cada 2 px; las mismas fichas forman tus pilas a la izquierda.
 - **Brillo y luz**: `roulette_glint` (52×52) es el reflejo fijo arriba a la izquierda de la rueda (no gira con ella, así
-  parece pulida) y `roulette_spot` el halo más claro que destella cuando cae la bola. El polvito del foco son píxeles
+  parece pulida; brilla solo en los aros de oro, para no tapar colores) y `roulette_spot`, el paño
+  entre los rayos, que destella cuando cae la bola (se calcula sobre la mesa dibujada: solo pinta fieltro). El polvito del foco son píxeles
   sueltos `cream` y `gold_4` que suben despacio.
 - **La rueda, píxel a píxel** (`bg_roulette_wheel`, hoja de 1240×992 con **74 fotogramas** de 124×124): `npm run art`
-  pinta cada píxel según su ángulo (casillas rojas, negras y el 0 verde, separadores y aro dorados, cono de madera
-  tramado y 4 rayos con perilla). Cada fotograma gira medio bolsillo, así que la rueda frena con la casilla justa arriba
+  pinta cada píxel según su ángulo (casillas rojas, negras y el 0 verde, separadores y aro dorados, cono de
+  marquetería de 16 gajos, 4 rayos con perilla y una medalla de gato en el centro). Cada fotograma gira medio bolsillo, así que la rueda frena con la casilla justa arriba
   sin rotar nada en el juego. La bola (`roulette_ball`, 7×7) va suelta, en posiciones enteras.
-- **Fichas de la Ruleta** (`roulette_chip`, 13×13, con canto de cuatro muescas): una por valor, de la más chica a la más
+- **Fichas de la Ruleta** (`roulette_chip`, 13×13, con canto de cuatro muescas y una cabeza de gato): una por valor, de la más chica a la más
   grande, `c0` blanca y celeste · `c1` roja · `c2` violeta · `c3` negra y dorada; y `gold`, la dorada de la casa. En el
   tapete se apilan de a 2 px (se ven las últimas 3); la ficha tapa el número, como en una mesa de verdad, y en las
   casillas anchas va a la derecha para que se siga leyendo.
@@ -506,7 +510,7 @@ revisión, está en la skill `.claude/skills/estilo-gamble-cats`.
   (rampas de pelaje), `finish` (contorno + filo de neón), ojos (`eyeGlossy`, `eyeIris`, dormido, contento),
   `furBlob` (pelota de pelo), `tube` (colas y bigotes que se afinan) y `stripes` (atigrado).
 - Cada gato cambia la **silueta**, no solo el accesorio: la cabeza cuadrada de Dadito, el cojín de Siestas, el
-  bigote de Don Bigotes. `parts.ts` es de los dibujos viejos: no usarlo en gatos nuevos.
+  bigote de Don Bigotes. `parts.ts` es la cabeza vieja de la silueta desconocida: no usarlo.
 
 **Movimiento**
 - Idle de 7–12 frames con **una acción propia** por gato, además de respirar y parpadear.

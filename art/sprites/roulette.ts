@@ -12,16 +12,26 @@
  *   Apiladas de a 2 px solo se ve el canto de cada una y la cara de la de arriba. Los mismos colores
  *   que las del tapete.
  * - `roulette_glint` (52×52): el brillo fijo de la rueda (arriba a la izquierda, de donde viene la
- *   luz). No gira con ella: así parece pulida.
- * - `roulette_spot`: el halo del foco, más claro, para el destello cuando cae la bola (tramado).
+ *   luz). No gira con ella: así parece pulida. Va sobre los aros de oro, sin tapar los colores.
+ * - `roulette_spot`: el destello del foco cuando cae la bola: se enciende el paño entre los rayos. Solo pinta sobre
+ *   el fieltro de la mesa, así no tapa las orejas de la rueda, su base ni la baranda.
  */
 import type { PaletteName } from '../palette.ts';
 import { PixelCanvas } from './canvas.ts';
 import { drawn, inkOutline } from './canvasSprite.ts';
-import type { Rows, SpriteDef } from './dsl.ts';
+import { STD_LEGEND, type Rows, type SpriteDef } from './dsl.ts';
 import { canvasSprite, still } from './lounge.ts';
+import { catMark } from './objectKit.ts';
 import { rouletteDealer } from './rouletteDealer.ts';
-import { ROULETTE_GEOM, ROULETTE_SPOT, ROULETTE_TRAY } from '../backgrounds/rouletteLayout.ts';
+import { GREEN_LIGHT } from '../backgrounds/light.ts';
+import {
+  ROULETTE_FELT,
+  ROULETTE_GEOM,
+  ROULETTE_SPOT,
+  ROULETTE_TABLE,
+  ROULETTE_TRAY,
+} from '../backgrounds/rouletteLayout.ts';
+import { rouletteTableBackground } from '../backgrounds/rouletteTable.ts';
 
 const BALL = 7;
 const ball = drawn(BALL, BALL, (c) => {
@@ -31,7 +41,7 @@ const ball = drawn(BALL, BALL, (c) => {
     if (d > 2.9) return;
     // Marfil con brillo arriba a la izquierda (de donde viene la luz) y sombra abajo.
     const light = -(x - mid + (y - mid)) / 2;
-    c.set(x, y, d < 1.3 && light > 0.2 ? 'white' : light < -1.2 ? 'grey_2' : 'cream');
+    c.set(x, y, d < 1.3 && light > 0.2 ? 'white' : light < -1.2 ? 'fur_cream_0' : 'cream');
   });
   inkOutline(c);
 });
@@ -43,14 +53,52 @@ interface ChipColors {
   /** El centro, con su brillo. */
   center: PaletteName;
   shine: PaletteName;
+  /** La sombra del canto y la cabeza de gato del medio. */
+  dark: PaletteName;
+  mark: PaletteName;
 }
 
 const CHIPS: Readonly<Record<string, ChipColors>> = {
-  c0: { body: 'rare_common', notch: 'pastel_blue', center: 'white', shine: 'white' },
-  c1: { body: 'velvet_3', notch: 'white', center: 'velvet_2', shine: 'pink' },
-  c2: { body: 'rare_epic', notch: 'pastel_lilac', center: 'night_3', shine: 'pastel_lilac' },
-  c3: { body: 'night_2', notch: 'gold_3', center: 'gold_2', shine: 'gold_4' },
-  gold: { body: 'gold_3', notch: 'white', center: 'gold_2', shine: 'gold_4' },
+  c0: {
+    body: 'rare_common',
+    notch: 'pastel_blue',
+    center: 'white',
+    shine: 'white',
+    dark: 'grey_2',
+    mark: 'teal_2',
+  },
+  c1: {
+    body: 'velvet_3',
+    notch: 'white',
+    center: 'velvet_2',
+    shine: 'pink',
+    dark: 'velvet_1',
+    mark: 'white',
+  },
+  c2: {
+    body: 'rare_epic',
+    notch: 'pastel_lilac',
+    center: 'night_3',
+    shine: 'pastel_lilac',
+    dark: 'plum_2',
+    mark: 'white',
+  },
+  c3: {
+    body: 'night_2',
+    notch: 'gold_3',
+    center: 'night_1',
+    shine: 'gold_4',
+    dark: 'ink',
+    mark: 'gold_3',
+  },
+  gold: {
+    body: 'gold_3',
+    notch: 'white',
+    center: 'gold_2',
+    shine: 'gold_4',
+    dark: 'gold_1',
+    mark: 'gold_4',
+  },
 };
 
 const CHIP = 13;
@@ -61,14 +109,15 @@ function chip(colors: ChipColors): Rows {
     layer.forEach((x, y) => {
       const d = Math.hypot(x - mid, y - mid);
       if (d > 5.6) return;
-      // Canto con cuatro muescas, un filete y el centro (con brillo del lado de la luz).
+      // Canto con cuatro muescas, en sombra abajo a la derecha, y el centro con su cabeza de gato.
       const a = Math.atan2(y - mid, x - mid);
       const notch = d > 3.8 && Math.abs(Math.sin(a * 2)) < 0.36;
-      let color: PaletteName = notch ? colors.notch : colors.body;
-      if (d < 3) color = x + y < mid * 2 - 1 ? colors.shine : colors.center;
-      else if (d < 3.8) color = colors.notch;
+      const shaded = x + y > mid * 2 + 5;
+      let color: PaletteName = notch ? colors.notch : shaded ? colors.dark : colors.body;
+      if (d < 3.9) color = colors.center;
       layer.set(x, y, color);
     });
+    layer.stamp(catMark(5, 'm'), { '.': null, m: colors.mark }, 4, 4);
     inkOutline(layer);
     layer.forEach((x, y, color) => c.set(x, y, color));
   });
@@ -81,13 +130,13 @@ const { w: TRAY_W, h: TRAY_H, wall: TRAY_WALL } = ROULETTE_TRAY;
 /** El fondo de la caja: el borde de atrás y los compartimentos oscuros, con sus divisiones. */
 const trayBack = drawn(TRAY_W, TRAY_H, (c) => {
   const layer = new PixelCanvas(TRAY_W, TRAY_H);
-  layer.rect(1, 0, TRAY_W - 2, TRAY_WALL + 2, 'gold_1');
+  layer.rect(1, 0, TRAY_W - 2, TRAY_WALL + 2, 'fur_orange_0');
   layer.hline(2, 0, TRAY_W - 4, 'fur_orange_1');
-  layer.rect(3, 2, TRAY_W - 6, TRAY_WALL, 'night_1');
+  layer.rect(3, 2, TRAY_W - 6, TRAY_WALL, 'velvet_0');
   layer.hline(3, 2, TRAY_W - 6, 'ink');
   for (let i = 1; i < ROULETTE_TRAY.slots.length; i++) {
     const x = Math.round(((ROULETTE_TRAY.slots[i - 1] ?? 0) + (ROULETTE_TRAY.slots[i] ?? 0)) / 2);
-    layer.rect(x - 1, 2, 2, TRAY_WALL, 'gold_1');
+    layer.rect(x - 1, 2, 2, TRAY_WALL, 'fur_orange_0');
     layer.set(x - 1, 2, 'fur_orange_1');
   }
   inkOutline(layer);
@@ -100,19 +149,16 @@ const trayFront = drawn(TRAY_W, TRAY_H, (c) => {
   const top = TRAY_WALL;
   const h = TRAY_H - top - 1;
   layer.rect(1, top, TRAY_W - 2, h, 'fur_orange_1');
-  // Una veta suave a lo largo (tramada, no a cuadros).
-  for (let x = 3; x < TRAY_W - 3; x++) if (x % 3 !== 0) layer.set(x, top + 5, 'gold_1');
+  layer.hline(1, top + 2, TRAY_W - 2, 'fur_orange_2');
+  layer.rect(1, top + 5, TRAY_W - 2, 3, 'fur_orange_0');
   layer.hline(1, top, TRAY_W - 2, 'gold_3');
   layer.hline(1, top + 1, TRAY_W - 2, 'gold_2');
   layer.hline(2, top, 8, 'gold_4');
   layer.hline(1, top + h - 2, TRAY_W - 2, 'gold_1');
   layer.hline(1, top + h - 1, TRAY_W - 2, 'velvet_1');
-  // La plaquita dorada del medio.
-  const px = Math.floor(TRAY_W / 2) - 4;
-  layer.rect(px, top + 3, 8, 4, 'gold_2');
-  layer.hline(px, top + 3, 8, 'gold_3');
-  layer.set(px + 1, top + 3, 'gold_4');
-  layer.hline(px, top + 6, 8, 'gold_1');
+  // La plaquita del medio: una cabeza de gato de oro.
+  layer.stamp(catMark(6, 'U'), STD_LEGEND, TRAY_W / 2 - 2, top + 3);
+  layer.stamp(catMark(6, 'l'), STD_LEGEND, TRAY_W / 2 - 3, top + 2);
   for (const [x, y] of [
     [1, top],
     [TRAY_W - 2, top],
@@ -136,7 +182,7 @@ function stackChip(colors: ChipColors): Rows {
         const side = y >= 3 && Math.abs(nx) <= 1;
         if (!face && !side) continue;
         if (face && y < 3) layer.set(x, y, x < 4 ? colors.shine : colors.center);
-        else layer.set(x, y, x % 3 === 1 ? colors.notch : colors.body);
+        else layer.set(x, y, x % 3 === 1 ? colors.notch : nx > 0.45 ? colors.dark : colors.body);
       }
     }
     inkOutline(layer);
@@ -149,34 +195,33 @@ function stackChip(colors: ChipColors): Rows {
 const GLINT = 52;
 const glint = drawn(GLINT, GLINT, (c) => {
   const C = ROULETTE_GEOM.spin + 1;
-  const { ringInner, spin, cone } = ROULETTE_GEOM;
+  const { ringInner, spin, floorInner } = ROULETTE_GEOM;
   c.forEach((x, y) => {
     const dx = x + 0.5 - C;
     const dy = y + 0.5 - C;
     const d = Math.hypot(dx, dy);
     const a = (Math.atan2(dy, dx) * 180) / Math.PI;
-    // Un reflejo en el anillo de colores, más fuerte en el medio del arco.
-    const t = 1 - Math.abs(a + 137) / 24;
-    if (d > ringInner + 1.5 && d < spin - 1.5 && t > 0) {
-      if (t > 0.55) c.set(x, y, (x + y) % 2 === 0 ? 'white' : 'gold_4');
-      else if ((x + y) % 2 === 0 && (t > 0.25 || (x * 3 + y) % 4 === 0)) c.set(x, y, 'gold_4');
-    }
-    // Y otro en el cono de madera.
-    const h = Math.hypot(dx + cone * 0.42, dy + cone * 0.42);
-    if (h < 2.2) c.set(x, y, 'gold_4');
-    else if (h < 4.5 && (x + y) % 2 === 0) c.set(x, y, 'fur_orange_2');
+    // Reflejos finos que siguen los aros: el de afuera, el del anillo de colores y el del cono.
+    const t = 1 - Math.abs(a + 137) / 30;
+    if (t < 0) return;
+    if (d > spin - 1.6 && d < spin - 0.4) c.set(x, y, t > 0.4 ? 'white' : 'gold_4');
+    else if (d > ringInner - 1.5 && d < ringInner - 0.2 && t > 0.2) c.set(x, y, 'white');
+    else if (d > floorInner - 2.6 && d < floorInner - 1.2 && t > 0.3) c.set(x, y, 'gold_4');
   });
 });
 
 const SPOT = (ROULETTE_SPOT.r + 1) * 2;
 const spot = drawn(SPOT, SPOT, (c) => {
   const C = SPOT / 2;
+  const table = new PixelCanvas(ROULETTE_TABLE.w, ROULETTE_TABLE.h);
+  rouletteTableBackground.draw(table);
   c.forEach((x, y) => {
-    const d = Math.hypot(x + 0.5 - C, y + 0.5 - C);
-    if (d < ROULETTE_GEOM.bowl + 1 || d > ROULETTE_SPOT.r) return;
-    // Más denso cerca de la rueda y nada en el borde de afuera.
-    const t = (ROULETTE_SPOT.r - d) / (ROULETTE_SPOT.r - ROULETTE_GEOM.bowl);
-    if ((x + y) % 2 === 0 && (t > 0.5 || (x * 3 + y * 5) % 4 === 0)) c.set(x, y, 'felt_3');
+    if (Math.hypot(x + 0.5 - C, y + 0.5 - C) > ROULETTE_SPOT.r) return;
+    const ty = ROULETTE_GEOM.cy - C + y;
+    if (ty >= ROULETTE_FELT.y - 1) return;
+    const under = table.get(ROULETTE_GEOM.cx - C + x, ty);
+    // Un escalón más de luz; los rayos ya encendidos y las sombras quedan como están.
+    if (under === 'felt_2' || under === 'felt_lit') c.set(x, y, GREEN_LIGHT[under] ?? under);
   });
 });
 

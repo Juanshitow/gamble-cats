@@ -2,7 +2,7 @@
  * Piezas sueltas de la mesa de Dados (medidas en art/backgrounds/diceLayout.ts):
  *
  * - `die_you` y `die_house` (44×44): `face` (6 frames: el 1, el 2…) · `roll` (una vuelta entera).
- * - `die_shadow` (32×12): la sombra en el tapete, tramada.
+ * - `die_shadow` (32×12): la sombra en el tapete.
  * - `dice_step` (34×18): un escalón de la escalera. `off` · `on` · `next` (el que se está arriesgando).
  */
 import { DICE_STEP, DIE, DIE_SHADOW } from '../backgrounds/diceLayout.ts';
@@ -34,8 +34,8 @@ function die(id: string, colors: DieColors): SpriteDef {
 
 const shadow: Rows = drawn(DIE_SHADOW.w, DIE_SHADOW.h, (c) => {
   const { w, h } = DIE_SHADOW;
-  c.ditherEllipse(w / 2, h / 2, w / 2, h / 2, 'ink', 8);
-  c.ditherEllipse(w / 2, h / 2, w / 2 - 4, h / 2 - 2, 'ink', 12);
+  c.ellipse(w / 2, h / 2, w / 2, h / 2, 'felt_1');
+  c.ellipse(w / 2, h / 2, w / 2 - 3, h / 2 - 2, 'felt_0');
 });
 
 function step(fill: PaletteName, light: PaletteName, dark: PaletteName, frame: PaletteName): Rows {
@@ -44,6 +44,9 @@ function step(fill: PaletteName, light: PaletteName, dark: PaletteName, frame: P
     c.rect(1, 0, w - 2, h, 'ink');
     c.rect(0, 1, w, h - 2, 'ink');
     c.rect(1, 1, w - 2, h - 2, frame);
+    c.hline(1, h - 2, w - 2, 'gold_0');
+    c.vline(w - 2, 1, h - 2, 'gold_0');
+    c.rect(2, 2, w - 4, h - 4, 'ink');
     c.rect(3, 3, w - 6, h - 6, fill);
     c.hline(3, 3, w - 6, light);
     c.hline(3, h - 4, w - 6, dark);

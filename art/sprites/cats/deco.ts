@@ -1,7 +1,7 @@
 /**
  * Piezas compartidas de los gatos del estilo "art déco felino con neón" (docs/ARTE_Y_SONIDO.md §15):
  * cabezas con volumen y silueta propia, ojos, hocicos, patitas y el acabado de contorno + neón.
- * Reemplaza a `parts.ts` (que sigue vivo para lo que aún no se redibujó).
+ * Reemplaza a `parts.ts` (del que solo queda la cabeza de la silueta desconocida).
  */
 import {
   art,

@@ -485,6 +485,13 @@ revisión, está en la skill `.claude/skills/estilo-gamble-cats`.
 - Una **huellita** son 3 deditos sueltos y una almohadilla. Con ojos y boca posibles, se lee como carita: rehacer.
 - Las telas usan `foldTone()` (`art/backgrounds/deco.ts`): pliegues anchos y angostos alternados, no un patrón parejo.
 
+**Gatos** (`art/sprites/cats/deco.ts`)
+- Piezas compartidas del estilo: `litHead`/`litIcon` (cabeza con volumen a partir de orejas y mechones), `FUR`
+  (rampas de pelaje), `finish` (contorno + filo de neón), ojos (`eyeGlossy`, `eyeIris`, dormido, contento),
+  `furBlob` (pelota de pelo), `tube` (colas y bigotes que se afinan) y `stripes` (atigrado).
+- Cada gato cambia la **silueta**, no solo el accesorio: la cabeza cuadrada de Dadito, el cojín de Siestas, el
+  bigote de Don Bigotes. `parts.ts` es de los dibujos viejos: no usarlo en gatos nuevos.
+
 **Movimiento**
 - Idle de 7–12 frames con **una acción propia** por gato, además de respirar y parpadear.
 - Lo repetido (máquinas, luces) arranca en frames distintos para que no parpadee todo junto.

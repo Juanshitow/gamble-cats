@@ -1,6 +1,6 @@
 /**
- * Siestas (Común): gato atigrado gris echado como un pan, con la cabeza sobre las patitas,
- * siempre dormido. Le salen "z" que suben. "Ha dormido 20 horas hoy. Récord personal."
+ * Siestas (Común): atigrado gris hecho un ovillo sobre su cojín de terciopelo. Con cada ronquido infla
+ * una burbuja que al final revienta. "Ha dormido 20 horas hoy. Récord personal."
  */
 import {
   art,
@@ -8,141 +8,376 @@ import {
   defineSprite,
   ellipse,
   hold,
-  mirror,
-  outline,
   overlay,
-  shade,
+  recolor,
   stroke,
+  type Layer,
   type Rows,
 } from '../dsl.ts';
-import { catHead, catPaw, eyeClosed, iconHead, withFace } from './parts.ts';
+import { volume, type Ramps } from '../volume.ts';
+import {
+  DECO,
+  FUR,
+  cheek,
+  finish,
+  iconEyeShut,
+  iconFace,
+  litHead,
+  litIcon,
+  pair,
+  stripes,
+} from './deco.ts';
 
-const FUR = { base: 's', shade: 'S', deep: 'S', light: 'q' };
+const W = 48;
+const STRIPED: Ramps = FUR.grey;
 
-// ---- Cuerpo echado (detrás de la cabeza) y cola enroscada adelante ----------------------------
-function loaf(breath: boolean): Rows {
-  const ry = breath ? 10 : 9;
-  let b = ellipse(48, 48, 29, 38, 18.5, ry, 's');
-  // Rayas del lomo.
-  for (const x of [31, 36, 41]) {
-    for (let d = 0; d < 4; d++) b = overlay(b, art`S`, x - (d >> 1), 38 - ry + 1 + d);
-  }
-  b = shade(b, { side: 'top', depth: 1, from: 's', to: 'q' });
-  b = shade(b, { side: 'bottom', depth: 2, from: 's', to: 'S' });
-  b = shade(b, { side: 'right', depth: 1, from: 's', to: 'S' });
-  return outline(b);
-}
+// ---- Cojín de terciopelo con ribete y borlas doradas ---------------------------------------------
+const cushion = finish(
+  art`
+    ................................................
+    .......tttttttttttttttttttttttttttttttt.........
+    ....ttttttttttttttttttttttttttttrrrrrrrrrr......
+    ..tttttttttttttttttttttrrrrrrrrrrrrrrrrrrrrR....
+    .lyylyylyylyylyylyylyylyylyyYyyYyyYyyYyyYyyYUU..
+    .tttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRRRRRRRR..
+    ..trrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRRRRRRRRRv...
+    ...rrrrrrrrRRrrrrrrrrrrrrrrrRRRRRRRRRRRRRvvv....
+    .....RRRRRRRRRRRRRRRRRRRRRRRRRRRRvvvvvvvvv......
+    ................................................
+  `,
+  { left: null, right: 'm', y0: 5, y1: 8 },
+);
+const tassel = finish(
+  art`
+    ......
+    ..ly..
+    ..yY..
+    .lyYY.
+    .lyyY.
+    .yUyU.
+    ......
+  `,
+  { left: null, right: null },
+);
 
+// ---- Cuerpo enroscado y cola ------------------------------------------------------------------------
+const body = (breath: number): Rows => {
+  const shape = ellipse(W, W, 29, 30 - breath * 0.5, 17, 11 + breath * 0.5, 's');
+  const drop = stripes(W, W, [
+    [
+      [27, 18],
+      [29, 23],
+      [28, 26],
+    ],
+    [
+      [34, 19],
+      [36, 24],
+      [35, 28],
+    ],
+    [
+      [40, 22],
+      [42, 26],
+      [41, 30],
+    ],
+  ]);
+  return finish(
+    volume(shape, { cx: 28, cy: 30, rx: 18, ry: 12.5 }, STRIPED, drop, {
+      light: 0.9,
+      base: 0.25,
+      shade: -0.1,
+    }),
+    { left: null, y0: 22, y1: 38 },
+  );
+};
 const tail = (() => {
   let t = stroke(
-    48,
-    48,
+    W,
+    W,
     [
-      [44.5, 39],
-      [44, 44.5],
-      [37, 45.5],
-      [29, 45.5],
+      [45, 31],
+      [44, 36],
+      [38, 38.5],
+      [30, 38.5],
+      [25, 37.5],
     ],
-    1.6,
+    2.7,
     's',
   );
-  // Anillos de la cola.
-  for (const x of [32, 37, 42]) t = overlay(t, art`S`, x, 44);
-  t = overlay(t, art`S`, 43, 40);
-  return outline(t);
+  t = t.map((row, y) =>
+    [...row]
+      .map((c, x) => {
+        if (c !== 's') return c;
+        const band = x % 6 < 2;
+        if (y > 39) return band ? 'n' : 'S';
+        return band ? 'S' : y < 37 ? 'q' : 's';
+      })
+      .join(''),
+  );
+  return finish(t, { left: null, right: null });
 })();
 
-// ---- Cabeza: dormida, con rayas en la frente y en los cachetes ---------------------------------
-function head(): Rows {
-  let h = catHead(FUR);
-  for (const [x, y] of [
-    [12, 5],
-    [12, 6],
-    [17, 5],
-    [17, 6],
-    [17, 7],
-    [18, 5],
-    [18, 6],
-    [18, 7],
-    [23, 5],
-    [23, 6],
-    [2, 14],
-    [3, 14],
-    [2, 16],
-    [3, 16],
-  ] as const) {
-    h = overlay(h, art`S`, x, y);
-  }
-  return withFace(h, { eyes: eyeClosed('s') });
-}
+// ---- Cabeza (32×25), apoyada en el cojín -------------------------------------------------------------
+const HEAD = { w: 32, h: 25 } as const;
+const headBase = litHead({
+  ch: 's',
+  ramps: STRIPED,
+  half: HEAD.w / 2,
+  h: HEAD.h,
+  inset: 1,
+  top: 5,
+  bottom: 23,
+  nBottom: 2.4,
+  ear: [
+    [3, 1],
+    [1.5, 11],
+    [12, 7],
+  ],
+  inner: [
+    [4, 4],
+    [3.6, 10],
+    [9, 7],
+  ],
+  drop: stripes(HEAD.w, HEAD.h, [
+    [
+      [16, 5],
+      [16, 10],
+    ],
+    [
+      [11.5, 6],
+      [12.5, 9.5],
+    ],
+    [
+      [20.5, 6],
+      [19.5, 9.5],
+    ],
+    [
+      [1, 15],
+      [4, 15.5],
+    ],
+    [
+      [1, 18.5],
+      [4, 18],
+    ],
+    [
+      [31, 15],
+      [28, 15.5],
+    ],
+    [
+      [31, 18.5],
+      [28, 18],
+    ],
+  ]),
+});
+const lid = art`
+  k......k
+  kk....kk
+  .kkkkkk.
+`;
+const snout = art`
+  .wwwwwwww.
+  wwwPppPwww
+  wwwwPPwwwq
+  wwKwKKwKqq
+  .wwKKqKKq.
+`;
+const head = (earTwitch: boolean): Rows => {
+  let h = pair(headBase, lid, 5, 14);
+  h = overlay(h, snout, 11, 16);
+  h = pair(h, cheek, 5, 18);
+  h = finish(h, { y0: 9, y1: 22 });
+  // La oreja derecha da un tironcito cuando revienta la burbuja.
+  return earTwitch
+    ? h.map((row, y) => (y < 6 ? row.slice(0, 16) + ('.' + row.slice(16, 31)) : row))
+    : h;
+};
+const pawSide = finish(
+  art`
+    ...........
+    ..qqqqqss..
+    .qqqqqqsss.
+    .qKqqKqssS.
+    ...........
+  `,
+  { left: null, right: null },
+);
 
-// ---- Las "z" que suben (crema con contorno) -----------------------------------------------------
-/** Una "z" de n×n, con margen de 1 para su contorno. */
-function zLetter(n: number): Rows {
-  const rows = Array.from({ length: n }, (_, y) => {
-    if (y === 0 || y === n - 1) return 'C'.repeat(n);
-    const x = n - 1 - y;
-    return '.'.repeat(x) + 'C' + '.'.repeat(n - 1 - x);
+// ---- Burbuja, reventón y zetas ---------------------------------------------------------------------
+function bubble(r: number): Rows {
+  const n = r * 2 + 1;
+  return Array.from({ length: n }, (_, y) => {
+    let row = '';
+    for (let x = 0; x < n; x++) {
+      const d = Math.hypot(x - r, y - r);
+      const glint = x - r < -r * 0.2 && y - r < -r * 0.2 && d > r * 0.35 && d < r * 0.8;
+      row += d > r + 0.3 ? '.' : d > r - 0.75 ? (x + y > n ? 'L' : 'i') : glint ? 'w' : '#';
+    }
+    return row;
   });
-  const pad = '.'.repeat(n + 2);
-  return outline([pad, ...rows.map((r) => `.${r}.`), pad]);
+}
+const pop = art`
+  .i...i.
+  ..w.w..
+  i.....i
+  .......
+  i.....L
+  ..w.w..
+  .L...L.
+`;
+const zBig = art`
+  kkkkkkk
+  kllllyk
+  kkkklyk
+  .kklykk
+  kklykkk
+  klllyyk
+  kkkkkkk
+`;
+const zSmall = art`
+  kkkkk
+  kllyk
+  kklkk
+  klyyk
+  kkkkk
+`;
+
+/** La burbuja deja ver lo de abajo un tono más claro. */
+const GLASS: Readonly<Record<string, string>> = {
+  S: 's',
+  s: 'q',
+  q: 'i',
+  n: 's',
+  w: 'w',
+  '.': 'i',
+};
+
+interface Pose {
+  breath?: number;
+  bubble?: number;
+  popped?: boolean;
+  z?: readonly (readonly [big: boolean, x: number, y: number])[];
 }
 
-const ZS = {
-  small: [zLetter(4), 36, 15],
-  mid: [zLetter(5), 38, 7],
-  big: [zLetter(6), 40, 0],
-} as const;
-type ZName = keyof typeof ZS;
-
-function frame(zs: readonly ZName[], breath = false): Rows {
-  const paw = catPaw('q', 's');
-  return compose(48, 48, [
-    { rows: loaf(breath), x: 0, y: 0 },
-    { rows: tail, x: 0, y: 0 },
-    { rows: head(), x: 1, y: breath ? 12 : 13 },
-    // Las patitas asoman bajo el mentón (la cabeza descansa encima).
-    { rows: paw, x: 9, y: 37 },
-    { rows: mirror(paw), x: 22, y: 37 },
-    ...zs.map((z) => {
-      const [rows, x, y] = ZS[z];
-      return { rows, x, y };
-    }),
+function frame({ breath = 0, bubble: r = 0, popped = false, z = [] }: Pose): Rows {
+  let f = compose(W, W, [
+    { rows: cushion, x: 0, y: 37 },
+    { rows: tassel, x: 0, y: 41 },
+    { rows: tassel, x: 41, y: 41 },
+    { rows: body(breath), x: 0, y: 0 },
+    { rows: tail, x: 0, y: 1 },
+    { rows: head(popped), x: 0, y: 16 - breath },
+    { rows: pawSide, x: 2, y: 36 },
+    { rows: pawSide, x: 17, y: 36 },
   ]);
+  const nose = { x: 19, y: 33 - breath };
+  if (r > 0) {
+    const b = bubble(r);
+    const bx = nose.x;
+    const by = nose.y - r - 1;
+    const seen = b.map((row, y) =>
+      [...row].map((c, x) => (c === '#' ? (GLASS[f[by + y]?.[bx + x] ?? '.'] ?? '.') : c)).join(''),
+    );
+    f = overlay(f, seen, bx, by);
+  }
+  const layers: Layer[] = [{ rows: f, x: 0, y: 0 }];
+  if (popped) layers.push({ rows: pop, x: nose.x + 2, y: nose.y - 9 });
+  for (const [big, x, y] of z) layers.push({ rows: big ? zBig : zSmall, x, y });
+  return compose(W, W, layers);
 }
 
 export const siestas = defineSprite({
   id: 'cat_siestas',
   group: 'gatos',
-  size: [48, 48],
+  size: [W, W],
+  legend: DECO,
+  allowOrphans: true,
   animations: {
-    // Respira hondo (el lomo sube) mientras las "z" van saliendo de a una.
+    // Inspira y la burbuja crece; las zetas suben; revienta, mueve la oreja y sigue durmiendo.
     idle: {
-      fps: 2,
+      fps: 4,
       loop: true,
       frames: [
-        hold(frame(['small']), 600),
-        hold(frame(['small', 'mid'], true), 600),
-        hold(frame(['small', 'mid', 'big'], true), 600),
-        hold(frame(['mid', 'big']), 600),
+        hold(frame({ z: [[false, 30, 11]] }), 420),
+        hold(frame({ bubble: 2, z: [[false, 31, 9]] }), 320),
+        hold(frame({ breath: 1, bubble: 3, z: [[true, 32, 6]] }), 380),
+        hold(frame({ breath: 1, bubble: 4, z: [[true, 34, 4]] }), 420),
+        hold(
+          frame({
+            bubble: 3,
+            z: [
+              [true, 36, 2],
+              [false, 30, 11],
+            ],
+          }),
+          420,
+        ),
+        hold(
+          frame({
+            breath: 1,
+            bubble: 5,
+            z: [
+              [true, 38, 1],
+              [false, 31, 9],
+            ],
+          }),
+          460,
+        ),
+        hold(frame({ breath: 1, bubble: 6, z: [[true, 32, 6]] }), 260),
+        hold(frame({ popped: true, z: [[true, 34, 4]] }), 120),
+        hold(frame({ z: [[true, 36, 2]] }), 500),
       ],
     },
   },
 });
 
-// ---- Ícono del Catdex (24×24): cabeza dormida con una "z" --------------------------------------
+// ---- Ícono del Catdex (24×24) ------------------------------------------------------------------
 const iconRows = (() => {
-  const closed = art`
-    ..
-    kk
-    ..
-  `;
-  let h = iconHead(FUR, closed);
-  h = overlay(h, art`S.S.S`, 9, 7);
-  h = overlay(h, art`S.S.S`, 9, 8);
+  let h = litIcon({
+    ch: 's',
+    ramps: STRIPED,
+    top: 9,
+    bottom: 22,
+    ear: [
+      [2.5, 5],
+      [2, 13],
+      [9, 10],
+    ],
+    inner: [
+      [3.4, 7.5],
+      [3.4, 11.5],
+      [7, 10],
+    ],
+    drop: stripes(24, 24, [
+      [
+        [12, 9],
+        [12, 12],
+      ],
+      [
+        [8.5, 10],
+        [9, 12],
+      ],
+      [
+        [15.5, 10],
+        [15, 12],
+      ],
+    ]),
+  });
+  h = overlay(
+    h,
+    art`
+    .wwww.
+    wwwwww
+    wwwwwq
+    .wwqq.
+  `,
+    9,
+    17,
+  );
+  h = finish(iconFace(h, iconEyeShut), { y0: 10, y1: 21 });
+  const b = recolor(bubble(3), { '#': 'i' });
   return compose(24, 24, [
-    { rows: outline(h), x: 0, y: 2 },
-    { rows: zLetter(4), x: 17, y: 0 },
+    { rows: h, x: 0, y: 0 },
+    { rows: b, x: 13, y: 10 },
+    { rows: zSmall, x: 12, y: 0 },
   ]);
 })();
 
@@ -150,6 +385,7 @@ export const siestasIcon = defineSprite({
   id: 'cat_siestas_icon',
   group: 'íconos del Catdex',
   size: [24, 24],
+  legend: DECO,
   silhouette: true,
   animations: { default: { fps: 1, loop: false, frames: [iconRows] } },
 });

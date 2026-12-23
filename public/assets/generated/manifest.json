@@ -477,19 +477,43 @@
           "frames": [
             {
               "name": "cat_bolita/idle/0",
-              "ms": 800
+              "ms": 480
             },
             {
               "name": "cat_bolita/idle/1",
-              "ms": 500
+              "ms": 320
             },
             {
               "name": "cat_bolita/idle/2",
-              "ms": 900
+              "ms": 110
             },
             {
               "name": "cat_bolita/idle/3",
-              "ms": 140
+              "ms": 130
+            },
+            {
+              "name": "cat_bolita/idle/4",
+              "ms": 320
+            },
+            {
+              "name": "cat_bolita/idle/5",
+              "ms": 110
+            },
+            {
+              "name": "cat_bolita/idle/6",
+              "ms": 110
+            },
+            {
+              "name": "cat_bolita/idle/7",
+              "ms": 320
+            },
+            {
+              "name": "cat_bolita/idle/8",
+              "ms": 130
+            },
+            {
+              "name": "cat_bolita/idle/9",
+              "ms": 150
             }
           ]
         },
@@ -501,43 +525,43 @@
           "frames": [
             {
               "name": "cat_bolita/golden/0",
-              "ms": 800
+              "ms": 480
             },
             {
               "name": "cat_bolita/golden/1",
-              "ms": 500
+              "ms": 320
             },
             {
               "name": "cat_bolita/golden/2",
-              "ms": 900
+              "ms": 110
             },
             {
               "name": "cat_bolita/golden/3",
-              "ms": 140
+              "ms": 130
             },
             {
               "name": "cat_bolita/golden/4",
-              "ms": 40
+              "ms": 320
             },
             {
               "name": "cat_bolita/golden/5",
-              "ms": 40
+              "ms": 110
             },
             {
               "name": "cat_bolita/golden/6",
-              "ms": 40
+              "ms": 110
             },
             {
               "name": "cat_bolita/golden/7",
-              "ms": 40
+              "ms": 320
             },
             {
               "name": "cat_bolita/golden/8",
-              "ms": 40
+              "ms": 130
             },
             {
               "name": "cat_bolita/golden/9",
-              "ms": 40
+              "ms": 150
             },
             {
               "name": "cat_bolita/golden/10",
@@ -545,6 +569,30 @@
             },
             {
               "name": "cat_bolita/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_bolita/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_bolita/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_bolita/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_bolita/golden/15",
+              "ms": 40
+            },
+            {
+              "name": "cat_bolita/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_bolita/golden/17",
               "ms": 40
             }
           ]
@@ -557,87 +605,87 @@
           "frames": [
             {
               "name": "cat_bolita/holo/0",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/1",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/2",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/3",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/4",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/5",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/6",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/7",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/8",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/9",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/10",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/11",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/12",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/13",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/14",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/15",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/16",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/17",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/18",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/19",
-              "ms": 111
+              "ms": 104
             },
             {
               "name": "cat_bolita/holo/20",
-              "ms": 111
+              "ms": 104
             }
           ]
         }
@@ -655,68 +703,88 @@
         {
           "name": "idle",
           "key": "cat_siestas/idle",
-          "fps": 2,
+          "fps": 4,
           "loop": true,
           "frames": [
             {
               "name": "cat_siestas/idle/0",
-              "ms": 600
+              "ms": 420
             },
             {
               "name": "cat_siestas/idle/1",
-              "ms": 600
+              "ms": 320
             },
             {
               "name": "cat_siestas/idle/2",
-              "ms": 600
+              "ms": 380
             },
             {
               "name": "cat_siestas/idle/3",
-              "ms": 600
+              "ms": 420
+            },
+            {
+              "name": "cat_siestas/idle/4",
+              "ms": 420
+            },
+            {
+              "name": "cat_siestas/idle/5",
+              "ms": 460
+            },
+            {
+              "name": "cat_siestas/idle/6",
+              "ms": 260
+            },
+            {
+              "name": "cat_siestas/idle/7",
+              "ms": 120
+            },
+            {
+              "name": "cat_siestas/idle/8",
+              "ms": 500
             }
           ]
         },
         {
           "name": "golden",
           "key": "cat_siestas/golden",
-          "fps": 2,
+          "fps": 4,
           "loop": true,
           "frames": [
             {
               "name": "cat_siestas/golden/0",
-              "ms": 600
+              "ms": 420
             },
             {
               "name": "cat_siestas/golden/1",
-              "ms": 600
+              "ms": 320
             },
             {
               "name": "cat_siestas/golden/2",
-              "ms": 600
+              "ms": 380
             },
             {
               "name": "cat_siestas/golden/3",
-              "ms": 600
+              "ms": 420
             },
             {
               "name": "cat_siestas/golden/4",
-              "ms": 40
+              "ms": 420
             },
             {
               "name": "cat_siestas/golden/5",
-              "ms": 40
+              "ms": 460
             },
             {
               "name": "cat_siestas/golden/6",
-              "ms": 40
+              "ms": 260
             },
             {
               "name": "cat_siestas/golden/7",
-              "ms": 40
+              "ms": 120
             },
             {
               "name": "cat_siestas/golden/8",
-              "ms": 40
+              "ms": 500
             },
             {
               "name": "cat_siestas/golden/9",
@@ -729,98 +797,146 @@
             {
               "name": "cat_siestas/golden/11",
               "ms": 40
+            },
+            {
+              "name": "cat_siestas/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_siestas/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_siestas/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_siestas/golden/15",
+              "ms": 40
+            },
+            {
+              "name": "cat_siestas/golden/16",
+              "ms": 40
             }
           ]
         },
         {
           "name": "holo",
           "key": "cat_siestas/holo",
-          "fps": 2,
+          "fps": 4,
           "loop": true,
           "frames": [
             {
               "name": "cat_siestas/holo/0",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/1",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/2",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/3",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/4",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/5",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/6",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/7",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/8",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/9",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/10",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/11",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/12",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/13",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/14",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/15",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/16",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/17",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/18",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/19",
-              "ms": 114
+              "ms": 118
             },
             {
               "name": "cat_siestas/holo/20",
-              "ms": 114
+              "ms": 118
+            },
+            {
+              "name": "cat_siestas/holo/21",
+              "ms": 118
+            },
+            {
+              "name": "cat_siestas/holo/22",
+              "ms": 118
+            },
+            {
+              "name": "cat_siestas/holo/23",
+              "ms": 118
+            },
+            {
+              "name": "cat_siestas/holo/24",
+              "ms": 118
+            },
+            {
+              "name": "cat_siestas/holo/25",
+              "ms": 118
+            },
+            {
+              "name": "cat_siestas/holo/26",
+              "ms": 118
+            },
+            {
+              "name": "cat_siestas/holo/27",
+              "ms": 118
             }
           ]
         }
@@ -843,19 +959,47 @@
           "frames": [
             {
               "name": "cat_calcetines/idle/0",
-              "ms": 800
+              "ms": 520
             },
             {
               "name": "cat_calcetines/idle/1",
-              "ms": 600
+              "ms": 400
             },
             {
               "name": "cat_calcetines/idle/2",
-              "ms": 800
+              "ms": 360
             },
             {
               "name": "cat_calcetines/idle/3",
-              "ms": 140
+              "ms": 110
+            },
+            {
+              "name": "cat_calcetines/idle/4",
+              "ms": 260
+            },
+            {
+              "name": "cat_calcetines/idle/5",
+              "ms": 260
+            },
+            {
+              "name": "cat_calcetines/idle/6",
+              "ms": 110
+            },
+            {
+              "name": "cat_calcetines/idle/7",
+              "ms": 110
+            },
+            {
+              "name": "cat_calcetines/idle/8",
+              "ms": 420
+            },
+            {
+              "name": "cat_calcetines/idle/9",
+              "ms": 110
+            },
+            {
+              "name": "cat_calcetines/idle/10",
+              "ms": 150
             }
           ]
         },
@@ -867,50 +1011,78 @@
           "frames": [
             {
               "name": "cat_calcetines/golden/0",
-              "ms": 800
+              "ms": 520
             },
             {
               "name": "cat_calcetines/golden/1",
-              "ms": 600
+              "ms": 400
             },
             {
               "name": "cat_calcetines/golden/2",
-              "ms": 800
+              "ms": 360
             },
             {
               "name": "cat_calcetines/golden/3",
-              "ms": 140
+              "ms": 110
             },
             {
               "name": "cat_calcetines/golden/4",
-              "ms": 40
+              "ms": 260
             },
             {
               "name": "cat_calcetines/golden/5",
-              "ms": 40
+              "ms": 260
             },
             {
               "name": "cat_calcetines/golden/6",
-              "ms": 40
+              "ms": 110
             },
             {
               "name": "cat_calcetines/golden/7",
-              "ms": 40
+              "ms": 110
             },
             {
               "name": "cat_calcetines/golden/8",
-              "ms": 40
+              "ms": 420
             },
             {
               "name": "cat_calcetines/golden/9",
-              "ms": 40
+              "ms": 110
             },
             {
               "name": "cat_calcetines/golden/10",
-              "ms": 40
+              "ms": 150
             },
             {
               "name": "cat_calcetines/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_calcetines/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_calcetines/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_calcetines/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_calcetines/golden/15",
+              "ms": 40
+            },
+            {
+              "name": "cat_calcetines/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_calcetines/golden/17",
+              "ms": 40
+            },
+            {
+              "name": "cat_calcetines/golden/18",
               "ms": 40
             }
           ]
@@ -923,87 +1095,115 @@
           "frames": [
             {
               "name": "cat_calcetines/holo/0",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/1",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/2",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/3",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/4",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/5",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/6",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/7",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/8",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/9",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/10",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/11",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/12",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/13",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/14",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/15",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/16",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/17",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/18",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/19",
-              "ms": 111
+              "ms": 100
             },
             {
               "name": "cat_calcetines/holo/20",
-              "ms": 111
+              "ms": 100
+            },
+            {
+              "name": "cat_calcetines/holo/21",
+              "ms": 100
+            },
+            {
+              "name": "cat_calcetines/holo/22",
+              "ms": 100
+            },
+            {
+              "name": "cat_calcetines/holo/23",
+              "ms": 100
+            },
+            {
+              "name": "cat_calcetines/holo/24",
+              "ms": 100
+            },
+            {
+              "name": "cat_calcetines/holo/25",
+              "ms": 100
+            },
+            {
+              "name": "cat_calcetines/holo/26",
+              "ms": 100
+            },
+            {
+              "name": "cat_calcetines/holo/27",
+              "ms": 100
             }
           ]
         }
@@ -1026,19 +1226,51 @@
           "frames": [
             {
               "name": "cat_basurin/idle/0",
-              "ms": 600
+              "ms": 170
             },
             {
               "name": "cat_basurin/idle/1",
-              "ms": 500
+              "ms": 170
             },
             {
               "name": "cat_basurin/idle/2",
-              "ms": 600
+              "ms": 170
             },
             {
               "name": "cat_basurin/idle/3",
-              "ms": 160
+              "ms": 170
+            },
+            {
+              "name": "cat_basurin/idle/4",
+              "ms": 170
+            },
+            {
+              "name": "cat_basurin/idle/5",
+              "ms": 170
+            },
+            {
+              "name": "cat_basurin/idle/6",
+              "ms": 170
+            },
+            {
+              "name": "cat_basurin/idle/7",
+              "ms": 170
+            },
+            {
+              "name": "cat_basurin/idle/8",
+              "ms": 170
+            },
+            {
+              "name": "cat_basurin/idle/9",
+              "ms": 170
+            },
+            {
+              "name": "cat_basurin/idle/10",
+              "ms": 170
+            },
+            {
+              "name": "cat_basurin/idle/11",
+              "ms": 170
             }
           ]
         },
@@ -1050,50 +1282,82 @@
           "frames": [
             {
               "name": "cat_basurin/golden/0",
-              "ms": 600
+              "ms": 170
             },
             {
               "name": "cat_basurin/golden/1",
-              "ms": 500
+              "ms": 170
             },
             {
               "name": "cat_basurin/golden/2",
-              "ms": 600
+              "ms": 170
             },
             {
               "name": "cat_basurin/golden/3",
-              "ms": 160
+              "ms": 170
             },
             {
               "name": "cat_basurin/golden/4",
-              "ms": 40
+              "ms": 170
             },
             {
               "name": "cat_basurin/golden/5",
-              "ms": 40
+              "ms": 170
             },
             {
               "name": "cat_basurin/golden/6",
-              "ms": 40
+              "ms": 170
             },
             {
               "name": "cat_basurin/golden/7",
-              "ms": 40
+              "ms": 170
             },
             {
               "name": "cat_basurin/golden/8",
-              "ms": 40
+              "ms": 170
             },
             {
               "name": "cat_basurin/golden/9",
-              "ms": 40
+              "ms": 170
             },
             {
               "name": "cat_basurin/golden/10",
-              "ms": 40
+              "ms": 170
             },
             {
               "name": "cat_basurin/golden/11",
+              "ms": 170
+            },
+            {
+              "name": "cat_basurin/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_basurin/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_basurin/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_basurin/golden/15",
+              "ms": 40
+            },
+            {
+              "name": "cat_basurin/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_basurin/golden/17",
+              "ms": 40
+            },
+            {
+              "name": "cat_basurin/golden/18",
+              "ms": 40
+            },
+            {
+              "name": "cat_basurin/golden/19",
               "ms": 40
             }
           ]
@@ -1106,87 +1370,87 @@
           "frames": [
             {
               "name": "cat_basurin/holo/0",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/1",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/2",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/3",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/4",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/5",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/6",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/7",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/8",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/9",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/10",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/11",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/12",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/13",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/14",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/15",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/16",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/17",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/18",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/19",
-              "ms": 89
+              "ms": 97
             },
             {
               "name": "cat_basurin/holo/20",
-              "ms": 89
+              "ms": 97
             }
           ]
         }
@@ -1209,23 +1473,47 @@
           "frames": [
             {
               "name": "cat_fichita/idle/0",
-              "ms": 800
+              "ms": 520
             },
             {
               "name": "cat_fichita/idle/1",
-              "ms": 600
+              "ms": 400
             },
             {
               "name": "cat_fichita/idle/2",
-              "ms": 300
+              "ms": 320
             },
             {
               "name": "cat_fichita/idle/3",
-              "ms": 500
+              "ms": 100
             },
             {
               "name": "cat_fichita/idle/4",
-              "ms": 140
+              "ms": 100
+            },
+            {
+              "name": "cat_fichita/idle/5",
+              "ms": 100
+            },
+            {
+              "name": "cat_fichita/idle/6",
+              "ms": 90
+            },
+            {
+              "name": "cat_fichita/idle/7",
+              "ms": 150
+            },
+            {
+              "name": "cat_fichita/idle/8",
+              "ms": 90
+            },
+            {
+              "name": "cat_fichita/idle/9",
+              "ms": 420
+            },
+            {
+              "name": "cat_fichita/idle/10",
+              "ms": 150
             }
           ]
         },
@@ -1237,47 +1525,47 @@
           "frames": [
             {
               "name": "cat_fichita/golden/0",
-              "ms": 800
+              "ms": 520
             },
             {
               "name": "cat_fichita/golden/1",
-              "ms": 600
+              "ms": 400
             },
             {
               "name": "cat_fichita/golden/2",
-              "ms": 300
+              "ms": 320
             },
             {
               "name": "cat_fichita/golden/3",
-              "ms": 500
+              "ms": 100
             },
             {
               "name": "cat_fichita/golden/4",
-              "ms": 140
+              "ms": 100
             },
             {
               "name": "cat_fichita/golden/5",
-              "ms": 40
+              "ms": 100
             },
             {
               "name": "cat_fichita/golden/6",
-              "ms": 40
+              "ms": 90
             },
             {
               "name": "cat_fichita/golden/7",
-              "ms": 40
+              "ms": 150
             },
             {
               "name": "cat_fichita/golden/8",
-              "ms": 40
+              "ms": 90
             },
             {
               "name": "cat_fichita/golden/9",
-              "ms": 40
+              "ms": 420
             },
             {
               "name": "cat_fichita/golden/10",
-              "ms": 40
+              "ms": 150
             },
             {
               "name": "cat_fichita/golden/11",
@@ -1285,6 +1573,30 @@
             },
             {
               "name": "cat_fichita/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_fichita/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_fichita/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_fichita/golden/15",
+              "ms": 40
+            },
+            {
+              "name": "cat_fichita/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_fichita/golden/17",
+              "ms": 40
+            },
+            {
+              "name": "cat_fichita/golden/18",
               "ms": 40
             }
           ]
@@ -1297,87 +1609,87 @@
           "frames": [
             {
               "name": "cat_fichita/holo/0",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/1",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/2",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/3",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/4",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/5",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/6",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/7",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/8",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/9",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/10",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/11",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/12",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/13",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/14",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/15",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/16",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/17",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/18",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/19",
-              "ms": 111
+              "ms": 116
             },
             {
               "name": "cat_fichita/holo/20",
-              "ms": 111
+              "ms": 116
             }
           ]
         }
@@ -1400,19 +1712,47 @@
           "frames": [
             {
               "name": "cat_dadito/idle/0",
-              "ms": 800
+              "ms": 520
             },
             {
               "name": "cat_dadito/idle/1",
-              "ms": 600
+              "ms": 420
             },
             {
               "name": "cat_dadito/idle/2",
-              "ms": 800
+              "ms": 130
             },
             {
               "name": "cat_dadito/idle/3",
-              "ms": 140
+              "ms": 90
+            },
+            {
+              "name": "cat_dadito/idle/4",
+              "ms": 90
+            },
+            {
+              "name": "cat_dadito/idle/5",
+              "ms": 90
+            },
+            {
+              "name": "cat_dadito/idle/6",
+              "ms": 90
+            },
+            {
+              "name": "cat_dadito/idle/7",
+              "ms": 130
+            },
+            {
+              "name": "cat_dadito/idle/8",
+              "ms": 420
+            },
+            {
+              "name": "cat_dadito/idle/9",
+              "ms": 420
+            },
+            {
+              "name": "cat_dadito/idle/10",
+              "ms": 150
             }
           ]
         },
@@ -1424,50 +1764,78 @@
           "frames": [
             {
               "name": "cat_dadito/golden/0",
-              "ms": 800
+              "ms": 520
             },
             {
               "name": "cat_dadito/golden/1",
-              "ms": 600
+              "ms": 420
             },
             {
               "name": "cat_dadito/golden/2",
-              "ms": 800
+              "ms": 130
             },
             {
               "name": "cat_dadito/golden/3",
-              "ms": 140
+              "ms": 90
             },
             {
               "name": "cat_dadito/golden/4",
-              "ms": 40
+              "ms": 90
             },
             {
               "name": "cat_dadito/golden/5",
-              "ms": 40
+              "ms": 90
             },
             {
               "name": "cat_dadito/golden/6",
-              "ms": 40
+              "ms": 90
             },
             {
               "name": "cat_dadito/golden/7",
-              "ms": 40
+              "ms": 130
             },
             {
               "name": "cat_dadito/golden/8",
-              "ms": 40
+              "ms": 420
             },
             {
               "name": "cat_dadito/golden/9",
-              "ms": 40
+              "ms": 420
             },
             {
               "name": "cat_dadito/golden/10",
-              "ms": 40
+              "ms": 150
             },
             {
               "name": "cat_dadito/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_dadito/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_dadito/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_dadito/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_dadito/golden/15",
+              "ms": 40
+            },
+            {
+              "name": "cat_dadito/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_dadito/golden/17",
+              "ms": 40
+            },
+            {
+              "name": "cat_dadito/golden/18",
               "ms": 40
             }
           ]
@@ -1480,87 +1848,115 @@
           "frames": [
             {
               "name": "cat_dadito/holo/0",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/1",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/2",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/3",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/4",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/5",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/6",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/7",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/8",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/9",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/10",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/11",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/12",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/13",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/14",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/15",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/16",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/17",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/18",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/19",
-              "ms": 111
+              "ms": 91
             },
             {
               "name": "cat_dadito/holo/20",
-              "ms": 111
+              "ms": 91
+            },
+            {
+              "name": "cat_dadito/holo/21",
+              "ms": 91
+            },
+            {
+              "name": "cat_dadito/holo/22",
+              "ms": 91
+            },
+            {
+              "name": "cat_dadito/holo/23",
+              "ms": 91
+            },
+            {
+              "name": "cat_dadito/holo/24",
+              "ms": 91
+            },
+            {
+              "name": "cat_dadito/holo/25",
+              "ms": 91
+            },
+            {
+              "name": "cat_dadito/holo/26",
+              "ms": 91
+            },
+            {
+              "name": "cat_dadito/holo/27",
+              "ms": 91
             }
           ]
         }
@@ -1583,19 +1979,47 @@
           "frames": [
             {
               "name": "cat_bigotes/idle/0",
-              "ms": 800
+              "ms": 520
             },
             {
               "name": "cat_bigotes/idle/1",
-              "ms": 600
+              "ms": 400
             },
             {
               "name": "cat_bigotes/idle/2",
-              "ms": 800
+              "ms": 160
             },
             {
               "name": "cat_bigotes/idle/3",
-              "ms": 140
+              "ms": 160
+            },
+            {
+              "name": "cat_bigotes/idle/4",
+              "ms": 420
+            },
+            {
+              "name": "cat_bigotes/idle/5",
+              "ms": 60
+            },
+            {
+              "name": "cat_bigotes/idle/6",
+              "ms": 110
+            },
+            {
+              "name": "cat_bigotes/idle/7",
+              "ms": 90
+            },
+            {
+              "name": "cat_bigotes/idle/8",
+              "ms": 180
+            },
+            {
+              "name": "cat_bigotes/idle/9",
+              "ms": 380
+            },
+            {
+              "name": "cat_bigotes/idle/10",
+              "ms": 150
             }
           ]
         },
@@ -1607,50 +2031,78 @@
           "frames": [
             {
               "name": "cat_bigotes/golden/0",
-              "ms": 800
+              "ms": 520
             },
             {
               "name": "cat_bigotes/golden/1",
-              "ms": 600
+              "ms": 400
             },
             {
               "name": "cat_bigotes/golden/2",
-              "ms": 800
+              "ms": 160
             },
             {
               "name": "cat_bigotes/golden/3",
-              "ms": 140
+              "ms": 160
             },
             {
               "name": "cat_bigotes/golden/4",
-              "ms": 40
+              "ms": 420
             },
             {
               "name": "cat_bigotes/golden/5",
-              "ms": 40
+              "ms": 60
             },
             {
               "name": "cat_bigotes/golden/6",
-              "ms": 40
+              "ms": 110
             },
             {
               "name": "cat_bigotes/golden/7",
-              "ms": 40
+              "ms": 90
             },
             {
               "name": "cat_bigotes/golden/8",
-              "ms": 40
+              "ms": 180
             },
             {
               "name": "cat_bigotes/golden/9",
-              "ms": 40
+              "ms": 380
             },
             {
               "name": "cat_bigotes/golden/10",
-              "ms": 40
+              "ms": 150
             },
             {
               "name": "cat_bigotes/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_bigotes/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_bigotes/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_bigotes/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_bigotes/golden/15",
+              "ms": 40
+            },
+            {
+              "name": "cat_bigotes/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_bigotes/golden/17",
+              "ms": 40
+            },
+            {
+              "name": "cat_bigotes/golden/18",
               "ms": 40
             }
           ]
@@ -1663,87 +2115,115 @@
           "frames": [
             {
               "name": "cat_bigotes/holo/0",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/1",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/2",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/3",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/4",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/5",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/6",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/7",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/8",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/9",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/10",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/11",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/12",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/13",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/14",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/15",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/16",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/17",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/18",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/19",
-              "ms": 111
+              "ms": 94
             },
             {
               "name": "cat_bigotes/holo/20",
-              "ms": 111
+              "ms": 94
+            },
+            {
+              "name": "cat_bigotes/holo/21",
+              "ms": 94
+            },
+            {
+              "name": "cat_bigotes/holo/22",
+              "ms": 94
+            },
+            {
+              "name": "cat_bigotes/holo/23",
+              "ms": 94
+            },
+            {
+              "name": "cat_bigotes/holo/24",
+              "ms": 94
+            },
+            {
+              "name": "cat_bigotes/holo/25",
+              "ms": 94
+            },
+            {
+              "name": "cat_bigotes/holo/26",
+              "ms": 94
+            },
+            {
+              "name": "cat_bigotes/holo/27",
+              "ms": 94
             }
           ]
         }
@@ -1766,19 +2246,43 @@
           "frames": [
             {
               "name": "cat_ovillo/idle/0",
-              "ms": 800
+              "ms": 520
             },
             {
               "name": "cat_ovillo/idle/1",
-              "ms": 600
+              "ms": 380
             },
             {
               "name": "cat_ovillo/idle/2",
-              "ms": 800
+              "ms": 260
             },
             {
               "name": "cat_ovillo/idle/3",
-              "ms": 140
+              "ms": 90
+            },
+            {
+              "name": "cat_ovillo/idle/4",
+              "ms": 180
+            },
+            {
+              "name": "cat_ovillo/idle/5",
+              "ms": 200
+            },
+            {
+              "name": "cat_ovillo/idle/6",
+              "ms": 150
+            },
+            {
+              "name": "cat_ovillo/idle/7",
+              "ms": 150
+            },
+            {
+              "name": "cat_ovillo/idle/8",
+              "ms": 420
+            },
+            {
+              "name": "cat_ovillo/idle/9",
+              "ms": 150
             }
           ]
         },
@@ -1790,43 +2294,43 @@
           "frames": [
             {
               "name": "cat_ovillo/golden/0",
-              "ms": 800
+              "ms": 520
             },
             {
               "name": "cat_ovillo/golden/1",
-              "ms": 600
+              "ms": 380
             },
             {
               "name": "cat_ovillo/golden/2",
-              "ms": 800
+              "ms": 260
             },
             {
               "name": "cat_ovillo/golden/3",
-              "ms": 140
+              "ms": 90
             },
             {
               "name": "cat_ovillo/golden/4",
-              "ms": 40
+              "ms": 180
             },
             {
               "name": "cat_ovillo/golden/5",
-              "ms": 40
+              "ms": 200
             },
             {
               "name": "cat_ovillo/golden/6",
-              "ms": 40
+              "ms": 150
             },
             {
               "name": "cat_ovillo/golden/7",
-              "ms": 40
+              "ms": 150
             },
             {
               "name": "cat_ovillo/golden/8",
-              "ms": 40
+              "ms": 420
             },
             {
               "name": "cat_ovillo/golden/9",
-              "ms": 40
+              "ms": 150
             },
             {
               "name": "cat_ovillo/golden/10",
@@ -1834,6 +2338,30 @@
             },
             {
               "name": "cat_ovillo/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_ovillo/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_ovillo/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_ovillo/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_ovillo/golden/15",
+              "ms": 40
+            },
+            {
+              "name": "cat_ovillo/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_ovillo/golden/17",
               "ms": 40
             }
           ]
@@ -1846,87 +2374,115 @@
           "frames": [
             {
               "name": "cat_ovillo/holo/0",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/1",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/2",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/3",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/4",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/5",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/6",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/7",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/8",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/9",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/10",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/11",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/12",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/13",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/14",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/15",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/16",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/17",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/18",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/19",
-              "ms": 111
+              "ms": 89
             },
             {
               "name": "cat_ovillo/holo/20",
-              "ms": 111
+              "ms": 89
+            },
+            {
+              "name": "cat_ovillo/holo/21",
+              "ms": 89
+            },
+            {
+              "name": "cat_ovillo/holo/22",
+              "ms": 89
+            },
+            {
+              "name": "cat_ovillo/holo/23",
+              "ms": 89
+            },
+            {
+              "name": "cat_ovillo/holo/24",
+              "ms": 89
+            },
+            {
+              "name": "cat_ovillo/holo/25",
+              "ms": 89
+            },
+            {
+              "name": "cat_ovillo/holo/26",
+              "ms": 89
+            },
+            {
+              "name": "cat_ovillo/holo/27",
+              "ms": 89
             }
           ]
         }

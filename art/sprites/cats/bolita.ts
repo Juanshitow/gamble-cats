@@ -1,6 +1,6 @@
 /**
- * Bolita (Común): una esfera de pelo blanco con ojitos, orejitas que asoman y mechones.
- * "Rueda más de lo que camina."
+ * Bolita (Común): una pelota de pelo blanco con capas de mechones, orejitas y ojazos. Se balancea de
+ * un lado al otro y el pelo le llega un instante tarde. "Rueda más de lo que camina."
  */
 import {
   art,
@@ -8,129 +8,149 @@ import {
   defineSprite,
   hold,
   mirror,
-  outline,
   overlay,
-  shade,
+  type Layer,
   type Rows,
 } from '../dsl.ts';
-import { blush, eyeClosed, eyeDark, iconEyeDark, mouth, nose } from './parts.ts';
+import {
+  DECO,
+  cheek,
+  eyeGlossy,
+  eyeSleepy,
+  finish,
+  furBlob,
+  iconEye,
+  iconMuzzle,
+  muzzle,
+  pair,
+} from './deco.ts';
 
-const CX = 24;
-
-/** La esfera: el borde ondula en 14 mechones. */
-function fluff(size: number, cy: number, rx: number, ry: number): Rows {
-  return Array.from({ length: size }, (_, y) => {
-    let row = '';
-    for (let x = 0; x < size; x++) {
-      const dx = (x + 0.5 - size / 2) / rx;
-      const dy = (y + 0.5 - cy) / ry;
-      const tuft = 0.1 * Math.max(0, Math.cos(Math.atan2(dy, dx) * 14)) ** 2;
-      row += dx * dx + dy * dy <= (1 + tuft) ** 2 ? 'w' : '.';
-    }
-    return row;
+/** La pelota de pelo. `spin`: cuánto giró, en mechones. */
+const fluff = (
+  size: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  tufts: number,
+  spin: number,
+): Rows =>
+  furBlob({
+    w: size,
+    h: size,
+    cx: size / 2,
+    cy,
+    rx,
+    ry,
+    tufts,
+    spin,
+    lengths: [0.14],
+    tones: 'wqs',
+    ends: [0.98, 1.26],
+    ruffle: 0.17,
   });
-}
 
-/** Mechones dentro del pelo (una "v" de sombra), lejos de la cara. */
-const TUFTS: readonly [number, number][] = [
-  [11, 15],
-  [34, 14],
-  [23, 11],
-  [7, 30],
-  [38, 31],
-  [14, 40],
-  [31, 41],
-  [22, 43],
-];
-const tuft = art`
-  q.q
+const ear = art`
+  ...w......
+  ...ww.....
+  ..wwPw....
+  ..wPpPw...
+  .wwPppPw..
+  .wwpppPww.
+  .wwpppqwww
+  wwwwqqwwww
+  wwwwwwwwww
+`;
+
+/** Pelusa que se le suelta. */
+const lint = art`
+  .w.
+  wwq
   .q.
 `;
 
-const ear = art`
-  ...w....
-  ..ww....
-  ..wpw...
-  .wppww..
-  .wppqww.
-  wwwqqwww
-  wwwwwwww
-`;
-
-function body(eyes: Rows, squash: boolean): Rows {
-  const dy = squash ? 1 : 0;
-  let b = fluff(48, 28 + dy, squash ? 21 : 20, squash ? 18 : 19);
-  for (const [x, y] of TUFTS) b = overlay(b, tuft, x, y + dy);
-  b = shade(b, { side: 'right', depth: 3, from: 'w', to: 'q' });
-  b = shade(b, { side: 'right', depth: 1, from: 'q', to: 's' });
-  b = shade(b, { side: 'bottom', depth: 2, from: 'w', to: 'q' });
-  // Cara (simétrica respecto del centro, entre las columnas 23 y 24).
-  b = overlay(b, eyes, 13, 23 + dy);
-  b = overlay(b, eyes, 29, 23 + dy);
-  b = overlay(b, nose, 22, 30 + dy);
-  b = overlay(b, mouth, 21, 32 + dy);
-  b = overlay(b, blush, 9, 31 + dy);
-  b = overlay(b, blush, 36, 31 + dy);
-  return b;
+interface Pose {
+  /** Hacia dónde rodó (−3..3) y dónde quedó el pelo, que va atrasado. */
+  roll?: number;
+  lag?: number;
+  squash?: number;
+  shut?: boolean;
+  lintAt?: readonly [number, number];
 }
 
-function frame(eyes: Rows, squash = false): Rows {
-  const dy = squash ? 2 : 0;
-  return outline(
-    compose(48, 48, [
-      { rows: ear, x: CX - 15, y: 3 + dy },
-      { rows: mirror(ear), x: CX + 7, y: 3 + dy },
-      { rows: body(eyes, squash), x: 0, y: 0 },
-    ]),
-  );
+const EYE = eyeGlossy('i', 'n');
+
+function frame({ roll = 0, lag = roll, squash = 0, shut = false, lintAt }: Pose): Rows {
+  const eye = shut ? eyeSleepy : EYE;
+  const face = Math.round(roll * 0.7);
+  const tilt = Math.sign(roll) * (Math.abs(roll) > 1 ? 1 : 0);
+  const y = 21 + squash;
+  let b = fluff(48, 28 + squash, 18 + squash, 17.5 - squash, 13, lag * 0.12);
+  b = overlay(b, eye, 12 + face, y - Math.min(0, tilt));
+  b = overlay(b, eye, 28 + face, y + Math.max(0, tilt));
+  b = overlay(b, muzzle, 20 + face, y + 7);
+  b = overlay(b, cheek, 11 + face, y + 9 - Math.min(0, tilt));
+  b = overlay(b, cheek, 34 + face, y + 9 + Math.max(0, tilt));
+  const ears = compose(48, 48, [
+    { rows: ear, x: 9 + face, y: 5 + squash - Math.min(0, tilt) },
+    { rows: mirror(ear), x: 29 + face, y: 5 + squash + Math.max(0, tilt) },
+    { rows: b, x: 0, y: 0 },
+  ]);
+  const layers: Layer[] = [{ rows: finish(ears, { y0: 14, y1: 44 }), x: roll, y: 0 }];
+  if (lintAt) layers.push({ rows: lint, x: lintAt[0], y: lintAt[1] });
+  return compose(48, 48, layers);
 }
 
 export const bolita = defineSprite({
   id: 'cat_bolita',
   group: 'gatos',
   size: [48, 48],
+  legend: DECO,
   animations: {
-    // Respira aplastándose un poco (como una pelota) y parpadea.
+    // Rueda un poco a la izquierda, un poco a la derecha, se aplasta al frenar y se le suelta una pelusa.
     idle: {
       fps: 4,
       loop: true,
       frames: [
-        hold(frame(eyeDark), 800),
-        hold(frame(eyeDark, true), 500),
-        hold(frame(eyeDark), 900),
-        hold(frame(eyeClosed('w')), 140),
+        hold(frame({}), 480),
+        hold(frame({ squash: 1 }), 320),
+        hold(frame({ roll: -1, lag: 0 }), 110),
+        hold(frame({ roll: -3, lag: -1 }), 130),
+        hold(frame({ roll: -3, lag: -4 }), 320),
+        hold(frame({ roll: -1, lag: -3, lintAt: [3, 20] }), 110),
+        hold(frame({ roll: 2, lag: 0, lintAt: [2, 15] }), 110),
+        hold(frame({ roll: 3, lag: 4, lintAt: [3, 11] }), 320),
+        hold(frame({ roll: 1, lag: 2, lintAt: [2, 7] }), 130),
+        hold(frame({ squash: 1, shut: true }), 150),
       ],
     },
   },
 });
 
-// ---- Ícono del Catdex (24×24): la bolita entera ------------------------------------------------
+// ---- Ícono del Catdex (24×24) ------------------------------------------------------------------
 const iconRows = (() => {
-  let b = fluff(24, 14, 10, 9.5);
-  b = overlay(b, art`q.q`, 5, 7);
-  b = overlay(b, art`q.q`, 16, 18);
-  b = shade(b, { side: 'right', depth: 2, from: 'w', to: 'q' });
-  b = overlay(b, iconEyeDark, 7, 12);
-  b = overlay(b, iconEyeDark, 15, 12);
-  b = overlay(b, art`pp`, 11, 16);
+  const b = fluff(24, 13.5, 9.6, 9, 11, 0.2);
   const iconEar = art`
-    .w..
-    .pw.
-    wppw
+    .w...
+    .ww..
+    wPpw.
+    wpppw
+    wwwww
   `;
-  return outline(
-    compose(24, 24, [
-      { rows: iconEar, x: 4, y: 2 },
-      { rows: mirror(iconEar), x: 16, y: 2 },
-      { rows: b, x: 0, y: 0 },
-    ]),
-  );
+  let h = compose(24, 24, [
+    { rows: iconEar, x: 3, y: 1 },
+    { rows: mirror(iconEar), x: 16, y: 1 },
+    { rows: b, x: 0, y: 0 },
+  ]);
+  h = pair(h, iconEye('i', 'n'), 5, 11);
+  h = overlay(h, iconMuzzle, 10, 15);
+  return finish(h, { y0: 6, y1: 21 });
 })();
 
 export const bolitaIcon = defineSprite({
   id: 'cat_bolita_icon',
   group: 'íconos del Catdex',
   size: [24, 24],
+  legend: DECO,
   silhouette: true,
   animations: { default: { fps: 1, loop: false, frames: [iconRows] } },
 });

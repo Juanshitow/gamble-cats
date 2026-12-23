@@ -44,8 +44,8 @@ const EAR: Poly = [
   [2, 11],
   [12.5, 7],
 ];
-/** La cabeza sin cara: la comparte con la crupier de la mesa (`rouletteDealer.ts`). */
-export const headBase = (() => {
+/** La cabeza sin cara. La crupier de la mesa (`rouletteDealer.ts`) es la misma gata, dibujada en grande. */
+const headBase = (() => {
   let h = litHead({
     ch: 'w',
     ramps: FUR.white,
@@ -80,7 +80,7 @@ export const headBase = (() => {
 })();
 
 /** Ojo con la pupila corrida (`look`: −1 izquierda, 1 derecha; `dy`: −1 arriba, 1 abajo): sigue la bolita. */
-export function eye(a: string, z: string, look: number, dy = 0): Rows {
+function eye(a: string, z: string, look: number, dy = 0): Rows {
   let e = recolor(
     art`
       ..kkkk..
@@ -97,7 +97,7 @@ export function eye(a: string, z: string, look: number, dy = 0): Rows {
   e = overlay(e, ['.kk.', 'kkkk', 'kkkk', 'kkkk', '.kk.'], 2 + look, 2 + dy);
   return overlay(e, ['ww', 'ww'], 2 + look, 2 + dy);
 }
-export const lash = art`
+const lash = art`
   k..
   .kk
 `;
@@ -114,7 +114,7 @@ function head(look: number | null): Rows {
 }
 
 /** Remate de la ruleta: la perilla dorada del centro, de corona. */
-export const finial = finish(
+const finial = finish(
   art`
     ...........
     ....ly.....

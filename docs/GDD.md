@@ -434,14 +434,13 @@ cobra solo el ×64 y da el logro "Dobles de racha".
 pantalla y se juega como en un casino: se reparten **fichas** por el tapete (0 a 36 en 3×12, las columnas "2 a 1" al
 final de cada fila, las tres docenas y Par / Rojo / Negro / Impar) y GIRAR cobra todo lo que hay.
 
-- **La Gata Ruleta es la crupier**: está sentada pegada a la rueda, detrás de la caja de fichas de la casa, con su corbata
-  de moño. Mientras esperas respira, mueve la cola y de vez en cuando parpadea, mueve una oreja o mira alrededor; al
-  girar estira la pata y lanza la bola, y la sigue con la mirada. Si cobras al menos lo que pusiste, aplaude; si gana la
-  casa, sonríe pícara y arrastra tus fichas.
-- **La mesa tiene vida** (solo presentación, no cambia nada del juego): la caja de la casa con cuatro pilas que crecen
-  con lo que pierdes y bajan con lo que paga; tus fichas a la izquierda, que suben y bajan con tu dinero (lo que no está
-  en el tapete); la rueda con su base de madera y un brillo fijo; el foco que la ilumina, con polvito flotando y un
-  destello cuando cae la bola; el platito con la bola de repuesto y la pista dorada, y algún destello en los dorados.
+- **La Gata Ruleta es la crupier**: está echada sobre el paño, a la izquierda de la rueda y con una pata apoyada en su
+  aro. Mientras esperas respira, mece la cola y de vez en cuando parpadea, mueve una oreja o mira la rueda; al girar le
+  da un zarpazo a la rueda, sale la bola y la sigue con la mirada. Si cobras al menos lo que pusiste, te saluda con la
+  patita en alto, como el gato de la suerte; si gana la casa, sonríe pícara y arrastra las fichas.
+- **La mesa tiene vida** (solo presentación, no cambia nada del juego): entre las patas de la gata, cuatro pilas de fichas
+  de la casa que crecen con lo que pierdes y bajan con lo que paga; la rueda con su base de madera y un brillo fijo; el
+  foco que la ilumina, con polvito flotando y un destello cuando cae la bola, y algún destello en los dorados.
   Con **Reducir efectos** no hay polvito, destellos ni fichas volando; la gata se sigue moviendo.
 
 - **Las fichas** son tu dinero puesto en la mesa, no otra moneda: no hay que cambiar nada, y se ven con su valor en $
@@ -827,3 +826,4 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-22 | Los huevos tienen **orejitas de gato** | Los hace propios del juego y se leen mejor sobre el fieltro; la rareza sigue en el cascarón |
 | 2026-12-23 | El **velo** detrás de las ventanas es liso (tinta al 60 %) en vez de cuadriculado | Elegido por el dueño con una comparación: el tramado ensuciaba el fondo y cambiaba de color al escalar. Única transparencia parcial del juego |
 | 2026-12-23 | **Mesa de Dados más grande** (512×236 en vez de 244×178, dados de 52 px en vez de 24) con la apuesta en una barra angosta y las probabilidades en un desplegable y en la escalera | Pedido del dueño: se veían más los menús que el juego. Mismas reglas y números |
+| 2026-12-23 | **La Gata Ruleta, echada en la mesa** y mucho más grande (190×158 en vez de 56×48), con la pata en la rueda y las fichas de la casa entre las patas. Se van la caja, tus fichas sueltas, el platito y la pista dorada | Pedido del dueño con boceto aprobado: la gata se veía rara y poco integrada, y las fichas de abajo a la izquierda, feas. Ni la rueda, ni el tapete, ni las reglas cambian |

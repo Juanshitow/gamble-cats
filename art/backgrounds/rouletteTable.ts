@@ -3,7 +3,7 @@
  *
  * - `bg_roulette_table`: baranda de terciopelo, tapete verde con los rayos del foco, el cuenco (con orejas de
  *   gato, su base y su sombra) con la pista de la bola y sus rombos, el marcador del número a la
- *   derecha, el platito con la bola de repuesto y la pista dorada a la izquierda, y el tapete de
+ *   derecha, la sombra de la gata echada a la izquierda, y el tapete de
  *   apuestas abajo. Los
  *   números y las palabras los escribe el juego, en cada idioma (src/minigames/rouletteModal.ts).
  * - `bg_roulette_wheel`: la parte que gira, vista desde arriba, en ROULETTE_FRAMES fotogramas (media
@@ -23,7 +23,8 @@ import {
   POCKET_ANGLE,
   ROULETTE_BOARD,
   ROULETTE_DIAMONDS,
-  ROULETTE_DISH,
+  ROULETTE_DEALER,
+  ROULETTE_PILES,
   FELT_H,
   FELT_W,
   ROULETTE_FELT,
@@ -146,38 +147,23 @@ function drawBase(c: PixelCanvas): void {
   }
 }
 
-/** El platito con la bola de repuesto y la pista dorada que baja hasta el tapete. */
-function drawDish(c: PixelCanvas): void {
-  const { x, y } = ROULETTE_DISH;
-  // La pista: un arco que sale del platito y baja curvándose hasta el borde del tapete.
-  const center = { x, y: y + 84 };
-  const R = 84;
-  const path = new Map<string, readonly [number, number]>();
-  for (let a = -Math.PI / 2; a <= -0.36; a += 0.004) {
-    const p = [
-      Math.round(center.x + Math.cos(a) * R),
-      Math.round(center.y + Math.sin(a) * R),
-    ] as const;
-    path.set(p.join(), p);
+/** La sombra de la gata echada, de sus patas y de las pilas de fichas: el paño, un tono más oscuro. */
+function drawCatShadow(c: PixelCanvas): void {
+  const { x: ox, y: oy } = ROULETTE_DEALER;
+  const spots = [
+    // El cuerpo, la pata de adelante y la que llega a la rueda (centro y radios, en el sprite).
+    [82, 143, 86, 14],
+    [140, 150, 24, 9],
+    [160, 122, 24, 8],
+    ...ROULETTE_PILES.map(({ x, y }) => [x - ox + 3, y - oy - 3, 11, 5] as const),
+  ] as const;
+  for (let y = 0; y < ROULETTE_FELT.y - 1; y++) {
+    for (let x = ROULETTE_TABLE.rim + 1; x < ROULETTE_GEOM.cx; x++) {
+      const [px, py] = [x + 0.5 - ox, y + 0.5 - oy];
+      if (spots.some(([cx, cy, rx, ry]) => ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2 < 1))
+        darkenFelt(c, x, y);
+    }
   }
-  for (const [px, py] of path.values()) c.set(px, py + 2, 'felt_1');
-  for (const [px, py] of path.values()) c.set(px, py + 1, 'gold_1');
-  for (const [px, py] of path.values()) c.set(px, py, 'gold_3');
-  c.ellipse(x + 2, y + 3, 13, 8.5, 'felt_1');
-  c.ellipse(x, y, 12.5, 8.5, 'ink');
-  c.ellipse(x, y, 11.5, 7.5, 'gold_1');
-  c.ellipse(x - 0.5, y - 0.5, 11, 7, 'gold_3');
-  c.ellipse(x - 0.5, y, 9.5, 5.5, 'gold_2');
-  c.ellipse(x, y + 0.5, 8.5, 5, 'velvet_0');
-  c.ellipse(x, y + 1.5, 7, 3.5, 'velvet_1');
-  // La bola de repuesto.
-  const [bx, by] = [x + 2, y];
-  c.ellipse(bx, by, 3.5, 3.5, 'ink');
-  c.ellipse(bx, by, 2.6, 2.6, 'cream');
-  c.set(bx - 2, by - 2, 'white');
-  c.set(bx - 1, by - 2, 'white');
-  c.set(bx - 2, by - 1, 'white');
-  c.set(bx + 1, by + 1, 'fur_cream_0');
 }
 
 /** El cuenco fijo: borde de madera dorada, la pista oscura con sus rombos y el marcador de arriba. */
@@ -311,7 +297,7 @@ export const rouletteTableBackground = defineBackground({
     const { w, h, r, rim } = ROULETTE_TABLE;
     feltTable(c, w, h, r, rim);
     drawSpot(c);
-    drawDish(c);
+    drawCatShadow(c);
     drawEars(c);
     drawBase(c);
     drawBowl(c);

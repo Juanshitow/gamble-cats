@@ -5,10 +5,13 @@
  * - `roulette_chip`: las fichas que se reparten por el tapete (13×13), una por valor, de la más
  *   chica a la más grande: `c0` blanca · `c1` roja · `c2` violeta · `c3` negra y dorada; y `gold`,
  *   la ficha dorada de la casa (la jugada gratis del Crupier).
- * - `roulette_dealer`: la Gata Ruleta de crupier (art/sprites/rouletteDealer.ts).
- * - `roulette_tray` (64×18): la caja de fichas de la casa, de madera. `back` (el fondo, con sus cuatro
+ * - `roulette_dealer` y `roulette_dealer_tail`: la Gata Ruleta de crupier, echada en el paño, y su cola
+ *   (art/sprites/rouletteDealer.ts).
+ * - `roulette_pile` (19×13): una ficha grande vista de canto, para las pilas de la casa entre las patas de la
+ *   gata. Se apilan de a 4 px, así se ven las muescas de cada una.
+ * - `roulette_tray` (64×18): la caja de fichas de la casa en la mesa de Blackjack. `back` (el fondo, con sus cuatro
  *   compartimentos) va detrás de las pilas y `front` (el frente con el filete dorado), delante.
- * - `roulette_stack` (11×7): una ficha vista de canto, para las pilas (la caja de la casa y las tuyas).
+ * - `roulette_stack` (11×7): una ficha vista de canto, para las pilas de esa caja y las tuyas en Blackjack.
  *   Apiladas de a 2 px solo se ve el canto de cada una y la cara de la de arriba. Los mismos colores
  *   que las del tapete.
  * - `roulette_glint` (52×52): el brillo fijo de la rueda (arriba a la izquierda, de donde viene la
@@ -22,11 +25,12 @@ import { drawn, inkOutline } from './canvasSprite.ts';
 import { STD_LEGEND, type Rows, type SpriteDef } from './dsl.ts';
 import { canvasSprite, still } from './lounge.ts';
 import { catMark } from './objectKit.ts';
-import { rouletteDealer } from './rouletteDealer.ts';
+import { rouletteDealer, rouletteDealerTail } from './rouletteDealer.ts';
 import { GREEN_LIGHT } from '../backgrounds/light.ts';
 import {
   ROULETTE_FELT,
   ROULETTE_GEOM,
+  ROULETTE_PILE,
   ROULETTE_SPOT,
   ROULETTE_TABLE,
   ROULETTE_TRAY,
@@ -170,6 +174,51 @@ const trayFront = drawn(TRAY_W, TRAY_H, (c) => {
   layer.forEach((x, y, color) => c.set(x, y, color));
 });
 
+/**
+ * Una ficha grande de canto: la cara (un óvalo con su aro y la cabeza de gato) y el canto con las muescas, que
+ * toma la luz a la izquierda.
+ */
+function pileChip(colors: ChipColors): Rows {
+  const { w, h } = ROULETTE_PILE;
+  const [cx, cy, rx, ry] = [w / 2, 5, 8.5, 4];
+  return drawn(w, h, (c) => {
+    c.forEach((x, y) => {
+      const u = (x + 0.5 - cx) / rx;
+      if (Math.abs(u) > 1) return;
+      const rim = Math.sqrt(1 - u * u) * ry;
+      const dy = y + 0.5 - cy;
+      if (dy >= rim && dy < rim + 3.2) {
+        // El canto: las muescas se juntan hacia los bordes, como en un cilindro.
+        const a = Math.asin(u) / (Math.PI / 2);
+        const notch = Math.abs(((a * 2.5 + 10.25) % 1) - 0.25) < 0.2;
+        c.set(
+          x,
+          y,
+          notch ? colors.notch : u < -0.55 ? colors.shine : u > 0.35 ? colors.dark : colors.body,
+        );
+      } else if (Math.abs(dy) < rim) {
+        const d = Math.hypot(u, dy / ry);
+        const side = Math.abs(Math.atan2(dy / ry, u));
+        const notch =
+          d > 0.72 && Math.min(side, Math.PI - side, Math.abs(side - Math.PI / 2)) < 0.3;
+        c.set(
+          x,
+          y,
+          notch
+            ? colors.notch
+            : d > 0.72
+              ? u + dy / ry < -0.3
+                ? colors.shine
+                : colors.body
+              : colors.center,
+        );
+      }
+    });
+    c.stamp(catMark(5, 'm'), { '.': null, m: colors.mark }, Math.floor(cx) - 2, cy - 3);
+    inkOutline(c);
+  });
+}
+
 /** Una ficha de canto: la cara (elipse aplastada) y el canto con sus muescas. */
 const STACK = { w: 11, h: 7 };
 function stackChip(colors: ChipColors): Rows {
@@ -228,6 +277,12 @@ const spot = drawn(SPOT, SPOT, (c) => {
 export const ROULETTE_SPRITES: readonly SpriteDef[] = [
   canvasSprite('roulette_spot', [SPOT, SPOT], { default: still(spot) }),
   rouletteDealer,
+  rouletteDealerTail,
+  canvasSprite(
+    'roulette_pile',
+    [ROULETTE_PILE.w, ROULETTE_PILE.h],
+    Object.fromEntries(Object.entries(CHIPS).map(([id, colors]) => [id, still(pileChip(colors))])),
+  ),
   canvasSprite('roulette_tray', [TRAY_W, TRAY_H], {
     back: still(trayBack),
     front: still(trayFront),

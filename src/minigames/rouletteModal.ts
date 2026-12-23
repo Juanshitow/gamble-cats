@@ -202,7 +202,7 @@ export class RouletteModal extends TableModal {
   private root: Phaser.GameObjects.Container | null = null;
   private wheel: Phaser.GameObjects.Image | null = null;
   private ball: Phaser.GameObjects.Image | null = null;
-  /** La gata, la caja de fichas, tus fichas, el brillo y la luz (rouletteDecor.ts). */
+  /** La gata, las pilas de la casa, el brillo y la luz (rouletteDecor.ts). */
   private decor: RouletteDecor | null = null;
   private hover: Frame | null = null;
   private wins: Frame[] = [];
@@ -790,13 +790,6 @@ export class RouletteModal extends TableModal {
       },
       main: idle && (repeat.gt(0) ? !waiting && repeat.lte(limit) : this.gift() !== undefined),
     });
-    // Tus fichas al costado: lo que no está en el tapete (girando, ya está cobrado).
-    const purse = this.phase === 'spinning' ? core.state.money : core.state.money.sub(paid);
-    this.decor?.setPurse(
-      purse,
-      this.values,
-      this.values.map((_, i) => this.lookOf(i)),
-    );
   }
 
   // ---- Jugar -------------------------------------------------------------------------------------

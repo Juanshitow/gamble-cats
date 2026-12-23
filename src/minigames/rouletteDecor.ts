@@ -1,26 +1,22 @@
 /**
- * Lo que le da vida a la mesa de Ruleta, aparte del juego: la Gata Ruleta de crupier (que respira,
- * parpadea, lanza la bola, la sigue con la mirada y reacciona al resultado), la caja de fichas de la
- * casa (sus pilas crecen con lo que pierdes y bajan con lo que paga), tus fichas en el tapete (suben
- * y bajan con tu dinero), el brillo fijo de la rueda, el polvito en la luz del foco y algún destello en
- * los dorados.
+ * Lo que le da vida a la mesa de Ruleta, aparte del juego: la Gata Ruleta de crupier, echada en el paño (respira,
+ * mece la cola, parpadea, lanza la bola de un zarpazo, la sigue con la mirada y reacciona al resultado), las pilas
+ * de fichas de la casa entre sus patas (crecen con lo que pierdes y bajan con lo que paga), el brillo fijo de la
+ * rueda, el polvito en la luz del foco y algún destello en los dorados.
  *
  * Es solo presentación: no toca el estado del juego. Todo va dentro del contenedor de la mesa, en
  * coordenadas de la mesa.
  */
-import type Decimal from 'break_eternity.js';
 import type { Scene } from 'phaser';
 import { ATLAS, animKey, frameName } from '../../art/assetKeys';
 import {
   ROULETTE_CHIP_STATES,
   ROULETTE_DEALER,
-  ROULETTE_DEALER_SIZE,
-  ROULETTE_DISH,
   ROULETTE_GEOM,
-  ROULETTE_PURSE,
+  ROULETTE_PILE,
+  ROULETTE_PILES,
   ROULETTE_SPOT,
-  ROULETTE_STACK,
-  ROULETTE_TRAY,
+  ROULETTE_TAIL,
 } from '../../art/backgrounds/rouletteLayout';
 import { paletteInt } from '../../art/palette';
 import type { Rng } from '../core/rng';
@@ -44,14 +40,18 @@ type DealerAnim =
 
 /** Cada cuánto puede hacer un gesto la gata mientras espera (ms, al azar entre los dos). */
 const FIDGET_MS = { min: 1800, max: 4600 } as const;
-/** Cuánto aplaude cuando ganas (ms). */
+/** Cuánto saluda con la patita cuando ganas (ms). */
 const HAPPY_MS = 1700;
 /** Polvito en la luz del foco: cuántos y cuánto dura cada uno (ms). */
 const MOTES = { count: 9, minMs: 2600, maxMs: 4800, rise: { min: 8, max: 18 } } as const;
 /** Un destello en algún dorado, cada tanto (ms) y con qué probabilidad. */
 const SPARKLE = { everyMs: 1300, chance: 0.55 } as const;
-/** Cuántas fichas tiene cada pila de la caja de la casa al abrir la mesa. */
-const HOUSE_START = { min: 2, max: 5 } as const;
+/** Cuántas fichas tiene cada pila de la casa al abrir la mesa. */
+const HOUSE_START = { min: 2, max: 4 } as const;
+/** Las fichas de una pila no quedan perfectas: cada una, corrida hasta 1 px. */
+const PILE_JITTER = [0, 1, 0, -1] as const;
+/** Qué tan rápido mece la cola según el ánimo. */
+const TAIL_SPEED = { calm: 1, hunting: 1.6, happy: 2.2 } as const;
 const FLY_MS = 380;
 
 export interface DecorDeps {
@@ -74,14 +74,14 @@ export class RouletteDecor {
   readonly glint: Phaser.GameObjects.Image;
   /** El halo del foco, que destella cuando cae la bola (va debajo de la rueda). */
   readonly spot: Phaser.GameObjects.Image;
-  /** La gata, la caja con sus pilas, tus fichas y el polvito, de atrás hacia adelante. */
+  /** La gata, su cola, las pilas de la casa y el polvito, de atrás hacia adelante. */
   readonly layers: Phaser.GameObjects.GameObject[];
 
   private readonly dealer: Phaser.GameObjects.Sprite;
-  private readonly house: Phaser.GameObjects.Container;
-  private readonly purse: Phaser.GameObjects.Container;
+  private readonly tail: Phaser.GameObjects.Sprite;
+  /** Una por valor de ficha, de atrás hacia adelante. */
+  private readonly piles: Phaser.GameObjects.Container[];
   private readonly houseCounts: number[];
-  private purseCounts: number[] = [];
   private anim: DealerAnim = 'idle';
   private nextFidget = 0;
   private reacting = false;
@@ -103,17 +103,15 @@ export class RouletteDecor {
       .sprite(ROULETTE_DEALER.x, ROULETTE_DEALER.y, ATLAS.key)
       .setOrigin(0, 0)
       .on('animationcomplete', (a: Phaser.Animations.Animation) => this.onDone(a.key));
-    const tray = ROULETTE_TRAY;
-    const back = s.add.image(tray.x, tray.y, ATLAS.key, frame('roulette_tray', 'back'));
-    const front = s.add.image(tray.x, tray.y, ATLAS.key, frame('roulette_tray', 'front'));
-    back.setOrigin(0, 0);
-    front.setOrigin(0, 0);
-    this.house = s.add.container(tray.x, tray.y);
-    this.purse = s.add.container(0, 0);
-    this.houseCounts = tray.slots.map(() => rng.int(HOUSE_START.min, HOUSE_START.max));
-    this.houseCounts.forEach((_, i) => this.renderHouse(i));
+    this.tail = s.add
+      .sprite(ROULETTE_DEALER.x + ROULETTE_TAIL.x, ROULETTE_DEALER.y + ROULETTE_TAIL.y, ATLAS.key)
+      .setOrigin(0, 0)
+      .play(animKey('roulette_dealer_tail', 'idle'));
+    this.piles = ROULETTE_PILES.map(({ x, y }) => s.add.container(x, y));
+    this.houseCounts = this.piles.map(() => rng.int(HOUSE_START.min, HOUSE_START.max));
+    this.houseCounts.forEach((_, i) => this.renderPile(i));
     const motes = effectsReduced() ? [] : this.makeMotes();
-    this.layers = [this.purse, this.dealer, back, this.house, front, ...motes];
+    this.layers = [this.dealer, this.tail, ...this.piles, ...motes];
     this.play('idle');
     this.scheduleFidget();
     deps.every(400, () => this.fidget());
@@ -122,7 +120,7 @@ export class RouletteDecor {
 
   // ---- La gata ---------------------------------------------------------------------------------------
 
-  /** Lanza la bola: estira la pata y después la sigue con la mirada. */
+  /** Lanza la bola: un zarpazo a la rueda y después la sigue con la mirada. */
   throwBall(): void {
     this.reacting = false;
     this.watching = true;
@@ -136,7 +134,7 @@ export class RouletteDecor {
     if (look !== this.anim) this.play(look);
   }
 
-  /** El resultado: si ganaste, aplaude; si ganó la casa, sonríe y arrastra tus fichas. */
+  /** El resultado: si ganaste, te saluda como el gato de la suerte; si ganó la casa, sonríe y arrastra tus fichas. */
   react(won: boolean): void {
     this.watching = false;
     this.reacting = true;
@@ -159,6 +157,9 @@ export class RouletteDecor {
   private play(anim: DealerAnim): void {
     this.anim = anim;
     this.dealer.play(animKey('roulette_dealer', anim));
+    const hunting = anim === 'throw' || anim.startsWith('watch');
+    this.tail.anims.timeScale =
+      TAIL_SPEED[anim === 'happy' ? 'happy' : hunting ? 'hunting' : 'calm'];
   }
 
   private onDone(key: string): void {
@@ -191,37 +192,34 @@ export class RouletteDecor {
 
   // ---- Las pilas ------------------------------------------------------------------------------------
 
-  /** Dónde cae una ficha en la caja de la casa (arriba de la pila de su valor), en la mesa. */
+  /** Dónde cae una ficha en las pilas de la casa (arriba de la de su valor), en la mesa. */
   houseTop(look: ChipLook): Pt {
     const i = slotOf(look);
-    const n = this.houseCounts[i] ?? 0;
-    const tray = ROULETTE_TRAY;
-    return {
-      x: tray.x + (tray.slots[i] ?? 0),
-      y: tray.y + tray.base - ROULETTE_STACK.h / 2 - n * ROULETTE_STACK.step,
-    };
+    const pile = ROULETTE_PILES[i] ?? ROULETTE_DEALER;
+    const { h, step } = ROULETTE_PILE;
+    return { x: pile.x, y: pile.y - h / 2 - (this.houseCounts[i] ?? 0) * step };
   }
 
   /** La casa se queda con `count` fichas de ese valor (la pila crece, hasta que no entran más). */
   collect(look: ChipLook, count: number): void {
     const i = slotOf(look);
-    this.houseCounts[i] = Math.min(ROULETTE_TRAY.max, (this.houseCounts[i] ?? 0) + count);
-    this.renderHouse(i, true);
+    this.houseCounts[i] = Math.min(ROULETTE_PILE.max, (this.houseCounts[i] ?? 0) + count);
+    this.renderPile(i, true);
   }
 
-  /** La casa paga: sale una ficha de su caja hacia `to` (en la mesa), y su pila baja. */
+  /** La casa paga: sale una ficha de su pila hacia `to` (en la mesa), y la pila baja. */
   pay(look: ChipLook, to: Pt, delay: number): void {
     const i = slotOf(look);
     const from = this.houseTop(look);
     this.houseCounts[i] = Math.max(1, (this.houseCounts[i] ?? 0) - 1);
     if (effectsReduced()) {
-      this.renderHouse(i);
+      this.renderPile(i);
       return;
     }
     const chip = this.deps.tracks(
-      this.deps.scene.add.image(from.x, from.y, ATLAS.key, frame('roulette_stack', look)),
+      this.deps.scene.add.image(from.x, from.y, ATLAS.key, frame('roulette_pile', look)),
     );
-    this.house.parentContainer?.add(chip);
+    this.dealer.parentContainer?.add(chip);
     this.deps.scene.tweens.add({
       targets: chip,
       x: to.x,
@@ -230,65 +228,33 @@ export class RouletteDecor {
       delay,
       duration: FLY_MS,
       ease: 'Quad.easeIn',
-      onStart: () => this.renderHouse(i),
+      onStart: () => this.renderPile(i),
       onComplete: () => chip.destroy(),
     });
   }
 
-  /**
-   * Tus fichas al costado: tu dinero (lo que no está en el tapete) repartido en las fichas de la
-   * barra, de la más grande a la más chica, hasta llenar cada pila.
-   */
-  setPurse(money: Decimal, values: readonly Decimal[], looks: readonly ChipLook[]): void {
-    const counts = ROULETTE_PURSE.slots.map(() => 0);
-    let left = money;
-    for (let i = values.length - 1; i >= 0; i--) {
-      const value = values[i];
-      const look = looks[i];
-      if (!value || !look || value.lte(0)) continue;
-      const n = Math.min(ROULETTE_PURSE.max, Math.floor(left.div(value).toNumber()));
-      counts[slotOf(look)] = n;
-      left = left.sub(value.mul(n));
-    }
-    if (counts.every((n, i) => n === this.purseCounts[i])) return;
-    this.purseCounts = counts;
-    this.purse.removeAll(true);
-    counts.forEach((n, i) => {
-      const at = ROULETTE_PURSE.slots[i];
-      const look = ROULETTE_CHIP_STATES[i];
-      if (!at || !look) return;
-      for (let k = 0; k < n; k++) this.purse.add(this.stackChip(look, at.x, at.y, k));
-    });
-  }
-
-  private renderHouse(i: number, pop = false): void {
+  private renderPile(i: number, pop = false): void {
     const look = ROULETTE_CHIP_STATES[i];
-    if (!look) return;
-    const name = `slot${i}`;
-    this.house.list.filter((o) => o.name === name).forEach((o) => o.destroy());
-    const x = ROULETTE_TRAY.slots[i] ?? 0;
+    const pile = this.piles[i];
+    if (!look || !pile) return;
+    pile.removeAll(true);
+    const { w, h, step } = ROULETTE_PILE;
     const n = this.houseCounts[i] ?? 0;
     for (let k = 0; k < n; k++) {
-      const chip = this.stackChip(look, x, ROULETTE_TRAY.base, k).setName(name);
-      this.house.add(chip);
-      if (pop && k === n - 1 && !effectsReduced()) {
-        chip.y -= 3;
-        this.deps.scene.tweens.add({
-          targets: this.deps.tracks(chip),
-          y: chip.y + 3,
-          duration: 140,
-          ease: 'Bounce.easeOut',
-        });
-      }
+      const x = (PILE_JITTER[(k + i) % PILE_JITTER.length] ?? 0) - Math.floor(w / 2);
+      const chip = this.deps.scene.add
+        .image(x, -h - k * step, ATLAS.key, frame('roulette_pile', look))
+        .setOrigin(0, 0);
+      pile.add(chip);
+      if (!pop || k < n - 1 || effectsReduced()) continue;
+      chip.y -= 4;
+      this.deps.scene.tweens.add({
+        targets: this.deps.tracks(chip),
+        y: chip.y + 4,
+        duration: 140,
+        ease: 'Bounce.easeOut',
+      });
     }
-  }
-
-  /** La ficha `k` (desde abajo) de una pila que apoya en (x, y): x es su centro. */
-  private stackChip(look: ChipLook, x: number, y: number, k: number): Phaser.GameObjects.Image {
-    const { w, h, step } = ROULETTE_STACK;
-    return this.deps.scene.add
-      .image(x - Math.floor(w / 2), y - h - k * step, ATLAS.key, frame('roulette_stack', look))
-      .setOrigin(0, 0);
   }
 
   // ---- La luz ---------------------------------------------------------------------------------------
@@ -336,7 +302,7 @@ export class RouletteDecor {
     });
   }
 
-  /** Un destello en algún dorado: el aro de la rueda, la caja, el platito. */
+  /** Un destello en algún dorado: el aro de la rueda, la corona o el nudo del moño. */
   private maybeSparkle(): void {
     const { rng } = this.deps;
     if (rng.next() > SPARKLE.chance) return;
@@ -351,22 +317,11 @@ export class RouletteDecor {
       x: Math.round(cx + Math.cos((deg * Math.PI) / 180) * (bowl - 2)),
       y: Math.round(cy + Math.sin((deg * Math.PI) / 180) * (bowl - 2)),
     }));
-    const t = ROULETTE_TRAY;
-    return [
-      ...rim,
-      { x: t.x + 6, y: t.y + t.wall },
-      { x: t.x + t.w - 8, y: t.y + t.wall },
-      { x: ROULETTE_DISH.x - 6, y: ROULETTE_DISH.y - 5 },
-    ];
+    const { x, y } = ROULETTE_DEALER;
+    return [...rim, { x: x + 98, y: y + 17 }, { x: x + 126, y: y + 17 }, { x: x + 112, y: y + 97 }];
   }
 }
 
 function frame(id: string, state = 'default'): string {
   return frameName(id, state, 0);
 }
-
-/** Lo que mide la gata (por si la ventana necesita su centro). */
-export const DEALER_CENTER: Pt = {
-  x: ROULETTE_DEALER.x + ROULETTE_DEALER_SIZE.w / 2,
-  y: ROULETTE_DEALER.y + ROULETTE_DEALER_SIZE.h / 2,
-};

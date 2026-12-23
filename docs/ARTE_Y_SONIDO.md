@@ -420,18 +420,21 @@ que todos lo tengan).*
   con orejas, y el tapete (0 a 36 en 3×12 con casillas de 34×20, las columnas "2 a 1", docenas, Par / Rojo / Negro /
   Impar, y un gato bordado en cada esquina libre). Los números y las palabras del tapete los escribe el juego, así se
   traducen. Alrededor de la rueda, los **rayos del foco** (déco, en verde claro); debajo, su **base de madera** (se ve el
-  canto, como un cilindro) y su sombra; a la izquierda, el **platito** con la bola de repuesto y la **pista dorada** que
-  baja hasta el tapete. A la izquierda de la mesa, la barra de la apuesta. El rojo, el negro y el verde de las casillas
+  canto, como un cilindro) y su sombra; a la izquierda, la sombra de la gata echada y de sus fichas. A la izquierda de la
+  mesa, la barra de la apuesta. El rojo, el negro y el verde de las casillas
   son información: no se tocan ni se tapan con brillos.
-- **La Gata Ruleta de crupier** (`roulette_dealer`, 56×48, `art/sprites/rouletteDealer.ts`): la misma gata del Catdex,
-  con **la misma cabeza** (`headBase`, `eye` y `finial` salen de `cats/ruleta.ts`), moño rojo con nudo de oro y brazos
-  cortos que en alto llegan al cachete. Animaciones: `idle` (respira y mece la cola), `blink`, `twitch` (la oreja negra),
-  `look`, `throw` (se inclina hacia la rueda y lanza), `watch_up` · `watch_mid` · `watch_down` (sigue la bola con las
-  pupilas), `happy` (ojos ^ ^ y aplaude) y `smug` (párpados a media asta, sonrisa de lado y arrastra fichas). La ventana
-  elige cuál según la mesa (`src/minigames/rouletteDecor.ts`).
-- **La caja de la casa** (`roulette_tray`, 64×18): `back` (el fondo con cuatro compartimentos) detrás de las pilas y
-  `front` (madera con filete de oro y una cabeza de gato) delante. Las pilas son `roulette_stack` (11×7, la ficha de canto, en los
-  colores de las del tapete) cada 2 px; las mismas fichas forman tus pilas a la izquierda.
+- **La Gata Ruleta de crupier** (`roulette_dealer`, 190×158, `art/sprites/rouletteDealer.ts`): la misma gata del Catdex,
+  **grande y echada sobre el paño**, con una pata en el aro de la rueda (nunca sobre la pista de la bola). Se dibuja por
+  partes con volumen: cada parte dice hacia dónde mira la piel (`tube` para patas, cola y lomo; `dome` para la cabeza) y
+  la luz la sombrea sola. El contorno es oscuro hacia afuera y un pliegue gris claro sobre su propio cuerpo; donde una
+  parte nace de otra (hombro, cola, pechera) no lleva contorno. Cada cuadro es una pose. Animaciones: `idle` (respira),
+  `blink`, `twitch` (la oreja negra), `look`, `throw` (zarpazo a la rueda), `watch_up` · `watch_mid` · `watch_down` (sigue
+  la bola), `happy` (ojos ^ ^ y la patita en alto, como el gato de la suerte) y `smug` (párpados a media asta y arrastra
+  fichas). La **cola** es otro sprite (`roulette_dealer_tail`, 84×46) y se mece siempre, más rápido si está cazando la bola
+  o contenta. La ventana elige cuál según la mesa (`src/minigames/rouletteDecor.ts`).
+- **Las pilas de la casa** (`roulette_pile`, 19×13): fichas grandes de canto entre las patas de la gata, una pila por valor,
+  en los colores de las del tapete, cada 4 px para que se vean las muescas de cada una, y corridas hasta 1 px.
+- **La caja de la casa** (`roulette_tray`, 64×18, y sus fichas `roulette_stack`, 11×7): solo la usa la mesa de Blackjack.
 - **Brillo y luz**: `roulette_glint` (52×52) es el reflejo fijo arriba a la izquierda de la rueda (no gira con ella, así
   parece pulida; brilla solo en los aros de oro, para no tapar colores) y `roulette_spot`, el paño
   entre los rayos, que destella cuando cae la bola (se calcula sobre la mesa dibujada: solo pinta fieltro). El polvito del foco son píxeles
@@ -476,7 +479,7 @@ que todos lo tengan).*
   mitades del mazo se intercalan entre las patas), `deal` (la pata al zapato y la carta por el paño), `flip`, `peek`,
   `tip` (se toca la visera), `pay`, `smirk` (párpados a media asta, la sonrisita y arrastra tus fichas), `cheer` (ojos ^ ^,
   boca abierta y aplaude: solo con un natural) y `watch_down`. La ventana elige cuál (`src/minigames/blackjackDecor.ts`).
-  La caja de la casa, sus pilas y tus fichas son las de la Ruleta.
+  La caja de la casa y sus pilas (`roulette_tray` y `roulette_stack`) están en `art/sprites/roulette.ts`.
 - **Puesto del Blackjack** (`station_blackjack`, 144×64): una mesa de media luna delante del nicho, con el frente curvo de
   terciopelo, bombitas en la moldura, cartas chiquitas, el zapato y unas fichas. No trae gato: lo atiende el mismo Crupier de
   la sala, que queda parado detrás.

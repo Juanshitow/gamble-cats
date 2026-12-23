@@ -12487,6 +12487,678 @@
       "repeat": 0
     },
     {
+      "key": "card_big/back",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/back/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/f0",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/f0/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/f1",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/f1/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/f2",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/f2/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c0",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c0/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c1",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c1/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c2",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c2/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c3",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c3/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c4",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c4/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c5",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c5/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c6",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c6/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c7",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c7/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c8",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c8/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c9",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c9/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c10",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c10/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c11",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c11/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c12",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c12/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c13",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c13/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c14",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c14/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c15",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c15/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c16",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c16/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c17",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c17/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c18",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c18/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c19",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c19/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c20",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c20/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c21",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c21/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c22",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c22/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c23",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c23/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c24",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c24/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c25",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c25/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c26",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c26/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c27",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c27/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c28",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c28/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c29",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c29/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c30",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c30/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c31",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c31/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c32",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c32/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c33",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c33/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c34",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c34/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c35",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c35/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c36",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c36/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c37",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c37/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c38",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c38/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c39",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c39/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c40",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c40/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c41",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c41/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c42",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c42/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c43",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c43/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c44",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c44/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c45",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c45/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c46",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c46/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c47",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c47/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c48",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c48/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c49",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c49/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c50",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c50/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "card_big/c51",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "card_big/c51/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "blackjack_dealer/idle",
       "type": "frame",
       "frames": [

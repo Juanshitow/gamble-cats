@@ -21,6 +21,8 @@ import {
   BLACKJACK_SHOE,
   BLACKJACK_TABLE,
   CARD,
+  CARD_BIG,
+  type CardSize,
   DEALER_CARDS,
   DOUBLE_STACK,
   FELT_LINES,
@@ -78,6 +80,8 @@ const SUMMARY_PAD = 9;
 const TOTAL = { w: 30, h: 16, gap: 4 } as const;
 /** Las fichas del círculo: cuántas se ven de cada pila y cuánto sube cada una. */
 const STACK = { shown: 4, step: ROULETTE_PILE.step, base: 6 } as const;
+/** En qué parte del vuelo (0 a 1) tus cartas pasan a su tamaño grande. */
+const GROW_AT = 0.4;
 /** Los tiempos de la mano (ms a velocidad normal; un click en la mesa los apura). */
 const PACE = {
   between: 340,
@@ -115,6 +119,9 @@ interface Motion {
   start: number;
   dur: number;
   lift: number;
+  /** El tamaño de la carta. Las tuyas salen chicas del zapato y crecen a mitad de camino, al acercarse. */
+  size: CardSize;
+  grow?: boolean;
   /** Se da vuelta al llegar: el estado de la cara (`c0`…`c51`). */
   face?: string;
   flipped?: boolean;
@@ -748,8 +755,18 @@ export class BlackjackModal extends TableModal {
       const t = (this.clock - m.start) / m.dur;
       if (t < 0) return true;
       const p = cardFlightAt(m.from, m.to, t, m.lift);
+      if (m.grow) {
+        const far = t < GROW_AT;
+        m.img.setFrame(frameName(far ? CARD.id : m.size.id, 'back', 0));
+        // Crece desde el centro.
+        if (far) {
+          p.x += Math.floor((m.size.w - CARD.w) / 2);
+          p.y += Math.floor((m.size.h - CARD.h) / 2);
+        }
+      }
       m.img.setPosition(p.x, p.y);
       if (t < 1) return true;
+      m.grow = false;
       if (!m.face) return false;
       if (!m.flipped) {
         m.flipped = true;
@@ -757,7 +774,7 @@ export class BlackjackModal extends TableModal {
       }
       const ft = (this.clock - m.start - m.dur) / CARD_FLIP_MS;
       const frame = flipFrameAt(ft);
-      m.img.setFrame(frameName('card', frame ?? m.face, 0));
+      m.img.setFrame(frameName(m.size.id, frame ?? m.face, 0));
       return frame !== null;
     });
   }
@@ -781,6 +798,11 @@ export class BlackjackModal extends TableModal {
     return side === 'dealer' ? DEALER_CARDS : PLAYER_CARDS;
   }
 
+  /** Las tuyas son más grandes: las tienes enfrente. */
+  private sizeOf(side: Side): CardSize {
+    return side === 'dealer' ? CARD : CARD_BIG;
+  }
+
   /**
    * Una carta más para `side`: sale del zapato, vuela a su lugar (las otras se corren para que la
    * mano quede centrada) y, si va a la vista, se da vuelta al llegar. `instant`: ya está ahí.
@@ -791,18 +813,22 @@ export class BlackjackModal extends TableModal {
     const views = this.cards[side];
     const n = views.length + 1;
     const center = this.center(side);
+    const size = this.sizeOf(side);
     views.forEach((v, i) => {
-      const to = cardSlot(center, n, i);
+      const to = cardSlot(center, n, i, size);
       if (instant) v.img.setPosition(to.x, to.y);
-      else this.move(v.img, to, PACE.slide, 0);
+      else this.move(v.img, to, PACE.slide, 0, size);
     });
-    const to = cardSlot(center, n, n - 1);
+    const to = cardSlot(center, n, n - 1, size);
     const mouth = BLACKJACK_SHOE.mouth;
-    const from = { x: mouth.x - Math.floor(CARD.sprite.w / 2), y: mouth.y - 15 };
+    const from = {
+      x: mouth.x - Math.floor(size.sprite.w / 2),
+      y: mouth.y - Math.floor(size.h / 2),
+    };
     const img = this.scene.add
       .image(instant ? to.x : from.x, instant ? to.y : from.y, ATLAS.key)
       .setOrigin(0, 0)
-      .setFrame(frameName('card', instant && up ? faceOf(card) : 'back', 0));
+      .setFrame(frameName(instant ? size.id : CARD.id, instant && up ? faceOf(card) : 'back', 0));
     root.add(img);
     views.push({ card, img, up });
     if (instant) {
@@ -818,18 +844,34 @@ export class BlackjackModal extends TableModal {
       start: this.clock,
       dur: CARD_FLIGHT_MS,
       lift: 10,
+      size,
+      grow: size !== CARD,
       ...(up ? { face: faceOf(card) } : {}),
     });
     // El total se actualiza cuando la carta ya se ve.
     this.soon(CARD_FLIGHT_MS + (up ? CARD_FLIP_MS : 0), () => this.paintTotal(side));
   }
 
-  private move(img: Phaser.GameObjects.Image, to: Pt, dur: number, lift: number): void {
+  private move(
+    img: Phaser.GameObjects.Image,
+    to: Pt,
+    dur: number,
+    lift: number,
+    size: CardSize,
+  ): void {
     // Si todavía se estaba dando vuelta, que termine de una (si no, quedaría de canto).
     for (const m of this.motions)
-      if (m.img === img && m.face) img.setFrame(frameName('card', m.face, 0));
+      if (m.img === img && m.face) img.setFrame(frameName(m.size.id, m.face, 0));
     this.motions = this.motions.filter((m) => m.img !== img);
-    this.motions.push({ img, from: { x: img.x, y: img.y }, to, start: this.clock, dur, lift });
+    this.motions.push({
+      img,
+      from: { x: img.x, y: img.y },
+      to,
+      start: this.clock,
+      dur,
+      lift,
+      size,
+    });
   }
 
   /** Da vuelta la carta tapada de la casa. */
@@ -839,7 +881,15 @@ export class BlackjackModal extends TableModal {
     hole.up = true;
     this.decor?.flip();
     const at = { x: hole.img.x, y: hole.img.y };
-    this.motions.push({ img: hole.img, from: at, to: at, start: this.clock, dur: 1, lift: 0 });
+    this.motions.push({
+      img: hole.img,
+      from: at,
+      to: at,
+      start: this.clock,
+      dur: 1,
+      lift: 0,
+      size: CARD,
+    });
     const motion = this.motions[this.motions.length - 1];
     if (motion) motion.face = faceOf(hole.card);
     this.soon(CARD_FLIP_MS + 20, () => this.paintTotal('dealer'));
@@ -852,8 +902,9 @@ export class BlackjackModal extends TableModal {
     const visible = this.cards[side].filter((v) => v.up).map((v) => v.card);
     total.box.setVisible(visible.length > 0);
     if (visible.length === 0) return;
-    const first = cardSlot(this.center(side), this.cards[side].length, 0);
-    total.box.setPosition(first.x - TOTAL.gap - TOTAL.w / 2, first.y + Math.floor(CARD.h / 2));
+    const size = this.sizeOf(side);
+    const first = cardSlot(this.center(side), this.cards[side].length, 0, size);
+    total.box.setPosition(first.x - TOTAL.gap - TOTAL.w / 2, first.y + Math.floor(size.h / 2));
     const { total: value } = handTotal(visible);
     const color: PaletteName =
       value > BLACKJACK_RULES.target
@@ -878,6 +929,11 @@ export class BlackjackModal extends TableModal {
           continue;
         }
         this.scene.tweens.killTweensOf(img);
+        // Se alejan: las tuyas vuelven al tamaño de las de la casa.
+        const size = this.sizeOf(side);
+        img.setFrame(frameName(CARD.id, v.up ? faceOf(v.card) : 'back', 0));
+        img.x += Math.floor((size.w - CARD.w) / 2);
+        img.y += Math.floor((size.h - CARD.h) / 2);
         this.scene.tweens.add({
           targets: this.tracks(img),
           x: BLACKJACK_DISCARD.top.x - Math.floor(CARD.sprite.w / 2),
@@ -1172,7 +1228,7 @@ export class BlackjackModal extends TableModal {
     );
     const party = {
       x: TABLE.x + PLAYER_CARDS.x,
-      y: TABLE.y + PLAYER_CARDS.y + 15,
+      y: TABLE.y + PLAYER_CARDS.y + CARD_BIG.h / 2,
       top: TABLE.y + 20,
     };
     if (outcome === 'natural') {
@@ -1282,7 +1338,8 @@ export class BlackjackModal extends TableModal {
     const back = s.add
       .rectangle(0, 0, even(text2.width + 16), even(text2.height + 8), paletteInt('ink'), 0.92)
       .setStrokeStyle(2, paletteInt(color));
-    const label = s.add.container(at.x, at.y + Math.floor(CARD.h / 2), [back, text2]);
+    const { h } = at === PLAYER_CARDS ? CARD_BIG : CARD;
+    const label = s.add.container(at.x, at.y + h / 2, [back, text2]);
     root.add(this.tracks(label));
     if (effectsReduced()) {
       this.after(1300, () => label.destroy());

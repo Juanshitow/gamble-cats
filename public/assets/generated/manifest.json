@@ -12936,6 +12936,689 @@
       "silhouette": null
     },
     {
+      "id": "card_big",
+      "group": "sala vip",
+      "size": [
+        29,
+        41
+      ],
+      "animations": [
+        {
+          "name": "back",
+          "key": "card_big/back",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/back/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "f0",
+          "key": "card_big/f0",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/f0/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "f1",
+          "key": "card_big/f1",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/f1/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "f2",
+          "key": "card_big/f2",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/f2/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c0",
+          "key": "card_big/c0",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c0/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c1",
+          "key": "card_big/c1",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c1/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c2",
+          "key": "card_big/c2",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c2/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c3",
+          "key": "card_big/c3",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c3/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c4",
+          "key": "card_big/c4",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c4/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c5",
+          "key": "card_big/c5",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c5/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c6",
+          "key": "card_big/c6",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c6/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c7",
+          "key": "card_big/c7",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c7/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c8",
+          "key": "card_big/c8",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c8/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c9",
+          "key": "card_big/c9",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c9/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c10",
+          "key": "card_big/c10",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c10/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c11",
+          "key": "card_big/c11",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c11/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c12",
+          "key": "card_big/c12",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c12/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c13",
+          "key": "card_big/c13",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c13/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c14",
+          "key": "card_big/c14",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c14/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c15",
+          "key": "card_big/c15",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c15/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c16",
+          "key": "card_big/c16",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c16/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c17",
+          "key": "card_big/c17",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c17/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c18",
+          "key": "card_big/c18",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c18/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c19",
+          "key": "card_big/c19",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c19/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c20",
+          "key": "card_big/c20",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c20/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c21",
+          "key": "card_big/c21",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c21/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c22",
+          "key": "card_big/c22",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c22/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c23",
+          "key": "card_big/c23",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c23/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c24",
+          "key": "card_big/c24",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c24/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c25",
+          "key": "card_big/c25",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c25/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c26",
+          "key": "card_big/c26",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c26/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c27",
+          "key": "card_big/c27",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c27/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c28",
+          "key": "card_big/c28",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c28/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c29",
+          "key": "card_big/c29",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c29/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c30",
+          "key": "card_big/c30",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c30/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c31",
+          "key": "card_big/c31",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c31/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c32",
+          "key": "card_big/c32",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c32/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c33",
+          "key": "card_big/c33",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c33/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c34",
+          "key": "card_big/c34",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c34/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c35",
+          "key": "card_big/c35",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c35/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c36",
+          "key": "card_big/c36",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c36/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c37",
+          "key": "card_big/c37",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c37/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c38",
+          "key": "card_big/c38",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c38/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c39",
+          "key": "card_big/c39",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c39/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c40",
+          "key": "card_big/c40",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c40/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c41",
+          "key": "card_big/c41",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c41/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c42",
+          "key": "card_big/c42",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c42/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c43",
+          "key": "card_big/c43",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c43/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c44",
+          "key": "card_big/c44",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c44/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c45",
+          "key": "card_big/c45",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c45/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c46",
+          "key": "card_big/c46",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c46/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c47",
+          "key": "card_big/c47",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c47/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c48",
+          "key": "card_big/c48",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c48/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c49",
+          "key": "card_big/c49",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c49/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c50",
+          "key": "card_big/c50",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c50/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c51",
+          "key": "card_big/c51",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c51/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "blackjack_dealer",
       "group": "sala vip",
       "size": [

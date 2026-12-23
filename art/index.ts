@@ -22,6 +22,7 @@ import { LOUNGE_SPRITES } from './sprites/lounge.ts';
 import { DICE_SPRITES } from './sprites/dice.ts';
 import { ROULETTE_SPRITES } from './sprites/roulette.ts';
 import { CARD_SPRITES } from './sprites/cards.ts';
+import { CARD_BIG_SPRITES } from './sprites/cardsBig.ts';
 import { blackjackDealer } from './sprites/blackjackDealer.ts';
 import { SLOTS_SPRITES } from './sprites/slots.ts';
 import { STATION_SPRITES } from './sprites/stations.ts';
@@ -58,6 +59,7 @@ export const ALL_SPRITES: readonly SpriteDef[] = [
   ...DICE_SPRITES,
   ...ROULETTE_SPRITES,
   ...CARD_SPRITES,
+  ...CARD_BIG_SPRITES,
   blackjackDealer,
   ...FX_SPRITES,
   ...BACKGROUND_SPRITES,

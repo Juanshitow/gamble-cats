@@ -465,11 +465,15 @@ que todos lo tengan).*
   usadas** a tu izquierda (de madera, como la caja de fichas), la luz del foco en escalones limpios y el **círculo** de la
   apuesta, con orejas. Las dos frases del tapete las escribe el juego con `curvedText` sobre una cinta de paño oscuro con dos líneas doradas que suben a
   los costados. El marco es el de las otras mesas (`feltTable`); las bombitas corren por él (`blackjackBulbs`).
-- **Las cartas** (`card`, 23×31: la carta de 22×30 y su sombra de 1 px, `art/sprites/cards.ts`): `c0`…`c51` en el
+- **Las cartas de la casa** (`card`, 23×31: la carta de 22×30 y su sombra de 1 px, `art/sprites/cards.ts`): `c0`…`c51` en el
   orden del core (palo × 13 + figura). Arriba a la izquierda, la figura y el palo chicos; abajo a la derecha, el palo dado
   vuelta (la figura dada vuelta, a este tamaño, se confundía: un 9 parecía un 6); en el medio, el palo grande con su brillo.
   El As lleva un aro dorado. **J, Q y K son retratos de gatos**: un gatito gris con boina y pluma, una gata blanca con
   tiara y un gato naranja con corona. El dorso: terciopelo rojo con rayos déco, filete dorado y una cabeza de gato de oro.
+- **Tus cartas son más grandes** (`card_big`, 29×41, `art/sprites/cardsBig.ts`): las tienes enfrente, y del mismo tamaño
+  que las de la casa parecían más chicas. Están dibujadas de nuevo, no estiradas: la figura en 6×8 con trazo doble y su
+  palo al lado (es lo que se ve cuando se pisan), el palo grande con carita de gato, el As en un aro con orejas y retratos
+  con volumen en J, Q y K. Salen chicas del zapato y crecen a mitad del vuelo.
 - **Darla vuelta sin rotar nada**: `back` → `f0` (el dorso angosto) → `f1` (de canto) → `f2` (el frente angosto, en
   blanco) → la carta. El vuelo desde el zapato y los cuadros de la vuelta salen de `src/fx/cardFlight.ts` (con su test).
 - **El Crupier de mesa** (`blackjack_dealer`, 200×164, `art/sprites/blackjackDealer.ts`): el gato esmoquin del Catdex

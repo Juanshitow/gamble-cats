@@ -1,5 +1,6 @@
 /**
- * Las cartas del Blackjack (`card`, 23×31: la carta de 22×30 y su sombra de 1 px sobre el tapete).
+ * Las cartas de la casa en el Blackjack (`card`, 23×31: la carta de 22×30 y su sombra de 1 px sobre el tapete). Las
+ * tuyas son las mismas en grande: `cardsBig.ts`.
  *
  * - `c0` … `c51`: cada carta, como las cuenta el core (src/core/minigames/blackjack.ts): el palo es
  *   `n / 13` (picas, corazones, diamantes, tréboles) y `n % 13` la figura (As, 2…10, J, Q, K). Arriba
@@ -21,9 +22,9 @@ const { w: W, h: H } = CARD;
 const SW = CARD.sprite.w;
 const SH = CARD.sprite.h;
 
-const SUITS = ['spades', 'hearts', 'diamonds', 'clubs'] as const;
-type Suit = (typeof SUITS)[number];
-const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'] as const;
+export const SUITS = ['spades', 'hearts', 'diamonds', 'clubs'] as const;
+export type Suit = (typeof SUITS)[number];
+export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'] as const;
 
 // ---- Letras y palos -------------------------------------------------------------------------------
 
@@ -123,7 +124,7 @@ const GLYPHS: Readonly<Record<string, Rows>> = {
 };
 
 /** El palo chico (5×5) de las esquinas. */
-const SMALL: Readonly<Record<Suit, Rows>> = {
+export const SMALL: Readonly<Record<Suit, Rows>> = {
   spades: art`
     ..#..
     .###.
@@ -208,10 +209,10 @@ interface Ink {
 }
 const RED: Ink = { base: 'velvet_2', shine: 'velvet_3' };
 const BLACK: Ink = { base: 'night_1', shine: 'night_3' };
-const inkOf = (suit: Suit): Ink => (suit === 'hearts' || suit === 'diamonds' ? RED : BLACK);
+export const inkOf = (suit: Suit): Ink => (suit === 'hearts' || suit === 'diamonds' ? RED : BLACK);
 
 /** Estampa un dibujo de `#` en (x, y); con `flip`, dado vuelta (como la esquina de abajo). */
-function stamp(
+export function stamp(
   c: PixelCanvas,
   rows: Rows,
   x: number,

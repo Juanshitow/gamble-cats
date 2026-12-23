@@ -28,10 +28,36 @@ export function insideTable(x: number, y: number, inset = 0): boolean {
   return ex * ex + ey * ey <= 1;
 }
 
-/** Una carta: lo que mide el dibujo (con su sombra de 1 px abajo y a la derecha). */
-export const CARD = { w: 22, h: 30, sprite: { w: 23, h: 31 } } as const;
-/** Cuánto se corre cada carta sobre la anterior. */
-export const CARD_STEP = 14;
+/**
+ * Un tamaño de carta: su sprite, lo que mide el dibujo (y con su sombra de 1 px abajo y a la derecha), cuánto se corre
+ * cada carta sobre la anterior y el ancho máximo de una mano (con muchas cartas, se pisan más).
+ */
+export interface CardSize {
+  id: 'card' | 'card_big';
+  w: number;
+  h: number;
+  step: number;
+  hand: number;
+  sprite: { w: number; h: number };
+}
+/** Las cartas de la casa: están del otro lado de la mesa. */
+export const CARD: CardSize = {
+  id: 'card',
+  w: 22,
+  h: 30,
+  step: 14,
+  hand: 200,
+  sprite: { w: 23, h: 31 },
+};
+/** Las tuyas, más grandes: las tienes enfrente. */
+export const CARD_BIG: CardSize = {
+  id: 'card_big',
+  w: 28,
+  h: 40,
+  step: 22,
+  hand: 96,
+  sprite: { w: 29, h: 41 },
+};
 
 /**
  * El Crupier, sentado frente a ti (esquina de arriba a la izquierda del sprite). `table`: en qué fila
@@ -67,7 +93,7 @@ export const BLACKJACK_DISCARD = { x: 138, y: 116, w: 42, h: 34, top: { x: 160, 
 
 /** Las cartas de la casa y las tuyas: centro de la fila y borde de arriba. */
 export const DEALER_CARDS: Point = { x: 258, y: 164 };
-export const PLAYER_CARDS: Point = { x: 186, y: 220 };
+export const PLAYER_CARDS: Point = { x: 186, y: 214 };
 
 /**
  * Los textos del tapete (los escribe el juego, en curva): centro y cuánto suben a los costados. Las
@@ -77,7 +103,7 @@ export const FELT_LINES = {
   pays: { x: 258, y: 202 },
   rule: { x: 258, y: 213 },
   curve: 900,
-  lines: [197, 225],
+  lines: [197, 221],
   half: 118,
 } as const;
 

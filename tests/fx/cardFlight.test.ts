@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARD, CARD_STEP } from '../../art/backgrounds/blackjackLayout';
+import { CARD, CARD_BIG } from '../../art/backgrounds/blackjackLayout';
 import { cardFlightAt, cardSlot, flipFrameAt, FLIP_FRAMES } from '../../src/fx/cardFlight';
 
 describe('las cartas del Blackjack', () => {
@@ -10,9 +10,21 @@ describe('las cartas del Blackjack', () => {
     for (const n of [2, 3, 5, 8]) {
       const first = cardSlot(center, n, 0);
       const last = cardSlot(center, n, n - 1);
-      expect(last.x - first.x).toBe((n - 1) * CARD_STEP);
+      expect(last.x - first.x).toBe((n - 1) * CARD.step);
       expect(Math.abs((first.x + last.x + CARD.w) / 2 - center.x)).toBeLessThanOrEqual(0.5);
       expect(first.y).toBe(center.y);
+    }
+  });
+
+  it('tus cartas, más grandes, se pisan más cuando son muchas y no se salen de su ancho', () => {
+    const center = { x: 186, y: 214 };
+    const two = [cardSlot(center, 2, 0, CARD_BIG), cardSlot(center, 2, 1, CARD_BIG)] as const;
+    expect(two[1].x - two[0].x).toBe(CARD_BIG.step);
+    for (let n = 1; n <= 10; n++) {
+      const xs = Array.from({ length: n }, (_, i) => cardSlot(center, n, i, CARD_BIG).x);
+      const [first = 0, last = 0] = [xs[0], xs[n - 1]];
+      expect(last + CARD_BIG.w - first).toBeLessThanOrEqual(CARD_BIG.hand);
+      expect(xs.every((x, i) => i === 0 || x > (xs[i - 1] ?? 0))).toBe(true);
     }
   });
 

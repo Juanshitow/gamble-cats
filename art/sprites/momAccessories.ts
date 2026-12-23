@@ -3,49 +3,77 @@
  * Son sprites aparte que el juego pone encima de Mamá (así un sombrero de copa puede asomar por
  * arriba de su cuadro de 96×96). Dónde va cada uno y su tamaño están en
  * `MOM_ACCESSORY_LAYOUT` (art/backgrounds/casinoLayout.ts), que comparte con el juego.
+ *
+ * Llevan la misma luz que Mamá: volumen redondo y el filo de neón (celeste a la izquierda, rosa a la
+ * derecha), para que se vean puestos y no pegados encima.
  */
 import { MOM_ACCESSORY_LAYOUT, type MomAccessoryId } from '../backgrounds/casinoLayout.ts';
+import { poly } from './cats/deco.ts';
 import {
   art,
-  blank,
   compose,
   defineSprite,
   ellipse,
-  outline,
   overlay,
-  place,
-  polygon,
   recolor,
-  shade,
   type Rows,
   type SpriteDef,
 } from './dsl.ts';
+import { finishIcon, MATERIAL, OBJ } from './objectKit.ts';
+import { volume, type Ramps } from './volume.ts';
 
 const size = (id: MomAccessoryId) => MOM_ACCESSORY_LAYOUT[id];
+const NEON = { left: 'i', right: 'p' } as const;
+
+/**
+ * Volumen de cilindro o cono: en cada fila, el tono va de la luz (izquierda) a la sombra (derecha) según
+ * dónde cae el píxel entre los dos bordes. Lo que no está en `ramps` queda como está.
+ */
+function turned(rows: Rows, ramps: Ramps): Rows {
+  return rows.map((row) => {
+    const left = [...row].findIndex((c) => c !== '.');
+    const right = row.length - 1 - [...row].reverse().findIndex((c) => c !== '.');
+    return [...row]
+      .map((ch, x) => {
+        const ramp = ramps[ch];
+        if (!ramp) return ch;
+        const t = (x + 0.5 - left) / (right - left + 1);
+        return ramp[t < 0.1 ? 1 : t < 0.3 ? 0 : t < 0.62 ? 1 : t < 0.86 ? 2 : 3] ?? ch;
+      })
+      .join('');
+  });
+}
 
 // ---- Nv. 5: trebolito de la suerte, prendido junto a la oreja derecha ---------------------------
-const cloverPin = (() => {
-  const { w, h } = size('clover_pin');
-  const leaf = (cx: number, cy: number) => {
-    let l = ellipse(w, h, cx, cy, 2.5, 2.5, 'h');
-    l = shade(l, { side: 'right', depth: 1, from: 'h', to: 'g' });
-    l = shade(l, { side: 'bottom', depth: 1, from: 'h', to: 'g' });
-    l = shade(l, { side: 'top', depth: 1, from: 'h', to: 'n' });
-    return outline(l);
-  };
-  return compose(w, h, [
-    { rows: leaf(4.4, 8.6), x: 0, y: 0 },
-    { rows: leaf(8.6, 8.6), x: 0, y: 0 },
-    { rows: leaf(4.4, 4.4), x: 0, y: 0 },
-    { rows: leaf(8.6, 4.4), x: 0, y: 0 },
-    { rows: art`y`, x: 6, y: 6 },
-  ]);
-})();
+const cloverPin = overlay(
+  finishIcon(art`
+    .............
+    ...Mhh.Mhh...
+    ..Mhhh.hhhh..
+    .Mhhhg.hhhhg.
+    .hhhgg.hhhgg.
+    .hhgg...hggG.
+    .............
+    .Mhhh...hhhg.
+    .hhhhg.hhhgg.
+    .hhhgg.hhggG.
+    ..hhgG.hggG..
+    ...gGG.ggG...
+    .............
+  `),
+  art`
+    .y.
+    lwy
+    .Y.
+  `,
+  5,
+  5,
+);
 
 // ---- Nv. 10: gorrito de fiesta, ladeado, con pompón -------------------------------------------
 const partyHat = (() => {
   const { w, h } = size('party_hat');
-  let c = polygon(
+  const cone = poly(
     w,
     h,
     [
@@ -55,143 +83,177 @@ const partyHat = (() => {
     ],
     'm',
   );
-  // Rayas diagonales doradas.
-  c = c.map((row, y) =>
-    [...row].map((ch, x) => (ch === 'm' && (x + y) % 5 < 2 ? 'y' : ch)).join(''),
+  // Rayas de oro que dan la vuelta al cono, y un ribete abajo.
+  const striped = cone.map((row, y) =>
+    [...row]
+      .map((ch, x) => {
+        if (ch === '.') return ch;
+        if (y >= 17) return 'y';
+        return (x * 0.7 + y + Math.abs(x - 8) * 0.25) % 5 < 2 ? 'y' : ch;
+      })
+      .join(''),
   );
-  c = shade(c, { side: 'left', depth: 1, from: 'm', to: 'p' });
-  c = shade(c, { side: 'right', depth: 2, from: 'm', to: 't' });
-  c = shade(c, { side: 'right', depth: 2, from: 'y', to: 'Y' });
-  // Borde dorado abajo.
-  c = recolor(c, { m: 'l', p: 'l', t: 'y', y: 'l', Y: 'y' }, { x: 0, y: 17, w, h: 1 });
-  c = recolor(c, { m: 'Y', p: 'Y', t: 'U', y: 'Y', Y: 'U' }, { x: 0, y: 18, w, h: 1 });
-  let pompom = ellipse(w, h, 9.8, 3.8, 2.6, 2.4, 'w');
-  pompom = shade(pompom, { side: 'right', depth: 1, from: 'w', to: 'q' });
-  pompom = shade(pompom, { side: 'bottom', depth: 1, from: 'w', to: 'q' });
-  return compose(w, h, [
-    { rows: outline(c), x: 0, y: 0 },
-    { rows: outline(pompom), x: 0, y: 0 },
-  ]);
+  const lit = turned(striped, { m: ['p', 'm', 'P', 'Z'], ...MATERIAL.gold });
+  const trim = recolor(lit, { l: 'y', y: 'Y', Y: 'U' }, { x: 0, y: 18, w, h: 1 });
+  const pompom = finishIcon(
+    volume(
+      ellipse(w, h, 9.8, 3.8, 2.7, 2.6, 'w'),
+      { cx: 9.8, cy: 3.8, rx: 3, ry: 3 },
+      { w: ['w', 'w', 'L', 'P'] },
+    ),
+  );
+  return overlay(finishIcon(trim, NEON), pompom);
 })();
 
+/** Oro chiquito para prender en las cintas: una cabecita de gato (5×4). */
+const catPin = art`
+  l...Y
+  lyyyY
+  yAyAU
+  .YYU.
+`;
+
 // ---- Nv. 15: fedora gris con cinta de terciopelo ----------------------------------------------
+const FELT: Ramps = { s: ['q', 's', 'S', 'b'], ...MATERIAL.velvet };
 const fedora = (() => {
   const { w, h } = size('fedora');
-  let crown = polygon(
+  let crown = poly(
     w,
     h,
     [
-      [7.5, 2],
-      [20.5, 2],
+      [8, 1],
+      [12, 1],
+      [14, 2],
+      [16, 1],
+      [20, 1],
       [21.5, 9],
       [6.5, 9],
     ],
-    'S',
+    's',
   );
-  crown = recolor(crown, { S: 'r' }, { x: 0, y: 6, w, h: 2 });
-  crown = recolor(crown, { S: 'R' }, { x: 0, y: 8, w, h: 1 });
-  crown = shade(crown, { side: 'left', depth: 2, from: 'S', to: 's' });
-  crown = shade(crown, { side: 'right', depth: 2, from: 'S', to: '2' });
-  crown = shade(crown, { side: 'right', depth: 2, from: 'r', to: 'R' });
-  crown = shade(crown, { side: 'left', depth: 1, from: 'r', to: 't' });
-  // Pliegue de arriba.
-  crown = overlay(crown, art`2222222`, 11, 2);
-  let brim = ellipse(w, h, w / 2, 9.5, 13, 2.2, 'S');
-  brim = shade(brim, { side: 'bottom', depth: 1, from: 'S', to: '2' });
-  brim = shade(brim, { side: 'top', depth: 1, from: 'S', to: 's' });
-  return outline(overlay(brim, crown));
+  crown = recolor(crown, { s: 'r' }, { x: 0, y: 6, w, h: 3 });
+  crown = turned(crown, FELT);
+  // El pliegue de arriba.
+  crown = overlay(crown, art`bSSb`, 12, 2);
+  crown = overlay(crown, art`SS`, 13, 3);
+  const brim = turned(
+    ellipse(w, h, w / 2, 9.5, 13, 2.3, 's').map((row, y) =>
+      y >= 10 ? row.replaceAll('s', 'z') : row,
+    ),
+    { ...FELT, z: ['s', 'S', 'b', 'B'] },
+  );
+  // Cada parte con su contorno: la línea de abajo de la copa la separa del ala.
+  const hat = overlay(finishIcon(brim), finishIcon(crown, NEON));
+  return overlay(hat, catPin, 16, 5);
 })();
 
 // ---- Nv. 20: sombrero de copa negro --------------------------------------------------------------
+const SILK: Ramps = { b: ['n', 'b', 'b', 'B'], ...MATERIAL.velvet };
 const topHat = (() => {
   const { w, h } = size('top_hat');
-  let crown = polygon(
+  let crown = poly(
     w,
     h,
     [
-      [4.5, 1],
-      [19.5, 1],
+      [4, 1],
+      [20, 1],
       [18.5, 17],
       [5.5, 17],
     ],
     'b',
   );
-  crown = recolor(crown, { b: 'r' }, { x: 0, y: 12, w, h: 3 });
-  crown = shade(crown, { side: 'left', depth: 2, from: 'b', to: '3' });
-  crown = shade(crown, { side: 'right', depth: 2, from: 'b', to: '1' });
-  crown = shade(crown, { side: 'left', depth: 1, from: 'r', to: 't' });
-  crown = shade(crown, { side: 'right', depth: 2, from: 'r', to: 'R' });
-  crown = shade(crown, { side: 'top', depth: 1, from: 'b', to: '3' });
-  let brim = ellipse(w, h, w / 2, 17.5, 11, 2.2, 'b');
-  brim = shade(brim, { side: 'bottom', depth: 1, from: 'b', to: '1' });
-  brim = shade(brim, { side: 'top', depth: 1, from: 'b', to: '3' });
-  return outline(overlay(brim, crown));
+  crown = recolor(crown, { b: 'r' }, { x: 0, y: 12, w, h: 4 });
+  crown = turned(crown, SILK);
+  // La tapa, vista apenas desde arriba.
+  crown = overlay(crown, art`nnnnnnnnnnbbbb`, 5, 1);
+  const brim = turned(
+    ellipse(w, h, w / 2, 17.6, 11, 2.3, 'b').map((row, y) =>
+      y >= 18 ? row.replaceAll('b', 'z') : row,
+    ),
+    { ...SILK, z: ['b', 'b', 'B', '1'] },
+  );
+  const buckle = art`
+    lyyyY
+    lA.AY
+    lA.AY
+    yYYYU
+  `;
+  const hat = overlay(finishIcon(brim), finishIcon(crown, NEON));
+  return overlay(hat, buckle, 10, 12);
 })();
 
 // ---- Nv. 25: tiara dorada con gemas --------------------------------------------------------------
-const tiara = outline(art`
+const tiara = finishIcon(art`
   ....................
-  .........ll.........
-  ........lmmY........
-  ...l....lmwY....l...
-  ..lnY...ymmY...lnY..
-  ..ynY..yymmYY..ynY..
-  .lyyyyyyyyyyyyyyyyY.
-  .YYYYYYYYYYYYYYYYYU.
+  .........ly.........
+  ........lpmY........
+  ...l....pwmP....Y...
+  ..lNY...ymPY...yNU..
+  ..yTY..lyYYYY..yTU..
+  .llyAyylyyyyYyYAYYU.
+  .yYYYYYYYYYYYYYUUUU.
   ....................
 `);
 
 // ---- Nv. 30: corona de oro ----------------------------------------------------------------------
 const crown = (() => {
-  const { w: outerW, h: outerH } = size('crown');
-  // Se dibuja en un lienzo 2 px más angosto y 1 más bajo, y se centra: deja lugar al contorno.
-  const w = outerW - 2;
-  const h = outerH - 1;
-  let c = polygon(
+  const { w, h } = size('crown');
+  // El forro de terciopelo asoma por detrás, entre las puntas.
+  const lining = volume(
+    ellipse(w, h, 13, 12, 9.6, 6.6, 'r'),
+    { cx: 13, cy: 12, rx: 12, ry: 9 },
+    MATERIAL.velvet,
+  );
+  const points = poly(
     w,
     h,
     [
-      [1, 15],
-      [1, 5],
-      [4.5, 10],
-      [6.5, 3.5],
-      [9, 9],
-      [12, 1.5],
-      [15, 9],
-      [17.5, 3.5],
-      [19.5, 10],
-      [23, 5],
-      [23, 15],
+      [2, 16],
+      [2, 6],
+      [5.5, 11],
+      [7.5, 4.5],
+      [10, 10],
+      [13, 2.5],
+      [16, 10],
+      [18.5, 4.5],
+      [20.5, 11],
+      [24, 6],
+      [24, 16],
     ],
     'y',
   );
-  c = shade(c, { side: 'right', depth: 2, from: 'y', to: 'Y' });
-  c = shade(c, { side: 'left', depth: 1, from: 'y', to: 'l' });
-  // Banda con gemas.
-  c = recolor(c, { y: 'l', Y: 'y', l: 'l' }, { x: 0, y: 11, w, h: 1 });
-  c = recolor(c, { y: 'Y', l: 'Y' }, { x: 0, y: 14, w, h: 1 });
-  c = overlay(
-    c,
+  let gold = turned(points, MATERIAL.gold);
+  // Banda: un filo de luz arriba, sombra abajo y gemas engarzadas.
+  gold = recolor(gold, { y: 'l', Y: 'y', U: 'Y' }, { x: 0, y: 11, w, h: 1 });
+  gold = recolor(gold, { l: 'Y', y: 'Y', Y: 'U' }, { x: 0, y: 15, w, h: 1 });
+  gold = overlay(
+    gold,
     art`
-      ...r.....n....r....n...
-      ..rtR...nwn..rtR..nwn..
-      ...R.....n....R....n...
+      ..AtA..AiA..AtA..AiA..
+      ..trR..iNT..trR..iNT..
+      ..ARA..ATA..ARA..ATA..
     `,
-    0,
-    11,
+    2,
+    12,
   );
-  // Bolitas en las puntas.
+  const ball = (cx: number, cy: number) =>
+    volume(
+      ellipse(w, h, cx, cy, 1.6, 1.6, 'y'),
+      { cx, cy, rx: 2, ry: 2 },
+      { y: ['w', 'l', 'y', 'Y'] },
+    );
   const tips = [
-    [1, 4],
-    [6.5, 2.5],
-    [12, 0.5],
-    [17.5, 2.5],
-    [23, 4],
-  ];
-  let balls = blank(w, h);
-  for (const [x, y] of tips)
-    balls = overlay(balls, ellipse(w, h, x ?? 0, (y ?? 0) + 1.6, 1.4, 1.4, 'l'));
-  return outline(place(overlay(c, balls), outerW, outerH, 1, 1));
+    [2.5, 5.5],
+    [7.5, 4],
+    [13, 2.5],
+    [18.5, 4],
+    [23.5, 5.5],
+  ] as const;
+  const front = tips.reduce((acc, [x, y]) => overlay(acc, ball(x, y)), gold);
+  return compose(w, h, [
+    { rows: finishIcon(lining), x: 0, y: 0 },
+    { rows: finishIcon(front, NEON), x: 0, y: 0 },
+  ]);
 })();
 
 const ROWS: Record<MomAccessoryId, Rows> = {
@@ -210,7 +272,7 @@ export const MOM_ACCESSORY_SPRITES: readonly SpriteDef[] = (
     id: `mom_acc_${id}`,
     group: 'mamá',
     size: [size(id).w, size(id).h],
-    legend: { m: 'rare_mythic', n: id === 'clover_pin' ? 'pastel_mint' : 'rare_special' },
+    legend: OBJ,
     animations: { default: { fps: 1, loop: false, frames: [ROWS[id]] } },
   }),
 );

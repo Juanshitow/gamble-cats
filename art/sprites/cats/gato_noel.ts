@@ -1,354 +1,417 @@
 /**
- * Gato Noel (Legendario): gato calicó (oreja naranja, oreja negra) con gorro rojo de pompón, barba
- * blanca enorme, traje rojo con cinturón dorado, bastón de caramelo y una guirnalda de luces que le
- * cruza el pecho y se le enreda en la cola. Las luces titilan.
+ * Gato Noel (Legendario): gato calicó (oreja naranja, oreja negra) con gorro rojo de pompón, barba blanca
+ * enorme, traje rojo con cinturón dorado, bastón de caramelo y una guirnalda de luces que le cruza la barba
+ * y se le enreda en la cola. Se ríe, le tiembla la barba y las luces corren en fila.
  * "Trae regalos a los gatos que se portaron bien. Este año, a ninguno." (Boceto del dueño.)
  */
+import { compose, defineSprite, ellipse, hold, outline, overlay, type Rows } from '../dsl.ts';
+import { volume, type Ramps } from '../volume.ts';
 import {
-  art,
-  compose,
-  defineSprite,
-  ellipse,
-  hold,
-  outline,
-  overlay,
-  polygon,
-  recolor,
-  shade,
-  stroke,
-  type Rows,
-} from '../dsl.ts';
-import {
-  catBody,
-  catHead,
-  catPaw,
-  catTail,
-  eyeClosed,
-  eyeDark,
-  iconEyeDark,
-  iconHead,
-  mouth,
-  nose,
-  EYES,
-} from './parts.ts';
+  DECO,
+  FUR,
+  cheek,
+  eyeGlossy,
+  eyeHappy,
+  eyeSleepy,
+  finish,
+  iconEye,
+  line,
+  pair,
+  pawFront,
+  poly,
+  tube,
+} from './deco.ts';
 
-const SIZE = 48;
-const LEGEND = { N: 'rare_special', V: 'rare_uncommon' } as const;
-const FUR = { base: 'c', shade: 'o', deep: 'O' };
-const SUIT = { base: 'r', shade: 'R', deep: 'R', light: 't' };
-const HEAD = { x: 6, y: 7 } as const;
+const SUIT: Ramps = { r: ['t', 'r', 'R', 'v'] };
+const PLAIN = { left: null, right: null } as const;
 
-// ---- Cabeza calicó (las orejas asoman a los lados del gorro) -----------------------------------
-function head(eyes: Rows): Rows {
-  let h = catHead(FUR);
-  // Oreja izquierda naranja, derecha negra, y una mancha naranja junto al ojo izquierdo.
-  h = recolor(h, { c: 'o', o: 'O' }, { x: 0, y: 0, w: 12, h: 8 });
-  h = recolor(h, { c: 'b', o: 'b', O: 'k' }, { x: 24, y: 0, w: 12, h: 8 });
-  h = recolor(h, { c: 'o' }, { x: 1, y: 8, w: 5, h: 5 });
-  h = overlay(h, eyes, EYES.left.x, EYES.left.y);
-  h = overlay(h, eyes, EYES.right.x, EYES.right.y);
-  h = overlay(h, nose, 16, 18);
-  return outline(h);
-}
-
-const mouthO = art`
-  k.kk.k
-  .kppk.
-  ..kk..
-`;
-const curl = art`
-  q.
-  .q
-`;
-const CURLS: readonly [number, number][] = [
-  [13, 31],
-  [33, 31],
-  [18, 34],
-  [28, 34],
-  [23, 36],
-];
-
-// ---- Barba: blanca y enrulada, tapa la boca y baja sobre el pecho ------------------------------
-function beard(mouthOpen: boolean): Rows {
-  const cx = 24;
-  let b: Rows = Array.from({ length: SIZE }, (_, y) => {
+/** Nube de rulos: cada bola tiene su propia sombra abajo a la derecha. */
+type Puff = readonly [x: number, y: number, r: number];
+function puffs(w: number, h: number, list: readonly Puff[]): Rows {
+  return Array.from({ length: h }, (_, y) => {
     let row = '';
-    for (let x = 0; x < SIZE; x++) {
-      const dx = Math.abs(x + 0.5 - cx);
-      const nx = (x + 0.5 - cx) / 15.5;
-      const ny = (y + 0.5 - 27) / 12;
-      // Debajo de los ojos (que son grandes) y subiendo por las mejillas de los costados.
-      const top = dx < 11 ? 26 : dx < 13 ? 24 : 22;
-      row += nx * nx + ny * ny <= 1 && y >= top ? 'w' : '.';
+    for (let x = 0; x < w; x++) {
+      let ch = '.';
+      for (const [cx, cy, r] of list) {
+        const dx = (x + 0.5 - cx) / r;
+        const dy = (y + 0.5 - cy) / r;
+        if (Math.hypot(dx, dy) > 1) continue;
+        const low = dx * 0.5 + dy * 0.8;
+        ch = low > 0.93 ? 's' : low > 0.6 ? 'q' : 'w';
+      }
+      row += ch;
     }
     return row;
   });
-  // Bordes de rulos: el borde de abajo sube y baja como una nube.
-  b = b.map((row, y) =>
-    [...row]
-      .map((ch, x) => {
-        if (ch === '.' || y < 34) return ch;
-        const below = b[y + 1]?.[x] ?? '.';
-        return below === '.' && (x + Math.floor(x / 3)) % 3 === 0 ? '.' : ch;
-      })
-      .join(''),
-  );
-  b = shade(b, { side: 'right', depth: 2, from: 'w', to: 'q' });
-  b = shade(b, { side: 'bottom', depth: 1, from: 'w', to: 'q' });
-  // Boquita de gato justo bajo la nariz (una "o" cuando se ríe) y mechones de la barba.
-  b = overlay(b, mouthOpen ? mouthO : mouth, 21, 27);
-  for (const [x, y] of CURLS) b = overlay(b, curl, x, y);
-  // Mejillas rosadas sobre el borde de la barba.
-  b = overlay(b, art`ppp`, 10, 26);
-  b = overlay(b, art`ppp`, 35, 26);
-  return outline(b);
 }
 
-// ---- Gorro con borde de piel y pompón (la punta cae a la derecha) ------------------------------
-const hat = (() => {
-  let crown = polygon(
-    SIZE,
-    20,
-    [
-      [13, 12],
-      [15, 5],
-      [20, 1.5],
-      [27, 1],
-      [33, 3],
-      [38.5, 7],
-      [42, 12.5],
-      [39, 12],
-      [35.5, 9.5],
-      [35, 12],
-    ],
-    'r',
+// ---- Cara calicó (48×48): las orejas asoman a los lados del gorro ------------------------------------------------
+const faceBase = (() => {
+  const ear = (pts: readonly (readonly [number, number])[], ch: string) => poly(48, 48, pts, ch);
+  let f = overlay(
+    ear(
+      [
+        [2, 5.5],
+        [5, 19],
+        [15, 13],
+      ],
+      'o',
+    ),
+    ear(
+      [
+        [46, 5.5],
+        [43, 19],
+        [33, 13],
+      ],
+      'b',
+    ),
   );
-  crown = shade(crown, { side: 'top', depth: 1, from: 'r', to: 't' });
-  crown = shade(crown, { side: 'bottom', depth: 2, from: 'r', to: 'R' });
-  let brim = ellipse(SIZE, 20, 24, 13.5, 16.5, 2.9, 'w');
-  brim = shade(brim, { side: 'bottom', depth: 1, from: 'w', to: 'q' });
-  brim = shade(brim, { side: 'right', depth: 2, from: 'w', to: 'q' });
-  let pom = ellipse(SIZE, 20, 42.5, 14.5, 3.2, 3.2, 'w');
-  pom = shade(pom, { side: 'right', depth: 1, from: 'w', to: 'q' });
-  pom = shade(pom, { side: 'bottom', depth: 1, from: 'w', to: 'q' });
-  return compose(SIZE, 20, [
-    { rows: outline(crown), x: 0, y: 0 },
-    { rows: outline(brim), x: 0, y: 0 },
-    { rows: outline(pom), x: 0, y: 0 },
+  f = overlay(f, ellipse(48, 48, 24, 21, 18.5, 11, 'c'));
+  f = overlay(
+    f,
+    ellipse(48, 48, 8, 17, 5, 5.5, 'o').map((r, y) => (y < 12 ? '.'.repeat(48) : r)),
+  );
+  f = volume(f, { cx: 23, cy: 21, rx: 20, ry: 15 }, { ...FUR.cream, ...FUR.orange, ...FUR.black });
+  f = overlay(
+    f,
+    ear(
+      [
+        [4.2, 8.8],
+        [6.2, 15.5],
+        [11, 12.5],
+      ],
+      'p',
+    ),
+  );
+  return overlay(
+    f,
+    ear(
+      [
+        [43.8, 8.8],
+        [41.8, 15.5],
+        [37, 12.5],
+      ],
+      'P',
+    ),
+  );
+})();
+const EYES = { open: eyeGlossy('o', 'O'), happy: eyeHappy, shut: eyeSleepy } as const;
+
+// ---- Barba: tiembla cuando se ríe ---------------------------------------------------------------------------------
+const BEARD: readonly Puff[] = [
+  [8.6, 25, 4],
+  [39.4, 25, 4],
+  [11, 30, 5],
+  [37, 30, 5],
+  [17.5, 34, 5],
+  [30.5, 34, 5],
+  [24, 35.6, 5.2],
+  [17, 28.6, 5],
+  [31, 28.6, 5],
+  [24, 30.4, 5.4],
+];
+const MOUSTACHE: readonly Puff[] = [
+  [15.4, 25.4, 2.6],
+  [32.6, 25.4, 2.6],
+  [19.6, 25.6, 3.6],
+  [28.4, 25.6, 3.6],
+];
+/** Rulos sueltos, marcados en gris violeta. */
+const curl = ['n..', '.nn'] as const;
+const CURLS = [
+  [11, 31],
+  [18, 35],
+  [28, 35],
+  [35, 31],
+] as const;
+/** Cara y barba van en una sola pieza: así no queda una línea negra entre las dos. */
+function face(eyes: keyof typeof EYES, shake: number, open: boolean): Rows {
+  const move = (list: readonly Puff[], k: number) =>
+    list.map(([x, y, r], i): Puff => [x, y + (shake ? (i % 2 ? shake : -shake) * k : 0), r]);
+  let f = pair(faceBase, cheek, 8, 21);
+  // Línea cálida arriba de la barba y debajo del bigote (`from`: dónde está el pelo): también separa en dorado.
+  const edged = (list: readonly Puff[], from: 1 | -1, over: Rows) => {
+    const hair = puffs(48, 48, list);
+    return outline(hair, 'Q').map((row, y) =>
+      [...row]
+        .map((c, x) => {
+          const keep = (hair[y + from]?.[x] ?? '.') !== '.' && (over[y]?.[x] ?? '.') !== '.';
+          return c === 'Q' && !keep ? '.' : c;
+        })
+        .join(''),
+    );
+  };
+  f = overlay(f, edged(move(BEARD, 0.8), 1, f));
+  for (const [x, y] of CURLS) f = overlay(f, curl, x, y + (shake && x % 2 ? shake : 0));
+  if (open) f = overlay(f, ['kkkkkk', 'krrrrk', 'krpprk', '.kkkk.'], 21, 27);
+  f = overlay(f, edged(move(MOUSTACHE, 0.5), -1, f));
+  f = pair(f, EYES[eyes], 12, 14);
+  f = overlay(f, ['PppP', '.PP.'], 22, 22);
+  if (!open) f = overlay(f, ['k..k', '.kk.'], 22, 28);
+  return finish(f, { y0: 12, y1: 34 });
+}
+
+// ---- Gorro con borde de piel y pompón ------------------------------------------------------------------------------
+const hat = (() => {
+  let crown = volume(
+    poly(
+      48,
+      22,
+      [
+        [9, 14],
+        [12, 6.5],
+        [18, 1.8],
+        [26, 1],
+        [34, 2.6],
+        [40, 6.5],
+        [44, 13],
+        [40.5, 13.5],
+        [37, 10],
+        [38, 14],
+      ],
+      'r',
+    ),
+    { cx: 24, cy: 13, rx: 18, ry: 13 },
+    SUIT,
+  );
+  // Pliegue donde la punta se dobla.
+  crown = overlay(
+    crown,
+    line(
+      48,
+      22,
+      [
+        [33, 4],
+        [35.5, 8],
+        [36.5, 12],
+      ],
+      0.6,
+      'R',
+    ),
+  );
+  const brim: Puff[] = Array.from({ length: 9 }, (_, i) => {
+    const x = 8.5 + i * 3.9;
+    return [x, 12.4 - Math.sin((i / 8) * Math.PI) * 1.8, 2.7];
+  });
+  return compose(48, 22, [
+    { rows: finish(crown, { left: 'i', right: 'p', y0: 2, y1: 12 }), x: 0, y: 0 },
+    { rows: finish(puffs(48, 22, brim), PLAIN), x: 0, y: 0 },
+    { rows: finish(puffs(48, 22, [[43.2, 14.6, 3.7]]), PLAIN), x: 0, y: 0 },
   ]);
 })();
 
-// ---- Traje rojo con cinturón y borde blanco ----------------------------------------------------
+// ---- Traje, cinturón, botas y bastón -------------------------------------------------------------------------------
 const suit = (() => {
-  let s = catBody(SUIT);
-  // Cinturón negro con hebilla dorada.
+  let s = volume(ellipse(34, 20, 17, 11, 15, 10.5, 'r'), { cx: 15, cy: 9, rx: 16, ry: 13 }, SUIT);
   s = s.map((row, y) =>
-    y === 11 || y === 12
-      ? [...row].map((ch) => (ch === 'k' || ch === '.' ? ch : 'b')).join('')
-      : row,
+    y > 17
+      ? '.'.repeat(34)
+      : y > 15
+        ? row.replace(/[tr]/g, 'w').replace(/[Rv]/g, 'q')
+        : y > 11 && y < 14
+          ? row.replace(/[trRv]/g, 'b')
+          : row,
   );
-  s = overlay(
-    s,
-    art`
-      yyyy
-      y..y
-    `.map((r) => r.replaceAll('.', 'b')),
-    11,
-    11,
-  );
-  // Borde blanco abajo y al frente.
-  s = s.map((row, y) =>
-    y >= 14 && y <= 15 ? [...row].map((ch) => (ch === 'k' || ch === '.' ? ch : 'w')).join('') : row,
-  );
-  for (let y = 13; y < 14; y++) s = overlay(s, art`ww`, 12, y);
-  return s;
+  s = overlay(s, ['lyyyY', 'ybbbY', 'ybbbU', 'yYYUU'], 14, 11);
+  return finish(s, { y0: 3, y1: 15 });
 })();
-
-// ---- Bastón de caramelo (rayado en diagonal) ---------------------------------------------------
-const cane = (() => {
-  let c = stroke(
-    SIZE,
-    SIZE,
+const boot = pawFront('n', 'b');
+const cane = finish(
+  tube(
+    12,
+    32,
     [
-      [7.5, 46],
-      [7.5, 21],
-      [6.5, 18.5],
-      [4.5, 17.8],
-      [2.6, 19.2],
-      [2.4, 22],
+      [8, 31, 1.7],
+      [8, 7, 1.7],
+      [7.2, 4.4, 1.7],
+      [5.2, 3.2, 1.7],
+      [3.4, 4.6, 1.7],
+      [3.2, 7.4, 1.7],
     ],
-    1.15,
     'w',
-  );
-  c = c.map((row, y) =>
-    [...row].map((ch, x) => (ch === 'w' && (x + y) % 4 < 2 ? 't' : ch)).join(''),
-  );
-  return outline(c);
-})();
-
-/** Manito (crema) que agarra el bastón. */
-const mitten = outline(
-  art`
-    .cc.
-    cccc
-    ccoo
-    .oo.
-  `,
+  ).map((row, y) =>
+    [...row]
+      .map((c, x) => (c !== 'w' ? c : (x + y) % 6 < 3 ? (x > 7 ? 'r' : 't') : x > 7 ? 'q' : 'w'))
+      .join(''),
+  ),
+  PLAIN,
+);
+const mitten = pawFront('c', 'd');
+const tail = finish(
+  volume(
+    tube(
+      48,
+      48,
+      [
+        [34, 44, 2.6],
+        [41, 42, 2.8],
+        [44, 36, 2.8],
+        [43.6, 30, 2.6],
+        [45, 26, 1.8],
+      ],
+      'o',
+    ),
+    { cx: 40, cy: 34, rx: 9, ry: 12 },
+    FUR.orange,
+  ),
+  { left: null },
 );
 
-// ---- Guirnalda de luces ------------------------------------------------------------------------
-/** Foquitos a lo largo de la guirnalda: [x, y, color]. */
-const BULBS: readonly [number, number, string][] = [
-  [13, 37, 't'],
-  [17, 38, 'y'],
-  [22, 39, 'N'],
-  [27, 39, 'V'],
-  [31, 38, 'x'],
-  [35, 36, 't'],
-  [40, 33, 'y'],
-  [43, 29, 'N'],
+// ---- Guirnalda: un foquito encendido de cada tres, que avanza en fila ----------------------------------------------
+const WIRE = [
+  [8, 32],
+  [14, 36],
+  [24, 38.5],
+  [33, 36.5],
+  [39, 34],
+  [45, 33],
+] as const;
+const BULBS: readonly [x: number, y: number, on: string, off: string][] = [
+  [8, 33, 't', 'r'],
+  [13, 36, 'l', 'Y'],
+  [18, 38, 'N', 'T'],
+  [24, 39, 'H', 'g'],
+  [30, 38, 'm', 'P'],
+  [35, 36, 'l', 'Y'],
+  [40, 34, 'N', 'T'],
+  [44, 28, 't', 'r'],
 ];
-
+const wire = line(48, 48, WIRE, 0.5, 'G');
 function garland(step: number): Rows {
-  let g = stroke(
-    SIZE,
-    SIZE,
-    [
-      [12, 36.5],
-      [17, 38],
-      [24, 39],
-      [31, 38],
-      [36, 36],
-      [40, 33],
-      [43.5, 28],
-    ],
-    0.5,
-    'g',
-  );
-  BULBS.forEach(([x, y, color], i) => {
-    g = overlay(g, [color, color], x, y);
-    // Titilan de a uno sí y uno no: el encendido tiene un brillo blanco.
-    if ((i + step) % 2 === 0) g = overlay(g, art`w`, x, y);
-  });
-  return g;
+  return BULBS.reduce<Rows>((g, [x, y, on, off], i) => {
+    const lit = (((i - step) % 3) + 3) % 3 === 0;
+    return overlay(
+      g,
+      lit
+        ? [`k${on}k`, `${on}w${on}`, `${on}${on}${on}`, '.k.']
+        : ['.k.', `k${off}k`, `k${off}k`, '.k.'],
+      x - 1,
+      y - 1,
+    );
+  }, wire);
 }
 
-// ---- Fotograma ---------------------------------------------------------------------------------
-function frame(eyes: Rows, step: number, breathe = 0, mouthOpen = false): Rows {
-  const boot = catPaw('b', 'k');
-  return compose(SIZE, SIZE, [
-    { rows: catTail({ base: 'o', shade: 'O', deep: 'O' }), x: 37, y: 25 },
-    { rows: suit, x: 11, y: 30 },
-    { rows: boot, x: 16, y: 43 },
-    { rows: boot, x: 27, y: 43 },
-    { rows: head(eyes), x: HEAD.x, y: HEAD.y + breathe },
-    { rows: beard(mouthOpen), x: 0, y: breathe },
-    { rows: hat, x: 0, y: breathe },
-    { rows: garland(step), x: 0, y: 0 },
-    { rows: cane, x: 0, y: 0 },
-    { rows: mitten, x: 5, y: 32 },
+interface Pose {
+  eyes?: keyof typeof EYES;
+  dy?: number;
+  shake?: number;
+  open?: boolean;
+}
+function frame({ eyes = 'open', dy = 0, shake = 0, open = false }: Pose, step: number): Rows {
+  return compose(48, 48, [
+    { rows: tail, x: 0, y: 0 },
+    { rows: suit, x: 7, y: 30 },
+    { rows: boot, x: 13, y: 42 },
+    { rows: boot, x: 26, y: 42 },
+    { rows: face(eyes, shake, open), x: 0, y: dy },
+    { rows: hat, x: 0, y: dy },
+    { rows: garland(step), x: 0, y: Math.max(0, dy) },
+    { rows: cane, x: 0, y: 16 },
+    { rows: mitten, x: 3, y: 35 },
   ]);
 }
 
 export const gatoNoel = defineSprite({
   id: 'cat_gato_noel',
   group: 'gatos',
-  size: [SIZE, SIZE],
-  legend: LEGEND,
+  size: [48, 48],
+  legend: DECO,
   allowOrphans: true,
   animations: {
-    // Como en el boceto: ríe con los ojos cerrados, abre los ojos, se le escapa un "¡jo!" y las
-    // luces titilan todo el tiempo.
+    // Te mira, se le escapa el "¡jo, jo, jo!" con la barba temblando, y las luces no paran de correr.
     idle: {
-      fps: 4,
+      fps: 6,
       loop: true,
       frames: [
-        hold(frame(eyeDark, 0), 600),
-        hold(frame(eyeDark, 1, 1), 500),
-        hold(frame(eyeDark, 0, 0, true), 400),
-        hold(frame(eyeDark, 1), 500),
-        hold(frame(eyeClosed('c'), 0), 160),
+        hold(frame({}, 0), 300),
+        hold(frame({}, 1), 300),
+        hold(frame({ dy: 1 }, 2), 300),
+        hold(frame({ dy: 1 }, 0), 300),
+        hold(frame({ eyes: 'happy', open: true, shake: 1, dy: -1 }, 1), 110),
+        hold(frame({ eyes: 'happy', open: true, shake: -1 }, 2), 110),
+        hold(frame({ eyes: 'happy', open: true, shake: 1, dy: -1 }, 0), 110),
+        hold(frame({ eyes: 'happy', open: true, shake: -1 }, 1), 110),
+        hold(frame({ eyes: 'happy', open: true, shake: 1, dy: -1 }, 2), 110),
+        hold(frame({ eyes: 'happy' }, 0), 300),
+        hold(frame({}, 1), 300),
+        hold(frame({ eyes: 'shut' }, 2), 140),
       ],
     },
   },
 });
 
-// ---- Ícono del Catdex (24×24): cabeza con gorro y barba ----------------------------------------
+// ---- Ícono del Catdex (24×24) ------------------------------------------------------------------
 const iconRows = (() => {
-  let h = iconHead(FUR, iconEyeDark);
-  h = recolor(h, { c: 'o', o: 'O' }, { x: 0, y: 0, w: 7, h: 8 });
-  h = recolor(h, { c: 'b', o: 'b' }, { x: 17, y: 0, w: 7, h: 8 });
-  // Barba: debajo de los ojos, sin contorno propio (la rodea el contorno de la cabeza).
-  const beardIcon = shade(
-    polygon(
+  let f = overlay(
+    poly(
       24,
       24,
       [
-        [3, 15],
-        [21, 15],
-        [19.5, 19.5],
-        [15, 22.5],
-        [12, 23.5],
-        [9, 22.5],
-        [4.5, 19.5],
+        [0.8, 3.5],
+        [2, 11],
+        [8, 8],
       ],
-      'w',
+      'o',
     ),
-    { side: 'right', depth: 1, from: 'w', to: 'q' },
+    poly(
+      24,
+      24,
+      [
+        [23.2, 3.5],
+        [22, 11],
+        [16, 8],
+      ],
+      'b',
+    ),
   );
-  let face = compose(24, 24, [
-    { rows: h, x: 0, y: 2 },
-    { rows: beardIcon, x: 0, y: 1 },
-  ]);
-  face = overlay(face, art`pp`, 11, 16);
-  face = overlay(
-    face,
-    art`
-      k..k
-      .kk.
-    `,
-    10,
-    17,
+  f = overlay(f, ellipse(24, 24, 12, 13, 10.6, 7.5, 'c'));
+  f = volume(f, { cx: 11, cy: 13, rx: 11, ry: 10 }, { ...FUR.cream, ...FUR.orange, ...FUR.black });
+  f = overlay(f, ['p', 'p'], 3, 6);
+  f = finish(pair(f, iconEye('o', 'O'), 5, 10), { y0: 8, y1: 17 });
+  f = overlay(
+    f,
+    finish(
+      puffs(24, 24, [
+        [4.2, 16.5, 2.6],
+        [19.8, 16.5, 2.6],
+        [7.5, 19, 3.2],
+        [16.5, 19, 3.2],
+        [12, 20, 3.4],
+        [9.7, 16.6, 2.2],
+        [14.3, 16.6, 2.2],
+      ]),
+      PLAIN,
+    ),
   );
-  face = overlay(face, art`pp`, 3, 16);
-  face = overlay(face, art`pp`, 19, 16);
-  const hatIcon = compose(24, 10, [
-    {
-      rows: outline(
-        shade(
-          polygon(
-            24,
-            10,
-            [
-              [6, 7],
-              [9, 2],
-              [14, 1],
-              [19, 4],
-              [22, 8],
-              [18, 7],
-            ],
-            'r',
-          ),
-          { side: 'bottom', depth: 1, from: 'r', to: 'R' },
-        ),
-      ),
-      x: 0,
-      y: 0,
-    },
-    { rows: outline(ellipse(24, 10, 12, 7.5, 9, 1.8, 'w')), x: 0, y: 0 },
-    { rows: outline(ellipse(24, 10, 21.5, 7.5, 2, 2, 'w')), x: 0, y: 0 },
-  ]);
-  return compose(24, 24, [
-    { rows: outline(face), x: 0, y: 0 },
-    { rows: hatIcon, x: 0, y: 0 },
-  ]);
+  f = overlay(overlay(f, ['pp'], 11, 14), ['KK'], 11, 17);
+  const crown = volume(
+    poly(
+      24,
+      12,
+      [
+        [4, 8],
+        [6, 3.5],
+        [10, 1],
+        [15, 1],
+        [20, 4],
+        [22, 8],
+      ],
+      'r',
+    ),
+    { cx: 12, cy: 7, rx: 10, ry: 7 },
+    SUIT,
+  );
+  const brim: Puff[] = [4.5, 7.5, 10.5, 13.5, 16.5, 19.5].map((x) => [x, 7.4, 1.8]);
+  f = overlay(f, finish(crown, PLAIN));
+  f = overlay(f, finish(puffs(24, 12, brim), PLAIN));
+  return overlay(f, finish(puffs(24, 14, [[21.4, 8.8, 2.2]]), PLAIN));
 })();
 
 export const gatoNoelIcon = defineSprite({
   id: 'cat_gato_noel_icon',
   group: 'íconos del Catdex',
   size: [24, 24],
-  legend: LEGEND,
+  legend: DECO,
   silhouette: true,
   allowOrphans: true,
   animations: { default: { fps: 1, loop: false, frames: [iconRows] } },

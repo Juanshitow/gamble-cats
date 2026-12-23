@@ -1,196 +1,285 @@
 /**
- * Gata Ruleta (Legendaria): gata blanca sentada en el centro de una ruleta que gira a su alrededor
- * (casillas rojas y negras, el 0 verde y la bolita blanca dando vueltas). Una oreja y un ojo rojos,
- * la otra oreja y el otro ojo negros. "Si la acaricias, gira."
+ * Gata Ruleta (Legendaria): gata blanca sentada en el centro de una ruleta que gira a su alrededor. Una
+ * oreja y un ojo rojos, la otra oreja y el otro ojo negros, y el remate dorado de la rueda de corona.
+ * Sigue la bolita con la mirada y parpadea cuando le pasa por detrás. "Si la acaricias, gira."
  */
 import {
   art,
-  blank,
   compose,
   defineSprite,
+  ellipse,
   hold,
   mirror,
   outline,
   overlay,
-  recolorMask,
+  recolor,
   type Rows,
 } from '../dsl.ts';
+import { volume } from '../volume.ts';
 import {
-  catBody,
-  catHead,
-  catPaw,
-  catTail,
-  eyeClosed,
-  eyeColored,
-  eyeDark,
-  iconEyeColored,
-  iconEyeDark,
-  iconHead,
-  EYES,
-  nose,
-  mouth,
-  blush,
-} from './parts.ts';
+  DECO,
+  FUR,
+  PATCH,
+  cheek,
+  eyeSleepy,
+  finish,
+  iconEyeIris,
+  iconFace,
+  litHead,
+  litIcon,
+  muzzle,
+  pair,
+  patch,
+  pawFront,
+  poly,
+  tube,
+  type Poly,
+} from './deco.ts';
 
-const FUR = { base: 'w', shade: 'q', deep: 's' };
+const RED = { w: 't', q: 'r', s: 'R' } as const;
 
-// ---- La cara: ojo rojo y ojo negro; oreja roja y oreja negra -----------------------------------
-/** Solo la oreja izquierda de `catHead` (la derecha es su espejo). */
-const earMask = art`
-  ..........
-  ....#.....
-  ....##....
-  ...#####..
-  ...#######
-  ...###....
-  ...#......
+// ---- Cabeza (34×25) ---------------------------------------------------------------------------------------------
+const EAR: Poly = [
+  [3.6, 0.5],
+  [2, 11],
+  [12.5, 7],
+];
+const headBase = (() => {
+  let h = litHead({
+    ch: 'w',
+    ramps: FUR.white,
+    half: 17,
+    h: 25,
+    inset: 1,
+    top: 5,
+    bottom: 23,
+    nTop: 2.3,
+    nBottom: 2.3,
+    ear: EAR,
+    inner: [
+      [4.6, 3.8],
+      [4.2, 9.6],
+      [9.4, 7.6],
+    ],
+    cuts: { light: 0.94, base: 0.08, shade: -0.25 },
+  });
+  const ear = poly(
+    34,
+    25,
+    [
+      [2, 0],
+      [0, 12],
+      [6, 10.5],
+      [14, 7],
+    ],
+    '#',
+  );
+  h = patch(h, ear, RED);
+  return patch(h, mirror(ear), PATCH.black);
+})();
+
+/** Ojo con la pupila corrida (`look`: −1 izquierda, 1 derecha): sigue la bolita. */
+function eye(a: string, z: string, look: number): Rows {
+  let e = recolor(
+    art`
+      ..kkkk..
+      .kzzzzk.
+      kzzaaaak
+      kzaaaaak
+      kaaaaaak
+      kaaaaaak
+      .kaaawk.
+      ..kkkk..
+    `,
+    { a, z },
+  );
+  e = overlay(e, ['.kk.', 'kkkk', 'kkkk', 'kkkk', '.kk.'], 2 + look, 2);
+  return overlay(e, ['ww', 'ww'], 2 + look, 2);
+}
+const lash = art`
+  k..
+  .kk
 `;
 
-function head(left: Rows, right: Rows): Rows {
-  let h = catHead(FUR);
-  h = recolorMask(h, earMask, 0, 0, { w: 'r', q: 'R', s: 'R' });
-  h = recolorMask(h, mirror(earMask), 26, 0, { w: 'b', q: 'k', s: 'k' });
-  h = overlay(h, left, EYES.left.x, EYES.left.y);
-  h = overlay(h, right, EYES.right.x, EYES.right.y);
-  h = overlay(h, nose, 16, 18);
-  h = overlay(h, mouth, 15, 20);
-  h = overlay(h, blush, 5, 20);
-  h = overlay(h, blush, 28, 20);
-  return outline(h);
+function head(look: number | null): Rows {
+  let h =
+    look === null
+      ? pair(headBase, eyeSleepy, 5, 10)
+      : pair(headBase, eye('t', 'R', look), 5, 10, eye('s', 'S', look));
+  h = pair(h, lash, 3, 11, mirror(lash));
+  h = overlay(h, muzzle, 13, 17);
+  h = pair(h, cheek, 4, 18);
+  return finish(h, { y0: 9, y1: 22 });
 }
 
-const eyeRed = eyeColored('t', 'r');
+/** Remate de la ruleta: la perilla dorada del centro, de corona. */
+const finial = finish(
+  art`
+    ...........
+    ....ly.....
+    ....yY.....
+    .ly.yY.lY..
+    .yYyyYyYY..
+    ...lyYY....
+    ..lyyYYU...
+    ...........
+  `,
+  { left: null, right: null },
+);
 
-// ---- La ruleta: elipse en perspectiva con aro dorado, casillas y cono central -----------------
-const WHEEL = { cx: 23.5, cy: 36.5, rx: 22.5, ry: 10 } as const;
-const POCKETS = 16;
-/** Bandas de la ruleta, de afuera hacia adentro (fracción del radio). */
-const RIM = 0.86;
-const POCKET_IN = 0.62;
-const CONE = 0.56;
+// ---- La ruleta en perspectiva: aro dorado, pista, casillas y canto de madera --------------------------------------
+const WHEEL = { cx: 24, cy: 34.5, rx: 22.8, ry: 9.4 } as const;
+/** Doce casillas con dos ceros enfrentados: así media vuelta ya cierra el ciclo sin saltos. */
+const POCKETS = ['h', 't', 'k', 't', 'k', 't'] as const;
+const POCKET_ANGLE = (Math.PI * 2) / (POCKETS.length * 2);
+const BAND = { rim: 0.88, track: 0.77, pocket: 0.5, hub: 0.43 } as const;
+const WALL = 3;
 
-function ring(x: number, y: number): number {
-  return Math.sqrt(((x - WHEEL.cx) / WHEEL.rx) ** 2 + ((y - WHEEL.cy) / WHEEL.ry) ** 2);
-}
+const ring = (x: number, y: number): number =>
+  Math.hypot((x + 0.5 - WHEEL.cx) / WHEEL.rx, (y + 0.5 - WHEEL.cy) / WHEEL.ry);
 
-function angleOf(x: number, y: number): number {
-  const a = Math.atan2((y - WHEEL.cy) / WHEEL.ry, (x - WHEEL.cx) / WHEEL.rx);
-  return (a + Math.PI * 2) % (Math.PI * 2);
-}
-
-/** La ruleta girada `rot` radianes, con la bolita en el ángulo `ball`. */
 function wheel(rot: number, ball: number): Rows {
-  const rows: string[] = [];
-  const seg = (Math.PI * 2) / POCKETS;
-  for (let y = 0; y < 48; y++) {
+  let w: Rows = Array.from({ length: 48 }, (_, y) => {
     let row = '';
     for (let x = 0; x < 48; x++) {
       const d = ring(x, y);
+      const nx = (x + 0.5 - WHEEL.cx) / WHEEL.rx;
+      const ny = (y + 0.5 - WHEEL.cy) / WHEEL.ry;
       if (d > 1) {
-        row += '.';
-        continue;
-      }
-      if (d > RIM) {
-        row += y < WHEEL.cy - 2 ? 'y' : y > WHEEL.cy + 3 ? 'U' : 'Y';
-        continue;
-      }
-      if (d > POCKET_IN) {
-        const i = Math.floor((((angleOf(x, y) + rot) % (Math.PI * 2)) / seg) % POCKETS);
-        // Casilla 0 verde; el resto alterna rojo y negro.
-        row += i === 0 ? 'g' : i % 2 ? 't' : 'k';
-        continue;
-      }
-      row += d > CONE ? 'U' : y < WHEEL.cy ? 'O' : 'Y';
+        // Canto de la rueda: madera roja con un filete dorado abajo.
+        const wall = ny > 0 && ring(x, y - WALL) <= 1;
+        const last = wall && ring(x, y - WALL + 1) > 1;
+        row += !wall ? '.' : last ? (nx < 0.3 ? 'Y' : 'U') : nx < -0.4 ? 'r' : nx < 0.5 ? 'R' : 'v';
+      } else if (d > BAND.rim) row += nx * 0.6 + ny * 0.5 < -0.25 ? 'l' : nx + ny < 0.6 ? 'y' : 'Y';
+      else if (d > BAND.track) row += ny < 0 ? 'A' : 'U';
+      else if (d > BAND.pocket) {
+        const a = (Math.atan2(ny, nx) - rot + Math.PI * 4) / POCKET_ANGLE;
+        row += POCKETS[Math.floor(a) % POCKETS.length] ?? 'k';
+      } else row += d > BAND.hub ? 'y' : nx < 0 ? 'Y' : 'U';
     }
-    rows.push(row);
-  }
-  let w = outline(rows);
-  // La bolita: sobre las casillas, en el ángulo `ball`.
-  const r = (RIM + POCKET_IN) / 2;
+    return row;
+  });
+  w = finish(w, { left: null, right: null });
+  const r = (BAND.rim + BAND.track) / 2;
   const bx = Math.round(WHEEL.cx + Math.cos(ball) * WHEEL.rx * r);
   const by = Math.round(WHEEL.cy + Math.sin(ball) * WHEEL.ry * r);
-  w = overlay(w, art`w`, bx, by);
-  return w;
+  return overlay(w, ['.ww.', 'wwwq', '.qq.'], bx - 2, by - 2);
 }
 
-/** Solo la mitad de adelante (va encima del cuerpo, que queda "adentro" de la ruleta). */
-function front(w: Rows): Rows {
-  return w.map((row, y) => (y >= 37 ? row : '.'.repeat(row.length)));
+// ---- Cuerpo (sentado en el cono), cola y patitas ----------------------------------------------------------------
+const body = finish(
+  volume(
+    ellipse(48, 48, 24, 32, 10, 9, 'w').map((row, y) =>
+      [...row].map((c, x) => (y > 34 && ring(x, y) > 0.42 ? '.' : c)).join(''),
+    ),
+    { cx: 24, cy: 30, rx: 10, ry: 10 },
+    FUR.white,
+  ),
+  { y0: 26, y1: 36 },
+);
+function tail(sway: number): Rows {
+  const t = tube(
+    48,
+    48,
+    [
+      [32, 34, 2.4],
+      [38, 32, 2.5],
+      [42, 26, 2.5],
+      [41 + sway, 19, 2.6],
+      [43 + sway, 14, 2],
+    ],
+    'w',
+  ).map((row, y) => [...row].map((c, x) => (c === 'w' && x > 40 + (y % 2) ? 'q' : c)).join(''));
+  return finish(recolor(t, { w: 'b', q: 'n' }, { x: 0, y: 0, w: 48, h: 20 }), { left: null });
 }
+const paw = pawFront('w', 'q');
 
 const FRAMES = 12;
-
-function frame(t: number, eyes: [Rows, Rows] = [eyeRed, eyeDark], headDy = 0): Rows {
-  // La rueda da media vuelta por ciclo (en el sentido del reloj) y la bolita una vuelta entera al revés.
-  const rot = (t / FRAMES) * Math.PI;
-  const ball = Math.PI * 2 - (t / FRAMES) * Math.PI * 2 + Math.PI / 2;
-  const w = wheel(rot, ball);
-  const paw = catPaw('w', 'q');
+function frame(t: number): Rows {
+  const turn = t / FRAMES;
+  // La rueda da media vuelta por ciclo; la bolita, una entera al revés.
+  const ball = Math.PI / 2 - turn * Math.PI * 2;
+  const behind = Math.sin(ball) < -0.95;
   return compose(48, 48, [
-    { rows: w, x: 0, y: 0 },
-    { rows: catTail(FUR, 'b'), x: 32, y: 24 },
-    { rows: catBody(FUR), x: 11, y: 26 },
-    { rows: head(eyes[0], eyes[1]), x: 6, y: 2 + headDy },
-    { rows: front(w), x: 0, y: 0 },
-    { rows: paw, x: 14, y: 34 },
-    { rows: mirror(paw), x: 28, y: 34 },
+    { rows: wheel(turn * Math.PI, ball), x: 0, y: 0 },
+    { rows: tail(t % 6 < 3 ? 0 : 1), x: 0, y: 0 },
+    { rows: body, x: 0, y: 0 },
+    { rows: paw, x: 15, y: 33 },
+    { rows: paw, x: 24, y: 33 },
+    {
+      rows: head(behind ? null : Math.round(Math.cos(ball) * 1.3)),
+      x: 7,
+      y: 4 + (t % 6 < 3 ? 0 : 1),
+    },
+    { rows: finial, x: 18, y: 1 + (t % 6 < 3 ? 0 : 1) },
   ]);
 }
-
-const blinkFrame = 9;
 
 export const ruleta = defineSprite({
   id: 'cat_ruleta',
   group: 'gatos',
   size: [48, 48],
+  legend: DECO,
   allowOrphans: true,
   animations: {
-    // La ruleta gira bajo ella, la bolita corre al revés y la gata se mece un poquito.
+    // La ruleta gira, la bolita corre al revés y la gata la sigue con los ojos.
     idle: {
       fps: 8,
       loop: true,
-      frames: Array.from({ length: FRAMES }, (_, t) =>
-        hold(
-          t === blinkFrame
-            ? frame(t, [eyeClosed('w'), eyeClosed('w')])
-            : frame(t, undefined, t % 6 < 3 ? 0 : 1),
-          110,
-        ),
-      ),
+      frames: Array.from({ length: FRAMES }, (_, t) => hold(frame(t), 120)),
     },
   },
 });
 
-// ---- Ícono del Catdex (24×24): cabeza con un ojo rojo y uno negro, sobre la ruleta -------------
+// ---- Ícono del Catdex (24×24) ------------------------------------------------------------------
 const iconRows = (() => {
-  let h = iconHead(FUR, blank(2, 3));
-  h = overlay(h, iconEyeColored('t', 'r'), 6, 12);
-  h = overlay(h, iconEyeDark, 16, 12);
-  const iconEarMask = art`
-    ..#...
-    ..##..
-    .####.
-    .#####
-  `;
-  h = recolorMask(h, iconEarMask, 0, 3, { w: 'r', q: 'R', p: 'p' });
-  h = recolorMask(h, mirror(iconEarMask), 18, 3, { w: 'b', q: 'k' });
-  const mini = outline(art`
-    ......................
-    ...yyyyyyyyyyyyyyyy...
-    .yytktgtktktktktktkyy.
-    .UUUUUUUUUUUUUUUUUUUU.
-    ......................
-  `);
-  return compose(24, 24, [
-    { rows: outline(h), x: 0, y: 0 },
-    { rows: mini, x: 1, y: 19 },
-  ]);
+  let h = litIcon({
+    ch: 'w',
+    ramps: FUR.white,
+    ear: [
+      [2.5, 1.5],
+      [1.6, 10],
+      [9, 7],
+    ],
+    inner: [
+      [3.5, 4.4],
+      [3.4, 9],
+      [6.8, 7.4],
+    ],
+  });
+  const ear = poly(
+    24,
+    24,
+    [
+      [1, 0],
+      [0, 11],
+      [4, 10],
+      [10, 7],
+    ],
+    '#',
+  );
+  h = patch(patch(h, ear, RED), mirror(ear), PATCH.black);
+  h = finish(iconFace(h, iconEyeIris('t', 'r'), iconEyeIris('s', 'S'), -1), { y0: 7, y1: 18 });
+  h = overlay(h, outline(['......', '..ly..', '..yY..', '.lyYY.', '......']), 9, 1);
+  const rim = finish(
+    art`
+      ........................
+      ..lllyyyyyyyyyyyyyyYYY..
+      .lytthhkkttkkttkkttkkYY.
+      .yyttkkttkkhhttkkttkkYU.
+      ..YYYYYYYYYYYYYYYUUUUU..
+      ........................
+    `,
+    { left: null, right: null },
+  );
+  return overlay(h, rim, 0, 18);
 })();
 
 export const ruletaIcon = defineSprite({
   id: 'cat_ruleta_icon',
   group: 'íconos del Catdex',
   size: [24, 24],
+  legend: DECO,
   silhouette: true,
   allowOrphans: true,
   animations: { default: { fps: 1, loop: false, frames: [iconRows] } },

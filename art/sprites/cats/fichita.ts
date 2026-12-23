@@ -1,178 +1,349 @@
 /**
- * Fichita (Poco común): gato atigrado naranja de ojos verdes que abraza una ficha de póker roja
- * más grande que su panza. "No la suelta. Es su ficha favorita."
+ * Fichita (Poco común): atigrado naranja abrazado a una ficha de póker enorme, con una huellita en el
+ * centro. La aprieta, la ficha gira entre sus patas y le corre un brillo. "No la suelta. Es su ficha
+ * favorita."
  */
 import {
   art,
   compose,
   defineSprite,
+  ellipse,
   hold,
   mirror,
-  outline,
   overlay,
-  recolorMask,
+  type Layer,
   type Rows,
 } from '../dsl.ts';
+import { volume } from '../volume.ts';
 import {
-  catBody,
-  catHead,
-  catPaw,
-  catTail,
-  eyeClosed,
-  eyeColored,
-  iconEyeColored,
-  iconHead,
-  withFace,
-} from './parts.ts';
+  DECO,
+  FUR,
+  cheek,
+  eyeHappy,
+  eyeIris,
+  eyeSleepy,
+  finish,
+  iconEyeIris,
+  iconFace,
+  litHead,
+  litIcon,
+  muzzle,
+  pair,
+  stripes,
+  tube,
+} from './deco.ts';
 
-const FUR = { base: 'o', shade: 'O', deep: 'O', light: 'c' };
+// ---- Cabeza (36×27): redonda y cachetona -----------------------------------------------------------------
+const headBase = (() => {
+  const h = litHead({
+    ch: 'o',
+    ramps: FUR.orange,
+    half: 18,
+    h: 27,
+    inset: 1,
+    top: 5,
+    bottom: 25,
+    nTop: 2.4,
+    nBottom: 2.9,
+    ear: [
+      [3.5, 0.5],
+      [2, 11],
+      [13, 7],
+    ],
+    inner: [
+      [4.6, 3.6],
+      [4.4, 9.6],
+      [10, 7.6],
+    ],
+    drop: stripes(36, 27, [
+      [
+        [18, 5],
+        [18, 11],
+      ],
+      [
+        [13, 6],
+        [14, 10],
+      ],
+      [
+        [23, 6],
+        [22, 10],
+      ],
+      [
+        [1, 15.5],
+        [4.5, 16.5],
+      ],
+      [
+        [1, 19.5],
+        [4.5, 19.5],
+      ],
+      [
+        [35, 15.5],
+        [31.5, 16.5],
+      ],
+      [
+        [35, 19.5],
+        [31.5, 19.5],
+      ],
+    ]),
+  });
+  return overlay(
+    h,
+    art`
+      ..CCCCCC..
+      .CCCCCCCC.
+      CCCCCCCCCc
+      CCCCCCCCcc
+      .cCCCCCcc.
+      ..cccccc..
+    `,
+    13,
+    19,
+  );
+})();
 
-/** Hocico y barbilla crema. */
-const muzzle = art`
-  .....######.....
-  ....########....
-  ...##########...
-  ..############..
-  ...##########...
-  .....######.....
-`;
+const EYES = { open: eyeIris('H', 'h'), happy: eyeHappy, shut: eyeSleepy } as const;
 
-/** Rayas de atigrado: tres en la frente y dos en cada cachete. */
-const STRIPES: readonly [number, number][] = [
-  [13, 5],
-  [13, 6],
-  [17, 5],
-  [17, 6],
-  [17, 7],
-  [18, 5],
-  [18, 6],
-  [18, 7],
-  [22, 5],
-  [22, 6],
-  [2, 13],
-  [3, 13],
-  [2, 15],
-  [3, 15],
-  [32, 13],
-  [33, 13],
-  [32, 15],
-  [33, 15],
-];
-
-function head(eyes: Rows): Rows {
-  let h = catHead(FUR);
-  h = recolorMask(h, muzzle, 10, 17, { o: 'c', O: 'c' });
-  for (const [x, y] of STRIPES) h = overlay(h, art`O`, x, y);
-  return withFace(h, { eyes });
+function head(eyes: keyof typeof EYES): Rows {
+  let h = pair(headBase, EYES[eyes], 6, 12);
+  h = overlay(h, muzzle, 14, 19);
+  h = pair(h, cheek, 6, 20);
+  return finish(h, { y0: 8, y1: 24 });
 }
 
-const eyesOpen = eyeColored('h', 'g');
-const eyesBlink = eyeClosed('o');
+// ---- La ficha ----------------------------------------------------------------------------------------------
+const PAW_MARK = art`
+  ...ly...
+  .l.yy.y.
+  .y....Y.
+  ...ly...
+  ..lyyy..
+  .lyyyyY.
+  ..yyYY..
+`;
 
-// ---- La ficha (16×16): borde rojo con marcas blancas y centro con anillo dorado ---------------
-function chipRows(glint: boolean): Rows {
-  const size = 16;
-  const c = (size - 1) / 2;
-  let rows: Rows = Array.from({ length: size }, (_, y) => {
+/** Ficha de canto a canto: `turn` gira los tacos blancos (0..1 = hasta el siguiente taco). */
+function chip(r: number, turn: number, mark: Rows): Rows {
+  const n = r * 2 + 1;
+  const blocks = 8;
+  const face = Array.from({ length: n }, (_, y) => {
     let row = '';
-    for (let x = 0; x < size; x++) {
-      const dx = x - c;
-      const dy = y - c;
-      const d = Math.sqrt(dx * dx + dy * dy);
-      const angle = Math.atan2(dy, dx);
-      // Marcas blancas del borde: 6 alrededor.
-      const notch = Math.abs(Math.sin(angle * 3)) < 0.28;
-      if (d > 7.6) row += '.';
-      else if (d > 5.4) row += notch ? 'w' : 'r';
-      else if (d > 4.4) row += 'l';
-      else row += 't';
+    for (let x = 0; x < n; x++) {
+      const dx = (x - r) / r;
+      const dy = (y - r) / r;
+      const d = Math.hypot(dx, dy);
+      const lit = -dx * 0.5 - dy * 0.75;
+      if (d > 1.02) row += '.';
+      else if (d > 0.74) {
+        const a = (Math.atan2(dy, dx) / (2 * Math.PI)) * blocks + turn;
+        const white = a - Math.floor(a) < 0.42;
+        row += white
+          ? lit > -0.25
+            ? 'w'
+            : lit > -0.6
+              ? 'q'
+              : 's'
+          : lit > 0.45
+            ? 't'
+            : lit > -0.45
+              ? 'r'
+              : 'R';
+      } else if (d > 0.62) row += lit > 0.1 ? 'l' : lit > -0.35 ? 'y' : 'Y';
+      // Adentro está hundida: la sombra cae arriba-izquierda y la luz abajo-derecha.
+      else row += lit > 0.36 ? 'v' : lit > -0.1 ? 'R' : 'r';
     }
     return row;
   });
-  // Sombra abajo a la derecha (la luz viene de arriba a la izquierda).
-  rows = rows.map((row, y) =>
-    [...row]
-      .map((ch, x) => (x + y > 20 && ch === 'r' ? 'R' : x + y > 20 && ch === 'w' ? 'q' : ch))
-      .join(''),
-  );
-  rows = overlay(rows, art`y`, 7, 7);
-  rows = overlay(rows, art`yy`, 7, 8);
-  if (glint) {
-    rows = overlay(
-      rows,
-      art`
-        .w.
-        www
-        .w.
-      `,
-      3,
-      2,
-    );
-  }
-  return outline(rows);
+  const m = mark[0]?.length ?? 0;
+  return overlay(face, mark, Math.ceil(r - m / 2 + 0.5), Math.round(r - mark.length / 2 + 0.5));
 }
 
-const chip = chipRows(false);
-const chipGlint = chipRows(true);
+const RADIUS = 10;
+/** Con grosor: el canto asoma abajo a la derecha. */
+const chipSprite = (turn: number): Rows => {
+  const front = chip(RADIUS, turn, PAW_MARK);
+  const side = front.map((row) => row.replace(/[^.]/g, 'R'));
+  return finish(
+    compose(26, 25, [
+      { rows: side, x: 3, y: 3 },
+      { rows: side, x: 2, y: 2 },
+      { rows: front, x: 1, y: 1 },
+    ]),
+    { left: null, right: null },
+  );
+};
 
-function frame(eyes: Rows, headDy = 0, glint = false, tailDx = 0): Rows {
-  const paw = catPaw('o', 'O');
-  return compose(48, 48, [
-    { rows: catTail(FUR), x: 33 + tailDx, y: 31 },
-    { rows: catBody(FUR, 'c'), x: 11, y: 29 },
-    { rows: glint ? chipGlint : chip, x: 16, y: 30 },
-    // Las patitas abrazan la ficha por los costados.
-    { rows: paw, x: 13, y: 36 },
-    { rows: mirror(paw), x: 29, y: 36 },
-    { rows: head(eyes), x: 6, y: 4 + headDy },
-  ]);
+// ---- Cuerpo, brazos y cola -----------------------------------------------------------------------------------
+const body = finish(
+  volume(
+    ellipse(48, 48, 24, 38, 16.5, 12, 'o').map((r, y) => (y > 46 ? '.'.repeat(48) : r)),
+    {
+      cx: 23,
+      cy: 36,
+      rx: 17,
+      ry: 13,
+    },
+    FUR.orange,
+  ),
+  { y0: 28, y1: 45 },
+);
+const tail = (sway: number): Rows =>
+  finish(
+    tube(
+      14,
+      24,
+      [
+        [2, 20, 2.4],
+        [7, 20, 2.4],
+        [10, 15, 2.3],
+        [9 + sway * 0.5, 9, 2.2],
+        [10 + sway, 4.5, 1.9],
+      ],
+      'o',
+    ).map((row, y) =>
+      [...row]
+        .map((c, x) => (c !== 'o' ? c : y < 7 ? 'C' : (y + 1) % 5 < 2 ? 'Q' : x > 9 ? 'O' : 'o'))
+        .join(''),
+    ),
+    { left: null, y0: 3, y1: 20 },
+  );
+/** Brazo que abraza el canto de la ficha. */
+const arm = finish(
+  art`
+    ...........
+    ..coo......
+    .cooooCCC..
+    .coooCCCCc.
+    .oooCCCKKc.
+    .OooCCCCCc.
+    ..OOcCCKKc.
+    ....ccccc..
+    ...........
+  `,
+  { left: null, right: null },
+);
+
+const GLINTS: readonly Rows[] = [
+  art`
+    ..w..
+    ..w..
+    wwwww
+    ..w..
+    ..w..
+  `,
+  art`
+    .....
+    ..w..
+    .wlw.
+    ..w..
+    .....
+  `,
+];
+
+interface Pose {
+  dy?: number;
+  eyes?: keyof typeof EYES;
+  turn?: number;
+  squeeze?: number;
+  sway?: number;
+  glint?: readonly [size: number, x: number, y: number];
+}
+
+function frame({ dy = 0, eyes = 'open', turn = 0, squeeze = 0, sway = 0, glint }: Pose): Rows {
+  const layers: Layer[] = [
+    { rows: tail(sway), x: 34, y: 23 },
+    { rows: body, x: 0, y: 0 },
+    { rows: chipSprite(turn), x: 12, y: 24 },
+    { rows: arm, x: 7 + squeeze, y: 32 },
+    { rows: mirror(arm), x: 30 - squeeze, y: 32 },
+    { rows: head(eyes), x: 6, y: dy + squeeze },
+  ];
+  if (glint) layers.push({ rows: GLINTS[glint[0]] ?? [], x: glint[1], y: glint[2] });
+  return compose(48, 48, layers);
 }
 
 export const fichita = defineSprite({
   id: 'cat_fichita',
   group: 'gatos',
   size: [48, 48],
+  legend: DECO,
+  allowOrphans: true,
   animations: {
-    // La ficha brilla un instante entre respiro y respiro.
+    // La aprieta contento, la ficha gira un taco entero y le salta un brillo en el canto.
     idle: {
       fps: 4,
       loop: true,
       frames: [
-        hold(frame(eyesOpen), 800),
-        hold(frame(eyesOpen, 1), 600),
-        hold(frame(eyesOpen, 0, true, 1), 300),
-        hold(frame(eyesOpen, 0, false, 1), 500),
-        hold(frame(eyesBlink), 140),
+        hold(frame({}), 520),
+        hold(frame({ dy: 1, sway: 1 }), 400),
+        hold(frame({ eyes: 'happy', squeeze: 1, sway: 1 }), 320),
+        hold(frame({ eyes: 'happy', squeeze: 1, turn: 0.25, sway: 0 }), 100),
+        hold(frame({ eyes: 'happy', squeeze: 1, turn: 0.5, sway: -1 }), 100),
+        hold(frame({ eyes: 'happy', squeeze: 1, turn: 0.75, sway: -1 }), 100),
+        hold(frame({ eyes: 'happy', turn: 1, sway: -1, glint: [1, 29, 27] }), 90),
+        hold(frame({ eyes: 'happy', turn: 1, sway: -1, glint: [0, 29, 27] }), 150),
+        hold(frame({ turn: 1, glint: [1, 29, 27] }), 90),
+        hold(frame({ turn: 1 }), 420),
+        hold(frame({ eyes: 'shut' }), 150),
       ],
     },
   },
 });
 
-// ---- Ícono del Catdex (24×24): cabeza atigrada con la ficha -----------------------------------
+// ---- Ícono del Catdex (24×24) ------------------------------------------------------------------
 const iconRows = (() => {
-  let h = iconHead(FUR, iconEyeColored('h', 'g'));
-  h = overlay(h, art`O.OO.O`, 9, 7);
-  h = overlay(h, art`..OO..`, 9, 8);
-  const smallChip = outline(art`
-    ........
-    ..rwwr..
-    .rrrrrr.
-    .wrllrR.
-    .wrltrR.
-    .rrrrRR.
-    ..RqqR..
-    ........
-  `);
-  return compose(24, 24, [
-    { rows: outline(h), x: 0, y: 1 },
-    { rows: smallChip, x: 15, y: 15 },
-  ]);
+  let h = litIcon({
+    ch: 'o',
+    ramps: FUR.orange,
+    ear: [
+      [2.5, 1.5],
+      [1.5, 10],
+      [9, 7],
+    ],
+    inner: [
+      [3.4, 4],
+      [3.2, 9],
+      [6.8, 7.4],
+    ],
+    drop: stripes(24, 24, [
+      [
+        [12, 6],
+        [12, 9],
+      ],
+      [
+        [9, 7],
+        [9.4, 9],
+      ],
+      [
+        [15, 7],
+        [14.6, 9],
+      ],
+    ]),
+  });
+  h = overlay(h, ['.CCCC.', 'CCCCCc', '.CCcc.'], 9, 17);
+  h = finish(iconFace(h, iconEyeIris('H', 'h')), { y0: 7, y1: 20 });
+  const small = finish(
+    art`
+      ...........
+      ...wttww...
+      ..trlllrw..
+      .wrlrRrYrw.
+      .tlrylyrYr.
+      .tlRyyYrYr.
+      .wryRYrYrq.
+      ..trYYYrR..
+      ...qrrqq...
+      ...........
+    `,
+    { left: null, right: null },
+  );
+  return overlay(h, small, 13, 14);
 })();
 
 export const fichitaIcon = defineSprite({
   id: 'cat_fichita_icon',
   group: 'íconos del Catdex',
   size: [24, 24],
+  legend: DECO,
   silhouette: true,
   animations: { default: { fps: 1, loop: false, frames: [iconRows] } },
 });

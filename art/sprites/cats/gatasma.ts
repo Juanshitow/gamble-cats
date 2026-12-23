@@ -1,7 +1,7 @@
 /**
- * Gatasma (Especial): un gato-fantasma de sábana blanca con orejas, ojazos de borde ámbar y la cola
- * asomando por la derecha. Flota subiendo y bajando, el borde de la sábana ondula y lo rodean
- * destellos cian. "Se apostó las siete vidas. Sigue jugando." (Boceto del dueño.)
+ * Gatasma (Especial): un gato-fantasma de sábana blanca con orejas, ojazos de borde ámbar, un remiendo y
+ * la cola asomando por la derecha. Flota, el ruedo ondula y cada tanto se le levanta la sábana y se le ven
+ * las patitas. "Se apostó las siete vidas. Sigue jugando." (Boceto del dueño.)
  */
 import {
   art,
@@ -9,187 +9,196 @@ import {
   defineSprite,
   hold,
   mirror,
-  outline,
   overlay,
-  polygon,
-  shade,
-  stroke,
+  recolor,
+  type Layer,
   type Rows,
 } from '../dsl.ts';
-import { mouth, nose } from './parts.ts';
+import { volume } from '../volume.ts';
+import { DECO, cheek, eyeSleepy, finish, muzzle, pair, pawFront, poly, tube } from './deco.ts';
 
 const SIZE = 48;
-const LEGEND = { N: 'rare_special' } as const;
 
-// ---- La sábana --------------------------------------------------------------------------------
-const SHEET = { cx: 24, top: 6, head: 12.5, flare: 4, hem: 39 } as const;
+// ---- La sábana ----------------------------------------------------------------------------------------------------
+const SHEET = { cx: 23, top: 6, head: 13.5, flare: 5, hem: 39 } as const;
 
-/** Dónde termina la sábana en cada columna: 5 puntas que ondulan con `phase`. */
-function hemAt(x: number, phase: number): number {
-  const left = SHEET.cx - SHEET.head - SHEET.flare;
-  const t = (x - left + phase * 1.5) / ((2 * (SHEET.head + SHEET.flare)) / 5);
-  return SHEET.hem + Math.round(Math.abs(Math.sin(t * Math.PI)) * 3);
+/** Dónde termina la sábana en cada columna: 5 puntas que ondulan; `lift` levanta el lado izquierdo. */
+function hemAt(x: number, phase: number, lift: number): number {
+  const half = SHEET.head + SHEET.flare;
+  const t = (x - (SHEET.cx - half) + phase * 1.6) / ((2 * half) / 5);
+  const up = lift * Math.max(0, 1 - Math.abs(x - (SHEET.cx - 5)) / 14);
+  return SHEET.hem - up + Math.round(Math.abs(Math.sin(t * Math.PI)) * 3.2);
 }
 
-/** Cabeza redonda arriba; abajo la sábana se abre como una campana hasta el ruedo. */
-function sheetShape(phase: number): Rows {
+const ear = [
+  [1, 12],
+  [3, 0],
+  [13, 8],
+] as const;
+const inner = art`
+  P...
+  pP..
+  ppP.
+  pppp
+`;
+/** Ojo de 9×9: negro con borde ámbar y dos brillos. */
+const eye = art`
+  ..xoooo..
+  .xkkkkko.
+  xkwwwkkko
+  xkwwkkkko
+  xkwkkkkkO
+  okkkkkkkO
+  okkkkLwkO
+  .okkLLkO.
+  ..oOOOO..
+`;
+/** Pliegues: bajan de la panza a las puntas. [x arriba, x abajo, y donde empieza] */
+const FOLDS: readonly (readonly [number, number, number])[] = [
+  [13, 9, 26],
+  [18, 16, 30],
+  [27, 29, 30],
+  [32, 37, 26],
+];
+const SHADE: Readonly<Record<string, string>> = { w: 'q', q: 'L', L: 's' };
+
+function sheet(shut: boolean, phase: number, lift: number): Rows {
   const headCy = SHEET.top + SHEET.head;
-  return Array.from({ length: SIZE }, (_, y) => {
+  let s: Rows = Array.from({ length: SIZE }, (_, y) => {
     let row = '';
     for (let x = 0; x < SIZE; x++) {
       const px = x + 0.5;
       const py = y + 0.5;
       const k = Math.max(0, (py - headCy) / (SHEET.hem - headCy));
-      const half = SHEET.head + SHEET.flare * k ** 1.6;
+      const half = SHEET.head + SHEET.flare * k ** 1.5;
       const inHead = py <= headCy && Math.hypot(px - SHEET.cx, py - headCy) <= SHEET.head;
-      const inBody = py > headCy && Math.abs(px - SHEET.cx) <= half && y < hemAt(x, phase);
+      const inBody = py > headCy && Math.abs(px - SHEET.cx) <= half && y < hemAt(x, phase, lift);
       row += inHead || inBody ? 'w' : '.';
     }
     return row;
   });
-}
-
-const leftEar = polygon(
-  14,
-  12,
-  [
-    [1, 11],
-    [3, 0],
-    [12, 8],
-  ],
-  'w',
-);
-const rightEar = mirror(leftEar);
-const innerEar = art`
-  p..
-  pp.
-  ppp
-`;
-
-/** Pliegues de la sábana: bajan desde la panza hasta las puntas del ruedo. */
-const FOLDS: readonly [number, number, number][] = [
-  // [x arriba, x abajo, y donde empieza]
-  [14, 11, 27],
-  [19, 18, 30],
-  [28, 29, 30],
-  [33, 36, 27],
-];
-
-/** Ojo de 8×8: negro con borde ámbar y dos brillos. */
-const eye = art`
-  ..oooo..
-  .okkkko.
-  okwwkkko
-  okwwkkko
-  okkkkkko
-  okkk3wko
-  .okkkko.
-  ..oooo..
-`;
-const eyeShut = art`
-  ........
-  ........
-  ........
-  ........
-  k......k
-  .kkkkkk.
-  ........
-  ........
-`;
-
-function sheet(eyes: Rows, phase: number): Rows {
-  let s = sheetShape(phase);
-  s = overlay(s, leftEar, 10, SHEET.top - 3);
-  s = overlay(s, rightEar, 24, SHEET.top - 3);
-  s = overlay(s, innerEar, 12, SHEET.top + 1);
-  s = overlay(s, mirror(innerEar), 33, SHEET.top + 1);
-  s = shade(s, { side: 'right', depth: 3, from: 'w', to: 'q' });
-  s = shade(s, { side: 'right', depth: 1, from: 'q', to: 's' });
-  s = shade(s, { side: 'bottom', depth: 1, from: 'w', to: 'q' });
-  for (const [x0, x1, y0] of FOLDS) {
-    const line = stroke(
-      SIZE,
-      SIZE,
-      [
-        [x0 + 0.5, y0 + 0.5],
-        [x1 + 0.5, SHEET.hem + 1.5],
-      ],
-      0.5,
-      'q',
-    );
-    s = s.map((row, y) =>
-      [...row].map((ch, x) => (ch === 'w' && line[y]?.[x] === 'q' ? 'q' : ch)).join(''),
-    );
-  }
-  // Cara (simétrica entre las columnas 23 y 24).
-  s = overlay(s, eyes, 13, 14);
-  s = overlay(s, eyes, 27, 14);
-  s = overlay(s, nose, 22, 22);
-  s = overlay(s, mouth, 21, 24);
-  return s;
+  const left = poly(14, 13, ear, 'w');
+  s = overlay(s, left, 8, SHEET.top - 4);
+  s = overlay(s, mirror(left), 24, SHEET.top - 4);
+  s = volume(s, { cx: 22, cy: 21, rx: 19, ry: 24 }, { w: ['w', 'w', 'q', 'L'] }, undefined, {
+    light: 0.95,
+    base: 0.1,
+    shade: -0.2,
+  });
+  // Pliegues que bajan hasta el ruedo, un tono más oscuros; se ensanchan abajo.
+  s = s.map((row, y) =>
+    [...row]
+      .map((c, x) => {
+        const inFold = FOLDS.some(([x0, x1, y0]) => {
+          const t = (y - y0) / (SHEET.hem + 2 - y0);
+          const at = x0 + (x1 - x0) * t;
+          return t >= 0 && x >= Math.round(at) && x < Math.round(at + 0.6 + t * 1.8);
+        });
+        return inFold ? (SHADE[c] ?? c) : c;
+      })
+      .join(''),
+  );
+  s = overlay(s, inner, 11, SHEET.top);
+  s = overlay(s, mirror(inner), 31, SHEET.top);
+  s = overlay(s, shut ? eyeSleepy : eye, 12, 14);
+  s = overlay(s, shut ? eyeSleepy : eye, 26 - (shut ? 0 : 1), 14);
+  s = overlay(s, muzzle, 19, 23);
+  s = overlay(s, cheek, 10, 23);
+  s = overlay(s, cheek, 33, 23);
+  // Remiendo cosido.
+  s = overlay(
+    s,
+    art`
+      .Z.Z.Z.
+      ZEEEEEZ
+      .ELEEE.
+      ZEEEEEZ
+      .EEEZE.
+      ZEEEEEZ
+      .Z.Z.Z.
+    `,
+    28,
+    29,
+  );
+  return finish(s, { left: 'N', right: 'm', y0: 5, y1: 40 });
 }
 
 /** La cola sale por la derecha, sube y hace un ganchito. */
-function tail(curl: number): Rows {
-  let t = stroke(
-    SIZE,
-    SIZE,
-    [
-      [35, 33],
-      [40.5, 31.5],
-      [42, 27],
-      [41.5, 22.5],
-      [43 + curl, 19.5],
-      [45.5 + curl, 20.5],
-    ],
-    1.6,
-    'w',
+const tail = (curl: number): Rows =>
+  finish(
+    tube(
+      SIZE,
+      SIZE,
+      [
+        [35, 34, 2],
+        [40, 32, 2],
+        [42, 27, 1.9],
+        [41, 22, 1.8],
+        [42.5 + curl, 18.5, 1.6],
+        [45.5 + curl * 0.5, 19, 1.2],
+      ],
+      'w',
+    ).map((row) => [...row].map((c, x) => (c !== '.' && x > 41 ? 'q' : c)).join('')),
+    { left: null, right: 'm', y0: 17, y1: 34 },
   );
-  t = shade(t, { side: 'right', depth: 1, from: 'w', to: 'q' });
-  t = shade(t, { side: 'bottom', depth: 1, from: 'w', to: 'q' });
-  return outline(t);
-}
 
-// ---- Destellos cian ---------------------------------------------------------------------------
+/** Patitas de fantasma: celestes y medio transparentes. */
+const ghostPaw = recolor(pawFront('i', 'N'), { K: 'T', k: 'T' });
+
+// ---- Destellos cian ---------------------------------------------------------------------------------------------------
 const sparkBig = art`
+  ..N..
+  ..w..
+  NwwwN
+  ..w..
+  ..N..
+`;
+const sparkSmall = art`
   .N.
   NwN
   .N.
 `;
-const sparkSmall = art`N`;
-
-const SPARKS: readonly (readonly [number, number, boolean])[][] = [
+const SPARKS: readonly (readonly (readonly [x: number, y: number, big: boolean])[])[] = [
   [
-    [3, 22, true],
-    [44, 9, false],
-    [6, 33, false],
+    [1, 19, true],
+    [42, 6, false],
+    [2, 33, false],
   ],
   [
-    [4, 20, false],
-    [43, 11, true],
-    [3, 34, true],
+    [2, 18, false],
+    [41, 8, true],
+    [0, 31, true],
   ],
   [
-    [2, 24, true],
-    [45, 8, true],
-    [7, 31, false],
+    [0, 22, true],
+    [43, 5, true],
+    [3, 32, false],
   ],
   [
-    [4, 21, false],
-    [44, 10, false],
-    [4, 33, true],
+    [2, 20, false],
+    [42, 7, false],
+    [1, 30, true],
   ],
 ];
 
-function frame(eyes: Rows, step: number, bob: number): Rows {
-  const ghost = compose(SIZE, SIZE, [
-    { rows: tail(step % 2), x: 0, y: 0 },
-    { rows: outline(sheet(eyes, step)), x: 0, y: 0 },
-  ]);
-  const layers = [{ rows: ghost, x: 0, y: bob }];
-  for (const [x, y, big] of SPARKS[step] ?? []) {
-    layers.push({ rows: big ? sparkBig : sparkSmall, x: x - (big ? 1 : 0), y: y - (big ? 1 : 0) });
+interface Pose {
+  bob?: number;
+  step: number;
+  shut?: boolean;
+  /** Cuánto se levantó la sábana y cómo patalean las patitas. */
+  lift?: number;
+  kick?: number;
+}
+
+function frame({ bob = 0, step, shut = false, lift = 0, kick = 0 }: Pose): Rows {
+  const layers: Layer[] = [{ rows: tail(step % 2), x: 0, y: bob }];
+  if (lift > 0) {
+    layers.push({ rows: ghostPaw, x: 10, y: 38 + bob + kick });
+    layers.push({ rows: ghostPaw, x: 19, y: 38 + bob + 1 - kick });
   }
+  layers.push({ rows: sheet(shut, step, lift), x: 0, y: bob });
+  for (const [x, y, big] of SPARKS[step % 4] ?? [])
+    layers.push({ rows: big ? sparkBig : sparkSmall, x, y });
   return compose(SIZE, SIZE, layers);
 }
 
@@ -197,19 +206,24 @@ export const gatasma = defineSprite({
   id: 'cat_gatasma',
   group: 'gatos',
   size: [SIZE, SIZE],
-  legend: LEGEND,
+  legend: DECO,
   allowOrphans: true,
   animations: {
-    // Flota (sube y baja 2 px), el ruedo ondula, la cola se mueve y titilan los destellos.
+    // Flota (2 px), ondula el ruedo, se le levanta la sábana, patalea, y vuelve a taparse.
     idle: {
       fps: 4,
       loop: true,
       frames: [
-        hold(frame(eye, 0, 2), 450),
-        hold(frame(eye, 1, 1), 450),
-        hold(frame(eye, 2, 0), 450),
-        hold(frame(eye, 3, 1), 450),
-        hold(frame(eyeShut, 0, 2), 150),
+        hold(frame({ step: 0, bob: 2 }), 380),
+        hold(frame({ step: 1, bob: 1 }), 340),
+        hold(frame({ step: 2, bob: 0 }), 340),
+        hold(frame({ step: 3, bob: 0, lift: 4 }), 130),
+        hold(frame({ step: 0, bob: 0, lift: 8 }), 160),
+        hold(frame({ step: 1, bob: 0, lift: 8, kick: 1 }), 160),
+        hold(frame({ step: 2, bob: 1, lift: 8 }), 160),
+        hold(frame({ step: 3, bob: 1, lift: 4, kick: 1 }), 130),
+        hold(frame({ step: 0, bob: 2 }), 320),
+        hold(frame({ step: 1, bob: 2, shut: true }), 150),
       ],
     },
   },
@@ -222,57 +236,50 @@ const iconRows = (() => {
     for (let x = 0; x < 24; x++) {
       const px = x + 0.5;
       const py = y + 0.5;
-      const inHead = py <= 12 && Math.hypot(px - 12, py - 12) <= 8.5;
-      const hem = 20 + Math.round(Math.abs(Math.sin(((x - 3) / 6) * Math.PI)) * 2);
-      const inBody = py > 12 && px >= 3.5 && px <= 20.5 && y < hem;
+      const inHead = py <= 12 && Math.hypot(px - 11.5, py - 12) <= 9;
+      const hem = 20 + Math.round(Math.abs(Math.sin(((x - 2) / 6) * Math.PI)) * 2);
+      const inBody = py > 12 && Math.abs(px - 11.5) <= 9 + (py - 12) * 0.12 && y < hem;
       row += inHead || inBody ? 'w' : '.';
     }
     return row;
   });
-  const ear = polygon(
-    7,
-    7,
+  const small = poly(
+    9,
+    9,
     [
-      [0.5, 6.5],
-      [1.5, 0],
-      [6.5, 4.5],
+      [0.6, 8],
+      [1.6, 0],
+      [8, 5],
     ],
     'w',
   );
-  s = overlay(s, ear, 3, 2);
-  s = overlay(s, mirror(ear), 14, 2);
-  s = shade(s, { side: 'right', depth: 2, from: 'w', to: 'q' });
-  s = overlay(s, art`q`, 9, 18);
-  s = overlay(s, art`q`, 14, 18);
+  s = overlay(s, small, 1, 0);
+  s = overlay(s, mirror(small), 13, 0);
+  s = volume(s, { cx: 11, cy: 12, rx: 11, ry: 12 }, { w: ['w', 'w', 'q', 'L'] }, undefined, {
+    light: 0.95,
+    base: 0.08,
+    shade: -0.25,
+  });
+  s = overlay(s, ['P.', 'pp', 'pp'], 3, 3);
+  s = overlay(s, ['.P', 'pp', 'pp'], 18, 3);
   const iconEye = art`
-    .oo.
-    okwo
-    okko
-    .oo.
+    .xoo.
+    xwwkO
+    xwkkO
+    okkkO
+    .oOO.
   `;
-  s = overlay(s, iconEye, 6, 10);
-  s = overlay(s, iconEye, 14, 10);
-  s = overlay(s, art`pp`, 11, 14);
-  s = overlay(
-    s,
-    art`
-      k..k
-      .kk.
-    `,
-    10,
-    15,
-  );
-  return compose(24, 24, [
-    { rows: outline(s), x: 0, y: 0 },
-    { rows: sparkBig, x: 20, y: 3 },
-  ]);
+  s = pair(s, iconEye, 4, 9, iconEye);
+  s = overlay(s, ['.pp.', 'K..K', '.KK.'], 10, 14);
+  s = finish(s, { left: 'N', right: 'm', y0: 4, y1: 20 });
+  return overlay(s, sparkSmall, 21, 9);
 })();
 
 export const gatasmaIcon = defineSprite({
   id: 'cat_gatasma_icon',
   group: 'íconos del Catdex',
   size: [24, 24],
-  legend: LEGEND,
+  legend: DECO,
   silhouette: true,
   allowOrphans: true,
   animations: { default: { fps: 1, loop: false, frames: [iconRows] } },

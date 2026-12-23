@@ -1,324 +1,326 @@
 /**
- * Basurín (Común): una bola de pelo enmarañado gris con mechones sueltos y vetas marrones, orejitas
- * que asoman, ojazos negros y su nube personal: olor verde y dos moscas que le dan vueltas.
- * "Vive en el basurero del casino. Ahí encontró tres boletos premiados." (Boceto del dueño.)
+ * Basurín (Común): una maraña de pelo gris con mugre, una espina de pescado enganchada y un boleto
+ * premiado. Huele, y sigue con los ojos a la mosca que le da vueltas. "Vive en el basurero del casino.
+ * Ahí encontró tres boletos premiados." (Boceto del dueño.)
  */
 import {
   art,
   compose,
   defineSprite,
-  ellipse,
   hold,
   mirror,
-  outline,
   overlay,
-  shade,
+  recolor,
   stroke,
+  type Layer,
   type Rows,
 } from '../dsl.ts';
-import { eyeClosed, eyeDark, iconEyeDark, mouth, nose } from './parts.ts';
+import {
+  DECO,
+  cheek,
+  eyeHappy,
+  finish,
+  furBlob,
+  iconMuzzle,
+  muzzle,
+  pair,
+  pawFront,
+  type Pt,
+} from './deco.ts';
 
-const SIZE = 48;
-const CX = 24;
+// ---- Maraña -------------------------------------------------------------------------------------------
+const TANGLE = furBlob({
+  w: 48,
+  h: 48,
+  cx: 24,
+  cy: 31,
+  rx: 15.5,
+  ry: 12.5,
+  tufts: 17,
+  spin: 0.3,
+  lengths: [0.3, 0.16, 0.4, 0.2, 0.26, 0.42, 0.14, 0.34],
+  tones: 'sSbB',
+  ends: [0.42, 0.98, 1.28],
+  ruffle: 0.2,
+});
 
-interface Mop {
-  cy: number;
-  rx: number;
-  ry: number;
-}
-
-const BODY: Mop = { cy: 31, rx: 15, ry: 12.5 };
-
-/**
- * Mechones del borde: [ángulo en grados (0 = derecha, -90 = arriba), largo relativo al radio,
- * ancho en radianes]. Puestos a mano para que la silueta se lea "despeinada" pero limpia.
- */
-const TUFTS: readonly [number, number, number][] = [
-  [-112, 0.32, 0.16],
-  [-92, 0.42, 0.14],
-  [-72, 0.3, 0.15],
-  [-148, 0.26, 0.2],
-  [-172, 0.42, 0.18],
-  [160, 0.36, 0.17],
-  [136, 0.24, 0.17],
-  [-32, 0.26, 0.2],
-  [-6, 0.44, 0.18],
-  [18, 0.34, 0.17],
-  [44, 0.22, 0.17],
-  [72, 0.12, 0.2],
-  [106, 0.12, 0.2],
+/** Pelos sueltos que cruzan la maraña: claros, oscuros y con mugre. */
+const HAIRS: readonly (readonly [ch: string, pts: readonly Pt[]])[] = [
+  [
+    'b',
+    [
+      [11, 24],
+      [16, 21],
+      [22, 22],
+    ],
+  ],
+  [
+    's',
+    [
+      [27, 20],
+      [32, 21],
+      [36, 25],
+    ],
+  ],
+  [
+    'U',
+    [
+      [9, 33],
+      [13, 38],
+      [20, 40.5],
+    ],
+  ],
+  [
+    'U',
+    [
+      [38, 27],
+      [41, 32],
+      [38, 37],
+    ],
+  ],
+  [
+    's',
+    [
+      [10, 29],
+      [9, 34],
+    ],
+  ],
+  [
+    'B',
+    [
+      [28, 41],
+      [34, 39],
+      [38, 34],
+    ],
+  ],
+  [
+    'U',
+    [
+      [20, 20],
+      [24, 18.5],
+      [29, 19.5],
+    ],
+  ],
 ];
-
-/** Los mechones se curvan: el ángulo gira con la distancia al centro (y un poco con `sway`). */
-const SWIRL = 0.55;
-
-function angleDiff(a: number, b: number): number {
-  const d = (a - b) % (Math.PI * 2);
-  return Math.abs(d > Math.PI ? d - Math.PI * 2 : d < -Math.PI ? d + Math.PI * 2 : d);
-}
-
-function tuftAt(theta: number): number {
-  let t = 0;
-  for (const [deg, len, w] of TUFTS) {
-    const k = 1 - angleDiff(theta, (deg * Math.PI) / 180) / w;
-    if (k > 0) t = Math.max(t, len * k);
-  }
-  return t;
-}
-
-/** La bola despeinada (`S`), con los mechones del borde. */
-function mopShape(m: Mop, size: number, sway: number): Rows {
-  return Array.from({ length: size }, (_, y) => {
-    let row = '';
-    for (let x = 0; x < size; x++) {
-      const nx = (x + 0.5 - size / 2) / m.rx;
-      const ny = (y + 0.5 - m.cy) / m.ry;
-      const d = Math.hypot(nx, ny);
-      const theta = Math.atan2(ny, nx) - Math.max(0, d - 1) * (SWIRL + sway);
-      row += d <= 1 + tuftAt(theta) ? 'S' : '.';
-    }
-    return row;
-  });
-}
-
-/** Vetas: un trazo por mechón, desde adentro hasta la punta, siguiendo la misma curva. */
-function tuftStreaks(m: Mop, size: number, sway: number): Rows[] {
-  const out: Rows[] = [];
-  TUFTS.forEach(([deg, len], i) => {
-    if (len < 0.2) return;
-    const pts: [number, number][] = [];
-    for (let k = 0; k <= 6; k++) {
-      const d = 0.62 + ((1 + len * 0.7 - 0.62) * k) / 6;
-      const theta = (deg * Math.PI) / 180 + Math.max(0, d - 1) * (SWIRL + sway);
-      const x = size / 2 + Math.cos(theta) * d * m.rx - 0.5;
-      const y = m.cy + Math.sin(theta) * d * m.ry - 0.5;
-      if (inFace(x, y, m.cy)) continue;
-      pts.push([x, y]);
-    }
-    if (pts.length >= 2) out.push(stroke(size, size, pts, 0.5, i % 3 === 1 ? 'b' : 'U'));
-  });
-  return out;
-}
-
-/** Zona de la cara (sin vetas): elipse alrededor de ojos, nariz y boca. */
-function inFace(x: number, y: number, cy: number): boolean {
-  const nx = (x - CX) / 12.5;
-  const ny = (y - (cy - 1)) / 7.5;
-  return nx * nx + ny * ny <= 1;
-}
-
-/** Pelo apelmazado del pecho y los costados: arcos cortos que siguen la curva del cuerpo. */
-const MATS: readonly [number, number, number, string][] = [
-  // [ángulo inicial, ángulo final (grados), radio relativo, color]
-  [100, 150, 0.78, 'U'],
-  [60, 95, 0.84, 'U'],
-  [30, 60, 0.7, 'b'],
-  [-160, -130, 0.8, 'U'],
-  [-50, -20, 0.8, 'U'],
-  [-125, -100, 0.75, 's'],
-  [70, 85, 0.6, 'b'],
-];
-
-function mats(m: Mop, size: number): Rows[] {
-  return MATS.map(([a0, a1, r, ch]) => {
-    const pts: [number, number][] = [];
-    for (let k = 0; k <= 5; k++) {
-      const a = ((a0 + ((a1 - a0) * k) / 5) * Math.PI) / 180;
-      pts.push([size / 2 + Math.cos(a) * m.rx * r - 0.5, m.cy + Math.sin(a) * m.ry * r - 0.5]);
-    }
-    return stroke(size, size, pts, 0.5, ch);
-  });
-}
-
-function mop(eyes: Rows, squash: boolean, sway: number): Rows {
-  const dy = squash ? 1 : 0;
-  const m: Mop = {
-    cy: BODY.cy + dy,
-    rx: BODY.rx + (squash ? 0.5 : 0),
-    ry: BODY.ry - (squash ? 0.5 : 0),
-  };
-  let b = mopShape(m, SIZE, sway);
-  b = shade(b, { side: 'right', depth: 3, from: 'S', to: 'b' });
-  b = shade(b, { side: 'bottom', depth: 2, from: 'S', to: 'b' });
-  b = shade(b, { side: 'top', depth: 1, from: 'S', to: 's' });
-  for (const line of [...tuftStreaks(m, SIZE, sway), ...mats(m, SIZE)]) b = onlyOver(b, line);
-  // Cara (simétrica entre las columnas 23 y 24).
-  b = overlay(b, eyes, 14, 25 + dy);
-  b = overlay(b, eyes, 28, 25 + dy);
-  b = overlay(b, nose, 22, 32 + dy);
-  b = overlay(b, mouth, 21, 34 + dy);
-  return b;
-}
-
-/** Pinta `patch` solo donde ya hay pelo (las vetas no se salen del borde). */
-function onlyOver(base: Rows, patch: Rows): Rows {
-  return base.map((row, y) =>
-    [...row]
-      .map((ch, x) => {
-        const p = patch[y]?.[x] ?? '.';
-        return ch !== '.' && p !== '.' ? p : ch;
-      })
-      .join(''),
+const tangle = HAIRS.reduce((rows, [ch, pts]) => {
+  const line = stroke(
+    48,
+    48,
+    pts.map(([x, y]) => [x, y]),
+    0.7,
+    ch,
   );
-}
+  return rows.map((row, y) =>
+    [...row].map((c, x) => (c !== '.' && line[y]?.[x] === ch ? ch : c)).join(''),
+  );
+}, TANGLE);
 
 const ear = art`
-  ..S.....
-  ..SS....
-  .SpSS...
-  .SppSS..
-  SSppSSS.
-  SSSSSSSS
+  ..s.......
+  ..ss......
+  .ssPs.....
+  .sPpPsS...
+  .sPppPSS..
+  .sSppPSSS.
+  ..SSpPSSSS
+  ..SSSSSSSS
+  ...SSSSSSS
 `;
 
-const foot = outline(ellipse(8, 5, 4, 2, 3, 2, 'S'));
-
-// ---- El olor y las moscas ----------------------------------------------------------------------
-const swirl = art`
-  .VVVV.
-  V....V
-  V.VV.h
-  V.V..h
-  h..hh.
-  .h....
+// ---- Ojos: bolas enormes con la pupila que sigue a la mosca --------------------------------------------
+const ball = art`
+  ..kkkkk..
+  .kCwwwCk.
+  kCwwwwwCk
+  kwwwwwwwk
+  kwwwwwwwk
+  kCwwwwwCk
+  kqCwwwCqk
+  .kqqCqqk.
+  ..kkkkk..
 `;
-const wavy = [
-  art`
-    .V
-    V.
-    V.
-    .h
-    .h
-    h.
-  `,
-  art`
-    V.
-    .V
-    .V
-    h.
-    h.
-    .h
-  `,
-];
-const drop = art`
-  .VV
-  VVV
-  VV.
-  V..
-  .V.
+const pupil = art`
+  .kkk.
+  kwwkk
+  kwkkk
+  kkkkk
+  .kUk.
 `;
-const fly = [
-  art`
-    s.s
-    .k.
-  `,
-  art`
-    .s.
-    sks
-  `,
-];
+function eyes(look: Pt | null): Rows {
+  if (!look) return pair(blankFace, recolor(eyeHappy, { k: 'w' }), 1, 0);
+  const eye = overlay(ball, pupil, 2 + look[0], 2 + look[1]);
+  return pair(blankFace, eye, 0, 0);
+}
+const blankFace: Rows = Array.from({ length: 9 }, () => '.'.repeat(21));
 
-/** Dónde zumban las moscas (izquierda arriba y derecha), un lugar por fotograma. */
-const FLY_PATH: readonly [number, number][] = [
-  [5, 13],
-  [4, 11],
-  [7, 10],
-  [6, 12],
-];
-const FLY2_PATH: readonly [number, number][] = [
-  [39, 9],
-  [41, 7],
-  [40, 10],
-  [42, 8],
-];
+// ---- Cosas enganchadas, olor y mosca --------------------------------------------------------------------
+const fishbone = finish(
+  art`
+    ..............
+    ....w.w.w.....
+    .w..w.w.w.ww..
+    .ww.w.w.wwwkw.
+    ..wwwwwwwwwwq.
+    .wq.q.q.qwwq..
+    .q..q.q.q.....
+    ..............
+  `,
+  { left: null, right: null },
+);
+const ticket = finish(
+  art`
+    ...........
+    .lyyyyyyyY.
+    .lytttyyYY.
+    ..yyytyyY..
+    .lyytyyyYY.
+    .yyytyyYYU.
+    ...........
+  `,
+  { left: null, right: null },
+);
 
-function stink(step: number): Rows {
-  const rise = step % 2;
-  let s = compose(SIZE, 14, [
-    { rows: swirl, x: 9, y: 2 + rise },
-    { rows: wavy[step % 2] ?? wavy[0] ?? [], x: 20, y: 1 + rise },
-    { rows: wavy[(step + 1) % 2] ?? wavy[0] ?? [], x: 27, y: 2 - rise },
-    { rows: drop, x: 35, y: 1 + rise },
-  ]);
-  s = overlay(s, art`V`, 21, 7 + rise);
-  s = overlay(s, art`V`, 28, 0 + rise);
-  return s;
+/** Olor: tres hilos verdes que ondulan y se cortan arriba. */
+function stink(phase: number): Rows {
+  return Array.from({ length: 15 }, (_, y) => {
+    const row = [...'.'.repeat(48)];
+    for (const [x0, from, to, p] of [
+      [15, 3, 13, 0],
+      [25, 0, 11, 2],
+      [34, 2, 12, 4],
+    ] as const) {
+      if (y < from || y > to) continue;
+      const x = x0 + Math.round(Math.sin(y * 0.6 + ((phase + p) * Math.PI) / 4) * 1.5);
+      row[x] = y - from < 4 ? 'h' : 'H';
+      row[x + 1] = 'h';
+    }
+    return row.join('');
+  });
 }
 
-function frame(eyes: Rows, step: number, squash = false): Rows {
-  const dy = squash ? 1 : 0;
-  const [fx, fy] = FLY_PATH[step] ?? [5, 13];
-  const [gx, gy] = FLY2_PATH[step] ?? [39, 9];
-  const cat = outline(
-    compose(SIZE, SIZE, [
-      { rows: ear, x: CX - 15, y: 13 + dy },
-      { rows: mirror(ear), x: CX + 7, y: 13 + dy },
-      { rows: foot, x: CX - 11, y: 42 },
-      { rows: foot, x: CX + 3, y: 42 },
-      { rows: mop(eyes, squash, (step % 2) * 0.12), x: 0, y: 0 },
-    ]),
-  );
-  return compose(SIZE, SIZE, [
-    { rows: stink(step), x: 0, y: 0 },
-    { rows: cat, x: 0, y: 0 },
-    { rows: fly[step % 2] ?? [], x: fx, y: fy },
-    { rows: fly[(step + 1) % 2] ?? [], x: gx, y: gy },
-  ]);
+const FLY = [
+  art`
+    ww...ww
+    iww.wwi
+    .ikkki.
+    .kmkmk.
+    ..kkk..
+  `,
+  art`
+    .......
+    ..kkk..
+    .kmkmk.
+    iwkkkwi
+    ww...ww
+  `,
+] as const;
+
+interface Pose {
+  dy?: number;
+  phase: number;
+  /** Dónde está la mosca y hacia dónde mira él. */
+  fly: Pt;
+  look: Pt | null;
 }
 
-const LEGEND = { V: 'rare_uncommon' } as const;
+function frame({ dy = 0, phase, fly, look }: Pose): Rows {
+  let face = overlay(tangle, eyes(look), 13, 23);
+  face = overlay(face, muzzle, 20, 32);
+  face = pair(face, recolor(cheek, { p: 'P' }), 11, 33);
+  const layers: Layer[] = [
+    { rows: stink(phase), x: 0, y: 0 },
+    {
+      rows: finish(
+        compose(48, 48, [
+          { rows: ear, x: 8, y: 14 },
+          { rows: mirror(ear), x: 30, y: 14 },
+          { rows: face, x: 0, y: 0 },
+        ]),
+        { left: 'i', right: 'm', y0: 17, y1: 40 },
+      ),
+      x: 0,
+      y: dy,
+    },
+    { rows: fishbone, x: 17, y: 13 + dy },
+    { rows: ticket, x: 33, y: 34 + dy },
+    { rows: pawFront('S', 'b'), x: 13, y: 41 },
+    { rows: pawFront('S', 'b'), x: 26, y: 41 },
+  ];
+  layers.push({ rows: FLY[phase % 2] ?? FLY[0], x: fly[0], y: fly[1] });
+  return compose(48, 48, layers);
+}
 
 export const basurin = defineSprite({
   id: 'cat_basurin',
   group: 'gatos',
-  size: [SIZE, SIZE],
-  legend: LEGEND,
+  size: [48, 48],
+  legend: DECO,
   allowOrphans: true,
   animations: {
-    // Respira aplastándose, el olor sube ondulando, las moscas zumban y parpadea feliz.
+    // La mosca da la vuelta entera y él la persigue con la mirada; ondula el olor.
     idle: {
       fps: 4,
       loop: true,
       frames: [
-        hold(frame(eyeDark, 0), 600),
-        hold(frame(eyeDark, 1, true), 500),
-        hold(frame(eyeDark, 2), 600),
-        hold(frame(eyeClosed('S'), 3), 160),
+        hold(frame({ phase: 0, fly: [2, 14], look: [-2, -2] }), 170),
+        hold(frame({ phase: 1, fly: [8, 7], look: [-2, -2] }), 170),
+        hold(frame({ phase: 2, fly: [18, 4], look: [-1, -2] }), 170),
+        hold(frame({ phase: 3, fly: [29, 5], look: [1, -2] }), 170),
+        hold(frame({ phase: 4, fly: [38, 9], look: [2, -2], dy: 1 }), 170),
+        hold(frame({ phase: 5, fly: [43, 18], look: [2, -1], dy: 1 }), 170),
+        hold(frame({ phase: 6, fly: [42, 27], look: [2, 1], dy: 1 }), 170),
+        hold(frame({ phase: 7, fly: [37, 20], look: [2, 0], dy: 1 }), 170),
+        hold(frame({ phase: 0, fly: [26, 13], look: [0, -2] }), 170),
+        hold(frame({ phase: 1, fly: [14, 10], look: [-2, -2] }), 170),
+        hold(frame({ phase: 2, fly: [4, 9], look: null }), 170),
+        hold(frame({ phase: 3, fly: [1, 12], look: [-2, -1] }), 170),
       ],
     },
   },
 });
 
-// ---- Ícono del Catdex (24×24): la bola con su olor ---------------------------------------------
+// ---- Ícono del Catdex (24×24) ------------------------------------------------------------------
 const iconRows = (() => {
-  const m: Mop = { cy: 15, rx: 8.5, ry: 7 };
-  let b = mopShape(m, 24, 0);
-  b = shade(b, { side: 'right', depth: 2, from: 'S', to: 'b' });
-  b = shade(b, { side: 'bottom', depth: 1, from: 'S', to: 'b' });
-  for (const line of mats(m, 24).slice(0, 2)) b = onlyOver(b, line);
-  b = overlay(b, iconEyeDark, 7, 13);
-  b = overlay(b, iconEyeDark, 15, 13);
-  b = overlay(b, art`pp`, 11, 16);
-  b = overlay(
-    b,
-    art`
-      k..k
-      .kk.
-    `,
-    10,
-    17,
-  );
+  const b = furBlob({
+    w: 24,
+    h: 24,
+    cx: 12,
+    cy: 14.5,
+    rx: 8.4,
+    ry: 7,
+    tufts: 13,
+    spin: 0.3,
+    lengths: [0.3, 0.18, 0.4, 0.2, 0.34],
+    tones: 'sSbB',
+    ends: [0.42, 1, 1.3],
+    ruffle: 0.18,
+  });
   const iconEar = art`
-    .S..
-    .pS.
-    SppS
+    .s...
+    .ss..
+    sPpS.
+    sppPS
+    .SSSS
   `;
+  let h = compose(24, 24, [
+    { rows: iconEar, x: 3, y: 4 },
+    { rows: mirror(iconEar), x: 16, y: 4 },
+    { rows: b, x: 0, y: 0 },
+  ]);
+  const eye = art`
+    .kkkk.
+    kwwwwk
+    kwwkkk
+    kwwkwk
+    .kkkk.
+  `;
+  h = pair(h, eye, 5, 10);
+  h = overlay(h, iconMuzzle, 10, 15);
+  h = finish(h, { left: 'i', right: 'm', y0: 8, y1: 20 });
   return compose(24, 24, [
-    { rows: art`.h.\nh..\n.h.\n..h`, x: 2, y: 0 },
-    { rows: art`.V\nV.\nV.`, x: 20, y: 1 },
-    { rows: iconEar, x: 4, y: 5 },
-    { rows: mirror(iconEar), x: 16, y: 5 },
-    { rows: outline(b), x: 0, y: 0 },
+    { rows: ['..H', '.H.', '.h.', '..h', '.h.'], x: 9, y: 0 },
+    { rows: h, x: 0, y: 0 },
+    { rows: FLY[0], x: 17, y: 0 },
   ]);
 })();
 
@@ -326,7 +328,7 @@ export const basurinIcon = defineSprite({
   id: 'cat_basurin_icon',
   group: 'íconos del Catdex',
   size: [24, 24],
-  legend: LEGEND,
+  legend: DECO,
   silhouette: true,
   allowOrphans: true,
   animations: { default: { fps: 1, loop: false, frames: [iconRows] } },

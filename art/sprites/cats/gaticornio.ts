@@ -1,8 +1,8 @@
 /**
- * Gaticornio (Mítico, pedido especial del dueño: fiel al boceto): gatita blanca de cara color
- * crema, ojazos con pestañas, cuerno dorado en espiral rodeado de una melena de pétalos pastel,
- * collar de encaje negro con una estrella dorada, manchitas crema y la punta de la cola rosa.
- * "Concede un deseo al día. Siempre pide atún."
+ * Gaticornio (Mítico, pedido especial del dueño: fiel al boceto): gatita blanca de cara color crema, ojazos
+ * con pestañas, cuerno dorado en espiral rodeado de una melena de pétalos pastel, collar de encaje negro con
+ * una estrella dorada, manchitas crema y la punta de la cola rosa. Los pétalos se mecen y la luz le sube por
+ * la espiral del cuerno. "Concede un deseo al día. Siempre pide atún."
  */
 import {
   art,
@@ -13,268 +13,305 @@ import {
   mirror,
   outline,
   overlay,
-  polygon,
-  recolorMask,
-  shade,
+  recolor,
+  type Layer,
   type Rows,
 } from '../dsl.ts';
-import { catBody, catHead, catTail, EYES, eyeDark, nose } from './parts.ts';
+import { volume } from '../volume.ts';
+import {
+  DECO,
+  FUR,
+  GLINT,
+  cheek,
+  eyeGlossy,
+  eyeHappy,
+  finish,
+  iconEye,
+  litHead,
+  litIcon,
+  pair,
+  patch,
+  pawFront,
+  poly,
+  tube,
+} from './deco.ts';
 
-const SIZE = 48;
-/** Los pastel de la melena (ver docs/ARTE_Y_SONIDO.md §3); el rosa es `p` y el amarillo `l`. */
-const LEGEND = { B: 'pastel_blue', L: 'pastel_lilac', M: 'pastel_mint' } as const;
-const FUR = { base: 'w', shade: 'q', deep: 's' };
-const HEAD = { x: 6, y: 10 } as const;
+const PLAIN = { left: null, right: null } as const;
+/** La cara crema, sin perder la sombra del pelaje. */
+const CREAM = { w: 'c', q: 'd', s: 'D' } as const;
 
-// ---- Cabeza: blanca, con la cara crema ---------------------------------------------------------
-const faceMask = ellipse(30, 18, 15, 10, 14, 9.5, '#');
-
-/** Pestañas (afuera y arriba de cada ojo) para el ojo izquierdo; el derecho es el espejo. */
+// ---- Cabeza (38×26) ------------------------------------------------------------------------------------------------
+const headBase = (() => {
+  const h = litHead({
+    ch: 'w',
+    ramps: FUR.white,
+    half: 19,
+    h: 26,
+    inset: 1.4,
+    top: 5,
+    bottom: 24,
+    nTop: 2.3,
+    nBottom: 2.5,
+    ear: [
+      [4.4, 1],
+      [3, 11],
+      [12.5, 7],
+    ],
+    inner: [
+      [5.4, 4],
+      [5.2, 9.8],
+      [9.8, 7.6],
+    ],
+    tufts: [
+      [
+        [4, 15],
+        [0.8, 18],
+        [5, 21],
+      ],
+    ],
+    cuts: { light: 0.94, base: 0.02, shade: -0.28 },
+  });
+  return patch(h, ellipse(38, 26, 19, 17, 13.6, 7.6, '#'), CREAM);
+})();
 const lashes = art`
   k..
   .kk
 `;
-
-const eyeShut = art`
-  ......
-  ......
-  ......
-  k....k
-  .kkkk.
-  ......
-  ......
-`;
-
-const mouthSmile = art`
+const smile = art`
+  ..PppP..
+  ...PP...
   k..kk..k
   .kk..kk.
   ..kppk..
   ...kk...
 `;
-
-function head(eyes: Rows): Rows {
-  let h = catHead(FUR);
-  h = recolorMask(h, faceMask, 3, 9, { w: 'c', q: 'c' });
-  h = overlay(h, eyes, EYES.left.x, EYES.left.y);
-  h = overlay(h, eyes, EYES.right.x, EYES.right.y);
-  h = overlay(h, lashes, EYES.left.x - 2, EYES.left.y - 1);
-  h = overlay(h, mirror(lashes), EYES.right.x + 4, EYES.right.y - 1);
-  h = overlay(h, nose, 16, 18);
-  h = overlay(h, mouthSmile, 14, 20);
-  h = overlay(h, art`ppp`, 4, 20);
-  h = overlay(h, art`ppp`, 29, 20);
-  return outline(h);
+function head(happy: boolean): Rows {
+  let h = pair(headBase, happy ? eyeHappy : eyeGlossy('L', '3'), 7, 10);
+  if (!happy) h = pair(h, lashes, 5, 10, mirror(lashes));
+  h = overlay(h, smile, 15, 17);
+  h = pair(h, cheek, 5, 19);
+  return finish(h, { y0: 9, y1: 23 });
 }
 
-// ---- Cuerno en espiral y melena de pétalos -----------------------------------------------------
-const horn = (() => {
-  let h = polygon(
-    10,
-    13,
+// ---- Cuerno en espiral: `shine` es la altura de la luz que sube -------------------------------------------------------
+function horn(shine: number | null): Rows {
+  const cone = poly(
+    12,
+    15,
     [
-      [4, 0],
-      [6, 0],
-      [9.5, 12.5],
-      [0.5, 12.5],
+      [5.4, 0.6],
+      [6.6, 0.6],
+      [10.6, 14],
+      [1.4, 14],
     ],
     'y',
-  );
-  // La espiral: franjas que suben en diagonal; luz a la izquierda, sombra a la derecha.
-  h = h.map((row, y) =>
+  ).map((row, y) =>
     [...row]
-      .map((ch, x) => (ch === 'y' && (y + Math.floor(x * 0.7)) % 4 === 0 ? 'Y' : ch))
+      .map((c, x) => {
+        if (c !== 'y') return c;
+        const side = (x + 0.5 - 6) / (0.9 + y * 0.3);
+        const turn = (y + Math.floor(x * 0.6)) % 4;
+        const tone = (side < -0.35 ? 0 : side < 0.3 ? 1 : 2) + (turn === 0 ? 1 : 0);
+        const lit = shine !== null && Math.abs(y + x * 0.5 - 3 - shine) < 1.5;
+        return lit ? 'w' : (['l', 'y', 'Y', 'U'][tone] ?? 'U');
+      })
       .join(''),
   );
-  h = shade(h, { side: 'right', depth: 1, from: 'y', to: 'Y' });
-  h = shade(h, { side: 'left', depth: 1, from: 'y', to: 'l' });
-  return outline(h);
-})();
-
-/** Pétalos: [ángulo en grados (0 = derecha, 90 = abajo), largo, color]. */
-const PETALS: readonly [number, number, string][] = [
-  [-145, 8, 'p'],
-  [-35, 8, 'L'],
-  [175, 9, 'L'],
-  [5, 9, 'l'],
-  [140, 8.5, 'B'],
-  [40, 8.5, 'M'],
-  [90, 8, 'L'],
-];
-
-function petal(angle: number, len: number, color: string): Rows {
-  const a = (angle * Math.PI) / 180;
-  const c = 12;
-  const at = (r: number, side: number): [number, number] => [
-    c + Math.cos(a) * r - Math.sin(a) * side,
-    c + Math.sin(a) * r + Math.cos(a) * side,
-  ];
-  let leaf = polygon(
-    24,
-    24,
-    [at(1, 0), at(len * 0.45, 2.4), at(len, 0), at(len * 0.45, -2.4)],
-    color,
-  );
-  // Un brillo blanco cerca de la base.
-  const [hx, hy] = at(3.2, 0);
-  leaf = overlay(leaf, art`w`, Math.floor(hx), Math.floor(hy));
-  return outline(leaf);
+  return finish(cone, PLAIN);
 }
 
-const mane = (() => {
-  let m: Rows = Array.from({ length: 24 }, () => '.'.repeat(24));
-  // Cada pétalo con su contorno, para que se separen; el último (el que baja por la frente) queda
-  // adelante.
-  for (const [angle, len, color] of PETALS) m = overlay(m, petal(angle, len, color));
-  return m;
-})();
-
-// ---- Collar de encaje con estrella -------------------------------------------------------------
-const collar = (() => {
-  let c = ellipse(30, 5, 15, 2.5, 13.5, 2.6, 'b');
-  // Encaje: puntitos claros en damero.
-  c = c.map((row, y) =>
-    [...row].map((ch, x) => (ch === 'b' && (x + y) % 3 === 0 ? 'S' : ch)).join(''),
-  );
-  return outline(c);
-})();
-
-const star = outline(art`
-  ...y...
-  ..yyY..
-  yyylyYY
-  .yyyYY.
-  ..yyY..
-  .yY.YY.
-  .Y...Y.
-`);
-
-// ---- Cuerpo, patitas y cola --------------------------------------------------------------------
-const SPOTS: readonly [number, number][] = [
-  [19, 6],
-  [20, 7],
-  [21, 10],
-  [20, 11],
-  [18, 13],
+// ---- Melena de pétalos -------------------------------------------------------------------------------------------------
+/** [ángulo en grados (0 = derecha, 90 = abajo), largo, color, sombra]. */
+const PETALS: readonly (readonly [number, number, string, string])[] = [
+  [-145, 9, 'p', 'P'],
+  [-35, 9, 'L', 'E'],
+  [175, 10, 'L', 'E'],
+  [5, 10, 'l', 'y'],
+  [140, 9.5, 'i', 'T'],
+  [40, 9.5, 'M', 'h'],
+  [90, 8.6, 'L', 'E'],
 ];
+function petal(angle: number, len: number, light: string, dark: string): Rows {
+  const a = (angle * Math.PI) / 180;
+  const c = 13;
+  const at = (r: number, side: number) =>
+    [c + Math.cos(a) * r - Math.sin(a) * side, c + Math.sin(a) * r + Math.cos(a) * side] as const;
+  let leaf = poly(26, 26, [at(1, 0), at(len * 0.5, 2.8), at(len, 0), at(len * 0.5, -2.8)], light);
+  // Se oscurece hacia el cuerno, y un brillo en la punta que mira a la luz.
+  leaf = leaf.map((row, y) =>
+    [...row]
+      .map((ch, x) => (ch !== '.' && Math.hypot(x + 0.5 - c, y + 0.5 - c) < len * 0.42 ? dark : ch))
+      .join(''),
+  );
+  const [hx, hy] = at(len * 0.62, 0);
+  leaf = overlay(leaf, ['w'], Math.floor(hx - 0.4), Math.floor(hy - 0.6));
+  return outline(leaf);
+}
+/** `sway`: los pétalos se mecen todos juntos, cada uno un poco distinto. */
+function mane(sway: number): Rows {
+  const m = PETALS.reduce<Rows>(
+    (r, [deg, len, light, dark], i) =>
+      overlay(r, petal(deg + sway * (i % 2 ? 9 : 6), len, light, dark)),
+    Array.from({ length: 26 }, () => '.'.repeat(26)),
+  );
+  return recolor(m, { k: 'K' }, { x: 0, y: 0, w: 26, h: 12 });
+}
 
-const body = (() => {
-  let b = catBody(FUR);
-  for (const [x, y] of SPOTS) b = overlay(b, art`c`, x, y);
-  return b;
-})();
-
-/** Patita delantera grande con dos deditos marcados. */
-const paw = outline(art`
-  .wwwww.
-  wwwwwww
-  wwwwwwq
-  wkwkwqq
-  .qqqqq.
+// ---- Collar de encaje, estrella, cuerpo y cola ----------------------------------------------------------------------------
+const collar = finish(
+  art`
+    ..............................
+    .nnnnbbbbbbbbbbbbbbbbbbbbbbbb.
+    .bSbnSbbSbbSbbSbbSbbSbbSbbSbb.
+    ..bbSbbSbbSbbSbbSbbSbbSbbSbb..
+    ...b.bb.bb.bb.bb.bb.bb.bb.b...
+    ..............................
+  `,
+  PLAIN,
+);
+const star = outline(art`
+  ...........
+  .....l.....
+  ....lly....
+  ....lyY....
+  .lllyyyYYY.
+  ..lyyyyYY..
+  ...yyyYY...
+  ...yyYYU...
+  ..yyY.YUU..
+  ..yY...UU..
+  ...........
 `);
+const body = (() => {
+  let b = volume(
+    ellipse(28, 20, 14, 11, 12, 10.5, 'w').map((r, y) => (y > 17 ? '.'.repeat(28) : r)),
+    { cx: 13, cy: 9, rx: 13, ry: 12 },
+    FUR.white,
+  );
+  b = patch(
+    b,
+    overlay(ellipse(28, 20, 22, 8, 2, 2, '#'), ellipse(5, 5, 2, 2, 1.8, 1.6, '#'), 20, 12),
+    CREAM,
+  );
+  return finish(b, { y0: 3, y1: 16 });
+})();
+function tail(sway: number): Rows {
+  const t = tube(
+    48,
+    48,
+    [
+      [34, 43, 2.6],
+      [40, 41, 2.7],
+      [43, 35, 2.6],
+      [42 + sway, 29, 2.6],
+      [44 + sway, 24, 1.9],
+    ],
+    'w',
+  ).map((row, y) => [...row].map((c, x) => (c === 'w' && (x > 42 || y > 42) ? 'q' : c)).join(''));
+  return finish(recolor(t, { w: 'p', q: 'P' }, { x: 0, y: 0, w: 48, h: 31 }), { left: null });
+}
+const paw = pawFront('w', 'q');
 
-const sparkle = art`
-  .w.
-  wlw
-  .w.
-`;
-
-function frame(eyes: Rows, breathe = 0, glint = false): Rows {
-  let f = compose(SIZE, SIZE, [
-    { rows: catTail(FUR, 'p'), x: 35, y: 26 },
-    { rows: body, x: 11, y: 30 },
-    { rows: paw, x: 14, y: 42 },
-    { rows: paw, x: 26, y: 42 },
+interface Pose {
+  dy?: number;
+  sway?: number;
+  happy?: boolean;
+  shine?: number;
+  glint?: keyof typeof GLINT;
+}
+function frame({ dy = 0, sway = 0, happy = false, shine, glint }: Pose): Rows {
+  const layers: Layer[] = [
+    { rows: tail(sway), x: 0, y: 0 },
+    { rows: body, x: 10, y: 29 },
+    { rows: paw, x: 13, y: 42 },
+    { rows: paw, x: 25, y: 42 },
+    { rows: head(happy), x: 5, y: 10 + dy },
     { rows: collar, x: 9, y: 34 },
-    { rows: star, x: 20, y: 36 },
-    { rows: head(eyes), x: HEAD.x, y: HEAD.y + breathe },
-    { rows: horn, x: 19, y: HEAD.y - 10 + breathe },
-    { rows: mane, x: 12, y: HEAD.y - 9 + breathe },
-  ]);
-  if (glint) f = overlay(f, sparkle, 26, 0 + breathe);
-  return f;
+    { rows: star, x: 18, y: 35 },
+    { rows: horn(shine ?? null), x: 18, y: dy - 1 },
+    { rows: mane(sway), x: 11, y: 1 + dy },
+  ];
+  if (glint) layers.push({ rows: GLINT[glint], x: 21, y: dy - 1 });
+  return compose(48, 48, layers);
 }
 
 export const gaticornio = defineSprite({
   id: 'cat_gaticornio',
   group: 'gatos',
-  size: [SIZE, SIZE],
-  legend: LEGEND,
+  size: [48, 48],
+  legend: DECO,
   allowOrphans: true,
   animations: {
-    // Como en el boceto: respira, cierra los ojos feliz y el cuerno destella de vez en cuando.
+    // Respira mientras se le mecen los pétalos; la luz le sube por el cuerno y cierra los ojos, feliz.
     idle: {
-      fps: 4,
+      fps: 6,
       loop: true,
       frames: [
-        hold(frame(eyeDark), 700),
-        hold(frame(eyeDark, 1), 600),
-        hold(frame(eyeShut), 220),
-        hold(frame(eyeDark, 0, true), 500),
+        hold(frame({}), 380),
+        hold(frame({ sway: 1 }), 280),
+        hold(frame({ dy: 1 }), 280),
+        hold(frame({ dy: 1, sway: -1 }), 280),
+        hold(frame({ shine: 11 }), 90),
+        hold(frame({ shine: 7, sway: 1 }), 90),
+        hold(frame({ shine: 3, sway: 1 }), 90),
+        hold(frame({ happy: true, glint: 'big', sway: 1 }), 160),
+        hold(frame({ happy: true, glint: 'small', dy: 1 }), 420),
+        hold(frame({ sway: -1 }), 280),
       ],
     },
   },
 });
 
-// ---- Ícono del Catdex (24×24): la cabeza con el cuerno y la melena -----------------------------
+// ---- Ícono del Catdex (24×24) ------------------------------------------------------------------
 const iconRows = (() => {
-  const iconHeadShape = ellipse(22, 16, 11, 8.5, 10.5, 7.8, 'w');
-  let h = shade(iconHeadShape, { side: 'right', depth: 1, from: 'w', to: 'q' });
-  h = recolorMask(h, ellipse(16, 9, 8, 4.5, 7.5, 4.6, '#'), 3, 6, { w: 'c', q: 'c' });
-  const eye = art`
-    kk
-    wk
-    kk
-  `;
-  h = overlay(h, eye, 6, 7);
-  h = overlay(h, eye, 14, 7);
-  h = overlay(h, art`k`, 5, 6);
-  h = overlay(h, art`k`, 16, 6);
-  h = overlay(h, art`pp`, 10, 10);
-  h = overlay(
-    h,
-    art`
-      k..k
-      .pp.
-    `,
-    9,
-    11,
-  );
-  const ear = art`
-    w...
-    wp..
-    wppw
-  `;
-  const cat = outline(
-    compose(24, 24, [
-      { rows: ear, x: 2, y: 5 },
-      { rows: mirror(ear), x: 18, y: 5 },
-      { rows: h, x: 1, y: 6 },
-    ]),
-  );
-  let crown: Rows = Array.from({ length: 12 }, () => '.'.repeat(12));
-  for (const [x, y, c] of [
-    [2, 6, 'p'],
-    [3, 7, 'L'],
-    [8, 6, 'M'],
-    [7, 7, 'l'],
-    [5, 8, 'L'],
-    [6, 8, 'L'],
-    [4, 7, 'B'],
-    [9, 7, 'L'],
-  ] as const) {
-    crown = overlay(crown, [c], x, y);
-  }
-  const iconHorn = outline(art`
-    ..y..
-    .lyY.
-    .lYY.
-    lyyYY
-    lYyyY
+  let h = litIcon({
+    ch: 'w',
+    ramps: FUR.white,
+    top: 9,
+    bottom: 22,
+    ear: [
+      [2.2, 5],
+      [1.4, 13],
+      [8, 10],
+    ],
+    inner: [
+      [3.2, 7.6],
+      [3, 12],
+      [6.2, 10.4],
+    ],
+  });
+  h = patch(h, ellipse(24, 24, 12, 17.6, 8.6, 5, '#'), CREAM);
+  h = pair(h, iconEye('L', '3'), 5, 13);
+  h = pair(h, ['k'], 4, 13);
+  h = finish(overlay(h, ['.pp.', 'k..k', '.pp.'], 10, 17), { y0: 11, y1: 21 });
+  const tuft = outline(art`
+    ................
+    ..p..........l..
+    .ppp.iiLLMM.lll.
+    ..ppPiiLLMMyll..
+    ....TiELLEMh....
+    ......ELLE......
+    .......LL.......
+    ................
   `);
+  const tip = finish(
+    art`
+      ........
+      ...ly...
+      ...ly...
+      ..lyyY..
+      ..YlyY..
+      .lyYlY..
+      .lyyYYU.
+      .YlyyYU.
+      ........
+    `,
+    PLAIN,
+  );
   return compose(24, 24, [
-    { rows: cat, x: 0, y: 2 },
-    { rows: outline(crown), x: 6, y: 1 },
-    { rows: iconHorn, x: 9, y: 0 },
+    { rows: h, x: 0, y: 1 },
+    { rows: tip, x: 8, y: -1 },
+    { rows: tuft, x: 4, y: 6 },
   ]);
 })();
 
@@ -282,7 +319,7 @@ export const gaticornioIcon = defineSprite({
   id: 'cat_gaticornio_icon',
   group: 'íconos del Catdex',
   size: [24, 24],
-  legend: LEGEND,
+  legend: DECO,
   silhouette: true,
   allowOrphans: true,
   animations: { default: { fps: 1, loop: false, frames: [iconRows] } },

@@ -1,192 +1,343 @@
 /**
- * DJ Miau (Épico): gato morado con audífonos de luces de neón y gafas oscuras, mueve la cabeza al
- * ritmo mientras raya un disco en su tornamesa. Las luces cambian de cian a rosa y salen notas.
- * "Pone la música del casino a las 3 a.m."
+ * DJ Miau (Épico): gato violeta con lentes de visor, audífonos de neón y una consola con dos bandejas. Hace
+ * scratch, cabecea, y el ecualizador y el visor bailan con el ritmo. "Pone la música del casino a las 3
+ * a.m."
  */
 import {
   art,
-  blank,
   compose,
   defineSprite,
-  ellipse,
   hold,
   mirror,
-  outline,
   overlay,
   recolor,
-  shade,
+  type Layer,
   type Rows,
 } from '../dsl.ts';
-import { catBody, catHead, catPaw, catTail, iconHead, withFace } from './parts.ts';
+import { DECO, FUR, cheek, finish, litHead, litIcon, muzzle, pawFront, tube } from './deco.ts';
 
-/** Morado de la rareza Épica, cian de Especial y rosa de Mítico para el neón. */
-const LEGEND = { E: 'rare_epic', N: 'rare_special', M: 'rare_mythic' } as const;
-const FUR = { base: 'E', shade: '3', deep: '2' };
+// ---- Cabeza (36×26) -------------------------------------------------------------------------------------------------------
+const headBase = litHead({
+  ch: 'E',
+  ramps: FUR.violet,
+  half: 18,
+  h: 26,
+  inset: 2,
+  top: 6,
+  bottom: 24,
+  ear: [
+    [5, 0.5],
+    [3, 12],
+    [14, 8],
+  ],
+  inner: [
+    [6.2, 4],
+    [5.8, 10.4],
+    [11, 8.2],
+  ],
+  tufts: [
+    [
+      [4, 15],
+      [1, 20],
+      [6, 22],
+    ],
+  ],
+});
 
-type Neon = 'N' | 'M';
+/** Alto de cada barra (0..4) en el tiempo `beat`: parejo, pero nunca igual entre vecinas. */
+const level = (i: number, beat: number): number =>
+  Math.max(
+    0,
+    Math.min(4, Math.round(2 + 2.3 * Math.sin(i * 1.9 + beat * 1.57) * Math.cos(i * 0.7 - beat))),
+  );
 
-/** Gafas oscuras (24×6): dos lentes negros con reflejo de neón y el puente. */
-function shades(neon: Neon): Rows {
-  let g = blank(24, 6);
-  for (const x of [0, 15]) {
-    g = overlay(
-      g,
-      recolor(
-        art`
-          kkkkkkkkk
-          k1111111k
-          k1#11111k
-          k11#1111k
-          .k11111k.
-          ..kkkkk..
-        `,
-        { '#': neon },
-      ),
-      x,
-      0,
-    );
+/** Visor de una pieza: el ecualizador se refleja adentro. */
+function visor(beat: number): Rows {
+  let v = art`
+    ............................
+    .nnnnnnnnnnnnnnnnnnnnnnnbbb.
+    .nkkkkkkkkkkkkkkkkkkkkkkkkb.
+    .nkkkkkkkkkkkkkkkkkkkkkkkkb.
+    .nkkkkkkkkkkkkkkkkkkkkkkkkb.
+    ..kkkkkkkkkkkkkkkkkkkkkkkk..
+    ..kkkkkkkkkk....kkkkkkkkkk..
+    ...kkkkkkkk......kkkkkkkk...
+    ............................
+  `;
+  for (let i = 0; i < 9; i++) {
+    const n = Math.min(3, level(i, beat));
+    for (let j = 0; j <= n; j++)
+      v = overlay(v, [j > 2 ? 'm' : j > 1 ? 'E' : 'N'], 4 + i * 2 + (i > 4 ? 3 : 0), 5 - j);
   }
-  return overlay(g, ['kkkkkk'], 9, 0);
+  return v;
 }
 
-/** Vincha de los audífonos: medio aro que pasa por arriba de la cabeza. */
-const band = (() => {
-  const w = 40;
-  const h = 18;
-  const [cx, cy, rx, ry] = [19.5, 16, 17.5, 14];
-  const rows: string[] = [];
-  for (let y = 0; y < h; y++) {
-    let row = '';
-    for (let x = 0; x < w; x++) {
-      const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
-      const dIn = ((x - cx) / (rx - 2)) ** 2 + ((y - cy) / (ry - 2)) ** 2;
-      row += d <= 1 && dIn > 1 ? (y < 4 ? 'S' : 'b') : '.';
-    }
-    rows.push(row);
-  }
-  return outline(rows);
-})();
+/** Audífonos: vincha por detrás de las orejas y dos copas con aro de neón que late. */
+const band = finish(
+  tube(
+    46,
+    24,
+    [
+      [4, 20, 1.6],
+      [5.6, 11, 1.7],
+      [12, 4.6, 1.8],
+      [23, 2.8, 1.9],
+      [34, 4.6, 1.8],
+      [40.4, 11, 1.7],
+      [42, 20, 1.6],
+    ],
+    'b',
+  ).map((row, y, all) =>
+    [...row].map((c, x) => (c !== '.' && all[y - 1]?.[x] === '.' ? 'n' : c)).join(''),
+  ),
+  { left: null, right: null },
+);
+const cup = (on: boolean): Rows =>
+  finish(
+    recolor(
+      art`
+        ..........
+        ...nbbb...
+        ..nbNNbB..
+        .nbNNNNbB.
+        .bNNwwNNB.
+        .bNwkkNNB.
+        .bNwkkNNB.
+        .bNNkkNNB.
+        .bNNNNNNB.
+        .BbNNNNbB.
+        ..BbNNbB..
+        ...BBBB...
+        ..........
+      `,
+      on ? { N: 'm', w: 'p' } : { w: 'i' },
+    ),
+    { left: null, right: null },
+  );
 
-/** Auricular (9×12 con contorno) con el aro de neón. */
-function cup(neon: Neon): Rows {
-  let c = ellipse(9, 12, 4, 5.5, 3.4, 4.6, 'b');
-  c = overlay(c, ellipse(9, 12, 4, 5.5, 2.4, 3.6, neon));
-  c = overlay(c, ellipse(9, 12, 4, 5.5, 1.3, 2.4, '1'));
-  c = overlay(c, art`S`, 2, 2);
-  return outline(c);
-}
-
-function head(neon: Neon): Rows {
-  let h = catHead(FUR);
-  h = withFace(h, { eyes: blank(6, 7) });
-  h = overlay(h, shades(neon), 6, 11);
-  return overlay(h, art`kkkk`, 16, 21);
-}
-
-// ---- Tornamesa con el disco girando ------------------------------------------------------------
-const DECK = { w: 36, h: 11 } as const;
-/** Brillo del disco: va dando la vuelta (4 posiciones). */
-const SPIN: readonly [number, number][] = [
-  [7, 2],
-  [12, 1],
-  [17, 2],
-  [12, 5],
-];
-
-function deck(spin: number, neon: Neon): Rows {
-  let d = blank(DECK.w, DECK.h);
-  for (let y = 1; y < DECK.h - 1; y++) d = overlay(d, ['s'.repeat(DECK.w - 2)], 1, y);
-  d = shade(d, { side: 'bottom', depth: 4, from: 's', to: 'S' });
-  // Franja de neón y perillas al frente.
-  d = overlay(d, [neon.repeat(DECK.w - 6)], 3, 8);
-  for (const x of [26, 29, 32]) d = overlay(d, art`y`, x, 2);
-  d = overlay(d, ['1111'], 26, 4);
-  d = overlay(d, art`w`, 27 + (spin % 2), 4);
-  // El disco: negro, con surcos y la etiqueta al centro.
-  d = overlay(d, ellipse(DECK.w, DECK.h, 12, 3.5, 9.5, 3, 'k'));
-  d = overlay(d, ellipse(DECK.w, DECK.h, 12, 3.5, 6, 1.8, '2'));
-  d = overlay(d, ellipse(DECK.w, DECK.h, 12, 3.5, 4, 1.1, 'k'));
-  d = overlay(d, ['MM'], 11, 3);
-  const [sx, sy] = SPIN[spin % SPIN.length] ?? [7, 2];
-  d = overlay(d, art`3`, sx, sy);
-  return outline(d);
-}
-
-const note = outline(art`
-  ......
-  ...##.
-  ...#..
-  ...#..
-  .###..
-  .##...
-  ......
-`);
-
-function frame(t: number): Rows {
-  const neon: Neon = t % 4 < 2 ? 'N' : 'M';
-  const bob = t % 2;
-  const scratch = t % 2 === 0 ? -1 : 1;
-  const paw = catPaw('E', '3');
-  let f = compose(48, 48, [
-    { rows: catTail(FUR), x: 33, y: 28 - bob },
-    { rows: catBody(FUR), x: 11, y: 29 },
-    { rows: head(neon), x: 6, y: 6 + bob },
-    { rows: band, x: 4, y: 3 + bob },
-    { rows: cup(neon), x: 2, y: 15 + bob },
-    { rows: mirror(cup(neon)), x: 37, y: 15 + bob },
-    { rows: deck(t, neon), x: 6, y: 37 },
-    { rows: paw, x: 12 + scratch, y: 35 },
-    { rows: mirror(paw), x: 30, y: 36 - bob },
+function head(beat: number, on: boolean): Rows {
+  let h = overlay(headBase, visor(beat), 4, 10);
+  h = overlay(h, recolor(muzzle, { K: 'k' }), 14, 18);
+  h = overlay(h, cheek, 7, 19);
+  h = overlay(h, cheek, 26, 19);
+  h = finish(h, { left: null, right: null });
+  return compose(46, 28, [
+    { rows: band, x: 0, y: 2 },
+    { rows: h, x: 5, y: 1 },
+    { rows: cup(on), x: 0, y: 11 },
+    { rows: mirror(cup(on)), x: 36, y: 11 },
   ]);
-  // Notas que suben (una de cada color, desfasadas).
-  const rise = t % 4;
-  f = overlay(f, recolor(note, { '#': 'N' }), 0, 10 - rise * 3);
-  f = overlay(f, recolor(note, { '#': 'M' }), 42, 12 - ((rise + 2) % 4) * 3);
-  return f;
+}
+
+// ---- Consola (48×17): dos bandejas, perillas y ecualizador ---------------------------------------------------------------------
+const DECK = { rx: 9, ry: 3.6 } as const;
+function disc(turn: number): Rows {
+  return Array.from({ length: 9 }, (_, y) => {
+    let row = '';
+    for (let x = 0; x < 20; x++) {
+      const dx = (x + 0.5 - 10) / DECK.rx;
+      const dy = (y + 0.5 - 4.5) / DECK.ry;
+      const d = Math.hypot(dx, dy);
+      const a = Math.atan2(dy, dx) + turn;
+      // Dos reflejos opuestos que giran con el vinilo.
+      const shine = Math.cos(a * 2) > 0.82;
+      row +=
+        d > 1
+          ? '.'
+          : d < 0.16
+            ? 'w'
+            : d < 0.4
+              ? Math.cos(a) > 0
+                ? 'm'
+                : 'p'
+              : shine
+                ? 'n'
+                : d > 0.88
+                  ? 'b'
+                  : 'k';
+    }
+    return row;
+  });
+}
+function mixer(beat: number, left: number, right: number): Rows {
+  let c: Rows = Array.from({ length: 17 }, (_, y) => {
+    let row = '';
+    for (let x = 0; x < 48; x++) {
+      const inset = y < 8 ? 4 - Math.floor(y / 2) : 1;
+      if (y < 1 || y > 15 || x < inset || x >= 48 - inset) row += '.';
+      else if (y < 8) row += x < 20 ? '3' : '2';
+      else if (y === 8) row += x < 30 ? 'n' : 'b';
+      else row += '1';
+    }
+    return row;
+  });
+  c = overlay(c, disc(left), 3, 0);
+  c = overlay(c, disc(right), 25, 0);
+  // Mezclador en el medio: perillas y el control que va y viene.
+  c = overlay(c, ['ly', 'UU'], 23, 2);
+  c = overlay(c, ['N'], 23, 5);
+  c = overlay(c, ['m'], 24, 6);
+  for (let i = 0; i < 15; i++) {
+    const n = level(i, beat);
+    for (let j = 0; j < 5; j++) {
+      const on = j <= n;
+      const color = j > 3 ? 'm' : j > 2 ? 'E' : 'N';
+      c = overlay(c, [on ? color.repeat(2) : '22'], 2 + i * 3, 14 - j);
+    }
+  }
+  return finish(c, { left: null, right: null });
+}
+
+const paw = pawFront('E', 'Z');
+const arm = finish(
+  art`
+    ............
+    .LEEE.......
+    .LEEEEZ.....
+    ..EEEEEZ....
+    ...EEEEEZ...
+    ............
+  `,
+  { left: null, right: null },
+);
+
+const note = art`
+  .kkkkk
+  .kNNNk
+  .kNkNk
+  kkNkNk
+  kNNNNk
+  kNNkkk
+  kkkk..
+`;
+const noteSmall = art`
+  ..kkk
+  ..kmk
+  ..kmk
+  kkkmk
+  kmmmk
+  kkkkk
+`;
+
+interface Pose {
+  beat: number;
+  dy?: number;
+  /** Cuánto giró la bandeja izquierda: el scratch la lleva y la trae. */
+  scratch?: number;
+  on?: boolean;
+  notes?: readonly (readonly [big: boolean, x: number, y: number])[];
+}
+
+function frame({ beat, dy = 0, scratch = 0, on = false, notes = [] }: Pose): Rows {
+  const push = Math.round(scratch * 2);
+  const layers: Layer[] = [
+    ...notes.map(([big, x, y]) => ({ rows: big ? note : noteSmall, x, y })),
+    { rows: head(beat, on), x: 1, y: 4 + dy },
+    { rows: arm, x: 9 + push, y: 28 },
+    { rows: mirror(arm), x: 27, y: 28 },
+    { rows: mixer(beat, scratch * 0.9, beat * 0.8), x: 0, y: 31 },
+    { rows: paw, x: 9 + push, y: 30 },
+    { rows: paw, x: 30, y: 30 },
+  ];
+  return compose(48, 48, layers);
 }
 
 export const djMiau = defineSprite({
   id: 'cat_dj_miau',
   group: 'gatos',
   size: [48, 48],
-  legend: LEGEND,
-  allowOrphans: true,
+  legend: DECO,
   animations: {
-    // Cabeceo al ritmo, rayado del disco, neón que cambia de color y notas que suben.
+    // Cabecea en el golpe, hace scratch (atrás-adelante-atrás) y saltan las notas; todo late en cian y rosa.
     idle: {
       fps: 8,
       loop: true,
-      frames: Array.from({ length: 8 }, (_, t) => hold(frame(t), 125)),
+      frames: [
+        hold(frame({ beat: 0, dy: 1, on: true, notes: [[true, 0, 5]] }), 150),
+        hold(frame({ beat: 1, notes: [[true, 1, 3]] }), 150),
+        hold(frame({ beat: 2, notes: [[true, 0, 1]] }), 150),
+        hold(frame({ beat: 3, scratch: -1, notes: [[false, 42, 6]] }), 100),
+        hold(frame({ beat: 4, dy: 1, on: true, scratch: 1, notes: [[false, 43, 4]] }), 100),
+        hold(frame({ beat: 5, dy: 1, on: true, scratch: -1, notes: [[false, 42, 2]] }), 100),
+        hold(frame({ beat: 6, scratch: 1, notes: [[false, 43, 0]] }), 100),
+        hold(frame({ beat: 7 }), 150),
+        hold(frame({ beat: 8, dy: 1, on: true, notes: [[false, 0, 6]] }), 150),
+        hold(frame({ beat: 9, notes: [[false, 1, 4]] }), 150),
+        hold(frame({ beat: 10, notes: [[false, 0, 2]] }), 150),
+        hold(frame({ beat: 11, notes: [[false, 1, 0]] }), 150),
+      ],
     },
   },
 });
 
-// ---- Ícono del Catdex (24×24): cabeza con gafas y audífonos -----------------------------------
+// ---- Ícono del Catdex (24×24) --------------------------------------------------------------------------
 const iconRows = (() => {
-  let h = iconHead(FUR, blank(2, 3));
+  let h = litIcon({
+    ch: 'E',
+    ramps: FUR.violet,
+    inset: 3,
+    top: 7,
+    ear: [
+      [4, 1.5],
+      [3, 11],
+      [9.6, 8],
+    ],
+    inner: [
+      [5, 4.6],
+      [4.8, 9.4],
+      [7.6, 8],
+    ],
+  });
   h = overlay(
     h,
     art`
-      kkkkkkkkkkkkkk
-      k1N11kkkk1N11k
-      .k11k....k11k.
+      nnnnnnnnnnnnnb
+      nkkkkkkkkkkkkb
+      nNkkEkkkmkkNkb
+      .NkNEkkNEkNNk.
+      ..kkkk..kkkk..
     `,
     5,
     11,
   );
-  const iconCup = outline(art`
-    .....
-    .bb..
-    bNNb.
-    bN1b.
-    bNNb.
-    .bb..
-    .....
-  `);
+  h = overlay(h, ['.pp.', 'k..k', '.kk.'], 10, 16);
+  h = finish(h, { left: null, right: null });
+  const cupIcon = finish(
+    art`
+      ......
+      ..nb..
+      .nNNb.
+      .bNwN.
+      .bNkN.
+      .bNNN.
+      .BNNB.
+      ..BB..
+      ......
+    `,
+    { left: null, right: null },
+  );
+  const bandIcon = finish(
+    tube(
+      24,
+      14,
+      [
+        [2.6, 13, 0.9],
+        [4, 7.6, 0.9],
+        [8, 5, 1],
+        [12, 4.4, 1],
+        [16, 5, 1],
+        [20, 7.6, 0.9],
+        [21.4, 13, 0.9],
+      ],
+      'n',
+    ),
+    { left: null, right: null },
+  );
   return compose(24, 24, [
-    { rows: outline(h), x: 0, y: 2 },
-    { rows: iconCup, x: 0, y: 10 },
-    { rows: mirror(iconCup), x: 19, y: 10 },
+    { rows: bandIcon, x: 0, y: 0 },
+    { rows: h, x: 0, y: 0 },
+    { rows: cupIcon, x: 0, y: 11 },
+    { rows: mirror(cupIcon), x: 18, y: 11 },
   ]);
 })();
 
@@ -194,8 +345,7 @@ export const djMiauIcon = defineSprite({
   id: 'cat_dj_miau_icon',
   group: 'íconos del Catdex',
   size: [24, 24],
-  legend: LEGEND,
+  legend: DECO,
   silhouette: true,
-  allowOrphans: true,
   animations: { default: { fps: 1, loop: false, frames: [iconRows] } },
 });

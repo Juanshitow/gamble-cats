@@ -113,7 +113,7 @@ Pedido del dueño antes del pulido: un pixel art más prolijo, completo y propio
 `docs/ARTE_Y_SONIDO.md` §15 y en la skill `estilo-gamble-cats`. Un PR por fase; el juego queda jugable en todas.
 - [x] Prueba de estilo (escenario, Mamá y 3 gatos). *(Aprobada el 2026-12-22.)*
 - [x] Fase 1 — pantalla principal: huevos, puerta VIP y su cartel, paneles, barra e íconos de los 3 gatos.
-- [ ] Fase 2 — los otros 26 gatos (sprite + ícono), por lotes de rareza.
+- [x] Fase 2 — los otros 26 gatos (sprite + ícono), por lotes de rareza.
 - [ ] Fase 3 — objetos e íconos: Tienda, habilidades, Patita, ruleta de premios, fichas, botones.
 - [ ] Fase 4 — Sala VIP y mesas (el Blackjack solo necesita ajustes) y Árbol Cósmico.
 **Terminado cuando:** no queda nada del dibujo anterior a la vista y el dueño lo aprueba jugando.

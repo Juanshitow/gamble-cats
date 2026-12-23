@@ -427,6 +427,8 @@ cobra solo el ×64 y da el logro "Dobles de racha".
 - **Suspenso solo si es de verdad**: si tu último dado decide la tirada, sale más lento, con el corazón y "¡Necesitas 5 o
   más!"; si ya está ganada o perdida, cae normal. Un click en la mesa apura los dados y avisa que el resultado no cambia.
 - La propina del Crupier Amigo se suma una sola vez, al cobrar.
+- La mesa ocupa casi toda la pantalla: la casa a la izquierda y tú a la derecha, con dados grandes. La apuesta va en una
+  barra angosta, y cada escalón de la escalera muestra lo que paga **y su probabilidad**; el resto, en "Probabilidades".
 
 **Ruleta europea** (hecho, PR 5 del Hito 8; con varias fichas desde el PR siguiente). La mesa ocupa casi toda la
 pantalla y se juega como en un casino: se reparten **fichas** por el tapete (0 a 36 en 3×12, las columnas "2 a 1" al
@@ -824,3 +826,4 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-22 | **Rediseño de arte "art déco felino con neón"** antes del Hito 9 (`v0.8.5`, en fases, un PR cada una) | Pedido del dueño: un pixel art más prolijo, completo y propio. Va antes del pulido para no pulir dos veces lo mismo. Es solo presentación: ni reglas ni números cambian |
 | 2026-12-22 | Los huevos tienen **orejitas de gato** | Los hace propios del juego y se leen mejor sobre el fieltro; la rareza sigue en el cascarón |
 | 2026-12-23 | El **velo** detrás de las ventanas es liso (tinta al 60 %) en vez de cuadriculado | Elegido por el dueño con una comparación: el tramado ensuciaba el fondo y cambiaba de color al escalar. Única transparencia parcial del juego |
+| 2026-12-23 | **Mesa de Dados más grande** (512×236 en vez de 244×178, dados de 52 px en vez de 24) con la apuesta en una barra angosta y las probabilidades en un desplegable y en la escalera | Pedido del dueño: se veían más los menús que el juego. Mismas reglas y números |

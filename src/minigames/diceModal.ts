@@ -6,10 +6,11 @@
  * número. Un click en la mesa los apura. Si el último dado decide la tirada, se hace rogar.
  */
 import type Decimal from 'break_eternity.js';
-import { ATLAS, BACKGROUNDS, animKey, frameName } from '../../art/assetKeys';
+import { ATLAS, BACKGROUNDS, FONT_SMALL, animKey, frameName } from '../../art/assetKeys';
 import {
   DICE_BULBS,
   DICE_POT,
+  DICE_ROWS,
   DICE_SIDES,
   DICE_STEP,
   DICE_TABLE,
@@ -18,6 +19,7 @@ import {
   diceStepX,
   type DiceSide,
 } from '../../art/backgrounds/diceLayout';
+import { SCREEN } from '../../art/backgrounds/casinoLayout';
 import { paletteInt, type PaletteName } from '../../art/palette';
 import { sfx } from '../audio';
 import { formatPercent } from '../core/format';
@@ -44,11 +46,15 @@ import { getLang, t } from '../i18n';
 import { makeButton } from '../ui/button';
 import { panel, pixelText } from '../ui/pixel';
 import { BulbRing } from './bulbs';
-import { BELOW_Y, CENTER_X, TableModal, type PayRow } from './tableModal';
+import { TableModal, type PayRow } from './tableModal';
 
-const TABLE = { x: CENTER_X - DICE_TABLE.w / 2, y: 70 } as const;
+/** La mesa ocupa casi toda la pantalla: a la izquierda, la barra angosta de la apuesta. */
+const TABLE = { x: SCREEN.width - 6 - DICE_TABLE.w, y: 60 } as const;
+const CX = TABLE.x + DICE_TABLE.w / 2;
+/** Debajo de la mesa: la pista, los botones de decidir y el cartel del premio. */
+const BELOW_Y = TABLE.y + DICE_TABLE.h;
 /** Dadito, detrás de la mesa (la baranda le tapa las patas). */
-const DEALER = { x: DICE_TABLE.w / 2, y: 14, hop: 9, duck: 12 } as const;
+const DEALER = { x: DICE_TABLE.w / 2, y: 12, hop: 7, duck: 14 } as const;
 const SIDES = ['house', 'you'] as const;
 const STEPS = DICE_MAX_DOUBLES + 1;
 const ROLL_FRAMES = 12;
@@ -65,7 +71,7 @@ const THROW = {
 /** El dado que decide tarda esto de más, y más todavía con cada doble. */
 const SUSPENSE = { ms: 900, perDouble: 200, beatMs: 430 } as const;
 const HURRY_SPEED = 5;
-const PEAK = { normal: 34, suspense: 26, reduced: 10 } as const;
+const PEAK = { normal: 58, suspense: 40, reduced: 14 } as const;
 /** De dónde salen los dados de cada lado (dentro de la mesa). */
 const HAND: Readonly<Record<DiceSide, Pt>> = {
   house: { x: DICE_TABLE.w / 2, y: 6 },
@@ -73,8 +79,15 @@ const HAND: Readonly<Record<DiceSide, Pt>> = {
 };
 
 /** Cobrar o arriesgar: dos botones debajo de la mesa, que tardan `armMs` en responder. */
-const CHOICE = { y: 271, w: 118, h: 38, gap: 8, armMs: 450, noteY: 303 } as const;
-const HINT = { y: BELOW_Y - 12, h: 20, pad: 8 } as const;
+const CHOICE = {
+  y: BELOW_Y + 23,
+  w: 160,
+  h: 38,
+  gap: 10,
+  armMs: 450,
+  noteY: BELOW_Y + 53,
+} as const;
+const HINT = { y: BELOW_Y + 17, h: 20, pad: 8 } as const;
 /** El corazón mientras decides: más rápido con cada doble. */
 const CHOICE_BEAT = { ms: 1050, perDouble: 130 } as const;
 const BULBS = { spinMs: 76, perDouble: 8 } as const;
@@ -93,11 +106,14 @@ interface Die {
 interface Step {
   plate: Phaser.GameObjects.Sprite;
   label: Phaser.GameObjects.BitmapText;
+  /** La probabilidad de llegar hasta acá si siempre arriesgas. */
+  chance: Phaser.GameObjects.BitmapText;
 }
 
 export class DiceModal extends TableModal {
   protected readonly table: TableId = 'dice';
   protected override readonly chanceDecimals: number = 1;
+  protected override readonly slim: boolean = true;
   private phase: Phase = 'idle';
   private game: DiceGame | null = null;
   private dealer: Phaser.GameObjects.Sprite | null = null;
@@ -172,19 +188,27 @@ export class DiceModal extends TableModal {
     this.steps = Array.from({ length: STEPS }, (_, i) => {
       const x = diceStepX(i, STEPS);
       const plate = s.add.sprite(x, DICE_STEP.y, ATLAS.key, frameName('dice_step', 'off', 0));
+      const side = DICE_STEP.w / 2 - 8;
       const label = this.tracks(
-        pixelText(s, x, DICE_STEP.y, `×${diceMult(i)}`, 'grey_2').setOrigin(0.5, 0.5),
+        pixelText(s, x - side, DICE_STEP.y, `×${diceMult(i)}`, 'grey_2', 2).setOrigin(0, 0.5),
       );
-      root.add([plate, label]);
-      return { plate, label };
+      const odds = formatPercent(diceReachChance(i), getLang(), this.chanceDecimals);
+      const chance = pixelText(s, x + side, DICE_STEP.y, odds, 'grey_2').setOrigin(1, 0.5);
+      root.add([plate, label, chance]);
+      return { plate, label, chance };
     });
     for (const side of SIDES) {
-      const { y, label, sum } = DICE_SIDES[side];
+      const { x } = DICE_SIDES[side];
       const name = side === 'house' ? t('dice.house') : t('dice.you');
-      const total = this.tracks(pixelText(s, sum, y, '', 'gold_3', 2).setOrigin(0.5, 0.5));
+      const total = this.tracks(
+        pixelText(s, x, DICE_ROWS.sum, '', 'gold_3', 3).setOrigin(0.5, 0.5),
+      );
       this.sums[side] = total;
       root.add([
-        pixelText(s, label, y, name, side === 'house' ? 'pink' : 'cream').setOrigin(0.5, 0.5),
+        pixelText(s, x, DICE_ROWS.name, name, side === 'house' ? 'pink' : 'cream', 2).setOrigin(
+          0.5,
+          0.5,
+        ),
         total,
       ]);
     }
@@ -196,7 +220,7 @@ export class DiceModal extends TableModal {
     }
     // Los dados, siempre por encima de las sombras.
     for (const die of this.dice) root.bringToTop(die.image);
-    this.hint = this.own(s.add.container(CENTER_X, HINT.y).setDepth(this.depth + 1));
+    this.hint = this.own(s.add.container(CX, HINT.y).setDepth(this.depth + 1));
 
     s.events.on('update', this.onUpdate);
     this.setPhase('idle');
@@ -216,8 +240,7 @@ export class DiceModal extends TableModal {
 
   private buildDie(root: Phaser.GameObjects.Container, side: DiceSide, index: 0 | 1): Die {
     const s = this.scene;
-    const { y, dice } = DICE_SIDES[side];
-    const to = { x: dice[index], y };
+    const to = { x: DICE_SIDES[side].dice[index], y: DICE_ROWS.dice };
     const shadow = s.add
       .image(to.x, to.y, ATLAS.key, frameName('die_shadow', 'default', 0))
       .setVisible(false);
@@ -252,7 +275,7 @@ export class DiceModal extends TableModal {
       this.paintSteps(-1, null);
     }
     if (phase === 'rolling') {
-      registerSnapPoint('table_ui_dice', CENTER_X, TABLE.y + DICE_POT.y + DICE_POT.h / 2);
+      registerSnapPoint('table_ui_dice', CX, TABLE.y + DICE_POT.y + DICE_POT.h / 2);
     } else {
       removeSnapPoint('table_ui_dice');
     }
@@ -271,18 +294,30 @@ export class DiceModal extends TableModal {
     if (text) this.hint?.add(this.notePanel(text, color));
   }
 
-  /** Escribe en el recuadro del medio. */
+  /** Escribe en el recuadro del medio: en grande y, si no entra (números enormes), en chico. */
   private say(text: string, color: PaletteName = 'gold_3'): void {
-    this.pot?.setText(text).setTint(paletteInt(color));
+    const { pot } = this;
+    if (!pot) return;
+    const write = (scale: number): void => {
+      pot.setText(text).setFontSize(FONT_SMALL.size * scale);
+      pot.setDropShadow(scale, scale, paletteInt('ink'), 1);
+    };
+    this.scene.tweens.killTweensOf(pot);
+    pot.setScale(1);
+    write(2);
+    if (pot.width > DICE_POT.w - 12) write(1);
+    pot.setTint(paletteInt(color));
   }
 
   /** Prende los escalones ganados (hasta `won`) y hace titilar el que se está jugando. */
   private paintSteps(won: number, next: number | null): void {
-    this.steps.forEach(({ plate, label }, i) => {
+    this.steps.forEach(({ plate, label, chance }, i) => {
       if (i === next && !effectsReduced()) plate.play(animKey('dice_step', 'next'), true);
       else if (i === next) plate.stop().setFrame(frameName('dice_step', 'next', 1));
       else plate.stop().setFrame(frameName('dice_step', i <= won ? 'on' : 'off', 0));
-      label.setTint(paletteInt(i <= won ? 'white' : i === next ? 'pink' : 'grey_2'));
+      const tint = paletteInt(i <= won ? 'white' : i === next ? 'pink' : 'grey_2');
+      label.setTint(tint);
+      chance.setTint(tint);
     });
   }
 
@@ -292,7 +327,7 @@ export class DiceModal extends TableModal {
     const game = this.session.core.playDice(choice);
     if (!game) return false;
     this.session.save();
-    if (choice !== 'free') this.deps.onBet({ x: CENTER_X, y: TABLE.y + DICE_POT.y });
+    if (choice !== 'free') this.deps.onBet({ x: CX, y: TABLE.y + DICE_POT.y });
     this.roll(game);
     return true;
   }
@@ -301,6 +336,7 @@ export class DiceModal extends TableModal {
   private roll(game: DiceGame): void {
     this.game = game;
     this.highlightRow(null);
+    this.toggleOdds(false);
     this.clearBanner();
     this.clearChoice();
     this.setPhase('rolling');
@@ -336,12 +372,11 @@ export class DiceModal extends TableModal {
     const slow = yours && die.index === 1 && this.suspense;
     const extra = slow ? SUSPENSE.ms + doubles * SUSPENSE.perDouble : 0;
     const reduced = effectsReduced();
-    const { y, dice } = DICE_SIDES[die.side];
     die.hits = 0;
     die.image.clearTint();
     die.toss = {
       from: HAND[die.side],
-      to: { x: dice[die.index], y },
+      to: { x: DICE_SIDES[die.side].dice[die.index], y: DICE_ROWS.dice },
       start: (yours ? THROW.you : 0) + late,
       land: (yours ? THROW.youLand : THROW.houseLand) + late + extra,
       peak: reduced ? PEAK.reduced : slow ? PEAK.suspense : PEAK.normal,
@@ -388,7 +423,7 @@ export class DiceModal extends TableModal {
       .setFrame(frameName(`die_${die.side}`, rolling ? 'roll' : 'face', frame))
       .setPosition(Math.round(view.x), Math.round(view.y - view.z));
     die.shadow
-      .setPosition(Math.round(view.x), Math.round(view.y) + DIE.edge / 2 + 2)
+      .setPosition(Math.round(view.x), Math.round(view.y) + DIE.base)
       .setScale(view.z > DIE_SHADOW.h ? 0.75 : 1);
     if (view.hits === die.hits) return;
     die.hits = view.hits;
@@ -397,7 +432,7 @@ export class DiceModal extends TableModal {
       volume: 0.35 + 0.5 / view.hits,
     });
     if (view.hits > 2) return;
-    this.particles.burst('puff', TABLE.x + view.x, TABLE.y + view.y + DIE.edge / 2, 2);
+    this.particles.burst('puff', TABLE.x + view.x, TABLE.y + view.y + DIE.base, 3);
   }
 
   /** Lo que va pasando en la tirada: las sumas, lo que hace falta, el corazón y el resultado. */
@@ -443,7 +478,7 @@ export class DiceModal extends TableModal {
     const text = this.sums[side];
     if (!text) return;
     text.setText(String(value)).setTint(paletteInt('gold_3'));
-    this.pop(text, 1.4);
+    this.pop(text, 1.3);
     sfx().play('symbol_pop', { pitch: side === 'house' ? 0.9 : 1.1, vary: false, volume: 0.7 });
   }
 
@@ -489,7 +524,7 @@ export class DiceModal extends TableModal {
     this.say(t('casino.lose'), 'grey_2');
     this.showHint(tie ? t('dice.houseTie', { n: DICE_HOUSE_TIE }) : t('dice.lost'), 'grey_2');
     sfx().play('table_lose', { vary: false });
-    this.particles.burst('puff', CENTER_X, TABLE.y + DICE_POT.y + 8, 5);
+    this.particles.burst('puff', CX, TABLE.y + DICE_POT.y + 8, 5);
     this.hop();
     this.refresh();
   }
@@ -502,7 +537,7 @@ export class DiceModal extends TableModal {
     this.particles.burst('sparkle', x, y, 6 + doubles * 2, { tint: paletteInt('gold_4') });
     this.particles.burst('star', x, y, 2 + doubles * 2, { tint: paletteInt('gold_3') });
     this.paintSteps(doubles, canDouble(doubles) ? doubles + 1 : null);
-    this.pop(this.steps[doubles]?.label ?? null, 1.8);
+    this.pop(this.steps[doubles]?.label ?? null, 1.4);
     this.highlightRow(doubles);
     this.bulbs?.set('win');
     this.duck();
@@ -543,7 +578,7 @@ export class DiceModal extends TableModal {
     this.choiceButton('risk', this.prize(game, game.doubles + 1), odds, () => this.risk());
     this.choice.push(
       this.scene.add
-        .container(CENTER_X, CHOICE.noteY, this.notePanel(t('dice.odds'), 'cream'))
+        .container(CX, CHOICE.noteY, this.notePanel(t('dice.odds'), 'cream'))
         .setDepth(this.depth + 2),
     );
   }
@@ -557,7 +592,7 @@ export class DiceModal extends TableModal {
     const s = this.scene;
     const { y, w, h } = CHOICE;
     const cash = id === 'cash';
-    const x = CENTER_X + ((w + CHOICE.gap) / 2) * (cash ? -1 : 1);
+    const x = CX + ((w + CHOICE.gap) / 2) * (cash ? -1 : 1);
     const title = cash ? t('dice.cash') : t('dice.risk');
     const name = pixelText(s, 0, -11, title, 'cream').setOrigin(0.5, 0.5);
     const extra = pixelText(s, 0, 5, odds, 'cream').setOrigin(0, 0.5);
@@ -644,14 +679,17 @@ export class DiceModal extends TableModal {
     const mult = diceMult(doubles);
     this.say(`×${mult}`);
     this.bulbs?.set('win');
-    this.showBanner(title, `+${this.session.money(result.payout)}`, mult);
+    this.showBanner(title, `+${this.session.money(result.payout)}`, mult, {
+      x: CX,
+      y: BELOW_Y + 31,
+    });
     this.celebrate(mult, {
-      x: CENTER_X,
+      x: CX,
       y: TABLE.y + DICE_POT.y,
       top: TABLE.y + 10,
       sound: canDouble(doubles) ? undefined : 'slots_jackpot',
     });
-    this.deps.onPaid(result, { x: CENTER_X, y: BELOW_Y + 12 }, mult);
+    this.deps.onPaid(result, { x: CX, y: BELOW_Y + 31 }, mult);
     this.refresh();
   }
 
@@ -660,7 +698,7 @@ export class DiceModal extends TableModal {
     const doubles = this.game?.doubles ?? 0;
     const result = this.session.core.claimDice();
     if (!result?.payout.gt(0)) return;
-    this.deps.onPaid(result, { x: CENTER_X, y: 160 }, diceMult(doubles));
+    this.deps.onPaid(result, { x: CX, y: 160 }, diceMult(doubles));
   }
 
   // ---- Gestos ----------------------------------------------------------------------------------------

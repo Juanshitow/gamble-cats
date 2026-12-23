@@ -975,6 +975,11 @@ async function main(): Promise<void> {
       await shot(di, 'game-sala-dados');
       await openDice();
       await shot(di, 'game-dados');
+      // La tabla de pagos se despliega desde "Probabilidades".
+      await clickGamePoint(di, 'table_ui_odds');
+      await di.waitForTimeout(200);
+      await shot(di, 'game-dados-probabilidades');
+      await clickGamePoint(di, 'table_ui_odds');
       // Apostar de verdad: los dados de la casa, los tuyos y lo que salga.
       await clickGamePoint(di, 'table_ui_bet_25');
       const roll0 = await clock();

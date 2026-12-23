@@ -65,7 +65,7 @@ import { BlackjackDecor } from './blackjackDecor';
 import { BulbRing } from './bulbs';
 import { ChipBar, chipLabel, chipLook, type BarKey, type ChipTool } from './chipBar';
 import type { ChipLook } from './rouletteDecor';
-import { BIG_MULT, CENTER_X, PAY_PANEL_W, TableModal, type PayRow } from './tableModal';
+import { BIG_MULT, CENTER_X, TableModal, type PayRow } from './tableModal';
 
 /** La mesa, pegada al borde derecho; a su izquierda, la barra de la apuesta (como en la Ruleta). */
 const TABLE = { x: SCREEN.width - 6 - BLACKJACK_TABLE.w, y: 42 } as const;
@@ -73,8 +73,6 @@ const BAR = { x: 6, y: TABLE.y, w: TABLE.x - 12, h: BLACKJACK_TABLE.h, pad: 6 } 
 /** La línea de abajo de la mesa: ayudas, probabilidades de la mano y qué salió. */
 const SUMMARY = { x: TABLE.x + BLACKJACK_TABLE.w / 2, y: TABLE.y + BLACKJACK_TABLE.h + 12, h: 20 };
 const SUMMARY_PAD = 9;
-/** El botón de las probabilidades, arriba a la derecha (como en la Ruleta). */
-const ODDS = { right: SCREEN.width - 33, y: 6, w: 104, h: 20 } as const;
 /** El cartito con el total de cada mano, a la izquierda de sus cartas. */
 const TOTAL = { w: 30, h: 16, gap: 4 } as const;
 /** Las fichas del círculo: cuántas se ven de cada pila y cuánto sube cada una. */
@@ -170,8 +168,6 @@ export class BlackjackModal extends TableModal {
   > = {};
   private stacks: Phaser.GameObjects.Image[] = [];
   private buttons: HandButton[] = [];
-  private odds: Phaser.GameObjects.Container | null = null;
-  private oddsArrow: Phaser.GameObjects.Rectangle[] = [];
 
   protected title(): string {
     return t('blackjack.title');
@@ -366,31 +362,6 @@ export class BlackjackModal extends TableModal {
     });
   }
 
-  /** El botón "Probabilidades" arriba y su tabla de pagos, que se despliega debajo. */
-  private buildOdds(): void {
-    const s = this.scene;
-    const { right, y, w, h } = ODDS;
-    const label = pixelText(s, -w / 2 + 8, -5, t('roulette.odds'), 'cream');
-    // La flechita: tres rayitas, de 5, 3 y 1 px.
-    this.oddsArrow = [5, 3, 1].map((len, i) =>
-      s.add
-        .rectangle(w / 2 - 12 + (5 - len) / 2, -2 + i, len, 1, paletteInt('gold_3'))
-        .setOrigin(0, 0),
-    );
-    const cx = right - w / 2;
-    const cy = y + h / 2;
-    const button = s.add
-      .container(cx, cy, [panel(s, -w / 2, -h / 2, w, h), label, ...this.oddsArrow])
-      .setDepth(this.depth + 3)
-      .setSize(w, h);
-    makeButton(button, () => this.toggleOdds());
-    this.own(button);
-    registerSnapPoint('table_ui_odds', cx, cy);
-    this.odds = this.own(this.payPanel(right - PAY_PANEL_W, y + h + 2))
-      .setDepth(this.depth + 4)
-      .setVisible(false);
-  }
-
   private makeTotal(): {
     box: Phaser.GameObjects.Container;
     text: Phaser.GameObjects.BitmapText;
@@ -415,8 +386,6 @@ export class BlackjackModal extends TableModal {
     this.totals = {};
     this.stacks = [];
     this.buttons = [];
-    this.odds = null;
-    this.oddsArrow = [];
     this.cards = { player: [], dealer: [] };
     this.motions = [];
     this.steps = [];
@@ -668,14 +637,6 @@ export class BlackjackModal extends TableModal {
     };
     pile(this.chips, BET_CIRCLE);
     pile(this.doubled, DOUBLE_STACK);
-  }
-
-  private toggleOdds(open = !this.odds?.visible): void {
-    if (!this.odds || this.odds.visible === open) return;
-    this.odds.setVisible(open);
-    // La flechita apunta para abajo cerrado y para arriba abierto.
-    this.oddsArrow.forEach((r, i) => r.setY(open ? -2 + (2 - i) : -2 + i));
-    if (open) sfx().play('click_pop', { pitch: 1.1, volume: 0.5, vary: false });
   }
 
   /** Montos, esperas y qué se puede apretar (el dinero y los ingresos cambian con la ventana abierta). */

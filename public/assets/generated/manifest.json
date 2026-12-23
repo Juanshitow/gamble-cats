@@ -11401,8 +11401,8 @@
       "id": "die_you",
       "group": "sala vip",
       "size": [
-        44,
-        44
+        94,
+        94
       ],
       "animations": [
         {
@@ -11500,8 +11500,8 @@
       "id": "die_house",
       "group": "sala vip",
       "size": [
-        44,
-        44
+        94,
+        94
       ],
       "animations": [
         {
@@ -11599,8 +11599,8 @@
       "id": "die_shadow",
       "group": "sala vip",
       "size": [
-        32,
-        12
+        68,
+        20
       ],
       "animations": [
         {
@@ -11622,8 +11622,8 @@
       "id": "dice_step",
       "group": "sala vip",
       "size": [
-        34,
-        18
+        76,
+        26
       ],
       "animations": [
         {
@@ -13607,8 +13607,8 @@
       "id": "bg_dice_table",
       "image": "bg_dice_table.png",
       "size": [
-        244,
-        178
+        512,
+        236
       ]
     },
     {

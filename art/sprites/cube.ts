@@ -18,6 +18,9 @@ export interface DieColors {
   pip: PaletteName;
   /** La cabeza de gato del 1. */
   one: PaletteName;
+  /** Solo en los dados grandes: el borde de luz de cada punto, y el gato del 1. */
+  pipLight: PaletteName;
+  cat: { fur: PaletteName; shade: PaletteName; eye: PaletteName; nose: PaletteName };
 }
 
 const mul = (a: Mat, b: Mat): Mat =>
@@ -157,16 +160,104 @@ export function drawDie(
   }
 }
 
+/** Distancia a un cubo de aristas redondeadas (`core`: medio lado sin la curva; `r`: radio de la curva). */
+function boxDistance(p: Vec, core: number, r: number): number {
+  const q = p.map((v) => Math.abs(v) - core) as unknown as Vec;
+  const outside = Math.hypot(...q.map((v) => Math.max(v, 0)));
+  return outside + Math.min(Math.max(...q), 0) - r;
+}
+
+/**
+ * El dado grande de la mesa: un cubo de aristas redondeadas. Cada píxel "tira" una línea recta hacia la mesa
+ * hasta chocar con el dado; hacia dónde mira la superficie ahí dice el tono, así las aristas toman la luz.
+ */
+export function drawBigDie(
+  c: PixelCanvas,
+  cx: number,
+  cy: number,
+  edge: number,
+  turn: Mat,
+  colors: DieColors,
+): void {
+  const half = edge / 2;
+  const r = edge * 0.17;
+  const core = half - r;
+  const reach = Math.ceil(edge * 0.87);
+  /** Un punto de la pantalla, visto desde el dado sin girar; y al revés. */
+  const toLocal = (x: number, y: number, z: number): Vec =>
+    [0, 1, 2].map((i) => turn[0][i]! * x + turn[1][i]! * y + turn[2][i]! * z) as unknown as Vec;
+  const toScreen = (p: Vec): Vec => turn.map((row) => dot(row, p)) as unknown as Vec;
+  const pipR = 0.19;
+  for (let py = -reach; py < reach; py++) {
+    for (let px = -reach; px < reach; px++) {
+      const [x, y] = [px + 0.5, py + 0.5];
+      if (Math.hypot(x, y) > reach) continue;
+      let z = reach;
+      let gap = Infinity;
+      for (let i = 0; i < 40 && gap > 0.02 && z > -reach; i++) {
+        gap = boxDistance(toLocal(x, y, z), core, r);
+        z -= gap;
+      }
+      if (gap > 0.1) continue;
+      const p = toLocal(x, y, z);
+      const out = p.map((v) => Math.sign(v) * Math.max(Math.abs(v) - core, 0)) as unknown as Vec;
+      const len = Math.hypot(...out) || 1;
+      const shine = dot(toScreen(out), LIGHT) / len;
+      let color =
+        shine > 0.965 ? colors.edge : colors.faces[shine > 0.5 ? 0 : shine > -0.35 ? 1 : 2];
+      // La cara: el eje que más sobresale.
+      const axis = p.reduce((best, v, i) => (Math.abs(v) > Math.abs(p[best]!) ? i : best), 0);
+      const sign = Math.sign(p[axis]!);
+      const face = FACES.find((f) => f.normal[axis] === sign);
+      if (face && toScreen(face.normal)[2] > 0.3) {
+        const others = [0, 1, 2].filter((i) => i !== axis);
+        const [u, v] = others.map((i) => p[i]! / half) as [number, number];
+        if (face.value === 1) {
+          color = catFace(u, v, colors.cat) ?? color;
+        } else {
+          const pip = (PIPS[face.value] ?? []).find(([a, b]) => Math.hypot(u - a, v - b) < pipR);
+          if (pip) {
+            // Cada punto está hundido: su borde de abajo a la derecha toma la luz.
+            const at: [number, number, number] = [0, 0, 0];
+            at[axis] = sign * half;
+            others.forEach((i, k) => (at[i] = pip[k]! * half));
+            const [ax, ay] = toScreen(at);
+            color =
+              (x - ax + (y - ay)) / Math.SQRT2 > pipR * half * 0.45 ? colors.pipLight : colors.pip;
+          }
+        }
+      }
+      c.set(Math.round(cx) + px, Math.round(cy) + py, color);
+    }
+  }
+}
+
+/** La cabeza de gato del 1 (`u`, `v` de −1 a 1 en la cara): orejas anchas, dos ojos y la nariz. */
+function catFace(u: number, v: number, cat: DieColors['cat']): PaletteName | null {
+  const side = Math.abs(u);
+  // Oreja: la punta en (0,42; −0,56) y la base entre el medio y el cachete.
+  const t = (v + 0.56) / 0.5;
+  const ear = t > 0 && t < 1 && side > 0.42 - t * 0.34 && side < 0.42 + t * 0.08;
+  if (!ear && Math.hypot(u / 0.52, (v - 0.1) / 0.4) > 1) return null;
+  if (Math.hypot((side - 0.22) / 0.075, (v - 0.05) / 0.11) < 1) return cat.eye;
+  if (side < 0.05 && v > 0.17 && v < 0.24) return cat.nose;
+  return v > 0.33 || u > 0.4 ? cat.shade : cat.fur;
+}
+
 /** Los tuyos, blancos con puntos negros; los de la casa, rojos con puntos crema. */
 export const DIE_YOU: DieColors = {
   faces: ['cream', 'fur_cream_1', 'fur_cream_0'],
   edge: 'white',
   pip: 'ink',
   one: 'velvet_3',
+  pipLight: 'plum_1',
+  cat: { fur: 'ink', shade: 'plum_1', eye: 'gold_3', nose: 'pink' },
 };
 export const DIE_HOUSE: DieColors = {
   faces: ['velvet_3', 'velvet_2', 'velvet_1'],
   edge: 'pink',
   pip: 'cream',
   one: 'gold_4',
+  pipLight: 'fur_cream_1',
+  cat: { fur: 'gold_4', shade: 'gold_3', eye: 'velvet_1', nose: 'velvet_3' },
 };

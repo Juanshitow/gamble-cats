@@ -9,7 +9,8 @@
  * - Arriba: la cinta del título y ✕. Cerrar a mitad de una jugada la cobra igual: nunca se pierde.
  *
  * Una mesa puede traer su propio panel de apuestas (`ownPanels`): la Ruleta pone las fichas en una
- * barra angosta y la tabla de pagos en un desplegable, para que la mesa ocupe casi toda la pantalla.
+ * barra angosta y la tabla de pagos en un desplegable (`buildOdds`), para que la mesa ocupe casi toda la
+ * pantalla. Con `slim` las apuestas de siempre van así de angostas: los Dados.
  */
 import type { Scene } from 'phaser';
 import { ATLAS, BACKGROUNDS, frameName, type SfxId } from '../../art/assetKeys';
@@ -39,12 +40,16 @@ export const BIG_MULT = 7;
 const HUGE_MULT = 20;
 const TITLE_Y = Math.round((WHEEL_RIBBON.bandTop + WHEEL_RIBBON.bandBottom) / 2) + 1;
 const CLOSE = { x: SCREEN.width - 16, y: 16, size: 22 } as const;
-const BETS = { x: 8, y: 50, w: 184, h: 186, pad: 8, top: 38, btnH: 26, gap: 4 } as const;
-const WAIT_BAR = { y: 174, h: 4 } as const;
-const FREE = { y: 262, h: 40 } as const;
+/** Las apuestas, en el panel ancho o en la barra angosta (monto y espera en dos renglones). */
+const BETS = {
+  wide: { x: 8, y: 50, w: 184, h: 186, pad: 8, top: 38, btnH: 26, gap: 4, waitY: 174, freeY: 262 },
+  slim: { x: 8, y: 60, w: 108, h: 200, pad: 7, top: 36, btnH: 30, gap: 4, waitY: 188, freeY: 284 },
+} as const;
+const WAIT_BAR_H = 4;
+const FREE_H = 40;
+/** El botón de las probabilidades, a la izquierda del ✕. */
+const ODDS = { right: SCREEN.width - 33, y: 6, w: 104, h: 20 } as const;
 const PAYS = { x: SCREEN.width - 8 - 184, y: 50, w: 184, pad: 8, top: 22, rowH: 32 } as const;
-/** El ancho de la tabla de pagos (la Ruleta la pone en su desplegable). */
-export const PAY_PANEL_W = PAYS.w;
 /** Cada cuánto se repintan los montos y la cuenta regresiva. */
 const REFRESH_MS = 200;
 const SHAKE = { px: 2, ms: 40, times: 3 } as const;
@@ -113,6 +118,9 @@ export abstract class TableModal {
   private loseText: Phaser.GameObjects.BitmapText | null = null;
   private blink: Phaser.Time.TimerEvent | null = null;
   private banner: Phaser.GameObjects.Container | null = null;
+  /** La tabla de pagos desplegable y su flechita. */
+  private odds: Phaser.GameObjects.Container | null = null;
+  private oddsArrow: Phaser.GameObjects.Rectangle[] = [];
   private readonly onEsc = (): void => this.close();
 
   constructor(protected readonly deps: TableModalDeps) {
@@ -148,6 +156,11 @@ export abstract class TableModal {
   protected readonly rtpDecimals: number = 0;
   /** La mesa arma sus propias apuestas y su tabla de pagos (no se ponen las de los costados). */
   protected readonly ownPanels: boolean = false;
+  /** Las apuestas en una barra angosta y los pagos en un desplegable: más lugar para la mesa. */
+  protected readonly slim: boolean = false;
+  private get betsBox(): (typeof BETS)['wide' | 'slim'] {
+    return this.slim ? BETS.slim : BETS.wide;
+  }
   /** Una nota al pie de la tabla de pagos. */
   protected payNote(): string {
     return '';
@@ -176,7 +189,8 @@ export abstract class TableModal {
     this.buildClose();
     if (!this.ownPanels) {
       this.buildBets();
-      this.own(this.payPanel(PAYS.x, PAYS.y));
+      if (this.slim) this.buildOdds();
+      else this.own(this.payPanel(PAYS.x, PAYS.y));
     }
     this.build();
     this.every(REFRESH_MS, () => this.refresh());
@@ -203,6 +217,8 @@ export abstract class TableModal {
     this.blink = null;
     this.banner = null;
     this.free = null;
+    this.odds = null;
+    this.oddsArrow = [];
     removeSnapPoints('table_ui_');
     this.deps.onToggle(false);
   }
@@ -328,18 +344,21 @@ export abstract class TableModal {
 
   private buildBets(): void {
     const s = this.scene;
-    const { x, y, w, h, pad, top, btnH, gap } = BETS;
+    const { x, y, w, h, pad, top, btnH, gap, waitY, freeY } = this.betsBox;
     const box = s.add.container(x, y).setDepth(this.depth + 1);
     this.own(box);
     this.capText = pixelText(s, pad, pad + 13, '', 'grey_2');
     const barW = w - pad * 2;
     this.waitBack = s.add
-      .rectangle(pad, WAIT_BAR.y, barW, WAIT_BAR.h, paletteInt('ink'))
+      .rectangle(pad, waitY, barW, WAIT_BAR_H, paletteInt('ink'))
       .setOrigin(0, 0);
     this.waitFill = s.add
-      .rectangle(pad, WAIT_BAR.y, barW, WAIT_BAR.h, paletteInt('rare_special'))
+      .rectangle(pad, waitY, barW, WAIT_BAR_H, paletteInt('rare_special'))
       .setOrigin(0, 0);
-    this.waitText = pixelText(s, w / 2, WAIT_BAR.y - 13, '', 'rare_special').setOrigin(0.5, 0);
+    this.waitText = pixelText(s, w / 2, waitY - 13, '', 'rare_special')
+      .setOrigin(0.5, 0)
+      .setCenterAlign()
+      .setMaxWidth(barW);
     box.add([
       panel(s, 0, 0, w, h),
       pixelText(s, pad, pad, t('casino.bet'), 'gold_3'),
@@ -352,9 +371,13 @@ export abstract class TableModal {
     const bw = w - pad * 2;
     this.bets = BET_FRACTIONS.map((fraction, i) => {
       const cy = y + top + i * (btnH + gap) + btnH / 2;
-      const label = pixelText(s, -bw / 2 + 8, -5, '', 'cream');
-      const amount = pixelText(s, -bw / 2 + 44, -5, '', 'gold_3');
-      const wait = pixelText(s, bw / 2 - 8, -5, '', 'grey_2').setOrigin(1, 0);
+      // En la barra angosta, la espera va en un segundo renglón.
+      const [line1, line2] = this.slim ? [-12, 1] : [-5, -5];
+      const label = pixelText(s, -bw / 2 + 8, line1, '', 'cream');
+      const amount = this.slim
+        ? pixelText(s, bw / 2 - 8, line1, '', 'gold_3').setOrigin(1, 0)
+        : pixelText(s, -bw / 2 + 44, line1, '', 'gold_3');
+      const wait = pixelText(s, bw / 2 - 8, line2, '', 'grey_2').setOrigin(1, 0);
       const button = s.add
         .container(x + w / 2, cy, [panel(s, -bw / 2, -btnH / 2, bw, btnH), label, amount, wait])
         .setDepth(this.depth + 2)
@@ -366,17 +389,19 @@ export abstract class TableModal {
     });
 
     // La jugada gratis del Crupier: aparece debajo, dorada y latiendo.
-    const name = pixelText(s, 0, -13, t('casino.freePlay'), 'gold_4').setOrigin(0.5, 0);
-    this.freeStake = pixelText(s, 0, 2, '', 'cream').setOrigin(0.5, 0);
+    const freeX = this.slim ? 10 : 0;
+    const gift = this.slim ? t('casino.free') : t('casino.freePlay');
+    const name = pixelText(s, freeX, -13, gift, 'gold_4').setOrigin(0.5, 0);
+    this.freeStake = pixelText(s, freeX, 2, '', 'cream').setOrigin(0.5, 0);
     const free = s.add
-      .container(x + w / 2, FREE.y, [
-        panel(s, -w / 2, -FREE.h / 2, w, FREE.h),
+      .container(x + w / 2, freeY, [
+        panel(s, -w / 2, -FREE_H / 2, w, FREE_H),
         s.add.image(-w / 2 + 18, 0, ATLAS.key, frameName('golden_chip', 'spin', 0)),
         name,
         this.freeStake,
       ])
       .setDepth(this.depth + 2)
-      .setSize(w, FREE.h)
+      .setSize(w, FREE_H)
       .setVisible(false);
     makeButton(free, () => this.bet('free', free));
     this.own(free);
@@ -391,11 +416,44 @@ export abstract class TableModal {
         ease: 'Sine.easeInOut',
       });
     }
-    registerSnapPoint('table_ui_free', x + w / 2, FREE.y);
+    registerSnapPoint('table_ui_free', x + w / 2, freeY);
   }
 
-  /** La tabla de pagos con sus probabilidades, con la esquina en (x, y). La anota quien la usa. */
-  protected payPanel(x: number, y: number): Phaser.GameObjects.Container {
+  /** El botón "Probabilidades" arriba y su tabla de pagos, que se despliega debajo. */
+  protected buildOdds(): void {
+    const s = this.scene;
+    const { right, y, w, h } = ODDS;
+    const label = pixelText(s, -w / 2 + 8, -5, t('roulette.odds'), 'cream');
+    // La flechita: tres rayitas, de 5, 3 y 1 px.
+    this.oddsArrow = [5, 3, 1].map((len, i) =>
+      s.add
+        .rectangle(w / 2 - 12 + (5 - len) / 2, -2 + i, len, 1, paletteInt('gold_3'))
+        .setOrigin(0, 0),
+    );
+    const cx = right - w / 2;
+    const cy = y + h / 2;
+    const button = s.add
+      .container(cx, cy, [panel(s, -w / 2, -h / 2, w, h), label, ...this.oddsArrow])
+      .setDepth(this.depth + 3)
+      .setSize(w, h);
+    makeButton(button, () => this.toggleOdds());
+    this.own(button);
+    registerSnapPoint('table_ui_odds', cx, cy);
+    this.odds = this.own(this.payPanel(right - PAYS.w, y + h + 2))
+      .setDepth(this.depth + 4)
+      .setVisible(false);
+  }
+
+  protected toggleOdds(open = !this.odds?.visible): void {
+    if (!this.odds || this.odds.visible === open) return;
+    this.odds.setVisible(open);
+    // La flechita apunta para abajo cerrado y para arriba abierto.
+    this.oddsArrow.forEach((r, i) => r.setY(open ? -2 + (2 - i) : -2 + i));
+    if (open) sfx().play('click_pop', { pitch: 1.1, volume: 0.5, vary: false });
+  }
+
+  /** La tabla de pagos con sus probabilidades, con la esquina en (x, y). */
+  private payPanel(x: number, y: number): Phaser.GameObjects.Container {
     const s = this.scene;
     const { w, pad, top, rowH } = PAYS;
     const lang = getLang();
@@ -461,7 +519,7 @@ export abstract class TableModal {
     sfx().play('cant_afford', { vary: false });
     if (effectsReduced()) return;
     this.scene.tweens.killTweensOf(button);
-    button.setX(BETS.x + BETS.w / 2);
+    button.setX(this.betsBox.x + this.betsBox.w / 2);
     this.scene.tweens.add({
       targets: button,
       x: button.x + SHAKE.px,
@@ -477,7 +535,8 @@ export abstract class TableModal {
     const status = core.tableStatus(this.table);
     const waiting = status.waitMs > 0;
     const capMult = core.vipModifiers().betCapMult;
-    this.capText?.setText(t('casino.cap', { min: this.session.number(BET_CAP_MINUTES * capMult) }));
+    const min = this.session.number(BET_CAP_MINUTES * capMult);
+    this.capText?.setText(this.slim ? t('casino.capShort', { min }) : t('casino.cap', { min }));
     const broke = core.quoteBet(1).bet.lte(0);
     for (const b of this.bets) {
       const { bet, waitMs } = core.quoteBet(b.fraction);
@@ -496,7 +555,8 @@ export abstract class TableModal {
     this.waitFill?.setVisible(waiting);
     if (waiting) {
       const done = 1 - status.waitMs / Math.max(1, status.totalMs);
-      this.waitFill?.setSize(Math.max(1, Math.round((BETS.w - BETS.pad * 2) * done)), WAIT_BAR.h);
+      const barW = this.betsBox.w - this.betsBox.pad * 2;
+      this.waitFill?.setSize(Math.max(1, Math.round(barW * done)), WAIT_BAR_H);
     }
     this.waitText?.setText(
       waiting
@@ -508,9 +568,8 @@ export abstract class TableModal {
     this.loseText?.setText(formatPercent(this.loseChance(), getLang(), this.chanceDecimals));
     this.free?.setVisible(status.freePlays > 0 && !this.playing);
     if (status.freePlays > 0) {
-      this.freeStake?.setText(
-        t('casino.freeStake', { money: this.session.money(core.freeStake()) }),
-      );
+      const money = this.session.money(core.freeStake());
+      this.freeStake?.setText(this.slim ? money : t('casino.freeStake', { money }));
     }
   }
 }

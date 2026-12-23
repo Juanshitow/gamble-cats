@@ -41,7 +41,7 @@ const CAT_6 = art`
   #....#
   ##..##
   ######
-  ######
+  #.##.#
   .####.
 `;
 export function catMark(size: 5 | 6, ch: string): Rows {
@@ -92,12 +92,15 @@ export interface ChipSpec {
   /** Material del cuerpo (carácter base de `MATERIAL`) y color de las muescas. */
   body: 'r' | 'y';
   notch: 'C' | 'w' | 'r';
+  /** Fondo del centro y color del gato. */
+  center: string;
+  mark: string;
 }
 /**
  * Ficha de casino vista casi de frente: cara con 8 muescas, un surco y una cabeza de gato en el
  * centro y, abajo, el canto en sombra (es lo que le da peso). Sin contorno.
  */
-export function chipFace({ size, r, body, notch }: ChipSpec): Rows {
+export function chipFace({ size, r, body, notch, center, mark }: ChipSpec): Rows {
   const c = size / 2;
   const cy = c - 0.5;
   const ramps: Ramps = { ...MATERIAL.velvet, ...MATERIAL.gold, ...MATERIAL.cream };
@@ -116,10 +119,68 @@ export function chipFace({ size, r, body, notch }: ChipSpec): Rows {
       })
       .join(''),
   );
-  face = volume(face, { cx: c, cy, rx: r + 0.8, ry: r + 0.8 }, ramps);
+  // Luz pareja: la sombra fuerte queda para el canto, así la cara brilla.
+  face = volume(face, { cx: c, cy, rx: r + 1.6, ry: r + 1.6 }, ramps, undefined, {
+    light: 0.88,
+    base: 0,
+    shade: -0.4,
+  });
   // El surco: un aro un tono más oscuro que separa las muescas del centro.
   face = overlay(face, disc(r - 1.8, cy, ramps[body]?.[2] ?? body));
-  face = overlay(face, disc(r - 2.7, cy, body));
-  face = overlay(face, catMark(6, body === 'r' ? 'C' : 'A'), c - 3, Math.round(cy) - 3);
+  face = overlay(face, disc(r - 2.7, cy, center));
+  face = overlay(face, catMark(6, mark), c - 3, Math.round(cy) - 3);
   return overlay(disc(r, cy + 1, ramps[body]?.[3] ?? 'v'), face);
+}
+
+/** Saco de monedas atado con cordón de oro; la boca del saco son dos orejas de gato (16×16). */
+export const MONEY_BAG = art`
+  ................
+  ....c......o....
+  ....oc....oO....
+  ....opcooopO....
+  ....ocooooOO....
+  ....lyyyyyYU....
+  ....coooooOO....
+  ...ccooKoooOO...
+  ..ccooKKKooOOO..
+  ..coooKooooOOQ..
+  ..coooKKKooOOQ..
+  ..ooooooKooOOQ..
+  ..oooOKKKOOOQQ..
+  ...OOOOKOOQQQ...
+  ....QQQQQQQQ....
+  ................
+`;
+
+// Huevos con orejitas, como los del juego: mediano (9×9) y chico (7×8), con su margen para el contorno.
+const EGG_M = art`
+  .........
+  ..C...c..
+  ..cc.cd..
+  .Ccccccd.
+  .wccccdd.
+  .ccccccd.
+  .ccccddD.
+  ..cdddD..
+  .........
+`;
+const EGG_S = art`
+  .......
+  ..c.c..
+  ..ccc..
+  .wcccd.
+  .ccccd.
+  .ccddD.
+  ..ddD..
+  .......
+`;
+/** Cascarones: de qué tonos es cada uno (brillo · luz · base · sombra · fondo). */
+const SHELLS = {
+  cream: {},
+  blue: { C: 'w', c: 'i', d: 'T', D: 'X' },
+  lilac: { C: 'w', c: 'L', d: 'P', D: 'Z' },
+  mint: { C: 'w', c: 'M', d: 'h', D: 'g' },
+} as const satisfies Record<string, Readonly<Record<string, string>>>;
+export function catEgg(size: 'm' | 's', shell: keyof typeof SHELLS = 'cream'): Rows {
+  return finishIcon(recolor(size === 'm' ? EGG_M : EGG_S, SHELLS[shell]));
 }

@@ -2,28 +2,15 @@
  * Eventos (Hito 6, docs/GDD.md §6 y §12): la Ficha Dorada que gira, los focos de la Rueda, los
  * íconos de los premios (16×16), el Imán de Fichas y el trofeo de los logros.
  *
- * Igual que los íconos de la Tienda: se dibuja el relleno con 1 px libre en cada borde y `outline`
- * pone el contorno de tinta.
+ * Igual que los íconos de la Tienda: se dibuja el relleno con 1 px libre en cada borde y
+ * `finishIcon` pone el contorno. En la Rueda los premios se ven al doble, sobre rojo y ciruela.
  */
-import {
-  art,
-  compose,
-  defineSprite,
-  ellipse,
-  outline,
-  overlay,
-  place,
-  recolor,
-  shade,
-  STD_LEGEND,
-  type Rows,
-  type SpriteDef,
-} from './dsl.ts';
-import { finishIcon, OBJ } from './objectKit.ts';
-import { PAW } from './shop.ts';
+import { art, compose, defineSprite, ellipse, overlay, type Rows, type SpriteDef } from './dsl.ts';
+import { catEgg, chipFace, finishIcon, MATERIAL, MONEY_BAG, OBJ, spinFrames } from './objectKit.ts';
+import { pawIn } from './shop.ts';
+import { volume } from './volume.ts';
 
 const ICON = 16;
-const EPIC = { e: 'rare_epic', E: 'night_3', v: 'pastel_lilac' } as const;
 
 /** `sparkles`: lleva destellos sueltos a propósito (no avisar de píxeles sueltos). */
 function icon(id: string, rows: Rows, group = 'eventos', sparkles = false): SpriteDef {
@@ -32,42 +19,28 @@ function icon(id: string, rows: Rows, group = 'eventos', sparkles = false): Spri
     group,
     ...(sparkles ? { allowOrphans: true } : {}),
     size: [ICON, ICON],
-    legend: { ...OBJ, ...EPIC },
+    legend: OBJ,
     animations: { default: { fps: 1, loop: false, frames: [rows] } },
   });
 }
 
 // ---- Ficha Dorada: gira sobre su eje (8 frames) --------------------------------------------------
-/** La ficha vista con un ancho de `scaleX` (1 = de frente, ~0 = de canto). */
-function chipFrame(scaleX: number): Rows {
-  const R = 6.6;
-  const rx = Math.max(0.7, R * scaleX);
-  let c = ellipse(ICON, ICON, 8, 8, rx, R, 'y');
-  if (scaleX > 0.3) {
-    // Anillo interior y centro brillante, como una ficha de casino.
-    c = overlay(c, ellipse(ICON, ICON, 8, 8, rx * 0.66, R * 0.66, 'Y'));
-    c = overlay(c, ellipse(ICON, ICON, 8, 8, Math.max(0.6, rx * 0.5), R * 0.5, 'y'));
-    c = overlay(c, ellipse(ICON, ICON, 8, 8, Math.max(0.6, rx * 0.25), R * 0.25, 'l'));
-    // Muescas blancas arriba y abajo.
-    c = overlay(c, art`w`, 7, 2);
-    c = overlay(c, art`w`, 8, 2);
-    c = overlay(c, art`w`, 7, 13);
-    c = overlay(c, art`w`, 8, 13);
-  } else {
-    c = recolor(c, { y: 'Y' });
-  }
-  c = shade(c, { side: 'right', depth: 1, from: 'y', to: 'Y' });
-  return outline(c);
-}
-
-const CHIP_SCALES = [1, 0.92, 0.7, 0.38, 0.1, 0.38, 0.7, 0.92];
-
 export const goldenChip = defineSprite({
   id: 'golden_chip',
   group: 'eventos',
   size: [ICON, ICON],
+  legend: OBJ,
   animations: {
-    spin: { fps: 10, loop: true, frames: CHIP_SCALES.map(chipFrame) },
+    spin: {
+      fps: 10,
+      loop: true,
+      frames: spinFrames(
+        chipFace({ size: ICON, r: 6.6, body: 'y', notch: 'C', center: 'l', mark: 'A' }),
+        14,
+        [14, 12, 8, 4, 2, 4, 8, 12],
+        (y) => (y === 7 ? 'C' : y < 7 ? 'Y' : 'U'),
+      ).map((rows) => finishIcon(rows)),
+    },
   },
 });
 
@@ -76,6 +49,7 @@ export const wheelBulb = defineSprite({
   id: 'wheel_bulb',
   group: 'eventos',
   size: [7, 7],
+  legend: OBJ,
   animations: {
     off: {
       fps: 1,
@@ -83,11 +57,11 @@ export const wheelBulb = defineSprite({
       frames: [
         art`
           ..kkk..
-          .kYYUk.
-          kYyYUUk
-          kYYUUUk
-          kUUUUUk
-          .kUUUk.
+          .kUYAk.
+          kUyUAAk
+          kYUAAAk
+          kUAAAUk
+          .kAAUk.
           ..kkk..
         `,
       ],
@@ -97,13 +71,13 @@ export const wheelBulb = defineSprite({
       loop: false,
       frames: [
         art`
-          ..yly..
-          .llwlly
-          ylwwwly
-          lwwwwll
-          ylwwlly
-          .yllly.
-          ..yly..
+          ..xyx..
+          .xlllx.
+          xlwwwlx
+          ywwwwly
+          xlwwllx
+          .xllyx.
+          ..xyx..
         `,
       ],
     },
@@ -112,165 +86,163 @@ export const wheelBulb = defineSprite({
 
 // ---- Íconos de los premios -------------------------------------------------------------------------
 
-/** Bolsa de arpillera atada con hilo dorado y un "$". */
-const bag = (() => {
-  let b = ellipse(ICON, ICON, 8, 10, 5.6, 4.3, 'o');
-  b = overlay(
-    b,
-    art`
-      .o..o.
-      ..oo..
-      .yyyy.
-      ..oo..
-    `,
-    5,
-    2,
-  );
-  b = shade(b, { side: 'right', depth: 1, from: 'o', to: 'O' });
-  b = shade(b, { side: 'bottom', depth: 1, from: 'o', to: 'O' });
-  b = overlay(
-    b,
-    art`
-      .y.
-      yyy
-      y..
-      yyy
-      ..y
-      yyy
-      .y.
-    `,
-    7,
-    7,
-  );
-  return b;
-})();
-
-const loot = outline(bag);
+const loot = finishIcon(MONEY_BAG);
 
 /** Botín grande: la bolsa con una pila de monedas al lado. */
-const lootBig = (() => {
-  const coins = art`
-    .yyyY.
-    .UUUU.
-    .yyyY.
-    .UUUU.
-    .yyyY.
-    .UUUU.
-  `;
-  return compose(ICON, ICON, [
-    { rows: outline(place(bag, ICON, ICON, -2, 0)), x: 0, y: 0 },
-    { rows: outline(place(coins, ICON, ICON, 9, 8)), x: 0, y: 0 },
-  ]);
-})();
-
-/** Forma de huevo: como una elipse, pero más angosta arriba y más panzona abajo. */
-function eggShape(cx: number, cy: number, rx: number, ry: number, ch: string): Rows {
-  return Array.from({ length: ICON }, (_, y) => {
-    let row = '';
-    for (let x = 0; x < ICON; x++) {
-      const ny = (y + 0.5 - cy) / ry;
-      const nx = (x + 0.5 - cx) / (rx * (1 + 0.14 * ny));
-      row += nx * nx + ny * ny <= 1 ? ch : '.';
-    }
-    return row;
-  });
-}
-
-function egg(cx: number, cy: number, rx: number, ry: number, base = 'C', dark = 'q', hi = 'w') {
-  let e = eggShape(cx, cy, rx, ry, base);
-  e = shade(e, { side: 'right', depth: 1, from: base, to: dark });
-  e = shade(e, { side: 'bottom', depth: 1, from: base, to: dark });
-  e = overlay(e, art(hi), Math.floor(cx - rx / 2), Math.floor(cy - ry / 2));
-  return outline(e);
-}
+const lootBig = compose(ICON, ICON, [
+  { rows: loot, x: -2, y: 0 },
+  {
+    rows: finishIcon(art`
+      ........
+      ..lyyY..
+      .lyyyYU.
+      .AUUUUA.
+      .lyyyYU.
+      .AUUUUA.
+      .lyyyYU.
+      ..UUUU..
+      ........
+    `),
+    x: 8,
+    y: 7,
+  },
+]);
 
 /** Tres huevos. */
 const eggs = compose(ICON, ICON, [
-  { rows: egg(8, 5.6, 2.6, 3.3), x: 0, y: 0 },
-  { rows: egg(4.6, 10.6, 2.6, 3.3), x: 0, y: 0 },
-  { rows: egg(11.4, 10.6, 2.6, 3.3), x: 0, y: 0 },
+  { rows: catEgg('m'), x: 3, y: 0 },
+  { rows: catEgg('m', 'blue'), x: 0, y: 7 },
+  { rows: catEgg('m', 'lilac'), x: 7, y: 7 },
 ]);
 
 /** Montaña de huevos. */
 const eggsMany = compose(ICON, ICON, [
-  { rows: egg(5.6, 6.4, 2.2, 2.8), x: 0, y: 0 },
-  { rows: egg(10.4, 6.4, 2.2, 2.8), x: 0, y: 0 },
-  { rows: egg(3.4, 11.6, 2.2, 2.8), x: 0, y: 0 },
-  { rows: egg(8, 11.6, 2.2, 2.8), x: 0, y: 0 },
-  { rows: egg(12.6, 11.6, 2.2, 2.8), x: 0, y: 0 },
+  { rows: catEgg('s', 'mint'), x: 2, y: 1 },
+  { rows: catEgg('s'), x: 7, y: 1 },
+  { rows: catEgg('s', 'blue'), x: 0, y: 8 },
+  { rows: catEgg('s', 'lilac'), x: 9, y: 8 },
+  { rows: catEgg('s'), x: 4, y: 8 },
 ]);
 
-/** Huevo grande con destellos (Épico en violeta, Legendario en oro). */
-function bigEgg(base: string, dark: string, hi: string): Rows {
-  const e = egg(8, 8.6, 4.4, 5.6, base, dark, hi);
+/** Huevo grande con orejas y destellos: el Épico (violeta, con su zigzag) y el Legendario (oro y gema). */
+function bigEgg(base: 'E' | 'y', decor: Rows, x: number, y: number): Rows {
+  const shape = art`
+    ................
+    ....#......#....
+    ....##....##....
+    ....########....
+    ....########....
+    ...##########...
+    ...##########...
+    ..############..
+    ..############..
+    ..############..
+    ..############..
+    ..############..
+    ...##########...
+    ....########....
+    ................
+    ................
+  `.map((row) => row.replaceAll('#', base));
+  const lit = volume(
+    shape,
+    { cx: 8, cy: 8.6, rx: 6.8, ry: 7 },
+    { E: ['L', 'E', 'Z', 'J'], ...MATERIAL.gold },
+  );
   return compose(ICON, ICON, [
-    { rows: e, x: 0, y: 0 },
+    { rows: finishIcon(overlay(lit, decor, x, y)), x: 0, y: 0 },
     { rows: art`w`, x: 14, y: 2 },
     { rows: art`w`, x: 1, y: 4 },
   ]);
 }
+const epicEgg = bigEgg(
+  'E',
+  art`
+    p...m...m...
+    mm.mmm.mmm.m
+    .mmmPmmmPmmP
+    ..P...P...P.
+  `,
+  2,
+  7,
+);
+const legendaryEgg = bigEgg(
+  'y',
+  art`
+    ..AAAA..
+    .AtwrRA.
+    AttrrRRA
+    ArrrRRvA
+    .ArRRvA.
+    ..AAAA..
+  `,
+  4,
+  6,
+);
 
-const epicEgg = bigEgg('e', 'E', 'v');
-const legendaryEgg = bigEgg('y', 'Y', 'l');
-
-/** Frenesí: moneda de oro con un 7 rojo (dinero ×7). */
+/** Frenesí: moneda de oro con canto y un 7 rojo (dinero ×7). */
 const frenzy = (() => {
-  let c = ellipse(ICON, ICON, 8, 8, 6.6, 6.6, 'y');
-  c = shade(c, { side: 'right', depth: 1, from: 'y', to: 'Y' });
-  c = shade(c, { side: 'bottom', depth: 1, from: 'y', to: 'Y' });
-  c = overlay(
-    c,
-    art`
-      rrrrr
-      rrrrr
-      ...rr
-      ..rr.
-      ..rr.
-      .rr..
-      .rr..
-    `,
-    5,
-    4,
-  );
-  c = overlay(c, art`l`, 4, 3);
-  return outline(c);
+  const disc = (y: number, ch: string) => ellipse(ICON, ICON, 8, y, 6.6, 6.6, ch);
+  const face = volume(disc(7.5, 'y'), { cx: 8, cy: 7.5, rx: 7.4, ry: 7.4 }, MATERIAL.gold);
+  const seven = art`
+    tttttr.
+    rrrrrRv
+    vvvrRv.
+    ..rRv..
+    ..rRv..
+    .rRv...
+    .rRv...
+    ..v....
+  `;
+  return finishIcon(overlay(overlay(disc(8.5, 'U'), face), seven, 5, 4));
 })();
 
 /** Clic Furioso: la patita con un rayo. */
-const clickFrenzy = (() => {
-  const bolt = art`
-    ...ly
-    ..lyY
-    .lyY.
-    lyyyy
-    ..lY.
-    .lY..
-    lY...
-  `;
-  return compose(ICON, ICON, [
-    { rows: outline(recolor(PAW, { c: 'o', q: 'O' })), x: 0, y: 0 },
-    { rows: outline(place(bolt, ICON, ICON, 10, 1)), x: 0, y: 0 },
-  ]);
-})();
+const clickFrenzy = compose(ICON, ICON, [
+  { rows: finishIcon(pawIn({ C: 'c', c: 'o', d: 'O', D: 'Q' })), x: 0, y: 0 },
+  {
+    rows: finishIcon(art`
+      ........
+      ....ly..
+      ...lyY..
+      ..lyY...
+      .lyyyyY.
+      ...lyY..
+      ..lyY...
+      ..yY....
+      ........
+    `),
+    x: 9,
+    y: 0,
+  },
+]);
 
-/** Giro gratis: una ruedita de casillas rojas y doradas. */
+/** Giro gratis: la Rueda en chiquito, con sus orejas de oro. */
 const miniWheel = (() => {
-  const rows: string[] = [];
-  for (let y = 0; y < ICON; y++) {
+  const cy = 8.8;
+  const wheel: Rows = Array.from({ length: ICON }, (_, y) => {
     let row = '';
     for (let x = 0; x < ICON; x++) {
       const dx = x + 0.5 - 8;
-      const dy = y + 0.5 - 8;
+      const dy = y + 0.5 - cy;
       const d = Math.hypot(dx, dy);
       const turns = (Math.atan2(dx, -dy) / (Math.PI * 2) + 1) % 1;
-      if (d > 6.6) row += '.';
-      else if (d > 5.4) row += 'Y';
-      else if (d < 1.6) row += 'l';
-      else row += Math.floor(turns * 8) % 2 === 0 ? 'r' : '2';
+      const lit = -(dx + dy) / (Math.max(d, 1) * Math.SQRT2);
+      if (d > 6.2) row += '.';
+      else if (d > 4.6) row += lit > 0.6 ? 'l' : lit > -0.1 ? 'y' : lit > -0.7 ? 'Y' : 'U';
+      else if (d < 1.5) row += lit > 0 ? 'l' : 'Y';
+      else row += Math.floor(turns * 8) % 2 === 0 ? (dy > 1 ? 'r' : 't') : dy > 1 ? 'J' : 'Z';
     }
-    rows.push(row);
-  }
-  return outline(rows);
+    return row;
+  });
+  const ears = art`
+    ................
+    ..l..........Y..
+    ..ly........yY..
+    ..lpy......ypU..
+    ..lppy....yppU..
+  `;
+  return finishIcon(overlay(overlay(wheel, ears), wheel));
 })();
 
 export const REWARD_ICON_SPRITES: readonly SpriteDef[] = [
@@ -322,10 +294,7 @@ const chipMagnet = (() => {
   ]);
 })();
 
-export const chipMagnetIcon: SpriteDef = {
-  ...icon('upgrade_chip_magnet', chipMagnet, 'tienda', true),
-  legend: { ...STD_LEGEND, ...OBJ },
-};
+export const chipMagnetIcon = icon('upgrade_chip_magnet', chipMagnet, 'tienda', true);
 
 // ---- Trofeo de los logros (con silueta para los que faltan) -----------------------------------------
 // Copa con una cabeza de gato grabada, asas de cola de gato y pie de terciopelo.

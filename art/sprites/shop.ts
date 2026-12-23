@@ -21,7 +21,7 @@ import {
   type Rows,
   type SpriteDef,
 } from './dsl.ts';
-import { chipFace, finishIcon, MATERIAL, OBJ } from './objectKit.ts';
+import { catEgg, chipFace, finishIcon, MATERIAL, OBJ } from './objectKit.ts';
 import { volume } from './volume.ts';
 
 const ICON = 16;
@@ -69,7 +69,7 @@ export const PAW = art`
 `;
 
 /** La patita en otro material: el mismo dibujo con otra rampa. */
-const pawIn = (tones: Readonly<Record<string, string>>): Rows => recolor(PAW, tones);
+export const pawIn = (tones: Readonly<Record<string, string>>): Rows => recolor(PAW, tones);
 const sparkle = art`
   .w.
   www
@@ -182,20 +182,9 @@ const goldenMilk = finishIcon(art`
 `);
 
 // ---- Nido Extra: canasta tejida con dos huevos con orejitas ---------------------------------------
-const nestEgg = art`
-  .........
-  ..C...c..
-  ..cc.cd..
-  .Ccccccd.
-  .wccccdd.
-  .ccccccd.
-  .ccccddD.
-  ..cdddD..
-  .........
-`;
 const extraNest = compose(ICON, ICON, [
-  { rows: finishIcon(recolor(nestEgg, { C: 'w', c: 'i', d: 'T', D: 'X' })), x: 7, y: 0 },
-  { rows: finishIcon(nestEgg), x: 0, y: 1 },
+  { rows: catEgg('m', 'blue'), x: 7, y: 0 },
+  { rows: catEgg('m'), x: 0, y: 1 },
   {
     rows: finishIcon(
       place(
@@ -334,23 +323,13 @@ const eggRain = (() => {
     ..LLLLLLLLLLLL..
     ................
   `);
-  const egg = finishIcon(art`
-    .......
-    ..c.c..
-    ..ccc..
-    .wcccd.
-    .ccccd.
-    .ccddD.
-    ..ddD..
-    .......
-  `);
   const fall = art`
     i
     i
   `;
   return compose(ICON, ICON, [
-    { rows: egg, x: 1, y: 8 },
-    { rows: recolor(egg, { w: 'w', c: 'i', d: 'T', D: 'X' }), x: 8, y: 8 },
+    { rows: catEgg('s'), x: 1, y: 8 },
+    { rows: catEgg('s', 'blue'), x: 8, y: 8 },
     { rows: fall, x: 0, y: 9 },
     { rows: fall, x: 15, y: 9 },
     { rows: cloud, x: 0, y: 0 },
@@ -358,7 +337,9 @@ const eggRain = (() => {
 })();
 
 /** Todo al Rojo: ficha de casino roja, con canto y un gato grabado. */
-const allOnRed = finishIcon(chipFace({ size: ICON, r: 6.6, body: 'r', notch: 'C' }));
+const allOnRed = finishIcon(
+  chipFace({ size: ICON, r: 6.6, body: 'r', notch: 'C', center: 'r', mark: 'C' }),
+);
 
 export const UPGRADE_ICON_SPRITES: readonly SpriteDef[] = [
   iconSprite('upgrade_strong_paws', strongPaws),

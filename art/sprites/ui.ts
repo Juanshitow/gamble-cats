@@ -4,7 +4,7 @@
  * dibujo de 18×18 sirve para paneles de cualquier tamaño sin deformar las esquinas.
  */
 import { art, defineSprite, ellipse, overlay, stroke, type Rows } from './dsl.ts';
-import { catMark, finishIcon, MATERIAL, OBJ } from './objectKit.ts';
+import { catMark, finishIcon, MATERIAL, MONEY_BAG, OBJ } from './objectKit.ts';
 import { volume } from './volume.ts';
 import { PROGRESS_BAR, PROGRESS_FILL } from '../backgrounds/casinoLayout.ts';
 
@@ -41,25 +41,8 @@ export const uiPanel = defineSprite({
 
 // ---- Íconos de los botones del borde (16×16) ------------------------------------------------
 
-/** Tienda: saco de monedas atado con cordón de oro; la boca del saco son dos orejas de gato. */
-const shopIcon = finishIcon(art`
-  ................
-  ....c......o....
-  ....oc....oO....
-  ....opcooopO....
-  ....ocooooOO....
-  ....lyyyyyYU....
-  ....coooooOO....
-  ...ccooKoooOO...
-  ..ccooKKKooOOO..
-  ..coooKooooOOQ..
-  ..coooKKKooOOQ..
-  ..ooooooKooOOQ..
-  ..oooOKKKOOOQQ..
-  ...OOOOKOOQQQ...
-  ....QQQQQQQQ....
-  ................
-`);
+/** Tienda: el saco de monedas con orejas. */
+const shopIcon = finishIcon(MONEY_BAG);
 
 /** Catdex: libro de terciopelo con cantoneras de oro y una cabeza de gato en la tapa. */
 const catdexIcon = finishIcon(art`

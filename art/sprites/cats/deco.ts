@@ -39,6 +39,8 @@ export const DECO: Legend = {
   N: 'rare_special',
   P: 'plum_3',
   Q: 'fur_orange_0',
+  T: 'teal_2',
+  X: 'teal_1',
   Z: 'plum_2',
   d: 'fur_cream_1',
   i: 'pastel_blue',
@@ -57,6 +59,7 @@ export const FUR = {
   orange: { o: ['c', 'o', 'O', 'Q'] },
   brown: { O: ['o', 'O', 'Q', 'K'] },
   gold: { y: ['l', 'y', 'Y', 'U'] },
+  violet: { E: ['L', 'E', 'Z', 'J'] },
 } as const satisfies Record<string, Ramps>;
 
 export function poly(w: number, h: number, pts: Poly, ch: string): Rows {
@@ -381,12 +384,38 @@ export function litIcon(spec: IconSpec): Rows {
   return litHead({ half: 12, h: 24, inset: 1, top: 6, bottom: 21, ...spec });
 }
 
-/** Ojos y hocico en su lugar. */
-export function iconFace(rows: Rows, eye: Rows, right = eye): Rows {
-  return overlay(pair(rows, eye, 5, 12, right), iconMuzzle, 10, 16);
+/** Ojos y hocico en su lugar (`dy` los baja si la cabeza está más abajo). */
+export function iconFace(rows: Rows, eye: Rows, right = eye, dy = 0): Rows {
+  return overlay(pair(rows, eye, 5, 12 + dy, right), iconMuzzle, 10, 16 + dy);
 }
 
-/** Pinta una mancha (polígono) solo sobre el pelaje, respetando la sombra. */
+// ---- Manchas y efectos --------------------------------------------------------------------------
+
+/** Manchas de pelaje blanco → otro color, sin perder la sombra que ya tiene. */
+export const PATCH = {
+  orange: { w: 'o', q: 'O', s: 'Q' },
+  black: { w: 'b', q: 'b', s: 'B' },
+} as const;
+
+/** Pinta una mancha solo sobre el pelaje, respetando la sombra. */
 export function patch(rows: Rows, mask: Rows, map: Readonly<Record<string, string>>): Rows {
   return recolorMask(rows, mask, 0, 0, map);
 }
+
+/** Destello de 5×5: chico y grande. */
+export const GLINT = {
+  small: art`
+    .....
+    ..w..
+    .wlw.
+    ..w..
+    .....
+  `,
+  big: art`
+    ..w..
+    ..w..
+    wwwww
+    ..w..
+    ..w..
+  `,
+} as const;

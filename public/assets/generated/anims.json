@@ -3077,27 +3077,62 @@
         {
           "key": "sprites",
           "frame": "cat_trebol/idle/0",
-          "duration": 700
+          "duration": 460
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/idle/1",
-          "duration": 600
+          "duration": 340
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/idle/2",
-          "duration": 400
+          "duration": 300
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/idle/3",
-          "duration": 600
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/idle/4",
-          "duration": 140
+          "duration": 150
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/idle/5",
+          "duration": 150
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/idle/6",
+          "duration": 150
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/idle/7",
+          "duration": 260
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/idle/8",
+          "duration": 90
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/idle/9",
+          "duration": 160
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/idle/10",
+          "duration": 340
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/idle/11",
+          "duration": 150
         }
       ],
       "frameRate": 4,
@@ -3110,66 +3145,101 @@
         {
           "key": "sprites",
           "frame": "cat_trebol/golden/0",
-          "duration": 700
+          "duration": 460
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/golden/1",
-          "duration": 600
+          "duration": 340
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/golden/2",
-          "duration": 400
+          "duration": 300
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/golden/3",
-          "duration": 600
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/golden/4",
-          "duration": 140
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/golden/5",
-          "duration": 40
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/golden/6",
-          "duration": 40
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/golden/7",
-          "duration": 40
+          "duration": 260
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/golden/8",
-          "duration": 40
+          "duration": 90
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/golden/9",
-          "duration": 40
+          "duration": 160
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/golden/10",
-          "duration": 40
+          "duration": 340
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/golden/11",
-          "duration": 40
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/golden/12",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/golden/13",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/golden/14",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/golden/15",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/golden/16",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/golden/17",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/golden/18",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/golden/19",
           "duration": 40
         }
       ],
@@ -3183,107 +3253,142 @@
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/0",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/1",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/2",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/3",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/4",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/5",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/6",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/7",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/8",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/9",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/10",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/11",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/12",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/13",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/14",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/15",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/16",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/17",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/18",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/19",
-          "duration": 116
+          "duration": 96
         },
         {
           "key": "sprites",
           "frame": "cat_trebol/holo/20",
-          "duration": 116
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/holo/21",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/holo/22",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/holo/23",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/holo/24",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/holo/25",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/holo/26",
+          "duration": 96
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_trebol/holo/27",
+          "duration": 96
         }
       ],
       "frameRate": 4,
@@ -3296,42 +3401,52 @@
         {
           "key": "sprites",
           "frame": "cat_maneki/idle/0",
-          "duration": 100
+          "duration": 360
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/idle/1",
-          "duration": 100
+          "duration": 220
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/idle/2",
-          "duration": 100
+          "duration": 160
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/idle/3",
-          "duration": 100
+          "duration": 80
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/idle/4",
-          "duration": 100
+          "duration": 80
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/idle/5",
-          "duration": 100
+          "duration": 80
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/idle/6",
-          "duration": 700
+          "duration": 80
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/idle/7",
-          "duration": 600
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_maneki/idle/8",
+          "duration": 620
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_maneki/idle/9",
+          "duration": 420
         }
       ],
       "frameRate": 8,
@@ -3344,52 +3459,52 @@
         {
           "key": "sprites",
           "frame": "cat_maneki/golden/0",
-          "duration": 100
+          "duration": 360
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/golden/1",
-          "duration": 100
+          "duration": 220
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/golden/2",
-          "duration": 100
+          "duration": 160
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/golden/3",
-          "duration": 100
+          "duration": 80
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/golden/4",
-          "duration": 100
+          "duration": 80
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/golden/5",
-          "duration": 100
+          "duration": 80
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/golden/6",
-          "duration": 700
+          "duration": 80
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/golden/7",
-          "duration": 600
+          "duration": 80
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/golden/8",
-          "duration": 40
+          "duration": 620
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/golden/9",
-          "duration": 40
+          "duration": 420
         },
         {
           "key": "sprites",
@@ -3420,6 +3535,16 @@
           "key": "sprites",
           "frame": "cat_maneki/golden/15",
           "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_maneki/golden/16",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_maneki/golden/17",
+          "duration": 40
         }
       ],
       "frameRate": 8,
@@ -3432,107 +3557,107 @@
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/0",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/1",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/2",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/3",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/4",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/5",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/6",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/7",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/8",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/9",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/10",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/11",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/12",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/13",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/14",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/15",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/16",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/17",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/18",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/19",
-          "duration": 90
+          "duration": 104
         },
         {
           "key": "sprites",
           "frame": "cat_maneki/holo/20",
-          "duration": 90
+          "duration": 104
         }
       ],
       "frameRate": 8,
@@ -3545,27 +3670,62 @@
         {
           "key": "sprites",
           "frame": "cat_herradura/idle/0",
-          "duration": 700
+          "duration": 480
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/idle/1",
-          "duration": 500
+          "duration": 380
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/idle/2",
-          "duration": 300
+          "duration": 85
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/idle/3",
-          "duration": 700
+          "duration": 85
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/idle/4",
-          "duration": 140
+          "duration": 85
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_herradura/idle/5",
+          "duration": 85
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_herradura/idle/6",
+          "duration": 85
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_herradura/idle/7",
+          "duration": 85
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_herradura/idle/8",
+          "duration": 85
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_herradura/idle/9",
+          "duration": 160
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_herradura/idle/10",
+          "duration": 100
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_herradura/idle/11",
+          "duration": 150
         }
       ],
       "frameRate": 4,
@@ -3578,66 +3738,101 @@
         {
           "key": "sprites",
           "frame": "cat_herradura/golden/0",
-          "duration": 700
+          "duration": 480
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/golden/1",
-          "duration": 500
+          "duration": 380
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/golden/2",
-          "duration": 300
+          "duration": 85
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/golden/3",
-          "duration": 700
+          "duration": 85
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/golden/4",
-          "duration": 140
+          "duration": 85
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/golden/5",
-          "duration": 40
+          "duration": 85
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/golden/6",
-          "duration": 40
+          "duration": 85
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/golden/7",
-          "duration": 40
+          "duration": 85
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/golden/8",
-          "duration": 40
+          "duration": 85
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/golden/9",
-          "duration": 40
+          "duration": 160
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/golden/10",
-          "duration": 40
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/golden/11",
-          "duration": 40
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/golden/12",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_herradura/golden/13",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_herradura/golden/14",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_herradura/golden/15",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_herradura/golden/16",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_herradura/golden/17",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_herradura/golden/18",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_herradura/golden/19",
           "duration": 40
         }
       ],
@@ -3651,107 +3846,107 @@
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/0",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/1",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/2",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/3",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/4",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/5",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/6",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/7",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/8",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/9",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/10",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/11",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/12",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/13",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/14",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/15",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/16",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/17",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/18",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/19",
-          "duration": 111
+          "duration": 89
         },
         {
           "key": "sprites",
           "frame": "cat_herradura/holo/20",
-          "duration": 111
+          "duration": 89
         }
       ],
       "frameRate": 4,
@@ -3764,26 +3959,51 @@
         {
           "key": "sprites",
           "frame": "cat_gatasma/idle/0",
-          "duration": 450
+          "duration": 380
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/idle/1",
-          "duration": 450
+          "duration": 340
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/idle/2",
-          "duration": 450
+          "duration": 340
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/idle/3",
-          "duration": 450
+          "duration": 130
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/idle/4",
+          "duration": 160
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/idle/5",
+          "duration": 160
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/idle/6",
+          "duration": 160
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/idle/7",
+          "duration": 130
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/idle/8",
+          "duration": 320
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/idle/9",
           "duration": 150
         }
       ],
@@ -3797,52 +4017,52 @@
         {
           "key": "sprites",
           "frame": "cat_gatasma/golden/0",
-          "duration": 450
+          "duration": 380
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/golden/1",
-          "duration": 450
+          "duration": 340
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/golden/2",
-          "duration": 450
+          "duration": 340
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/golden/3",
-          "duration": 450
+          "duration": 130
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/golden/4",
-          "duration": 150
+          "duration": 160
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/golden/5",
-          "duration": 40
+          "duration": 160
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/golden/6",
-          "duration": 40
+          "duration": 160
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/golden/7",
-          "duration": 40
+          "duration": 130
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/golden/8",
-          "duration": 40
+          "duration": 320
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/golden/9",
-          "duration": 40
+          "duration": 150
         },
         {
           "key": "sprites",
@@ -3858,6 +4078,31 @@
           "key": "sprites",
           "frame": "cat_gatasma/golden/12",
           "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/13",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/14",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/15",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/16",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_gatasma/golden/17",
+          "duration": 40
         }
       ],
       "frameRate": 4,
@@ -3870,107 +4115,107 @@
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/0",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/1",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/2",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/3",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/4",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/5",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/6",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/7",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/8",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/9",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/10",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/11",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/12",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/13",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/14",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/15",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/16",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/17",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/18",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/19",
-          "duration": 93
+          "duration": 108
         },
         {
           "key": "sprites",
           "frame": "cat_gatasma/holo/20",
-          "duration": 93
+          "duration": 108
         }
       ],
       "frameRate": 4,
@@ -3983,32 +4228,57 @@
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/idle/0",
-          "duration": 800
+          "duration": 520
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/idle/1",
-          "duration": 600
+          "duration": 400
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/idle/2",
-          "duration": 120
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/idle/3",
-          "duration": 120
+          "duration": 90
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/idle/4",
-          "duration": 600
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/idle/5",
-          "duration": 140
+          "duration": 150
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_as_de_gatos/idle/6",
+          "duration": 100
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_as_de_gatos/idle/7",
+          "duration": 200
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_as_de_gatos/idle/8",
+          "duration": 260
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_as_de_gatos/idle/9",
+          "duration": 100
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_as_de_gatos/idle/10",
+          "duration": 150
         }
       ],
       "frameRate": 4,
@@ -4021,57 +4291,57 @@
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/golden/0",
-          "duration": 800
+          "duration": 520
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/golden/1",
-          "duration": 600
+          "duration": 400
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/golden/2",
-          "duration": 120
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/golden/3",
-          "duration": 120
+          "duration": 90
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/golden/4",
-          "duration": 600
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/golden/5",
-          "duration": 140
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/golden/6",
-          "duration": 40
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/golden/7",
-          "duration": 40
+          "duration": 200
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/golden/8",
-          "duration": 40
+          "duration": 260
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/golden/9",
-          "duration": 40
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/golden/10",
-          "duration": 40
+          "duration": 150
         },
         {
           "key": "sprites",
@@ -4087,6 +4357,31 @@
           "key": "sprites",
           "frame": "cat_as_de_gatos/golden/13",
           "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_as_de_gatos/golden/14",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_as_de_gatos/golden/15",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_as_de_gatos/golden/16",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_as_de_gatos/golden/17",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_as_de_gatos/golden/18",
+          "duration": 40
         }
       ],
       "frameRate": 4,
@@ -4099,107 +4394,107 @@
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/0",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/1",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/2",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/3",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/4",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/5",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/6",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/7",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/8",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/9",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/10",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/11",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/12",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/13",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/14",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/15",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/16",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/17",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/18",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/19",
-          "duration": 113
+          "duration": 106
         },
         {
           "key": "sprites",
           "frame": "cat_as_de_gatos/holo/20",
-          "duration": 113
+          "duration": 106
         }
       ],
       "frameRate": 4,
@@ -4212,12 +4507,12 @@
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/idle/0",
-          "duration": 900
+          "duration": 420
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/idle/1",
-          "duration": 400
+          "duration": 320
         },
         {
           "key": "sprites",
@@ -4227,7 +4522,7 @@
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/idle/3",
-          "duration": 90
+          "duration": 110
         },
         {
           "key": "sprites",
@@ -4242,12 +4537,37 @@
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/idle/6",
-          "duration": 120
+          "duration": 90
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/idle/7",
-          "duration": 300
+          "duration": 110
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_tragamonedas/idle/8",
+          "duration": 110
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_tragamonedas/idle/9",
+          "duration": 130
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_tragamonedas/idle/10",
+          "duration": 140
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_tragamonedas/idle/11",
+          "duration": 260
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_tragamonedas/idle/12",
+          "duration": 150
         }
       ],
       "frameRate": 8,
@@ -4260,12 +4580,12 @@
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/golden/0",
-          "duration": 900
+          "duration": 420
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/golden/1",
-          "duration": 400
+          "duration": 320
         },
         {
           "key": "sprites",
@@ -4275,7 +4595,7 @@
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/golden/3",
-          "duration": 90
+          "duration": 110
         },
         {
           "key": "sprites",
@@ -4290,37 +4610,37 @@
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/golden/6",
-          "duration": 120
+          "duration": 90
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/golden/7",
-          "duration": 300
+          "duration": 110
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/golden/8",
-          "duration": 40
+          "duration": 110
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/golden/9",
-          "duration": 40
+          "duration": 130
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/golden/10",
-          "duration": 40
+          "duration": 140
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/golden/11",
-          "duration": 40
+          "duration": 260
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/golden/12",
-          "duration": 40
+          "duration": 150
         },
         {
           "key": "sprites",
@@ -4336,6 +4656,31 @@
           "key": "sprites",
           "frame": "cat_tragamonedas/golden/15",
           "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_tragamonedas/golden/16",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_tragamonedas/golden/17",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_tragamonedas/golden/18",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_tragamonedas/golden/19",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_tragamonedas/golden/20",
+          "duration": 40
         }
       ],
       "frameRate": 8,
@@ -4348,107 +4693,107 @@
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/0",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/1",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/2",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/3",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/4",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/5",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/6",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/7",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/8",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/9",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/10",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/11",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/12",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/13",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/14",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/15",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/16",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/17",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/18",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/19",
-          "duration": 99
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_tragamonedas/holo/20",
-          "duration": 99
+          "duration": 100
         }
       ],
       "frameRate": 8,
@@ -4461,37 +4806,57 @@
         {
           "key": "sprites",
           "frame": "cat_magnate/idle/0",
-          "duration": 900
+          "duration": 480
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/idle/1",
-          "duration": 500
+          "duration": 380
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/idle/2",
-          "duration": 150
+          "duration": 160
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/idle/3",
-          "duration": 450
+          "duration": 260
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/idle/4",
-          "duration": 150
+          "duration": 120
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/idle/5",
-          "duration": 400
+          "duration": 90
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/idle/6",
+          "duration": 300
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_magnate/idle/7",
           "duration": 140
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_magnate/idle/8",
+          "duration": 300
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_magnate/idle/9",
+          "duration": 90
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_magnate/idle/10",
+          "duration": 120
         }
       ],
       "frameRate": 4,
@@ -4504,57 +4869,57 @@
         {
           "key": "sprites",
           "frame": "cat_magnate/golden/0",
-          "duration": 900
+          "duration": 480
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/golden/1",
-          "duration": 500
+          "duration": 380
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/golden/2",
-          "duration": 150
+          "duration": 160
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/golden/3",
-          "duration": 450
+          "duration": 260
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/golden/4",
-          "duration": 150
+          "duration": 120
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/golden/5",
-          "duration": 400
+          "duration": 90
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/golden/6",
-          "duration": 140
+          "duration": 300
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/golden/7",
-          "duration": 40
+          "duration": 140
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/golden/8",
-          "duration": 40
+          "duration": 300
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/golden/9",
-          "duration": 40
+          "duration": 90
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/golden/10",
-          "duration": 40
+          "duration": 120
         },
         {
           "key": "sprites",
@@ -4575,6 +4940,26 @@
           "key": "sprites",
           "frame": "cat_magnate/golden/14",
           "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_magnate/golden/15",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_magnate/golden/16",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_magnate/golden/17",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_magnate/golden/18",
+          "duration": 40
         }
       ],
       "frameRate": 4,
@@ -4587,142 +4972,107 @@
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/0",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/1",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/2",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/3",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/4",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/5",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/6",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/7",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/8",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/9",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/10",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/11",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/12",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/13",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/14",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/15",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/16",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/17",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/18",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/19",
-          "duration": 96
+          "duration": 116
         },
         {
           "key": "sprites",
           "frame": "cat_magnate/holo/20",
-          "duration": 96
-        },
-        {
-          "key": "sprites",
-          "frame": "cat_magnate/holo/21",
-          "duration": 96
-        },
-        {
-          "key": "sprites",
-          "frame": "cat_magnate/holo/22",
-          "duration": 96
-        },
-        {
-          "key": "sprites",
-          "frame": "cat_magnate/holo/23",
-          "duration": 96
-        },
-        {
-          "key": "sprites",
-          "frame": "cat_magnate/holo/24",
-          "duration": 96
-        },
-        {
-          "key": "sprites",
-          "frame": "cat_magnate/holo/25",
-          "duration": 96
-        },
-        {
-          "key": "sprites",
-          "frame": "cat_magnate/holo/26",
-          "duration": 96
-        },
-        {
-          "key": "sprites",
-          "frame": "cat_magnate/holo/27",
-          "duration": 96
+          "duration": 116
         }
       ],
       "frameRate": 4,
@@ -4735,42 +5085,62 @@
         {
           "key": "sprites",
           "frame": "cat_dj_miau/idle/0",
-          "duration": 125
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/idle/1",
-          "duration": 125
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/idle/2",
-          "duration": 125
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/idle/3",
-          "duration": 125
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/idle/4",
-          "duration": 125
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/idle/5",
-          "duration": 125
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/idle/6",
-          "duration": 125
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/idle/7",
-          "duration": 125
+          "duration": 150
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dj_miau/idle/8",
+          "duration": 150
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dj_miau/idle/9",
+          "duration": 150
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dj_miau/idle/10",
+          "duration": 150
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dj_miau/idle/11",
+          "duration": 150
         }
       ],
       "frameRate": 8,
@@ -4783,62 +5153,62 @@
         {
           "key": "sprites",
           "frame": "cat_dj_miau/golden/0",
-          "duration": 125
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/golden/1",
-          "duration": 125
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/golden/2",
-          "duration": 125
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/golden/3",
-          "duration": 125
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/golden/4",
-          "duration": 125
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/golden/5",
-          "duration": 125
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/golden/6",
-          "duration": 125
+          "duration": 100
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/golden/7",
-          "duration": 125
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/golden/8",
-          "duration": 40
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/golden/9",
-          "duration": 40
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/golden/10",
-          "duration": 40
+          "duration": 150
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/golden/11",
-          "duration": 40
+          "duration": 150
         },
         {
           "key": "sprites",
@@ -4859,6 +5229,26 @@
           "key": "sprites",
           "frame": "cat_dj_miau/golden/15",
           "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dj_miau/golden/16",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dj_miau/golden/17",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dj_miau/golden/18",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dj_miau/golden/19",
+          "duration": 40
         }
       ],
       "frameRate": 8,
@@ -4871,37 +5261,72 @@
         {
           "key": "sprites",
           "frame": "cat_dj_miau/holo/0",
-          "duration": 143
+          "duration": 114
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/holo/1",
-          "duration": 143
+          "duration": 114
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/holo/2",
-          "duration": 143
+          "duration": 114
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/holo/3",
-          "duration": 143
+          "duration": 114
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/holo/4",
-          "duration": 143
+          "duration": 114
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/holo/5",
-          "duration": 143
+          "duration": 114
         },
         {
           "key": "sprites",
           "frame": "cat_dj_miau/holo/6",
-          "duration": 143
+          "duration": 114
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dj_miau/holo/7",
+          "duration": 114
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dj_miau/holo/8",
+          "duration": 114
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dj_miau/holo/9",
+          "duration": 114
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dj_miau/holo/10",
+          "duration": 114
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dj_miau/holo/11",
+          "duration": 114
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dj_miau/holo/12",
+          "duration": 114
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_dj_miau/holo/13",
+          "duration": 114
         }
       ],
       "frameRate": 8,

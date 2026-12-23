@@ -184,3 +184,16 @@ const SHELLS = {
 export function catEgg(size: 'm' | 's', shell: keyof typeof SHELLS = 'cream'): Rows {
   return finishIcon(recolor(size === 'm' ? EGG_M : EGG_S, SHELLS[shell]));
 }
+
+/** Patita dorada de las bases y los pedestales, vista de frente (15×9), con contorno. */
+export const PAW_FOOT = art`
+  ....kkkkkkk....
+  ..kklllyyyykk..
+  .kllyyyyyyyYYk.
+  .klyyyyyyyyYYk.
+  klyyyyyyyyyyYUk
+  klyyykyyykyyYUk
+  kyyyykyyykyYYUk
+  kyYYYkYYYkYYUUk
+  .kkkkkkkkkkkkk.
+`;

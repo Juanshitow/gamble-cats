@@ -16,6 +16,7 @@ import { wheelLayout } from '../../src/core/minigames/wheel.ts';
 import type { PaletteName } from '../palette.ts';
 import { defineBackground, type PixelCanvas } from '../sprites/canvas.ts';
 import { STD_LEGEND, art } from '../sprites/dsl.ts';
+import { PAW_FOOT } from '../sprites/objectKit.ts';
 import { foldTone, VELVET } from './deco.ts';
 import { neon, NEON_PINK } from './light.ts';
 import { WHEEL, WHEEL_BURST, WHEEL_RIBBON, wheelPoint } from './wheelLayout.ts';
@@ -56,19 +57,6 @@ const ribbonCat = art`
   yyyyUyyYU
   .yYYYYYU.
   ..UUUUU..
-`;
-
-/** Patita de la base, vista de frente (15×9), con contorno. */
-const standPaw = art`
-  ....kkkkkkk....
-  ..kklllyyyykk..
-  .kllyyyyyyyYYk.
-  .klyyyyyyyyYYk.
-  klyyyyyyyyyyYUk
-  klyyykyyykyyYUk
-  kyyyykyyykyYYUk
-  kyYYYkYYYkYYUUk
-  .kkkkkkkkkkkkk.
 `;
 
 /** Cuánto le da la luz (de arriba a la izquierda) a un punto del círculo: de -1 a 1. */
@@ -142,8 +130,8 @@ function drawStand(c: PixelCanvas): void {
         c.set(x + dx, 268 + dy, col);
     }
   // Las patitas que sostienen la base.
-  c.stamp(standPaw, STD_LEGEND, C - 74, 271);
-  c.stamp(standPaw, STD_LEGEND, C + 60, 271);
+  c.stamp(PAW_FOOT, STD_LEGEND, C - 74, 271);
+  c.stamp(PAW_FOOT, STD_LEGEND, C + 60, 271);
 }
 
 function drawWheel(c: PixelCanvas): void {

@@ -25,8 +25,29 @@ export const DECO_SCHEMES: readonly DecoScheme[] = [
 
 // ---- Papel tapiz -------------------------------------------------------------------------------
 
+/** Colores del papel tapiz: borde del abanico (al medio y a los costados), arco, fondo y perlita. */
+export interface FanTones {
+  edge: PaletteName;
+  side: PaletteName;
+  ring: PaletteName;
+  base: PaletteName;
+  pearl: PaletteName;
+}
+const VIOLET_FANS: FanTones = {
+  edge: 'night_3',
+  side: 'plum_1',
+  ring: 'plum_1',
+  base: 'night_2',
+  pearl: 'gold_1',
+};
+
 /** Abanicos déco encimados (como escamas): cada uno con sus arcos y una perlita dorada en la base. */
-export function drawFanWallpaper(c: PixelCanvas, y0: number, y1: number): void {
+export function drawFanWallpaper(
+  c: PixelCanvas,
+  y0: number,
+  y1: number,
+  tones: FanTones = VIOLET_FANS,
+): void {
   const r = 16;
   for (let y = y0; y < y1; y++) {
     for (let x = 0; x < W; x++) {
@@ -43,13 +64,13 @@ export function drawFanWallpaper(c: PixelCanvas, y0: number, y1: number): void {
           y,
           ring >= r - 1
             ? Math.abs(x - cx) < 10
-              ? 'night_3'
-              : 'plum_1'
+              ? tones.edge
+              : tones.side
             : ring === 9 || ring === 10
-              ? 'plum_1'
-              : 'night_2',
+              ? tones.ring
+              : tones.base,
         );
-        if (d < 1.6) c.set(x, y, 'gold_1');
+        if (d < 1.6) c.set(x, y, tones.pearl);
         break;
       }
     }
@@ -58,20 +79,36 @@ export function drawFanWallpaper(c: PixelCanvas, y0: number, y1: number): void {
 
 // ---- Nicho -----------------------------------------------------------------------------------------
 
+/** Un nicho: centro, media anchura, arriba (sin las orejas) y piso. */
+export interface NicheShape {
+  cx: number;
+  half: number;
+  top: number;
+  floor: number;
+}
+const STAGE_NICHE: NicheShape = {
+  cx: STAGE_X,
+  half: NICHE.half,
+  top: NICHE.top,
+  floor: RAIL_Y,
+};
+
 /** ¿Está dentro del nicho? Cabeza de gato: cuadrado muy redondeado con dos orejas, abierto abajo. */
-function inNiche(x: number, y: number): boolean {
-  const { half, top } = NICHE;
-  const dx = Math.abs(x + 0.5 - STAGE_X);
-  const cy = top + 64;
-  const ny = y < cy ? (cy - y - 0.5) / 64 : 0;
+function inNiche(shape: NicheShape, x: number, y: number): boolean {
+  const { cx, half, top, floor } = shape;
+  // Las medidas de abajo son las del nicho de Mamá; los demás son el mismo, a escala.
+  const k = half / NICHE.half;
+  const dx = Math.abs(x + 0.5 - cx);
+  const cy = top + 64 * k;
+  const ny = Math.max(0, (cy - y - 0.5) / (64 * k));
   // Los cachetes son lo más ancho; hacia el piso se angosta un poco.
-  const wide = half - 9 * Math.pow(Math.max(0, (y - cy - 20) / (RAIL_Y - cy - 20)), 1.5);
+  const wide = half - 9 * k * Math.pow(Math.max(0, (y - cy - 20 * k) / (floor - cy - 20 * k)), 1.5);
   if (Math.pow(dx / wide, 2.35) + Math.pow(ny, 2.35) <= 1) return true;
   // Oreja: triángulo parado sobre la curva de la cabeza.
   const ear: readonly (readonly [number, number])[] = [
-    [half - 3, top + 42],
-    [half - 8, top - 26],
-    [half - 54, top + 8],
+    [half - 3 * k, top + 42 * k],
+    [half - 8 * k, top - 26 * k],
+    [half - 54 * k, top + 8 * k],
   ];
   let hit = false;
   for (let i = 0, j = 2; i < 3; j = i++) {
@@ -84,13 +121,14 @@ function inNiche(x: number, y: number): boolean {
 }
 
 /** Distancia (aproximada) desde el borde del nicho hacia adentro (+) y hacia afuera (−). */
-export function nicheField(): (x: number, y: number) => number {
+export function nicheField(shape: NicheShape = STAGE_NICHE): (x: number, y: number) => number {
   const reach = 26;
-  const x0 = STAGE_X - NICHE.half - reach;
-  const w = (NICHE.half + reach) * 2;
-  const h = RAIL_Y;
+  const x0 = shape.cx - shape.half - reach;
+  const w = (shape.half + reach) * 2;
+  const h = shape.floor;
   const inside = new Array<boolean>(w * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) inside[y * w + x] = inNiche(x0 + x, y);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) inside[y * w + x] = inNiche(shape, x0 + x, y);
   // Dos pasadas (chaflán 3-4): barato y suficiente para franjas de pocos píxeles.
   const pass = (target: boolean): number[] => {
     const d: number[] = inside.map((v) => (v === target ? 0 : 999));
@@ -203,12 +241,21 @@ export function foldTone(u: number, flip: boolean): PaletteName {
   return VELVET[tone] ?? 'velvet_2';
 }
 
+/** Anchos de una cortina recogida: arriba, en el lazo y abajo. */
+const CURTAIN_WIDTHS = { top: 50, waist: 30, foot: 43 };
+
 /** Cortina recogida a la altura `tie`, con su lazo dorado. `side`: −1 izquierda, 1 derecha. */
-export function drawCurtain(c: PixelCanvas, side: -1 | 1, tie: number, bottom: number): void {
+export function drawCurtain(
+  c: PixelCanvas,
+  side: -1 | 1,
+  tie: number,
+  bottom: number,
+  { top, waist, foot }: typeof CURTAIN_WIDTHS = CURTAIN_WIDTHS,
+): void {
   const width = (y: number): number =>
     y < tie
-      ? Math.round(30 + 20 * Math.pow(1 - y / tie, 1.4))
-      : Math.round(30 + 13 * Math.pow((y - tie) / (bottom - tie), 0.55));
+      ? Math.round(waist + (top - waist) * Math.pow(1 - y / tie, 1.4))
+      : Math.round(waist + (foot - waist) * Math.pow((y - tie) / (bottom - tie), 0.55));
   const px = (x: number): number => (side < 0 ? x : W - 1 - x);
   for (let y = 0; y < bottom; y++) {
     const cw = width(y);

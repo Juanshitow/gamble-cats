@@ -9219,18 +9219,6 @@
       "repeat": 0
     },
     {
-      "key": "ui_dim/default",
-      "type": "frame",
-      "frames": [
-        {
-          "key": "sprites",
-          "frame": "ui_dim/default/0"
-        }
-      ],
-      "frameRate": 1,
-      "repeat": 0
-    },
-    {
       "key": "ui_bar/default",
       "type": "frame",
       "frames": [

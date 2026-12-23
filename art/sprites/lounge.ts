@@ -6,7 +6,7 @@
  *   `off` · `on` (las bombitas corren) · `flicker` (parpadea al prenderse por primera vez).
  * - `lounge_title`: el mismo cartel, colgado del techo de la sala.
  * - `lounge_lamp` (11×11): la luz de cada mesa en el arco. `off` · `ready` · `waiting` · `free`.
- * - `lounge_beam`: el haz de un foco, tramado.
+ * - `lounge_beam`: el haz de un foco.
  */
 import {
   BEAM,
@@ -319,18 +319,26 @@ function lamp(kind: Lamp): Rows {
   });
 }
 
+/**
+ * El haz: dos conos en escalones limpios. El tramado usa un marrón casi igual de oscuro que la pared,
+ * así se lee como luz y no como puntitos.
+ */
 const beam: Rows = drawn(BEAM.w, BEAM.h, (c) => {
   const cx = BEAM.w / 2;
   for (let y = 0; y < BEAM.h; y++) {
     const t = y / BEAM.h;
-    const half = Math.round(7 + t * 51);
-    const core = Math.round(half * 0.6);
-    c.ditherOver(cx - half, y, half * 2, 1, 'gold_1', Math.round(5 - t * 3.4));
-    c.ditherOver(cx - core, y, core * 2, 1, 'gold_1', Math.round(9 - t * 6.5));
-    if (t < 0.35) c.ditherOver(cx - core, y, core * 2, 1, 'gold_2', Math.round(4 - t * 10));
+    const half = 8 + t * 50;
+    for (let x = 0; x < BEAM.w; x++) {
+      const u = Math.abs(x + 0.5 - cx) / half;
+      // Abajo se va perdiendo: 1 de cada 4 píxeles, para no ensuciar el neón ni los carteles.
+      const lit = t < 0.42 ? (x + y) % 2 === 0 : x % 2 === 0 && y % 2 === 0;
+      if (u > 1 || t > 0.8 || !lit) continue;
+      const core = u < 0.62;
+      c.set(x, y, core && t < 0.24 ? 'gold_2' : core && t < 0.6 ? 'gold_1' : 'gold_0');
+    }
   }
-  c.rect(cx - 6, 0, 12, 1, 'white');
-  c.rect(cx - 7, 1, 14, 1, 'gold_4');
+  c.rect(cx - 7, 0, 14, 1, 'white');
+  c.rect(cx - 8, 1, 16, 1, 'gold_4');
 });
 
 export const LOUNGE_SPRITES: readonly SpriteDef[] = [

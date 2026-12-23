@@ -226,7 +226,7 @@ Esto es lo que funcionó y hay que mantener en todo el arte que venga:
 **Composición**
 - **Mamá es la protagonista**: 96×96, al centro, bajo el foco de luz. Lo que compita con ella por
   espacio (tienda, Catdex, renacer, mesas) va en **botones de borde que despliegan cajones**, nunca en
-  paneles fijos. Las ventanas emergentes (tarjeta de revelación) oscurecen el fondo con el tramado `ui_dim`.
+  paneles fijos. Las ventanas emergentes (tarjeta de revelación) oscurecen el fondo con un velo liso.
 - **Vista frontal** elegida. La vista cenital (`art/backgrounds/casinoTop.ts`, layout `TOP`) queda guardada
   por si la cantidad de huevos no cabe más adelante.
 - Todo se dibuja **a su tamaño real** (nada de agrandar sprites ×1,5). Excepción aceptada: el gato de la
@@ -253,7 +253,9 @@ Esto es lo que funcionó y hay que mantener en todo el arte que venga:
 **Interfaz y texto**
 - Paneles con marco dorado biselado y remaches (9-slice de 18×18), interior `night_2`.
 - Texto siempre con `gc_small`, teñido con un color de la paleta y sombra de 1 px en `ink`.
-- Nada de transparencias parciales: para oscurecer se usa tramado (1 de cada 2 píxeles).
+- Nada de transparencias parciales, con **una excepción** aprobada por el dueño (2026-12-23): el velo detrás de las
+  ventanas es tinta lisa al 60 % (`dimLayer` en `src/ui/pixel.ts`). El tramado de antes ensuciaba lo que tapaba y
+  cambiaba de color cuando la pantalla no agranda el juego en un número entero.
 
 ## 9. Efectos visuales (Hito 3)
 Sprites en `art/sprites/fx.ts`; el código de cada efecto en `src/fx/`.
@@ -374,12 +376,17 @@ que todos lo tengan).*
 - **Puerta** (`lounge_door`, 96×124): arco dorado, cortinas con 6 frames para abrirse y un pasillo iluminado.
   **Cartel** (`lounge_sign`, 126×50; `lounge_title` es el mismo colgado adentro): cinta curva con bombitas. Los
   carteles no llevan texto: lo escribe el juego en cada idioma; `curvedText` baja cada letra con la curva, sin girarla.
-- **Sala** (`bg_lounge`): paredes borgoña, nicho con columnas para el Crupier, fieltro y alfombra roja en
-  perspectiva. Los haces de los focos (`lounge_beam`) son sprites tramados que se prenden con cada mesa.
-  **Telón** (`bg_lounge_curtain`): media cortina; la otra mitad es su espejo.
+- **Sala** (`bg_lounge`): el papel de abanicos de la pantalla principal pero en borgoña (`drawFanWallpaper` acepta
+  `FanTones`), el nicho con forma de cabeza de gato a escala (`nicheField` acepta un `NicheShape`), dos cabezas de neón
+  (♠ y ♥), charcos de luz en el fieltro, y una alfombra con huella que baja de la tarima. Los haces de los focos
+  (`lounge_beam`) son sprites que se prenden con cada mesa: el tramado usa marrones casi igual de oscuros que la pared,
+  así se lee como luz. **Telón** (`bg_lounge_curtain`): media cortina con media cabeza de gato; el espejo la completa.
 - **Una mesa nueva** = `station_<id>` (`open` con bombitas corriendo, `closed` con `dimmed`) en
-  `art/sprites/stations.ts`, apoyada en su `STATION_SPOTS`. El gato va detrás de la mesa (`cat`); si la atiende desde
-  adentro (`inside: true`), además `station_<id>_back`. Su tela `cover_<id>` ya está: tiene la forma de lo que tapa.
+  `art/sprites/stations.ts`, apoyada en su `STATION_SPOTS`, con su esmalte y su neón en `STYLES` y las piezas de siempre:
+  `catSign` (cartel con orejas), `fanPanel`, `neonTube`, `playPlate` y `pawBase` (base con patitas). El gato va detrás de la mesa (`cat`); si la atiende desde
+  adentro (`inside: true`), además `station_<id>_back`. Su tela `cover_<id>` ya está: tiene la forma de lo que tapa,
+  con las orejas del cartel. El ruedo va bien abajo, para que el precio quede sobre la tela lisa. Si se usa un tono nuevo de
+  la paleta, sumarlo a `DIM` (`canvasSprite.ts`) o no se apaga con el resto.
 - **Sonido nuevo**: `curtain` (terciopelo que se corre): telón, puerta y telas.
 - **Tragamonedas grande** (`bg_slots_machine`, 176×202, medidas en `art/backgrounds/slotsLayout.ts`): gabinete rojo con
   molduras doradas y **tres huecos transparentes**. Los símbolos giran por detrás y el gabinete tapa lo que sobra, así no

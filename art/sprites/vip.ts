@@ -13,12 +13,12 @@ import {
   outline,
   overlay,
   polygon,
-  recolor,
   shade,
   stroke,
   type Rows,
   type SpriteDef,
 } from './dsl.ts';
+import { finishIcon, OBJ, spinFrames } from './objectKit.ts';
 
 const ICON = 16;
 const CHIP = 12;
@@ -33,89 +33,58 @@ function icon(id: string, rows: Rows, legend?: SpriteDef['legend']): SpriteDef {
   });
 }
 
-// ---- Ficha del renacer: roja con muescas crema, gira sobre su eje (8 frames) -------------------
-/** La ficha vista con un ancho de `scaleX` (1 = de frente, ~0 = de canto). */
-function luckyChipFrame(scaleX: number): Rows {
-  const R = 4.9;
-  const rx = Math.max(0.7, R * scaleX);
-  let c = ellipse(CHIP, CHIP, 6, 6, rx, R, 'r');
-  if (scaleX > 0.3) {
-    // Anillo crema y centro rojo, como una ficha de casino.
-    c = overlay(c, ellipse(CHIP, CHIP, 6, 6, rx * 0.66, R * 0.66, 'C'));
-    c = overlay(c, ellipse(CHIP, CHIP, 6, 6, Math.max(0.6, rx * 0.46), R * 0.46, 'r'));
-    // Muescas crema en el canto, arriba y abajo (y a los lados si se ve de frente).
-    for (const [x, y] of [
-      [5, 1],
-      [6, 1],
-      [5, 10],
-      [6, 10],
-    ] as const)
-      c = overlay(c, art`C`, x, y);
-    if (scaleX > 0.85) {
-      for (const [x, y] of [
-        [1, 5],
-        [1, 6],
-        [10, 5],
-        [10, 6],
-      ] as const)
-        c = overlay(c, art`C`, x, y);
-    }
-  } else {
-    c = recolor(c, { r: 'R' });
-  }
-  c = shade(c, { side: 'right', depth: 1, from: 'r', to: 'R' });
-  c = shade(c, { side: 'top', depth: 1, from: 'r', to: 't' });
-  return outline(c);
-}
-
-const CHIP_SCALES = [1, 0.92, 0.7, 0.38, 0.1, 0.38, 0.7, 0.92];
+// ---- Ficha del renacer: roja con muescas crema y un gato, gira sobre su eje (8 frames) ----------
+const luckyChipFront = art`
+  ............
+  ....rCCr....
+  ...trrrrR...
+  ..CtrrrrRC..
+  .trrCrrCrRR.
+  .CrrCCCCrRd.
+  .CrrCCCCrRd.
+  .trrrCCrRRR.
+  ..CrrrrRRd..
+  ...rrRRRR...
+  ....RddR....
+  ............
+`;
 
 /** `spin` gira (la cascada del renacer); el frame 0 es la ficha de frente (contador del HUD). */
 export const luckyChip = defineSprite({
   id: 'lucky_chip',
   group: 'renacer',
   size: [CHIP, CHIP],
+  legend: OBJ,
   animations: {
-    spin: { fps: 12, loop: true, frames: CHIP_SCALES.map(luckyChipFrame) },
+    spin: {
+      fps: 12,
+      loop: true,
+      frames: spinFrames(luckyChipFront, 10, [10, 8, 6, 3, 1, 3, 6, 8], (y) =>
+        y === 5 || y === 6 ? 'd' : 'R',
+      ).map((rows) => finishIcon(rows)),
+    },
   },
 });
 
-// ---- Botón Renacer: flecha circular dorada alrededor de una ficha roja --------------------------
-const rebirthIcon = (() => {
-  let s = ellipse(ICON, ICON, 8, 8, 6.6, 6.6, 'y');
-  s = overlay(s, ellipse(ICON, ICON, 8, 8, 4.5, 4.5, '_'));
-  // Hueco arriba a la derecha: ahí termina la flecha (gira en el sentido del reloj).
-  s = overlay(
-    s,
-    art`
-      ____
-      ____
-      ____
-    `,
-    9,
-    1,
-  );
-  s = shade(s, { side: 'right', depth: 1, from: 'y', to: 'Y' });
-  s = shade(s, { side: 'bottom', depth: 1, from: 'y', to: 'Y' });
-  s = shade(s, { side: 'top', depth: 1, from: 'y', to: 'l' });
-  // Punta de la flecha, bajando por la derecha.
-  s = overlay(
-    s,
-    art`
-      lyyyY
-      .yyY.
-      ..Y..
-    `,
-    10,
-    4,
-  );
-  // La ficha del centro.
-  s = overlay(s, ellipse(ICON, ICON, 8, 8, 2.6, 2.6, 'r'));
-  s = overlay(s, art`CC`, 7, 7);
-  s = overlay(s, art`CC`, 7, 8);
-  s = shade(s, { side: 'right', depth: 1, from: 'r', to: 'R' });
-  return outline(s);
-})();
+// ---- Botón Renacer: flecha circular dorada alrededor de un gato (otra vida) --------------------
+const rebirthIcon = finishIcon(art`
+  ................
+  .........l......
+  .....llyyyy.....
+  ...lyyyyyyyY....
+  ..lyyY...yyY....
+  ..lyY....YY.....
+  .lyY.....U...YY.
+  .lyY.C....C..YU.
+  .yyY.CC..CC..YU.
+  .yyY.CCCCCd..YU.
+  .yyY.CKCCKd..YU.
+  ..yyY.Cddd..YU..
+  ..yyYY.....YYU..
+  ...yYYYYYYYYU...
+  .....YYUUUU.....
+  ................
+`);
 
 // ---- Íconos del Árbol Cósmico -------------------------------------------------------------------
 
@@ -419,6 +388,7 @@ export const iconRebirth = defineSprite({
   id: 'icon_rebirth',
   group: 'renacer',
   size: [ICON, ICON],
+  legend: OBJ,
   animations: { default: { fps: 1, loop: false, frames: [rebirthIcon] } },
 });
 

@@ -3,9 +3,10 @@
  * llamita del medidor de combo y la Patita Mecánica que se sienta junto a Mamá.
  *
  * Convención de nombres: `upgrade_<id>` y `ability_<id>` (los ids de src/data/upgrades.ts y
- * src/data/abilities.ts). Se dibuja solo el relleno, con 1 px libre en cada borde: `outline` pone
- * el contorno de tinta.
+ * src/data/abilities.ts). Se dibuja solo el relleno, con sus tonos ya puestos (luz arriba-izquierda) y
+ * 1 px libre en cada borde: `finishIcon` pone el contorno.
  */
+import { poly, tube } from './cats/deco.ts';
 import {
   art,
   blank,
@@ -13,385 +14,344 @@ import {
   defineSprite,
   ellipse,
   hold,
-  outline,
   overlay,
-  polygon,
+  place,
   recolor,
-  shade,
   stroke,
   type Rows,
   type SpriteDef,
 } from './dsl.ts';
+import { catEgg, chipFace, finishIcon, MATERIAL, OBJ } from './objectKit.ts';
+import { volume } from './volume.ts';
 
 const ICON = 16;
 
-function iconSprite(id: string, rows: Rows, legend?: SpriteDef['legend']): SpriteDef {
+function iconSprite(id: string, rows: Rows): SpriteDef {
   return defineSprite({
     id,
     group: 'tienda',
     size: [ICON, ICON],
-    ...(legend ? { legend } : {}),
+    legend: OBJ,
     animations: { default: { fps: 1, loop: false, frames: [rows] } },
   });
 }
 
-/** Une varias formas del mismo lienzo (las de después tapan a las de antes). */
-function union(...shapes: Rows[]): Rows {
-  return shapes.reduce((acc, s) => overlay(acc, s), blank(ICON, ICON));
+/** Apila capas del mismo lienzo (la primera, al fondo). */
+function stack(...layers: Rows[]): Rows {
+  return compose(
+    ICON,
+    ICON,
+    layers.map((rows) => ({ rows, x: 0, y: 0 })),
+  );
 }
 
-// ---- Patita (base de tres íconos) -------------------------------------------------------------
+// ---- Patita (base de cuatro íconos y de la Patita Mecánica) --------------------------------------
 // Vista desde abajo: cuatro dedos y la almohadilla grande con "frijolitos". Entre las partes queda
-// 1 px libre, que `outline` vuelve tinta: así los dedos se leen separados a 16×16.
-// c = pelaje, q = su sombra, p = almohadilla.
+// 1 px libre, que el contorno vuelve tinta: así los dedos se leen separados a 16×16.
+// C c d D = pelaje (luz → fondo); p P = almohadillas y su sombra; w = brillo.
 export const PAW = art`
   ................
-  ....ccc..ccc....
-  ....cpq..cpq....
-  ....cpq..cpq....
-  ....cqq..cqq....
-  .ccc........ccc.
-  .cpq........cpq.
-  .cpq..cccc..cpq.
-  .cqq.cccccq.cqq.
-  ....ccppppcq....
-  ....cppppppq....
-  ....cppppppq....
-  ....cpppppqq....
-  .....cqqqqq.....
+  ....Ccc..Ccc....
+  ....cpp..cpp....
+  ....cPd..cPd....
+  ....cdD..cdD....
+  .Ccc........Ccc.
+  .cpp..Cccc..cpp.
+  .cPd.Cccccd.cPd.
+  .cdD.cppppd.cdD.
+  ....cpwpppPd....
+  ....cppppPPd....
+  ....cpppPPPD....
+  ....cdPPPdDD....
+  .....dDDDDD.....
   ................
   ................
 `;
 
+/** La patita en otro material: el mismo dibujo con otra rampa. */
+export const pawIn = (tones: Readonly<Record<string, string>>): Rows => recolor(PAW, tones);
+const sparkle = art`
+  .w.
+  www
+  .w.
+`;
+
 /** Patitas Fuertes: patita crema con almohadillas rosas. */
-const strongPaws = outline(PAW);
+const strongPaws = finishIcon(PAW);
 
 /** Toque de Midas: la patita en oro, con un destello. */
-const midasTouch = outline(
-  overlay(
-    recolor(PAW, { c: 'y', q: 'Y', p: 'l' }),
-    art`
-      .w.
-      www
-      .w.
-    `,
-    12,
-    0,
-  ),
+const midasTouch = overlay(
+  finishIcon(pawIn({ C: 'l', c: 'y', d: 'Y', D: 'U', p: 'l', P: 'Y' })),
+  sparkle,
+  12,
+  1,
+);
+
+/** Patita Mecánica: patita de acero con almohadillas de luz celeste y remaches dorados. */
+const roboPaw = overlay(
+  finishIcon(pawIn({ C: 'w', c: 's', d: 'S', D: '3', p: 'N', P: 'T' })),
+  art`
+    y....y
+  `,
+  5,
+  7,
 );
 
 /**
- * Patita Barredora: la patita pasando a toda velocidad (rayas de viento a la izquierda) y un
+ * Patita Barredora: la patita celeste pasando a toda velocidad (rayas de viento a la izquierda) y un
  * cascarón que salta a la derecha: abre los huevos con solo pasar.
  */
 const sweepingPaw = overlay(
   overlay(
-    outline(recolor(PAW, { c: 'n', q: 'v' })),
+    finishIcon(pawIn({ C: 'w', c: 'i', d: 'T', D: 'X' })),
     art`
-      ww
-      ...
-      sww
-      ...
-      ww
+      .ww.
+      ....
+      NNN.
+      ....
+      .ww.
     `,
     0,
     10,
   ),
   art`
-    .w.
-    w.w
+    .C.
+    C.d
   `,
-  13,
-  10,
+  12,
+  11,
 );
 
-/** Patita Mecánica: patita de metal con almohadillas de luz dorada y un remache. */
-const roboPaw = outline(overlay(recolor(PAW, { c: 's', q: 'S', p: 'y' }), art`w`, 2, 6));
-
-// ---- Barra Exprés: barrita de progreso con un rayo ----------------------------------------------
-const expressBar = outline(
-  overlay(
-    art`
-      ................
-      ................
-      ................
-      ................
-      ................
-      .UUUUUUUUUUUUUU.
-      .UppppppmmmmmmU.
-      .UppppppmmmmmmU.
-      .UttttttmmmmmmU.
-      .UUUUUUUUUUUUUU.
-      ................
-      ................
-      ................
-      ................
-      ................
-      ................
-    `,
-    art`
-      .....ly
-      ....lyY
-      ...lyY.
-      ..lyY..
-      .lyyyyy
-      ...lyY.
-      ..lyY..
-      .lyY...
-      .yY....
-      .Y.....
-    `,
-    6,
-    1,
-  ),
+// ---- Barra Exprés: un tubo de neón con tapas de oro y un rayo que lo cruza -----------------------
+const bolt = finishIcon(art`
+  .........
+  ......ly.
+  .....lyY.
+  ....lyY..
+  ...lyY...
+  ..lyyyyy.
+  ....lyY..
+  ...lyY...
+  ..lyY....
+  ..yY.....
+  ..Y......
+  .........
+`);
+const expressBar = overlay(
+  finishIcon(art`
+    ................
+    ................
+    ................
+    ................
+    .ly..........yY.
+    .lyppppppp333yY.
+    .lywwwppmm222yY.
+    .lymmmmmmm222YU.
+    .yYmmmmmmm111YU.
+    .yYPPPPPPP111YU.
+    .yYZZZZZZZ111YU.
+    .YU..........UU.
+    ................
+    ................
+    ................
+    ................
+  `),
+  bolt,
+  4,
+  2,
 );
 
-// ---- Leche de Oro: botella de leche con tapa y etiqueta dorada ---------------------------------
-const goldenMilk = outline(art`
+// ---- Leche de Oro: botella panzona con tapa y etiqueta de oro -------------------------------------
+const goldenMilk = finishIcon(art`
   ................
-  ......yyyy......
-  ......YYYY......
-  ......wCCq......
-  ......wCCq......
-  .....wCCCCq.....
-  ....wwCCCCCq....
-  ....wCCCCCCq....
-  ....yyyyyyyY....
-  ....yllyyyYY....
-  ....yyyyyyYY....
-  ....YYYYYYYU....
-  ....wCCCCCCq....
-  ....wCCCCCCq....
-  ....CCCCCCqq....
+  .....lyyyyY.....
+  .....YYYYYU.....
+  ......wCCd......
+  ......wCCd......
+  .....wCCCCd.....
+  ....wCCCCCCd....
+  ...wCCCCCCCdd...
+  ...lyyyyyyyYY...
+  ...lyAyyyyAYU...
+  ...lyAAyyAAYU...
+  ...lyAAAAAAYU...
+  ...YYYAAAAYUU...
+  ...CCCCCCCdDD...
+  ....ddddDDDD....
   ................
 `);
 
-// ---- Nido Extra: nido de paja con dos huevos ---------------------------------------------------
-const extraNest = (() => {
-  const egg = (cx: number, cy: number) => {
-    let e = ellipse(ICON, ICON, cx, cy, 2.7, 3.4, 'C');
-    e = shade(e, { side: 'right', depth: 1, from: 'C', to: 'q' });
-    e = overlay(e, art`w`, Math.floor(cx) - 1, Math.floor(cy) - 2);
-    return outline(e);
-  };
-  let nest = polygon(
-    ICON,
-    ICON,
-    [
-      [1, 9],
-      [15, 9],
-      [13, 14.5],
-      [3, 14.5],
-    ],
-    'o',
-  );
-  nest = overlay(
-    nest,
-    art`
-      .OoOoOoOoOoOoO.
-      ..oOoOoOoOoOo..
-      ..OoOoOoOoOoO..
-      ...oOoOoOoOo...
-      ....OOOOOOO....
-    `,
-    0,
-    10,
-  );
-  nest = recolor(nest, { o: 'y', O: 'Y' }, { x: 0, y: 9, w: ICON, h: 1 });
-  nest = shade(nest, { side: 'right', depth: 1, from: 'o', to: 'O' });
-  return compose(ICON, ICON, [
-    { rows: egg(10.4, 5.4), x: 0, y: 0 },
-    { rows: egg(5.6, 6.4), x: 0, y: 0 },
-    { rows: outline(nest), x: 0, y: 0 },
-  ]);
-})();
-
-// ---- Zarpazo Crítico: tres arañazos -------------------------------------------------------------
-const critSwipe = (() => {
-  const claws = [0, 1, 2].map((i) =>
-    stroke(
-      ICON,
-      ICON,
-      [
-        [5.5 + i * 3.4, 1.8],
-        [2.5 + i * 3.4, 13.8],
-      ],
-      0.9,
-      'w',
+// ---- Nido Extra: canasta tejida con dos huevos con orejitas ---------------------------------------
+const extraNest = compose(ICON, ICON, [
+  { rows: catEgg('m', 'blue'), x: 7, y: 0 },
+  { rows: catEgg('m'), x: 0, y: 1 },
+  {
+    rows: finishIcon(
+      place(
+        art`
+          .llyyyyyyyyyYYU.
+          ..coOooOooOoOQ..
+          ..oOooOooOooQQ..
+          ..OooOooOooOQQ..
+          ...oOooOooOQQ...
+          ....QQQQQQQQ....
+        `,
+        ICON,
+        ICON,
+        0,
+        9,
+      ),
     ),
-  );
-  let c = union(...claws);
-  c = shade(c, { side: 'bottom', depth: 3, from: 'w', to: 't' });
-  return outline(c);
-})();
+    x: 0,
+    y: 0,
+  },
+]);
 
-// ---- Trébol de 4 Hojas ---------------------------------------------------------------------------
-const fourLeaf = (() => {
-  const leaf = (cx: number, cy: number) => {
-    let l = ellipse(ICON, ICON, cx, cy, 3.3, 3.3, 'h');
-    l = shade(l, { side: 'right', depth: 1, from: 'h', to: 'g' });
-    l = shade(l, { side: 'bottom', depth: 1, from: 'h', to: 'g' });
-    l = shade(l, { side: 'top', depth: 1, from: 'h', to: 'n' });
-    return outline(l);
-  };
-  const stem = outline(
-    stroke(
+// ---- Zarpazo Crítico: tres tajos de neón que se afinan --------------------------------------------
+const critSwipe = (() => {
+  const slash = (dx: number, r: number, ch: string) =>
+    tube(
       ICON,
       ICON,
       [
-        [9, 9],
-        [11, 12],
-        [13.5, 14],
+        [6.4 + dx, 1.6, 0.5 * r],
+        [4.8 + dx, 7, 1.5 * r],
+        [2 + dx, 14, 0.5 * r],
       ],
-      0.75,
+      ch,
+    );
+  const marks = [0, 4, 8];
+  const glow = finishIcon(stack(...marks.map((dx) => slash(dx, 1, 'm'))));
+  return stack(glow, ...marks.map((dx) => slash(dx - 0.4, 0.62, 'w')));
+})();
+
+// ---- Trébol de 4 Hojas: hojas de corazón, cada una con su luz -------------------------------------
+const fourLeaf = (() => {
+  const c = 7.5;
+  const leaf = (sx: number, sy: number) => {
+    const shape = stack(
+      poly(
+        ICON,
+        ICON,
+        [
+          [c + sx * 0.4, c + sy * 0.4],
+          [c + sx * 6.2, c + sy * 1.6],
+          [c + sx * 4.6, c + sy * 4.6],
+          [c + sx * 1.6, c + sy * 6.2],
+        ],
+        'h',
+      ),
+      ellipse(ICON, ICON, c + sx * 4.4, c + sy * 2.6, 2.2, 2.2, 'h'),
+      ellipse(ICON, ICON, c + sx * 2.6, c + sy * 4.4, 2.2, 2.2, 'h'),
+    );
+    const ball = { cx: c + sx * 3.6, cy: c + sy * 3.6, rx: 4, ry: 4 };
+    return finishIcon(
+      volume(shape, ball, { h: ['M', 'h', 'g', 'G'] }, undefined, {
+        light: 0.86,
+        base: 0.2,
+        shade: -0.1,
+      }),
+    );
+  };
+  const stem = finishIcon(
+    tube(
+      ICON,
+      ICON,
+      [
+        [8, 8, 0.7],
+        [10.6, 12, 0.8],
+        [13.6, 14, 0.9],
+      ],
       'g',
     ),
   );
-  return compose(ICON, ICON, [
-    { rows: stem, x: 0, y: 0 },
-    { rows: leaf(4.6, 10.4), x: 0, y: 0 },
-    { rows: leaf(10.4, 10.4), x: 0, y: 0 },
-    { rows: leaf(4.6, 4.6), x: 0, y: 0 },
-    { rows: leaf(10.4, 4.6), x: 0, y: 0 },
-    { rows: art`n`, x: 7, y: 7 },
-  ]);
+  return stack(stem, leaf(-1, 1), leaf(1, 1), leaf(-1, -1), leaf(1, -1));
 })();
 
-// ---- Racha Gatuna: llama con orejitas de gato ---------------------------------------------------
-const flameCat = art`
+// ---- Racha Gatuna: un gatito en llamas ------------------------------------------------------------
+const catStreak = finishIcon(art`
   ................
-  ..x.........x...
-  ..xx.......xx...
-  ..xxx.....xxx...
-  ..xxxxxxxxxxx...
-  ..xxyyxxxyyxx...
-  .xxxyyyxyyyxxx..
-  .xxyyyyyyyyyxx..
-  .xxyyyllyyyyxx..
-  .xxyyllllyyyxx..
-  .xxyylllllyyxx..
-  .xxyyllllllyxx..
-  ..xxyllllllyx...
-  ..xxyyllllyyx...
-  ...xxyyyyyyx....
-  ................
-`;
-const catStreak = outline(
-  overlay(
-    flameCat,
-    art`
-      k.k
-    `,
-    6,
-    9,
-  ),
-);
-
-// ---- Habilidades ---------------------------------------------------------------------------------
-
-/** Hora Feliz: copa de cóctel rosa con una cereza. */
-const happyHour = outline(art`
-  ................
-  ...........rr...
-  ..........rtr...
-  .wwwwwwwwwwrr...
-  .CppppppppppC...
-  ..CpwpppppppC...
-  ...CpwppppC.....
-  ....CpppppC.....
-  .....CppC.......
-  ......Cq........
-  ......Cq........
-  ......Cq........
-  ......Cq........
-  ....CCCCqq......
-  ...CCCCCqqq.....
+  ..t..........t..
+  ..xt...t....tx..
+  ..xxt.txt..txx..
+  ..xyxtxyxttxyx..
+  ..xyyxyyyxxyyx..
+  .txyyyyyyyyyyxt.
+  .xyyyyyyyyyyyyx.
+  .xyykwyyyykwyyx.
+  .xyykkllllkkyyx.
+  .xyylllPPlllyyx.
+  .txyyllllllyyxt.
+  ..xyyyllllyyyx..
+  ..txxyyyyyyxxt..
+  ....ttxxxxtt....
   ................
 `);
 
-/** Lluvia de Huevos: nube con dos huevitos cayendo (y sus rayitas de velocidad). */
+// ---- Habilidades ---------------------------------------------------------------------------------
+
+/** Hora Feliz: copa de cóctel rosa neón con una cereza y pie de oro. */
+const happyHour = finishIcon(art`
+  ................
+  ...........h....
+  ..........g.....
+  ........ttr.....
+  .wwwwwwwtrrwwwq.
+  ..wpwpppprrpps..
+  ...wppppppmms...
+  ....wpppmmms....
+  .....wpmmms.....
+  ......wmPs......
+  .......wq.......
+  .......wq.......
+  .......wq.......
+  .....lyyyYY.....
+  ....lyyyyYYU....
+  ................
+`);
+
+/** Lluvia de Huevos: una nube con orejas (dormida) de la que caen huevitos. */
 const eggRain = (() => {
-  let cloud = union(
-    ellipse(ICON, ICON, 5, 4.6, 3.6, 3.2, 'w'),
-    ellipse(ICON, ICON, 9.5, 3.6, 4, 3, 'w'),
-    ellipse(ICON, ICON, 12, 5.4, 2.8, 2.4, 'w'),
-    ellipse(ICON, ICON, 8, 6.2, 6.5, 1.6, 'w'),
-  );
-  cloud = shade(cloud, { side: 'bottom', depth: 2, from: 'w', to: 'q' });
-  const egg = outline(art`
-    ......
-    ..CC..
-    .CwCC.
-    .CCCq.
-    .CCqq.
-    ..qq..
-    ......
+  const cloud = finishIcon(art`
+    ................
+    ...w......w.....
+    ...ww....wwq....
+    ..wwwwwwwwwwqq..
+    .wwwwwwwwwwwwqq.
+    .wwKKwwwwKKwwqL.
+    .wwwwwppwwwwqLL.
+    ..LLLLLLLLLLLL..
+    ................
   `);
   const fall = art`
-    q
-    .
-    q
+    i
+    i
   `;
   return compose(ICON, ICON, [
-    { rows: fall, x: 3, y: 8 },
-    { rows: fall, x: 11, y: 7 },
-    { rows: egg, x: 1, y: 9 },
-    { rows: egg, x: 8, y: 8 },
-    { rows: outline(cloud), x: 0, y: 0 },
+    { rows: catEgg('s'), x: 1, y: 8 },
+    { rows: catEgg('s', 'blue'), x: 8, y: 8 },
+    { rows: fall, x: 0, y: 9 },
+    { rows: fall, x: 15, y: 9 },
+    { rows: cloud, x: 0, y: 0 },
   ]);
 })();
 
-/** Todo al Rojo: ficha de casino roja con muescas blancas. */
-const allOnRed = (() => {
-  let c = ellipse(ICON, ICON, 8, 8, 6.6, 6.6, 'r');
-  c = overlay(
-    c,
-    art`
-      .....www.....
-      .............
-      .............
-      .............
-      .............
-      w...........w
-      w...........w
-      w...........w
-      .............
-      .............
-      .............
-      .............
-      .....www.....
-    `,
-    2,
-    2,
-  );
-  c = overlay(c, ellipse(ICON, ICON, 8, 8, 3.6, 3.6, 't'));
-  c = overlay(c, ellipse(ICON, ICON, 8, 8, 2.2, 2.2, 'r'));
-  c = overlay(
-    c,
-    art`
-      .y.
-      yly
-      .y.
-    `,
-    7,
-    7,
-  );
-  c = shade(c, { side: 'right', depth: 1, from: 'r', to: 'R' });
-  c = shade(c, { side: 'bottom', depth: 1, from: 'r', to: 'R' });
-  return outline(c);
-})();
+/** Todo al Rojo: ficha de casino roja, con canto y un gato grabado. */
+const allOnRed = finishIcon(
+  chipFace({ size: ICON, r: 6.6, body: 'r', notch: 'C', center: 'r', mark: 'C' }),
+);
 
 export const UPGRADE_ICON_SPRITES: readonly SpriteDef[] = [
   iconSprite('upgrade_strong_paws', strongPaws),
-  iconSprite('upgrade_express_bar', expressBar, { m: 'rare_mythic' }),
+  iconSprite('upgrade_express_bar', expressBar),
   iconSprite('upgrade_golden_milk', goldenMilk),
   iconSprite('upgrade_midas_touch', midasTouch),
   iconSprite('upgrade_extra_nest', extraNest),
   iconSprite('upgrade_crit_swipe', critSwipe),
-  iconSprite('upgrade_four_leaf', fourLeaf, { n: 'pastel_mint' }),
+  iconSprite('upgrade_four_leaf', fourLeaf),
   iconSprite('upgrade_cat_streak', catStreak),
   iconSprite('upgrade_robo_paw', roboPaw),
-  iconSprite('upgrade_sweeping_paw', sweepingPaw, { n: 'pastel_blue', v: 'rare_special' }),
+  iconSprite('upgrade_sweeping_paw', sweepingPaw),
 ];
 
 export const ABILITY_ICON_SPRITES: readonly SpriteDef[] = [
@@ -401,58 +361,51 @@ export const ABILITY_ICON_SPRITES: readonly SpriteDef[] = [
 ];
 
 // ---- Llamita del combo (8×11, 4 frames) ---------------------------------------------------------
-const flameFrames = [
+// Dos lenguas que suben y bajan alternadas (como orejas) sobre un cuerpo que titila.
+const flameTips = [
   art`
-    ...x....
-    ...xx...
-    ..xxx...
-    ..xyxx..
-    .xxyyx..
-    .xyyyxx.
-    .xyllyx.
-    .xylllx.
-    .xyllyx.
-    ..xyyx..
-    ...xx...
+    ..x..t..
+    ..xt.xt.
+    .txx.xx.
+    .xxxxxxt
   `,
   art`
-    ....x...
-    ...xx...
-    ...xxx..
-    ..xxyx..
-    ..xyyxx.
-    .xxyyyx.
-    .xyllyx.
-    .xylllx.
-    .xyllyx.
-    ..xyyx..
-    ...xx...
+    .t...x..
+    .xt..xt.
+    .xxt.xx.
+    .xxxxxxt
   `,
   art`
-    ........
-    ...x....
-    ..xxx...
-    ..xyxx..
-    .xxyyx..
-    .xyyyxx.
-    .xylyyx.
-    .xylllx.
-    .xyllyx.
-    ..xyyx..
-    ...xx...
+    .....t..
+    ..t..x..
+    .tx.txx.
+    .xxxxxxt
   `,
   art`
-    ....x...
-    ....xx..
-    ...xxx..
-    ..xxyx..
-    ..xyyxx.
-    .xyyyyx.
-    .xyllyx.
+    ..t.....
+    ..x...t.
+    .xx..tx.
+    .xxxxxxt
+  `,
+];
+const flameBodies = [
+  art`
+    txyxxyxt
+    xxyyyyxx
+    xyyllyyx
+    xyllllyx
+    xyllwlyx
     .xylllx.
-    .xyllyx.
     ..xyyx..
-    ...xx...
+  `,
+  art`
+    xxyxxyxt
+    txyyyyxx
+    xyyyllyx
+    xyylllyx
+    xylwllyx
+    .xllyyx.
+    ..xyyx..
   `,
 ];
 
@@ -461,44 +414,65 @@ export const fxFlame = defineSprite({
   group: 'tienda',
   size: [8, 11],
   allowOrphans: true,
-  animations: { default: { fps: 10, loop: true, frames: flameFrames } },
+  animations: {
+    default: {
+      fps: 10,
+      loop: true,
+      frames: flameTips.map((tips, i) => [...tips, ...(flameBodies[i % 2] ?? [])]),
+    },
+  },
 });
 
 // ---- Patita Mecánica junto a Mamá (40×40) ------------------------------------------------------
-// Un brazo de metal sobre un pedestal dorado que le da toquecitos a Mamá. La patita apunta a la
-// derecha; el juego la pone a la izquierda del cojín. `tap` estira el brazo y vuelve.
+// Una maquinita de latón con cabeza de gato y un brazo de acero que le da toquecitos a Mamá. La patita
+// apunta a la derecha; el juego la pone a la izquierda del cojín. `tap` estira el brazo y vuelve.
 const ROBO = { w: 40, h: 40 } as const;
 
-const pedestal = (() => {
-  let p = polygon(
-    18,
-    12,
-    [
-      [2, 3],
-      [16, 3],
-      [17.5, 12],
-      [0.5, 12],
-    ],
-    'y',
-  );
-  p = overlay(p, ellipse(18, 12, 9, 3.2, 5.5, 2.4, 'Y'));
-  p = recolor(p, { y: 'l' }, { x: 0, y: 5, w: 18, h: 1 });
-  p = shade(p, { side: 'right', depth: 3, from: 'y', to: 'Y' });
-  p = shade(p, { side: 'bottom', depth: 2, from: 'y', to: 'U' });
-  return p;
-})();
+/** La base: cabeza de gato déco sobre una banda de terciopelo y un zócalo escalonado. `e` = los ojos. */
+const roboBase = art`
+  ..l............Y..
+  ..ly..........yY..
+  ..lyyyyyyyyyyyyY..
+  .lyyyyyyyyyyyyyYU.
+  .lykkkyyyyyykkkYU.
+  .lykekyyppyykekYU.
+  .lyyyyyyKKyyyyyYU.
+  .YYYYYYYYYYYYYYUU.
+  ..RttttttrrrrrRv..
+  ..RrrrrrrrrrrRRv..
+  .lyyyyyyyyyyyyyYU.
+  lyyyyyyyyyyyyyyYYU
+  UUUUUUUUUUUUUUUUUU
+`;
 
-/** Brazo del pedestal (en 40×40) hasta el codo y después hacia la derecha `reach` px. */
+/** Tubo de acero con brillo arriba y panza en sombra. */
+function steelTube(points: readonly [number, number][], radius: number): Rows {
+  const body = stroke(ROBO.w, ROBO.h, points, radius, 's');
+  const up = points.map(([x, y]): [number, number] => [x - 0.7, y - 0.9]);
+  const down = points.map(([x, y]): [number, number] => [x + 0.8, y + 1]);
+  const inside = (mask: Rows, ch: string) =>
+    body.map((row, y) =>
+      [...row].map((c, x) => (c === 's' && mask[y]?.[x] !== '#' ? ch : '.')).join(''),
+    );
+  let t = overlay(body, inside(stroke(ROBO.w, ROBO.h, up, radius, '#'), 'S'));
+  t = overlay(t, inside(stroke(ROBO.w, ROBO.h, down, radius, '#'), 'q'));
+  return t;
+}
+
+/** Brazo de la base (en 40×40) hasta el codo y después hacia la derecha `reach` px. */
 function roboArm(reach: number, lift: number): Rows {
   const elbow: [number, number] = [11, 12 + lift];
-  const hand: [number, number] = [24 + reach, 18 + lift];
-  let a = stroke(ROBO.w, ROBO.h, [[9, 31], elbow], 1.8, 's');
-  a = overlay(a, stroke(ROBO.w, ROBO.h, [elbow, hand], 1.6, 's'));
-  a = shade(a, { side: 'bottom', depth: 1, from: 's', to: 'S' });
-  // Codo: una bisagra dorada.
-  a = overlay(a, ellipse(ROBO.w, ROBO.h, elbow[0], elbow[1], 2.6, 2.6, 'y'));
-  a = overlay(a, ellipse(ROBO.w, ROBO.h, elbow[0], elbow[1], 1, 1, 'U'));
-  return a;
+  const hand: [number, number] = [23 + reach, 17 + lift];
+  const disc = (r: number, ch: string) =>
+    ellipse(ROBO.w, ROBO.h, elbow[0] + 0.5, elbow[1] + 0.5, r, r, ch);
+  const ball = { cx: elbow[0] + 0.5, cy: elbow[1] + 0.5, rx: 3.8, ry: 3.8 };
+  // Codo: una bisagra de oro con su perno.
+  const hinge = overlay(volume(disc(3.5, 'y'), ball, MATERIAL.gold), disc(1.1, 'A'));
+  return [
+    finishIcon(steelTube([[10, 30], elbow], 2)),
+    finishIcon(steelTube([elbow, hand], 1.9)),
+    finishIcon(hinge),
+  ].reduce((acc, part) => overlay(acc, part), blank(ROBO.w, ROBO.h));
 }
 
 /** Gira un dibujo 90° a la derecha (lo de arriba queda a la derecha). */
@@ -510,25 +484,26 @@ function rotateCW(rows: Rows): Rows {
   );
 }
 
-/** La patita de metal al final del brazo: la palma mira a Mamá (los dedos, a la derecha). */
-const roboHand = recolor(rotateCW(PAW), { c: 's', q: 'S' });
+/** La patita de acero al final del brazo: la palma mira a Mamá (los dedos, a la derecha). */
+const roboHand = finishIcon(rotateCW(pawIn({ C: 'w', c: 'q', d: 's', D: 'S' })));
 
-/** Lucecita del pedestal: verde (lista) o apagada. */
+/** Los ojos de la base son su lucecita: verdes (lista) o apagados. */
 function roboFrame(reach: number, lift: number, light: boolean): Rows {
-  let r = compose(ROBO.w, ROBO.h, [
+  const base = finishIcon(
+    place(recolor(roboBase, { e: light ? 'H' : 'G' }), ROBO.w, ROBO.h, 1, ROBO.h - 13),
+  );
+  return compose(ROBO.w, ROBO.h, [
     { rows: roboArm(reach, lift), x: 0, y: 0 },
-    { rows: pedestal, x: 0, y: ROBO.h - 13 },
-    { rows: outline(roboHand), x: 20 + reach, y: 9 + lift },
+    { rows: base, x: 0, y: 0 },
+    { rows: roboHand, x: 20 + reach, y: 9 + lift },
   ]);
-  r = overlay(r, art(light ? 'v' : 'S'), 8, ROBO.h - 6);
-  return outline(r);
 }
 
 export const roboPawMachine = defineSprite({
   id: 'robo_paw',
   group: 'tienda',
   size: [ROBO.w, ROBO.h],
-  legend: { v: 'rare_uncommon' },
+  legend: OBJ,
   animations: {
     idle: {
       fps: 2,
@@ -540,7 +515,7 @@ export const roboPawMachine = defineSprite({
       loop: false,
       frames: [
         hold(roboFrame(-2, -1, true), 60),
-        hold(roboFrame(5, 1, true), 80),
+        hold(roboFrame(4, 1, true), 80),
         hold(roboFrame(2, 0, true), 80),
       ],
     },

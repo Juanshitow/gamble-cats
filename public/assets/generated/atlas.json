@@ -322,7 +322,7 @@
     },
     "mom_acc_clover_pin/default/0": {
       "frame": {
-        "x": 878,
+        "x": 914,
         "y": 2777,
         "w": 13,
         "h": 13
@@ -362,7 +362,7 @@
     },
     "mom_acc_fedora/default/0": {
       "frame": {
-        "x": 848,
+        "x": 884,
         "y": 2777,
         "w": 28,
         "h": 13
@@ -402,7 +402,7 @@
     },
     "mom_acc_tiara/default/0": {
       "frame": {
-        "x": 1586,
+        "x": 1664,
         "y": 2777,
         "w": 20,
         "h": 9
@@ -32902,7 +32902,7 @@
     },
     "egg_shadow/default/0": {
       "frame": {
-        "x": 1738,
+        "x": 1862,
         "y": 2795,
         "w": 22,
         "h": 6
@@ -33042,7 +33042,7 @@
     },
     "coin/spin/0": {
       "frame": {
-        "x": 1630,
+        "x": 1708,
         "y": 2777,
         "w": 8,
         "h": 8
@@ -33062,7 +33062,7 @@
     },
     "coin/spin/1": {
       "frame": {
-        "x": 1640,
+        "x": 1718,
         "y": 2777,
         "w": 8,
         "h": 8
@@ -33082,7 +33082,7 @@
     },
     "coin/spin/3": {
       "frame": {
-        "x": 1640,
+        "x": 1718,
         "y": 2777,
         "w": 8,
         "h": 8
@@ -33102,7 +33102,7 @@
     },
     "coin/spin/2": {
       "frame": {
-        "x": 1650,
+        "x": 1728,
         "y": 2777,
         "w": 8,
         "h": 8
@@ -33160,6 +33160,26 @@
         "h": 16
       }
     },
+    "reward_loot/default/0": {
+      "frame": {
+        "x": 1847,
+        "y": 2751,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      }
+    },
     "icon_catdex/default/0": {
       "frame": {
         "x": 1865,
@@ -33182,7 +33202,7 @@
     },
     "icon_close/default/0": {
       "frame": {
-        "x": 1207,
+        "x": 1243,
         "y": 2777,
         "w": 12,
         "h": 12
@@ -33202,7 +33222,7 @@
     },
     "ui_dim/default/0": {
       "frame": {
-        "x": 1857,
+        "x": 1981,
         "y": 2795,
         "w": 2,
         "h": 2
@@ -33222,7 +33242,7 @@
     },
     "ui_bar/default/0": {
       "frame": {
-        "x": 1043,
+        "x": 1079,
         "y": 2777,
         "w": 128,
         "h": 12
@@ -33242,7 +33262,7 @@
     },
     "ui_bar_fill/default/0": {
       "frame": {
-        "x": 1770,
+        "x": 1848,
         "y": 2777,
         "w": 122,
         "h": 6
@@ -33262,26 +33282,6 @@
     },
     "ui_bar_fill/default/1": {
       "frame": {
-        "x": 1894,
-        "y": 2777,
-        "w": 122,
-        "h": 6
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 122,
-        "h": 6
-      },
-      "sourceSize": {
-        "w": 122,
-        "h": 6
-      }
-    },
-    "ui_bar_fill/default/2": {
-      "frame": {
         "x": 2,
         "y": 2795,
         "w": 122,
@@ -33300,7 +33300,7 @@
         "h": 6
       }
     },
-    "ui_bar_fill/default/3": {
+    "ui_bar_fill/default/2": {
       "frame": {
         "x": 126,
         "y": 2795,
@@ -33320,7 +33320,7 @@
         "h": 6
       }
     },
-    "ui_bar_fill/default/4": {
+    "ui_bar_fill/default/3": {
       "frame": {
         "x": 250,
         "y": 2795,
@@ -33340,7 +33340,7 @@
         "h": 6
       }
     },
-    "ui_bar_fill/default/5": {
+    "ui_bar_fill/default/4": {
       "frame": {
         "x": 374,
         "y": 2795,
@@ -33360,7 +33360,7 @@
         "h": 6
       }
     },
-    "ui_bar_fill/default/6": {
+    "ui_bar_fill/default/5": {
       "frame": {
         "x": 498,
         "y": 2795,
@@ -33380,7 +33380,7 @@
         "h": 6
       }
     },
-    "ui_bar_fill/default/7": {
+    "ui_bar_fill/default/6": {
       "frame": {
         "x": 622,
         "y": 2795,
@@ -33400,7 +33400,7 @@
         "h": 6
       }
     },
-    "ui_bar_fill/default/8": {
+    "ui_bar_fill/default/7": {
       "frame": {
         "x": 746,
         "y": 2795,
@@ -33420,7 +33420,7 @@
         "h": 6
       }
     },
-    "ui_bar_fill/default/9": {
+    "ui_bar_fill/default/8": {
       "frame": {
         "x": 870,
         "y": 2795,
@@ -33440,7 +33440,7 @@
         "h": 6
       }
     },
-    "ui_bar_fill/default/10": {
+    "ui_bar_fill/default/9": {
       "frame": {
         "x": 994,
         "y": 2795,
@@ -33460,7 +33460,7 @@
         "h": 6
       }
     },
-    "ui_bar_fill/default/11": {
+    "ui_bar_fill/default/10": {
       "frame": {
         "x": 1118,
         "y": 2795,
@@ -33480,7 +33480,7 @@
         "h": 6
       }
     },
-    "ui_bar_fill/default/12": {
+    "ui_bar_fill/default/11": {
       "frame": {
         "x": 1242,
         "y": 2795,
@@ -33500,7 +33500,7 @@
         "h": 6
       }
     },
-    "ui_bar_fill/default/13": {
+    "ui_bar_fill/default/12": {
       "frame": {
         "x": 1366,
         "y": 2795,
@@ -33520,7 +33520,7 @@
         "h": 6
       }
     },
-    "ui_bar_fill/default/14": {
+    "ui_bar_fill/default/13": {
       "frame": {
         "x": 1490,
         "y": 2795,
@@ -33540,9 +33540,29 @@
         "h": 6
       }
     },
-    "ui_bar_fill/default/15": {
+    "ui_bar_fill/default/14": {
       "frame": {
         "x": 1614,
+        "y": 2795,
+        "w": 122,
+        "h": 6
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 122,
+        "h": 6
+      },
+      "sourceSize": {
+        "w": 122,
+        "h": 6
+      }
+    },
+    "ui_bar_fill/default/15": {
+      "frame": {
+        "x": 1738,
         "y": 2795,
         "w": 122,
         "h": 6
@@ -33582,7 +33602,7 @@
     },
     "stamp_golden/default/0": {
       "frame": {
-        "x": 1389,
+        "x": 1467,
         "y": 2777,
         "w": 11,
         "h": 11
@@ -33602,7 +33622,7 @@
     },
     "stamp_golden/silhouette": {
       "frame": {
-        "x": 1402,
+        "x": 1480,
         "y": 2777,
         "w": 11,
         "h": 11
@@ -33622,7 +33642,7 @@
     },
     "stamp_holo/silhouette": {
       "frame": {
-        "x": 1402,
+        "x": 1480,
         "y": 2777,
         "w": 11,
         "h": 11
@@ -33642,7 +33662,7 @@
     },
     "stamp_holo/default/0": {
       "frame": {
-        "x": 1415,
+        "x": 1493,
         "y": 2777,
         "w": 11,
         "h": 11
@@ -33662,7 +33682,7 @@
     },
     "ui_arrow/default/0": {
       "frame": {
-        "x": 1762,
+        "x": 1886,
         "y": 2795,
         "w": 9,
         "h": 6
@@ -34422,7 +34442,7 @@
     },
     "fx_flame/default/0": {
       "frame": {
-        "x": 1506,
+        "x": 1584,
         "y": 2777,
         "w": 8,
         "h": 11
@@ -34442,7 +34462,7 @@
     },
     "fx_flame/default/1": {
       "frame": {
-        "x": 1516,
+        "x": 1594,
         "y": 2777,
         "w": 8,
         "h": 11
@@ -34462,7 +34482,7 @@
     },
     "fx_flame/default/2": {
       "frame": {
-        "x": 1526,
+        "x": 1604,
         "y": 2777,
         "w": 8,
         "h": 11
@@ -34482,7 +34502,7 @@
     },
     "fx_flame/default/3": {
       "frame": {
-        "x": 1536,
+        "x": 1614,
         "y": 2777,
         "w": 8,
         "h": 11
@@ -34602,7 +34622,7 @@
     },
     "lucky_chip/spin/0": {
       "frame": {
-        "x": 1221,
+        "x": 1257,
         "y": 2777,
         "w": 12,
         "h": 12
@@ -34622,27 +34642,7 @@
     },
     "lucky_chip/spin/1": {
       "frame": {
-        "x": 1235,
-        "y": 2777,
-        "w": 12,
-        "h": 12
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 12,
-        "h": 12
-      },
-      "sourceSize": {
-        "w": 12,
-        "h": 12
-      }
-    },
-    "lucky_chip/spin/7": {
-      "frame": {
-        "x": 1235,
+        "x": 1271,
         "y": 2777,
         "w": 12,
         "h": 12
@@ -34662,27 +34662,7 @@
     },
     "lucky_chip/spin/2": {
       "frame": {
-        "x": 1249,
-        "y": 2777,
-        "w": 12,
-        "h": 12
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 12,
-        "h": 12
-      },
-      "sourceSize": {
-        "w": 12,
-        "h": 12
-      }
-    },
-    "lucky_chip/spin/6": {
-      "frame": {
-        "x": 1249,
+        "x": 1285,
         "y": 2777,
         "w": 12,
         "h": 12
@@ -34702,27 +34682,7 @@
     },
     "lucky_chip/spin/3": {
       "frame": {
-        "x": 1263,
-        "y": 2777,
-        "w": 12,
-        "h": 12
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 12,
-        "h": 12
-      },
-      "sourceSize": {
-        "w": 12,
-        "h": 12
-      }
-    },
-    "lucky_chip/spin/5": {
-      "frame": {
-        "x": 1263,
+        "x": 1299,
         "y": 2777,
         "w": 12,
         "h": 12
@@ -34742,7 +34702,67 @@
     },
     "lucky_chip/spin/4": {
       "frame": {
-        "x": 1277,
+        "x": 1313,
+        "y": 2777,
+        "w": 12,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 12,
+        "h": 12
+      }
+    },
+    "lucky_chip/spin/5": {
+      "frame": {
+        "x": 1327,
+        "y": 2777,
+        "w": 12,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 12,
+        "h": 12
+      }
+    },
+    "lucky_chip/spin/6": {
+      "frame": {
+        "x": 1341,
+        "y": 2777,
+        "w": 12,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 12,
+        "h": 12
+      }
+    },
+    "lucky_chip/spin/7": {
+      "frame": {
+        "x": 1355,
         "y": 2777,
         "w": 12,
         "h": 12
@@ -35122,7 +35142,7 @@
     },
     "vip_lock/default/0": {
       "frame": {
-        "x": 1428,
+        "x": 1506,
         "y": 2777,
         "w": 11,
         "h": 11
@@ -35142,7 +35162,7 @@
     },
     "vip_suit/diamonds/0": {
       "frame": {
-        "x": 893,
+        "x": 929,
         "y": 2777,
         "w": 13,
         "h": 13
@@ -35162,7 +35182,7 @@
     },
     "vip_suit/spades/0": {
       "frame": {
-        "x": 908,
+        "x": 944,
         "y": 2777,
         "w": 13,
         "h": 13
@@ -35182,7 +35202,7 @@
     },
     "vip_suit/hearts/0": {
       "frame": {
-        "x": 923,
+        "x": 959,
         "y": 2777,
         "w": 13,
         "h": 13
@@ -35202,7 +35222,7 @@
     },
     "vip_suit/clubs/0": {
       "frame": {
-        "x": 938,
+        "x": 974,
         "y": 2777,
         "w": 13,
         "h": 13
@@ -35222,7 +35242,7 @@
     },
     "vip_suit/zero/0": {
       "frame": {
-        "x": 953,
+        "x": 989,
         "y": 2777,
         "w": 13,
         "h": 13
@@ -35580,47 +35600,7 @@
         "h": 16
       }
     },
-    "golden_chip/spin/7": {
-      "frame": {
-        "x": 542,
-        "y": 2777,
-        "w": 16,
-        "h": 16
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 16,
-        "h": 16
-      },
-      "sourceSize": {
-        "w": 16,
-        "h": 16
-      }
-    },
     "golden_chip/spin/2": {
-      "frame": {
-        "x": 560,
-        "y": 2777,
-        "w": 16,
-        "h": 16
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 16,
-        "h": 16
-      },
-      "sourceSize": {
-        "w": 16,
-        "h": 16
-      }
-    },
-    "golden_chip/spin/6": {
       "frame": {
         "x": 560,
         "y": 2777,
@@ -35660,26 +35640,6 @@
         "h": 16
       }
     },
-    "golden_chip/spin/5": {
-      "frame": {
-        "x": 578,
-        "y": 2777,
-        "w": 16,
-        "h": 16
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 16,
-        "h": 16
-      },
-      "sourceSize": {
-        "w": 16,
-        "h": 16
-      }
-    },
     "golden_chip/spin/4": {
       "frame": {
         "x": 596,
@@ -35700,47 +35660,7 @@
         "h": 16
       }
     },
-    "wheel_bulb/off/0": {
-      "frame": {
-        "x": 1725,
-        "y": 2777,
-        "w": 7,
-        "h": 7
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 7,
-        "h": 7
-      },
-      "sourceSize": {
-        "w": 7,
-        "h": 7
-      }
-    },
-    "wheel_bulb/on/0": {
-      "frame": {
-        "x": 1734,
-        "y": 2777,
-        "w": 7,
-        "h": 7
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 7,
-        "h": 7
-      },
-      "sourceSize": {
-        "w": 7,
-        "h": 7
-      }
-    },
-    "reward_loot/default/0": {
+    "golden_chip/spin/5": {
       "frame": {
         "x": 614,
         "y": 2777,
@@ -35760,7 +35680,7 @@
         "h": 16
       }
     },
-    "reward_loot_big/default/0": {
+    "golden_chip/spin/6": {
       "frame": {
         "x": 632,
         "y": 2777,
@@ -35780,7 +35700,7 @@
         "h": 16
       }
     },
-    "reward_eggs/default/0": {
+    "golden_chip/spin/7": {
       "frame": {
         "x": 650,
         "y": 2777,
@@ -35800,7 +35720,47 @@
         "h": 16
       }
     },
-    "reward_eggs_many/default/0": {
+    "wheel_bulb/off/0": {
+      "frame": {
+        "x": 1803,
+        "y": 2777,
+        "w": 7,
+        "h": 7
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 7,
+        "h": 7
+      },
+      "sourceSize": {
+        "w": 7,
+        "h": 7
+      }
+    },
+    "wheel_bulb/on/0": {
+      "frame": {
+        "x": 1812,
+        "y": 2777,
+        "w": 7,
+        "h": 7
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 7,
+        "h": 7
+      },
+      "sourceSize": {
+        "w": 7,
+        "h": 7
+      }
+    },
+    "reward_loot_big/default/0": {
       "frame": {
         "x": 668,
         "y": 2777,
@@ -35820,7 +35780,7 @@
         "h": 16
       }
     },
-    "reward_epic_egg/default/0": {
+    "reward_eggs/default/0": {
       "frame": {
         "x": 686,
         "y": 2777,
@@ -35840,7 +35800,7 @@
         "h": 16
       }
     },
-    "reward_legendary_egg/default/0": {
+    "reward_eggs_many/default/0": {
       "frame": {
         "x": 704,
         "y": 2777,
@@ -35860,7 +35820,7 @@
         "h": 16
       }
     },
-    "reward_frenzy/default/0": {
+    "reward_epic_egg/default/0": {
       "frame": {
         "x": 722,
         "y": 2777,
@@ -35880,7 +35840,7 @@
         "h": 16
       }
     },
-    "reward_click_frenzy/default/0": {
+    "reward_legendary_egg/default/0": {
       "frame": {
         "x": 740,
         "y": 2777,
@@ -35900,7 +35860,7 @@
         "h": 16
       }
     },
-    "reward_free_spin/default/0": {
+    "reward_frenzy/default/0": {
       "frame": {
         "x": 758,
         "y": 2777,
@@ -35920,7 +35880,7 @@
         "h": 16
       }
     },
-    "upgrade_chip_magnet/default/0": {
+    "reward_click_frenzy/default/0": {
       "frame": {
         "x": 776,
         "y": 2777,
@@ -35940,7 +35900,7 @@
         "h": 16
       }
     },
-    "icon_trophy/default/0": {
+    "reward_free_spin/default/0": {
       "frame": {
         "x": 794,
         "y": 2777,
@@ -35960,9 +35920,49 @@
         "h": 16
       }
     },
-    "icon_trophy/silhouette": {
+    "upgrade_chip_magnet/default/0": {
       "frame": {
         "x": 812,
+        "y": 2777,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      }
+    },
+    "icon_trophy/default/0": {
+      "frame": {
+        "x": 830,
+        "y": 2777,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      }
+    },
+    "icon_trophy/silhouette": {
+      "frame": {
+        "x": 848,
         "y": 2777,
         "w": 16,
         "h": 16
@@ -36662,7 +36662,7 @@
     },
     "lounge_lamp/off/0": {
       "frame": {
-        "x": 1441,
+        "x": 1519,
         "y": 2777,
         "w": 11,
         "h": 11
@@ -36682,7 +36682,7 @@
     },
     "lounge_lamp/ready/0": {
       "frame": {
-        "x": 1454,
+        "x": 1532,
         "y": 2777,
         "w": 11,
         "h": 11
@@ -36702,7 +36702,7 @@
     },
     "lounge_lamp/waiting/0": {
       "frame": {
-        "x": 1467,
+        "x": 1545,
         "y": 2777,
         "w": 11,
         "h": 11
@@ -36722,7 +36722,7 @@
     },
     "lounge_lamp/free/0": {
       "frame": {
-        "x": 1480,
+        "x": 1558,
         "y": 2777,
         "w": 11,
         "h": 11
@@ -36742,7 +36742,7 @@
     },
     "lounge_lamp/free/1": {
       "frame": {
-        "x": 1493,
+        "x": 1571,
         "y": 2777,
         "w": 11,
         "h": 11
@@ -37462,7 +37462,7 @@
     },
     "slots_bulb/off/0": {
       "frame": {
-        "x": 1825,
+        "x": 1949,
         "y": 2795,
         "w": 4,
         "h": 4
@@ -37482,7 +37482,7 @@
     },
     "slots_bulb/on/0": {
       "frame": {
-        "x": 1831,
+        "x": 1955,
         "y": 2795,
         "w": 4,
         "h": 4
@@ -38222,7 +38222,7 @@
     },
     "die_shadow/default/0": {
       "frame": {
-        "x": 1173,
+        "x": 1209,
         "y": 2777,
         "w": 32,
         "h": 12
@@ -39042,7 +39042,7 @@
     },
     "roulette_stack/c0/0": {
       "frame": {
-        "x": 1660,
+        "x": 1738,
         "y": 2777,
         "w": 11,
         "h": 7
@@ -39062,7 +39062,7 @@
     },
     "roulette_stack/c1/0": {
       "frame": {
-        "x": 1673,
+        "x": 1751,
         "y": 2777,
         "w": 11,
         "h": 7
@@ -39082,7 +39082,7 @@
     },
     "roulette_stack/c2/0": {
       "frame": {
-        "x": 1686,
+        "x": 1764,
         "y": 2777,
         "w": 11,
         "h": 7
@@ -39102,7 +39102,7 @@
     },
     "roulette_stack/c3/0": {
       "frame": {
-        "x": 1699,
+        "x": 1777,
         "y": 2777,
         "w": 11,
         "h": 7
@@ -39122,7 +39122,7 @@
     },
     "roulette_stack/gold/0": {
       "frame": {
-        "x": 1712,
+        "x": 1790,
         "y": 2777,
         "w": 11,
         "h": 7
@@ -39162,7 +39162,7 @@
     },
     "roulette_ball/default/0": {
       "frame": {
-        "x": 1743,
+        "x": 1821,
         "y": 2777,
         "w": 7,
         "h": 7
@@ -39182,7 +39182,7 @@
     },
     "roulette_chip/c0/0": {
       "frame": {
-        "x": 968,
+        "x": 1004,
         "y": 2777,
         "w": 13,
         "h": 13
@@ -39202,7 +39202,7 @@
     },
     "roulette_chip/c1/0": {
       "frame": {
-        "x": 983,
+        "x": 1019,
         "y": 2777,
         "w": 13,
         "h": 13
@@ -39222,7 +39222,7 @@
     },
     "roulette_chip/c2/0": {
       "frame": {
-        "x": 998,
+        "x": 1034,
         "y": 2777,
         "w": 13,
         "h": 13
@@ -39242,7 +39242,7 @@
     },
     "roulette_chip/c3/0": {
       "frame": {
-        "x": 1013,
+        "x": 1049,
         "y": 2777,
         "w": 13,
         "h": 13
@@ -39262,7 +39262,7 @@
     },
     "roulette_chip/gold/0": {
       "frame": {
-        "x": 1028,
+        "x": 1064,
         "y": 2777,
         "w": 13,
         "h": 13
@@ -41262,7 +41262,7 @@
     },
     "fx_heart/default/0": {
       "frame": {
-        "x": 1752,
+        "x": 1830,
         "y": 2777,
         "w": 7,
         "h": 7
@@ -41282,7 +41282,7 @@
     },
     "fx_heart/default/1": {
       "frame": {
-        "x": 1761,
+        "x": 1839,
         "y": 2777,
         "w": 7,
         "h": 7
@@ -41302,7 +41302,7 @@
     },
     "fx_star/default/0": {
       "frame": {
-        "x": 1608,
+        "x": 1686,
         "y": 2777,
         "w": 9,
         "h": 9
@@ -41322,7 +41322,7 @@
     },
     "fx_star/default/1": {
       "frame": {
-        "x": 1619,
+        "x": 1697,
         "y": 2777,
         "w": 9,
         "h": 9
@@ -41342,7 +41342,7 @@
     },
     "fx_sparkle/default/0": {
       "frame": {
-        "x": 1783,
+        "x": 1907,
         "y": 2795,
         "w": 5,
         "h": 5
@@ -41362,7 +41362,7 @@
     },
     "fx_sparkle/default/2": {
       "frame": {
-        "x": 1783,
+        "x": 1907,
         "y": 2795,
         "w": 5,
         "h": 5
@@ -41382,7 +41382,7 @@
     },
     "fx_sparkle/default/1": {
       "frame": {
-        "x": 1790,
+        "x": 1914,
         "y": 2795,
         "w": 5,
         "h": 5
@@ -41402,7 +41402,7 @@
     },
     "fx_sparkle/default/3": {
       "frame": {
-        "x": 1797,
+        "x": 1921,
         "y": 2795,
         "w": 5,
         "h": 5
@@ -41422,7 +41422,7 @@
     },
     "fx_puff/big/0": {
       "frame": {
-        "x": 1291,
+        "x": 1369,
         "y": 2777,
         "w": 12,
         "h": 12
@@ -41442,7 +41442,7 @@
     },
     "fx_puff/big/1": {
       "frame": {
-        "x": 1305,
+        "x": 1383,
         "y": 2777,
         "w": 12,
         "h": 12
@@ -41462,7 +41462,7 @@
     },
     "fx_puff/big/2": {
       "frame": {
-        "x": 1319,
+        "x": 1397,
         "y": 2777,
         "w": 12,
         "h": 12
@@ -41482,7 +41482,7 @@
     },
     "fx_puff/big/3": {
       "frame": {
-        "x": 1333,
+        "x": 1411,
         "y": 2777,
         "w": 12,
         "h": 12
@@ -41502,7 +41502,7 @@
     },
     "fx_puff/small/0": {
       "frame": {
-        "x": 1347,
+        "x": 1425,
         "y": 2777,
         "w": 12,
         "h": 12
@@ -41522,7 +41522,7 @@
     },
     "fx_puff/small/1": {
       "frame": {
-        "x": 1361,
+        "x": 1439,
         "y": 2777,
         "w": 12,
         "h": 12
@@ -41542,7 +41542,7 @@
     },
     "fx_puff/small/2": {
       "frame": {
-        "x": 1375,
+        "x": 1453,
         "y": 2777,
         "w": 12,
         "h": 12
@@ -41562,7 +41562,7 @@
     },
     "fx_shell/default/0": {
       "frame": {
-        "x": 1804,
+        "x": 1928,
         "y": 2795,
         "w": 5,
         "h": 5
@@ -41582,7 +41582,7 @@
     },
     "fx_shell/default/1": {
       "frame": {
-        "x": 1811,
+        "x": 1935,
         "y": 2795,
         "w": 5,
         "h": 5
@@ -41602,7 +41602,7 @@
     },
     "fx_shell/default/2": {
       "frame": {
-        "x": 1818,
+        "x": 1942,
         "y": 2795,
         "w": 5,
         "h": 5
@@ -41622,7 +41622,7 @@
     },
     "fx_confetti/default/0": {
       "frame": {
-        "x": 1837,
+        "x": 1961,
         "y": 2795,
         "w": 3,
         "h": 3
@@ -41642,7 +41642,7 @@
     },
     "fx_confetti/default/1": {
       "frame": {
-        "x": 1842,
+        "x": 1966,
         "y": 2795,
         "w": 3,
         "h": 3
@@ -41662,7 +41662,7 @@
     },
     "fx_confetti/default/2": {
       "frame": {
-        "x": 1847,
+        "x": 1971,
         "y": 2795,
         "w": 3,
         "h": 3
@@ -41682,7 +41682,7 @@
     },
     "fx_confetti/default/3": {
       "frame": {
-        "x": 1852,
+        "x": 1976,
         "y": 2795,
         "w": 3,
         "h": 3
@@ -41802,7 +41802,7 @@
     },
     "ui_bar_shine/default/0": {
       "frame": {
-        "x": 1773,
+        "x": 1897,
         "y": 2795,
         "w": 8,
         "h": 6
@@ -41822,7 +41822,7 @@
     },
     "icon_settings/default/0": {
       "frame": {
-        "x": 830,
+        "x": 866,
         "y": 2777,
         "w": 16,
         "h": 16
@@ -41842,7 +41842,7 @@
     },
     "ui_toggle/off/0": {
       "frame": {
-        "x": 1546,
+        "x": 1624,
         "y": 2777,
         "w": 18,
         "h": 10
@@ -41862,7 +41862,7 @@
     },
     "ui_toggle/on/0": {
       "frame": {
-        "x": 1566,
+        "x": 1644,
         "y": 2777,
         "w": 18,
         "h": 10

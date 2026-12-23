@@ -6,7 +6,9 @@
  * cualquier rareza. Los que tienen color propio (corazón, estrella, humo) no se tiñen.
  */
 import { PROGRESS_FILL } from '../backgrounds/casinoLayout.ts';
-import { art, defineSprite, ellipse, outline, overlay, shade, type Rows } from './dsl.ts';
+import { art, defineSprite, ellipse, overlay, place, shade, type Rows } from './dsl.ts';
+import { finishIcon, MATERIAL, OBJ } from './objectKit.ts';
+import { volume } from './volume.ts';
 
 // ---- Click a Mamá: corazones y estrellas ------------------------------------------------------
 
@@ -246,11 +248,11 @@ export const uiBarShine = defineSprite({
 
 // ---- Ajustes: engranaje e interruptor ----------------------------------------------------------
 
-/** Engranaje dorado de 8 dientes con agujero al centro. */
+/** Engranaje dorado de 8 dientes; el eje es un ojo de gato verde. */
 const gear = (() => {
   const S = 16;
   const c = S / 2;
-  let rows: Rows = Array.from({ length: S }, (_, y) => {
+  const shape: Rows = Array.from({ length: S }, (_, y) => {
     let row = '';
     for (let x = 0; x < S; x++) {
       const dx = x + 0.5 - c;
@@ -260,30 +262,58 @@ const gear = (() => {
       // Distancia angular al diente más cercano (cada 45°), convertida a píxeles de ancho.
       const step = Math.PI / 4;
       const off = Math.abs(((a + step / 2 + Math.PI * 2) % step) - step / 2);
-      const tooth = r <= 6.6 && off * r <= 1.3;
-      row += r <= 2 ? '.' : r <= 4.8 || tooth ? 'y' : '.';
+      const tooth = r <= 6.8 && off * r <= 1.5;
+      row += r <= 5.2 || tooth ? 'y' : '.';
     }
     return row;
   });
-  rows = shade(rows, { side: 'right', depth: 1, from: 'y', to: 'Y' });
-  rows = shade(rows, { side: 'bottom', depth: 1, from: 'y', to: 'Y' });
-  rows = shade(rows, { side: 'top', depth: 1, from: 'y', to: 'l' });
-  return outline(rows);
+  const lit = volume(shape, { cx: c, cy: c, rx: 7.4, ry: 7.4 }, MATERIAL.gold);
+  const eye = art`
+    .AAAA.
+    AGkkGA
+    AhkkhA
+    AHkkhA
+    AhkkGA
+    .AAAA.
+  `;
+  return finishIcon(overlay(lit, eye, 5, 5));
 })();
 
 export const iconSettings = defineSprite({
   id: 'icon_settings',
   group: 'interfaz',
   size: [16, 16],
+  legend: OBJ,
   animations: { default: { fps: 1, loop: false, frames: [gear] } },
 });
 
-/** Interruptor: cápsula oscura con la perilla a la izquierda (apagado) o verde a la derecha. */
+/** Perilla del interruptor: una cabecita de gato, despierta (encendido) o dormida (apagado). */
+const knobAwake = art`
+  l.....y
+  ly...yY
+  lyyyyyY
+  yKyyyKY
+  yKyyyKY
+  yyyyYYU
+  .YYYUU.
+`;
+const knobAsleep = art`
+  q.....s
+  qs...sS
+  qsssssS
+  sssssSS
+  sKKsKKS
+  ssssSSS
+  .SSSSS.
+`;
+
+/** Interruptor: un tubo de neón, verde encendido con la perilla a la derecha, o apagado. */
 function toggle(on: boolean): Rows {
   const W = 18;
   const H = 10;
-  const track = on ? 'g' : '2';
-  let rows: Rows = Array.from({ length: H }, (_, y) => {
+  // Tonos del tubo, de arriba a abajo.
+  const tones = on ? '.GgHHhhg..' : '.12333321.';
+  const track: Rows = Array.from({ length: H }, (_, y) => {
     let row = '';
     for (let x = 0; x < W; x++) {
       const px = x + 0.5;
@@ -292,21 +322,19 @@ function toggle(on: boolean): Rows {
         (px >= 5 && px <= 13 && Math.abs(py - 5) <= 4) ||
         Math.hypot(px - 5, py - 5) <= 4 ||
         Math.hypot(px - 13, py - 5) <= 4;
-      row += inside ? track : '.';
+      row += inside ? (tones[y] === '.' ? (on ? 'G' : '1') : (tones[y] ?? '.')) : '.';
     }
     return row;
   });
-  const knobX = on ? 13 : 5;
-  const knob = on ? 'y' : 'q';
-  rows = overlay(rows, ellipse(W, H, knobX, 5, 3, 3, knob));
-  rows = shade(rows, { side: 'bottom', depth: 1, from: knob, to: on ? 'Y' : 's' });
-  return outline(rows);
+  const knob = finishIcon(place(on ? knobAwake : knobAsleep, 9, 9, 1, 1));
+  return overlay(finishIcon(track), knob, on ? 9 : 0, 0);
 }
 
 export const uiToggle = defineSprite({
   id: 'ui_toggle',
   group: 'interfaz',
   size: [18, 10],
+  legend: OBJ,
   animations: {
     off: { fps: 1, loop: false, frames: [toggle(false)] },
     on: { fps: 1, loop: false, frames: [toggle(true)] },

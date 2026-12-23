@@ -114,8 +114,9 @@ Pedido del dueño antes del pulido: un pixel art más prolijo, completo y propio
 - [x] Prueba de estilo (escenario, Mamá y 3 gatos). *(Aprobada el 2026-12-22.)*
 - [x] Fase 1 — pantalla principal: huevos, puerta VIP y su cartel, paneles, barra e íconos de los 3 gatos.
 - [x] Fase 2 — los otros 26 gatos (sprite + ícono), por lotes de rareza.
-- [ ] Fase 3 — objetos e íconos: Tienda, habilidades, Patita, ruleta de premios, fichas, botones.
-- [ ] Fase 4 — Sala VIP y mesas (el Blackjack solo necesita ajustes) y Árbol Cósmico.
+- [x] Fase 3 — objetos e íconos: Tienda, habilidades, Patita, ruleta de premios, fichas, botones y accesorios de Mamá.
+- [ ] Fase 4 — Sala VIP y mesas (el Blackjack solo necesita ajustes) y Árbol Cósmico. Por decidir: el velo de
+  cuadritos (`ui_dim`) que oscurece el fondo detrás de las ventanas.
 **Terminado cuando:** no queda nada del dibujo anterior a la vista y el dueño lo aprueba jugando.
 
 ## Hito 9 — Pulido  `v0.9.0`

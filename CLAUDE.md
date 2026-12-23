@@ -132,6 +132,7 @@ art/
   sprites/dsl.ts          # el DSL: leyenda estándar, transformaciones y validación
   sprites/canvas.ts       # PixelCanvas: lienzo con primitivas para dibujos grandes (fondos)
   sprites/volume.ts       # volumen y luz de los sprites: volume, rimLight (filo de neón), softOutline
+  sprites/objectKit.ts    # objetos e íconos: finishIcon (contorno), catMark, chipFace, spinFrames, catEgg
   sprites/                # sprites como texto, un archivo por grupo (mom, eggs, items, ui, cats/...)
   backgrounds/            # fondos (casino.ts frontal, casinoTop.ts cenital, pieces.ts compartidas) y su
                           #   layout compartido con el juego (casinoLayout.ts); light.ts (luz de neón) y deco.ts

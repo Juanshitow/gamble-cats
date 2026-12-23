@@ -28,7 +28,7 @@ import { RollingCounter } from '../fx/rollingCounter';
 import { t, tKey } from '../i18n';
 import { getSession, type Session } from '../session';
 import { CatdexDrawer } from '../ui/catdex';
-import { panel, pixelText } from '../ui/pixel';
+import { dimLayer, panel, pixelText } from '../ui/pixel';
 import { SettingsDrawer } from '../ui/settingsDrawer';
 import { AbilityBar } from '../ui/abilityBar';
 import { AchievementPopups } from '../ui/achievementPopup';
@@ -618,19 +618,10 @@ export class UIScene extends Scene {
 
     // Lo que recibe el click para cobrar: el tramado oscuro o, si la secuencia ya puso su fondo
     // (negro, galaxia...), una capa invisible para no oscurecerlo otra vez.
-    const catcher: Phaser.GameObjects.Zone | Phaser.GameObjects.TileSprite = this.sequence
+    const catcher: Phaser.GameObjects.Zone | Phaser.GameObjects.Rectangle = this.sequence
       .hasBackdrop
       ? this.add.zone(0, 0, SCREEN.width, SCREEN.height).setOrigin(0, 0)
-      : this.add
-          .tileSprite(
-            0,
-            0,
-            SCREEN.width,
-            SCREEN.height,
-            ATLAS.key,
-            frameName('ui_dim', 'default', 0),
-          )
-          .setOrigin(0, 0);
+      : dimLayer(this);
     catcher.setDepth(DEPTH.modal).setInteractive();
 
     const box = this.add.container(cx, cy).setDepth(DEPTH.modal + 1);

@@ -29,7 +29,7 @@ import type { Particles } from '../fx/particles';
 import { getLang, t } from '../i18n';
 import type { Session } from '../session';
 import { makeButton } from '../ui/button';
-import { panel, pixelText } from '../ui/pixel';
+import { dimLayer, panel, pixelText } from '../ui/pixel';
 
 export const CENTER_X = SCREEN.width / 2;
 /** Debajo del juego: el botón propio de cada mesa y el cartel del premio. */
@@ -171,13 +171,7 @@ export abstract class TableModal {
     if (this.isOpen) return;
     const s = this.scene;
     this.playing = false;
-    this.own(
-      s.add
-        .tileSprite(0, 0, SCREEN.width, SCREEN.height, ATLAS.key, frameName('ui_dim', 'default', 0))
-        .setOrigin(0, 0)
-        .setDepth(this.depth)
-        .setInteractive(),
-    );
+    this.own(dimLayer(s).setDepth(this.depth).setInteractive());
     this.buildRibbon();
     this.buildClose();
     if (!this.ownPanels) {

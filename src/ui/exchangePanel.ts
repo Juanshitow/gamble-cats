@@ -17,7 +17,7 @@ import { effectsReduced } from '../fx/effects';
 import { t, tKey } from '../i18n';
 import type { Session } from '../session';
 import { makeButton } from './button';
-import { panel, pixelText } from './pixel';
+import { dimLayer, panel, pixelText } from './pixel';
 import { ScrollList, wheelScroll, type ScrollLine } from './scrollList';
 
 const BOX = { w: 240, h: 280 } as const;
@@ -73,10 +73,7 @@ export class ExchangePanel {
   show(): void {
     this.hide();
     const s = this.scene;
-    const dim = s.add
-      .tileSprite(0, 0, SCREEN.width, SCREEN.height, ATLAS.key, frameName('ui_dim', 'default', 0))
-      .setOrigin(0, 0)
-      .setInteractive();
+    const dim = dimLayer(s).setInteractive();
     // Click afuera del panel: se cierra.
     dim.on('pointerdown', () => this.hide());
     const bg = panel(s, 0, 0, BOX.w, BOX.h).setInteractive();

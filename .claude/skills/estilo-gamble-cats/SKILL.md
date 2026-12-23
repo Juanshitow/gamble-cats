@@ -40,6 +40,8 @@ después" en `docs/capturas/prueba-estilo-*.png`. Ejemplos ya hechos, para copia
 - [ ] ¿Se reconoce a 1×, por la silueta?
 - [ ] ¿La luz viene de arriba-izquierda y la sombra cambia de tono?
 - [ ] ¿Filo de neón solo donde el borde es empinado, sin línea dentada?
+- [ ] ¿Patas y brazos **cortos y gorditos**, saliendo del hombro (la capa va detrás del cuerpo)? Una pata en alto llega
+      al cachete, no a la oreja.
 - [ ] ¿Tiene su acción propia? ¿El idle no distrae de Mamá?
 - [ ] Sin píxeles sueltos, sin tramado general, sin colores fuera de `art/palette.ts`.
 - [ ] ¿Se lee sobre el fondo donde aparece (fieltro, `night_2` del Catdex, tarjeta)?

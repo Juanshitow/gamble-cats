@@ -139,27 +139,28 @@ const tail = (sway: number): Rows =>
     { left: null, right: 'p', y0: 4, y1: 22 },
   );
 const paw = pawFront('A', 'v');
-/** Brazo que sostiene la herradura con un solo dedo. */
+/** Brazo corto, pegado al pecho, con la patita hacia arriba para sostener la herradura. */
 const arm = finish(
   volume(
     tube(
       24,
       22,
       [
-        [22, 9, 2.6],
-        [17, 14.5, 2.6],
-        [10.5, 14, 2.5],
-        [8, 7, 2.5],
+        [23, 11, 3.4],
+        [17, 13, 3.4],
+        [12.5, 11, 3.3],
+        [10.5, 7.8, 3.5],
       ],
       'c',
-    ).map((row, y) => [...row].map((c, x) => (c !== '.' && (y < 11 || x < 10) ? 'A' : c)).join('')),
-    { cx: 12, cy: 12, rx: 11, ry: 9 },
+    ).map((row, y) => [...row].map((c, x) => (c !== '.' && x + y * 0.5 < 18 ? 'A' : c)).join('')),
+    { cx: 14, cy: 10, rx: 10, ry: 8 },
     { ...FUR.cream, ...POINTS },
   ),
   { left: 'i', right: null, y0: 5, y1: 16 },
 );
 
 // ---- La herradura: gira sobre su eje vertical -------------------------------------------------------------------------
+const SHOE = 0.88;
 /** `turn` en radianes; de canto se ve el grosor del metal. */
 function horseshoe(turn: number): Rows {
   const w = 19;
@@ -169,8 +170,8 @@ function horseshoe(turn: number): Rows {
   const face = Array.from({ length: h }, (_, y0) => {
     let row = '';
     for (let x0 = 0; x0 < w; x0++) {
-      const x = (x0 + 0.5 - w / 2) / wide;
-      const y = y0 + 0.5 - 8.5;
+      const x = (x0 + 0.5 - w / 2) / wide / SHOE;
+      const y = (y0 + 0.5 - 8.5) / SHOE;
       const outer = y <= 0 ? Math.hypot(x / 7.6, y / 7.6) <= 1 : Math.abs(x) <= 7.6 - y * 0.16;
       const inner =
         y <= 0.6 ? Math.hypot(x / 3.7, (y - 0.6) / 4.2) < 1 : Math.abs(x) < 3.7 - y * 0.06;
@@ -197,7 +198,8 @@ function horseshoe(turn: number): Rows {
   ];
   return finish(
     holes.reduce(
-      (r, [x, y]) => overlay(r, ['A'], Math.floor(w / 2 + x * wide), Math.floor(8.5 + y)),
+      (r, [x, y]) =>
+        overlay(r, ['A'], Math.floor(w / 2 + x * wide * SHOE), Math.floor(8.5 + y * SHOE)),
       face as Rows,
     ),
     { left: null, right: null },
@@ -216,15 +218,15 @@ interface Pose {
 function frame({ dy = 0, eyes = 'open', turn = 0, lift = 0, sway = 0, glint }: Pose): Rows {
   const layers: Layer[] = [
     { rows: tail(sway), x: 35, y: 20 },
-    { rows: body, x: 16, y: 29 },
     { rows: arm, x: 0, y: 26 },
+    { rows: body, x: 16, y: 29 },
     { rows: bandana, x: 18, y: 28 },
     { rows: paw, x: 20, y: 42 },
     { rows: paw, x: 29, y: 42 },
-    { rows: head(eyes), x: 13, y: 4 + dy },
-    { rows: horseshoe(turn), x: -1, y: 13 - lift },
+    { rows: head(eyes), x: 14, y: 4 + dy },
+    { rows: horseshoe(turn), x: 1, y: 14 - lift },
   ];
-  if (glint) layers.push({ rows: GLINT[glint], x: 1, y: 14 });
+  if (glint) layers.push({ rows: GLINT[glint], x: 3, y: 15 });
   return compose(48, 48, layers);
 }
 

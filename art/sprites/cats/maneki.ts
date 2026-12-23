@@ -123,53 +123,56 @@ const koban = finish(
 );
 const paw = pawFront('w', 'q');
 
-/** Brazo en alto. `wave`: −1 atrás, 0 arriba, 1 adelante (la mano se dobla). */
+/**
+ * Brazo en alto: corto y gordito, con la mano a la altura del cachete, como en las figuritas.
+ * `wave`: −1 atrás, 0 arriba, 1 adelante (la mano se dobla).
+ */
 function arm(wave: number): Rows {
   const tip = [
-    [42.5, 13.5],
-    [41, 11.5],
-    [38.5, 13],
-  ][wave + 1] ?? [41, 11.5];
-  const [tx = 41, ty = 11.5] = tip;
+    [42.4, 21.5],
+    [40.6, 20],
+    [39, 21.5],
+  ][wave + 1] ?? [40.6, 20];
+  const [tx = 40.6, ty = 20] = tip;
   let a = tube(
     48,
     48,
     [
-      [34, 35, 3.4],
-      [40, 30, 3.3],
-      [41.5, 22, 2.9],
-      [tx, ty + 2, 3.8],
-      [tx, ty, 4.4],
+      [32, 34, 4.2],
+      [37, 32, 4.2],
+      [39.6, 27.5, 3.9],
+      [tx, ty + 1, 4.3],
+      [tx, ty, 4.6],
     ],
     'w',
   );
   a = a.map((row, y) =>
-    [...row].map((c, x) => (c === '.' ? c : x > 42 || (y > 27 && x > 38) ? 'q' : c)).join(''),
+    [...row].map((c, x) => (c === '.' ? c : x > tx + 2.4 || (y > 30 && x > 36) ? 'q' : c)).join(''),
   );
   a = overlay(
     a,
     art`
-    .p.p.
-    p...p
+    .P.P.
+    P...P
     .ppp.
-    .ppp.
+    .PPP.
   `,
     Math.round(tx) - 3,
     Math.round(ty) - 3,
   );
-  return finish(a, { y0: 9, y1: 30 });
+  return finish(a, { y0: 17, y1: 34 });
 }
 /** Rayitas de viento a los lados de la mano. */
 const WIND: readonly Layer[][] = [
   [],
   [
-    { rows: ['..www', '.w...', 'w....'], x: 34, y: 3 },
-    { rows: ['i..', '.w.', '..w', '..w'], x: 44, y: 5 },
+    { rows: ['.www', 'w...'], x: 37, y: 12 },
+    { rows: ['w.', '.w', '.w'], x: 46, y: 14 },
   ],
   [
-    { rows: ['...wwww', '.ww....', 'w......'], x: 32, y: 1 },
-    { rows: ['..ii', '.i..'], x: 36, y: 4 },
-    { rows: ['ww..', '..w.', '...w', '...w', '...i'], x: 44, y: 3 },
+    { rows: ['..wwww', '.w....', 'w.....'], x: 36, y: 9 },
+    { rows: ['.ii', 'i..'], x: 39, y: 12 },
+    { rows: ['ww.', '..w', '..w', '..w'], x: 45, y: 11 },
   ],
 ];
 
@@ -183,8 +186,8 @@ interface Pose {
 
 function frame({ dy = 0, open = false, wave = 0, wind = 0, jingle = 0 }: Pose): Rows {
   return compose(48, 48, [
-    { rows: body, x: 1, y: 25 },
     { rows: arm(wave), x: 0, y: 0 },
+    { rows: body, x: 1, y: 25 },
     { rows: head(open), x: 0, y: 2 + dy },
     { rows: collar, x: 5, y: 26 },
     { rows: koban, x: 11, y: 32 },

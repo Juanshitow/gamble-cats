@@ -13463,16 +13463,197 @@
         {
           "key": "sprites",
           "frame": "blackjack_dealer/cheer/0",
-          "duration": 160
+          "duration": 260
         },
         {
           "key": "sprites",
           "frame": "blackjack_dealer/cheer/1",
           "duration": 160
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/2",
+          "duration": 130
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/3",
+          "duration": 160
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/4",
+          "duration": 130
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/5",
+          "duration": 160
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/6",
+          "duration": 130
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/7",
+          "duration": 160
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/8",
+          "duration": 130
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/9",
+          "duration": 160
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/10",
+          "duration": 130
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/11",
+          "duration": 110
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/12",
+          "duration": 110
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/13",
+          "duration": 110
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/14",
+          "duration": 110
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/15",
+          "duration": 110
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/16",
+          "duration": 110
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/17",
+          "duration": 110
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/cheer/18",
+          "duration": 110
         }
       ],
-      "frameRate": 6,
-      "repeat": -1
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "blackjack_dealer/angry",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/angry/0",
+          "duration": 520
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/angry/1",
+          "duration": 300
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/angry/2",
+          "duration": 170
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/angry/3",
+          "duration": 170
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/angry/4",
+          "duration": 170
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/angry/5",
+          "duration": 170
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/angry/6",
+          "duration": 120
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/angry/7",
+          "duration": 120
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/angry/8",
+          "duration": 120
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/angry/9",
+          "duration": 120
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/angry/10",
+          "duration": 120
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/angry/11",
+          "duration": 120
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "blackjack_dealer/sulk",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/sulk/0",
+          "duration": 420
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/sulk/1",
+          "duration": 520
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/sulk/2",
+          "duration": 360
+        },
+        {
+          "key": "sprites",
+          "frame": "blackjack_dealer/sulk/3",
+          "duration": 460
+        }
+      ],
+      "frameRate": 10,
+      "repeat": 0
     },
     {
       "key": "blackjack_dealer/watch_down",

@@ -71,6 +71,41 @@ export const BLACKJACK_DEALER_SIZE = {
 } as const;
 
 /**
+ * El berrinche del Crupier cuando el Blackjack es tuyo (ms): se queda helado, frunce el ceño, da `slams` golpes con las dos
+ * patas y `drums` más rápidos, de a una. Lo comparten el dibujo y el juego, para que la mesa tiemble justo en cada golpe.
+ */
+export const DEALER_TANTRUM = {
+  freeze: 520,
+  frown: 300,
+  up: 170,
+  down: 170,
+  slams: 2,
+  drum: 120,
+  drums: 6,
+} as const;
+/** Cuándo cae cada golpe, desde que empieza, y si es de los fuertes (con las dos patas). */
+export const TANTRUM_HITS: readonly { at: number; slam: boolean }[] = (() => {
+  const { freeze, frown, up, down, slams, drum, drums } = DEALER_TANTRUM;
+  const start = freeze + frown;
+  return [
+    ...Array.from({ length: slams }, (_, i) => ({ at: start + up + i * (up + down), slam: true })),
+    ...Array.from({ length: drums }, (_, i) => ({
+      at: start + slams * (up + down) + i * drum,
+      slam: false,
+    })),
+  ];
+})();
+/** Su festejo cuando el Blackjack es de la casa (ms): se agacha, da `hops` saltitos y `claps` aplausos. */
+export const DEALER_PARTY = {
+  gasp: 260,
+  hop: 160,
+  land: 130,
+  hops: 5,
+  clap: 110,
+  claps: 4,
+} as const;
+
+/**
  * La caja de fichas de la casa, delante del Crupier (la misma de la Ruleta: art/sprites/roulette.ts).
  * `slots`: el centro de cada compartimento; `base`: dónde apoya la ficha de abajo; `max`: cuántas entran.
  */

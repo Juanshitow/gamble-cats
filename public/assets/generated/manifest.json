@@ -13885,16 +13885,164 @@
         {
           "name": "cheer",
           "key": "blackjack_dealer/cheer",
-          "fps": 6,
-          "loop": true,
+          "fps": 10,
+          "loop": false,
           "frames": [
             {
               "name": "blackjack_dealer/cheer/0",
-              "ms": 160
+              "ms": 260
             },
             {
               "name": "blackjack_dealer/cheer/1",
               "ms": 160
+            },
+            {
+              "name": "blackjack_dealer/cheer/2",
+              "ms": 130
+            },
+            {
+              "name": "blackjack_dealer/cheer/3",
+              "ms": 160
+            },
+            {
+              "name": "blackjack_dealer/cheer/4",
+              "ms": 130
+            },
+            {
+              "name": "blackjack_dealer/cheer/5",
+              "ms": 160
+            },
+            {
+              "name": "blackjack_dealer/cheer/6",
+              "ms": 130
+            },
+            {
+              "name": "blackjack_dealer/cheer/7",
+              "ms": 160
+            },
+            {
+              "name": "blackjack_dealer/cheer/8",
+              "ms": 130
+            },
+            {
+              "name": "blackjack_dealer/cheer/9",
+              "ms": 160
+            },
+            {
+              "name": "blackjack_dealer/cheer/10",
+              "ms": 130
+            },
+            {
+              "name": "blackjack_dealer/cheer/11",
+              "ms": 110
+            },
+            {
+              "name": "blackjack_dealer/cheer/12",
+              "ms": 110
+            },
+            {
+              "name": "blackjack_dealer/cheer/13",
+              "ms": 110
+            },
+            {
+              "name": "blackjack_dealer/cheer/14",
+              "ms": 110
+            },
+            {
+              "name": "blackjack_dealer/cheer/15",
+              "ms": 110
+            },
+            {
+              "name": "blackjack_dealer/cheer/16",
+              "ms": 110
+            },
+            {
+              "name": "blackjack_dealer/cheer/17",
+              "ms": 110
+            },
+            {
+              "name": "blackjack_dealer/cheer/18",
+              "ms": 110
+            }
+          ]
+        },
+        {
+          "name": "angry",
+          "key": "blackjack_dealer/angry",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "blackjack_dealer/angry/0",
+              "ms": 520
+            },
+            {
+              "name": "blackjack_dealer/angry/1",
+              "ms": 300
+            },
+            {
+              "name": "blackjack_dealer/angry/2",
+              "ms": 170
+            },
+            {
+              "name": "blackjack_dealer/angry/3",
+              "ms": 170
+            },
+            {
+              "name": "blackjack_dealer/angry/4",
+              "ms": 170
+            },
+            {
+              "name": "blackjack_dealer/angry/5",
+              "ms": 170
+            },
+            {
+              "name": "blackjack_dealer/angry/6",
+              "ms": 120
+            },
+            {
+              "name": "blackjack_dealer/angry/7",
+              "ms": 120
+            },
+            {
+              "name": "blackjack_dealer/angry/8",
+              "ms": 120
+            },
+            {
+              "name": "blackjack_dealer/angry/9",
+              "ms": 120
+            },
+            {
+              "name": "blackjack_dealer/angry/10",
+              "ms": 120
+            },
+            {
+              "name": "blackjack_dealer/angry/11",
+              "ms": 120
+            }
+          ]
+        },
+        {
+          "name": "sulk",
+          "key": "blackjack_dealer/sulk",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "blackjack_dealer/sulk/0",
+              "ms": 420
+            },
+            {
+              "name": "blackjack_dealer/sulk/1",
+              "ms": 520
+            },
+            {
+              "name": "blackjack_dealer/sulk/2",
+              "ms": 360
+            },
+            {
+              "name": "blackjack_dealer/sulk/3",
+              "ms": 460
             }
           ]
         },

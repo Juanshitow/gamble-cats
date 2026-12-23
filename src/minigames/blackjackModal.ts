@@ -14,6 +14,8 @@ import Decimal from 'break_eternity.js';
 import { ATLAS, BACKGROUNDS, frameName } from '../../art/assetKeys';
 import {
   BET_CIRCLE,
+  BLACKJACK_DEALER,
+  BLACKJACK_DEALER_SIZE,
   BLACKJACK_BULBS,
   BLACKJACK_DISCARD,
   BLACKJACK_PRIZE,
@@ -59,7 +61,7 @@ import {
   cardSlot,
   flipFrameAt,
 } from '../fx/cardFlight';
-import { effectsReduced } from '../fx/effects';
+import { effectsReduced, shake } from '../fx/effects';
 import type { Pt } from '../fx/math';
 import { getLang, t } from '../i18n';
 import { makeButton } from '../ui/button';
@@ -80,6 +82,8 @@ const SUMMARY_PAD = 9;
 const TOTAL = { w: 30, h: 16, gap: 4 } as const;
 /** Las fichas del círculo: cuántas se ven de cada pila y cuánto sube cada una. */
 const STACK = { shown: 4, step: ROULETTE_PILE.step, base: 6 } as const;
+/** El medio del Crupier, en la pantalla. */
+const SPOT_X = TABLE.x + BLACKJACK_DEALER.x + BLACKJACK_DEALER_SIZE.w / 2;
 /** En qué parte del vuelo (0 a 1) tus cartas pasan a su tamaño grande. */
 const GROW_AT = 0.4;
 /** Los tiempos de la mano (ms a velocidad normal; un click en la mesa los apura). */
@@ -253,15 +257,29 @@ export class BlackjackModal extends TableModal {
       .setOrigin(0, 0)
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => this.onTable());
-    this.decor = new BlackjackDecor({
-      scene: s,
-      rng: this.rng,
-      offset: TABLE,
-      sparkle: (x, y) => this.particles.burst('sparkle', x, y, 1, { tint: paletteInt('gold_4') }),
-      every: (ms, fn) => this.every(ms, fn),
-      after: (ms, fn) => this.after(ms, fn),
-      tracks: (obj) => this.tracks(obj),
-    });
+    this.decor = new BlackjackDecor(
+      {
+        scene: s,
+        rng: this.rng,
+        offset: TABLE,
+        sparkle: (x, y) => this.particles.burst('sparkle', x, y, 1, { tint: paletteInt('gold_4') }),
+        every: (ms, fn) => this.every(ms, fn),
+        after: (ms, fn) => this.after(ms, fn),
+        tracks: (obj) => this.tracks(obj),
+      },
+      {
+        hop: (side) => {
+          this.particles.burst('confetti', SPOT_X + side * 70, TABLE.y + 50, 9, {
+            tint: [paletteInt('velvet_3'), paletteInt('gold_3'), paletteInt('white')],
+          });
+        },
+        growl: () => sfx().play('dealer_angry', { vary: false }),
+        thump: (slam) => {
+          sfx().play('table_thump', { volume: slam ? 1 : 0.55, pitch: slam ? 1 : 1.25 });
+          shake(this.scene, slam ? 2 : 1, slam ? 110 : 60);
+        },
+      },
+    );
     this.bulbs = new BulbRing(s, BLACKJACK_BULBS);
     // Los textos del tapete siguen la curva de la mesa (más altos a los costados).
     const curve = (dx: number): number => -Math.round((dx * dx) / FELT_LINES.curve);
@@ -1204,7 +1222,7 @@ export class BlackjackModal extends TableModal {
     if (result.payout.lte(0)) {
       // La casa se lleva tus fichas a su caja.
       this.sweepCircle('house');
-      sfx().play('table_lose', { vary: false });
+      sfx().play(outcome === 'houseNatural' ? 'dealer_party' : 'table_lose', { vary: false });
       if (outcome !== 'bust') this.popup(t(`blackjack.outcome.${outcome}`), PLAYER_CARDS, 'cream');
       else if (!this.bustShown) this.popup(t('blackjack.outcome.bust'), PLAYER_CARDS, 'velvet_3');
       this.refresh();

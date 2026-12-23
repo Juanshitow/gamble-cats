@@ -484,8 +484,12 @@ que todos lo tengan).*
   cuadro es una pose. De la fila `table` para abajo lo tapa la mesa y solo asoman los brazos: va **delante** de su caja de
   fichas, así apoya las patas encima. Animaciones: `idle` (respira), `blink`, `twitch`, `look`, `shuffle` (las dos
   mitades del mazo se intercalan entre las patas), `deal` (la pata al zapato y la carta por el paño), `flip`, `peek`,
-  `tip` (se toca la visera), `pay`, `smirk` (párpados a media asta, la sonrisita y arrastra tus fichas), `cheer` (ojos ^ ^,
-  boca abierta y aplaude: solo con un natural) y `watch_down`. La ventana elige cuál (`src/minigames/blackjackDecor.ts`).
+  `tip` (se toca la visera), `pay`, `smirk` (párpados a media asta, la sonrisita y arrastra tus fichas), `cheer` (el
+  Blackjack es suyo: saltitos con las patas arriba y la visera por el aire, y aplaude), `angry` (es tuyo: ojos como platos,
+  orejas de avioncito, dientes, venita y vapor, y golpea la mesa), `sulk` (ofendido, de brazos cruzados) y `watch_down`. Los
+  tiempos de los golpes y los saltitos están en `blackjackLayout.ts` (`DEALER_TANTRUM`, `DEALER_PARTY`), así el temblor, las
+  fichas que saltan y los sonidos (`dealer_angry`, `table_thump`, `dealer_party`) caen justo.
+  La ventana elige cuál (`src/minigames/blackjackDecor.ts`).
   La caja de la casa y sus pilas (`roulette_tray` y `roulette_stack`) están en `art/sprites/roulette.ts`. Tus fichas y las
   del círculo son las grandes de la Ruleta (`roulette_pile`).
 - **Puesto del Blackjack** (`station_blackjack`, 144×64): una mesa de media luna delante del nicho, con el frente curvo de

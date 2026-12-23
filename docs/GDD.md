@@ -507,7 +507,8 @@ de media luna abajo (boceto del dueño). A la izquierda, la misma barra de ficha
   demás, a su ritmo. Si ya te pasaste, no hay suspenso. Un click en la mesa apura y la ventana dice que no cambia nada.
 - **El Crupier tiene cara de póquer**: respira, baraja mientras la mesa espera, reparte deslizando las cartas, espía su
   carta tapada, se toca la visera cuando ganas y te paga de su caja, sonríe apenas cuando gana la casa y se lleva tus
-  fichas. Solo un **Blackjack natural** le rompe la cara de póquer: aplaude (y da el logro "Blackjack natural").
+  fichas. Solo un **Blackjack natural** le rompe la cara de póquer: si es **tuyo**, se enoja (se queda helado, echa vapor, golpea la
+  mesa y se cruza de brazos) y sale el logro "Blackjack natural"; si es **suyo**, festeja a los saltitos y aplaude.
 - Juice: "¡BLACKJACK!" con rayos y monedas, "¡TE PASASTE!", "¡LA CASA SE PASA!", el total que brilla con 21, el foco con
   polvito y destellos en los dorados. Con **Reducir efectos** no hay polvito, destellos, fichas que vuelan ni temblores; el
   Crupier se sigue moviendo.
@@ -829,3 +830,4 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-23 | **La Gata Ruleta, echada en la mesa** y mucho más grande (190×158 en vez de 56×48), con la pata en la rueda y las fichas de la casa entre las patas. Se van la caja, tus fichas sueltas, el platito y la pista dorada | Pedido del dueño con boceto aprobado: la gata se veía rara y poco integrada, y las fichas de abajo a la izquierda, feas. Ni la rueda, ni el tapete, ni las reglas cambian |
 | 2026-12-23 | Blackjack: el salón es un rincón de la **Sala VIP** (neones, columnas y un arco con rayos detrás del Crupier, sin la araña) y **tus fichas y las del círculo son las grandes** de la Ruleta (hasta 6 por pila, antes 8) | Rediseño de arte, fase 4. Las fichas chiquitas eran las que al dueño no le gustaron en la Ruleta. Ni las reglas ni los pagos cambian |
 | 2026-12-23 | **Tus cartas del Blackjack, más grandes** (28×40; las de la casa siguen en 22×30) y con dibujos más detallados | Pedido del dueño: por la perspectiva se veían más chicas que las del Crupier, aunque medían igual |
+| 2026-12-23 | Con un Blackjack natural **tuyo** el Crupier se enoja (antes aplaudía) y con uno **de la casa** festeja | Pedido del dueño: que cada Blackjack tenga su reacción. Los pagos no cambian |

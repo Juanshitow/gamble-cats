@@ -2,9 +2,9 @@
  * `npm run sim`: corre el simulador de balance (tools/lib/sim.ts) con varias semillas y compara
  * con el ritmo objetivo del GDD §11.
  *
- * Opciones: --seeds=20 --cps=6 --minutes=150 --rebirths=3 --detail (compras de una partida)
+ * Opciones: --seeds=20 --cps=4.5 --minutes=60 --rebirths=3 --detail (compras de una partida)
  * --casino=0.25 (juega al Rasca y Gana apostando el 25% de su dinero; sin esto no juega).
- * Ejemplo: npm run sim -- --cps=4 --seeds=40
+ * Ejemplo: npm run sim -- --cps=6 --seeds=40
  */
 import Decimal, { type DecimalSource } from 'break_eternity.js';
 import { formatMoney } from '../src/core/format.ts';
@@ -13,8 +13,11 @@ import { DEFAULT_ROLL_OPTIONS } from '../src/core/rarity.ts';
 import {
   DEFAULT_SIM,
   MILESTONE_KEYS,
+  MONEY_SOURCES,
+  SOURCE_GROUPS,
   expectedShareByRarity,
   type Milestones,
+  type MoneySource,
   type SimResult,
 } from './lib/sim.ts';
 import { simulateAll } from './lib/sim-worker.ts';
@@ -42,16 +45,16 @@ const TARGETS: Record<keyof Milestones, { label: string; min: number; max: numbe
     firstEgg: { label: 'Primer huevo', min: 0, max: 10, text: '< 10 s' },
     firstUpgrade: { label: 'Primera mejora', min: 0, max: 30, text: '< 30 s' },
     firstEpic: { label: 'Primer Épico', min: 180, max: 360, text: '3–6 min' },
-    firstAbility: { label: 'Primera habilidad (Hora Feliz)', min: 480, max: 720, text: '8–12 min' },
-    rebirthReady: { label: 'Primer Renacer disponible', min: 1200, max: 1800, text: '20–30 min' },
+    firstAbility: { label: 'Primera habilidad (Hora Feliz)', min: 180, max: 420, text: '3–7 min' },
+    rebirthReady: { label: 'Primer Renacer disponible', min: 600, max: 960, text: '10–16 min' },
     secondRebirth: {
       label: 'Segundo Renacer (desde el 1º)',
-      min: 900,
-      max: 1200,
-      text: '15–20 min',
+      min: 420,
+      max: 720,
+      text: '7–12 min',
     },
-    thirdRebirth: { label: 'Tercer Renacer (desde el 2º)', min: 600, max: 1200, text: '10–20 min' },
-    firstMythic: { label: 'Primer Mítico', min: 3600, max: 7200, text: '1–2 h' },
+    thirdRebirth: { label: 'Tercer Renacer (desde el 2º)', min: 360, max: 720, text: '6–12 min' },
+    firstMythic: { label: 'Primer Mítico', min: 1800, max: 5400, text: '30–90 min' },
   };
 
 const money = (v: DecimalSource): string => formatMoney(v, { lang: 'es', notation: 'short' });
@@ -119,6 +122,57 @@ if (rebirths > 0) {
     console.log(
       `${pad(String(i + 1), 10)}${pad(time(med((x) => x.seconds)), 11)}${pad(String(med((x) => x.chips)), 9)}${pad(String(med((x) => x.eggsOpened)), 9)}${vip || '—'}  (${done.length}/${seeds})`,
     );
+  }
+}
+
+// ---- ¿Avanza el que juega? ---------------------------------------------------------------------
+/** Objetivos del GDD §11 para la primera partida. */
+const PLAY_SHARE_MIN = 0.55;
+const EVENT_SHARE_MAX = 0.25;
+const MAX_GAP_SEC = 60;
+if (rebirths > 0) {
+  const SOURCE_NAMES: Record<MoneySource, string> = {
+    tips: 'propinas',
+    eggs: 'huevos',
+    gifts: 'regalos de nivel',
+    happyHour: 'Hora Feliz',
+    eggRain: 'Lluvia',
+    frenzy: 'Frenesí',
+    furious: 'Clic Furioso',
+    loot: 'Botín',
+    eventEggs: 'huevos de premio',
+    casino: 'casino',
+  };
+  console.log('\nDe dónde sale el dinero de cada partida (promedio):');
+  for (let i = 0; i < rebirths; i++) {
+    const done = results.map((r) => r.runs[i]).filter((x) => x !== undefined);
+    if (done.length === 0) break;
+    const shareOf = (id: MoneySource): number =>
+      done.reduce((sum, run) => {
+        const all = MONEY_SOURCES.reduce((t, s) => t + run.sources[s], 0);
+        return sum + (all > 0 ? run.sources[id] / all : 0);
+      }, 0) / done.length;
+    const group = (ids: readonly MoneySource[]): number =>
+      ids.reduce((sum, id) => sum + shareOf(id), 0);
+    const play = group(SOURCE_GROUPS.play);
+    const events = group(SOURCE_GROUPS.events);
+    const gap = quantile(
+      done.map((x) => x.longestGap).sort((a, b) => a - b),
+      0.5,
+    );
+    const buys = quantile(
+      done.map((x) => x.purchases).sort((a, b) => a - b),
+      0.5,
+    );
+    const ok = (good: boolean): string => (i > 0 ? '' : good ? ' ✅' : ' ❌');
+    const p = (x: number): string => `${(x * 100).toFixed(0)}%`;
+    console.log(
+      `  partida ${i + 1}: jugar ${p(play)}${ok(play >= PLAY_SHARE_MIN)} · habilidades ${p(group(SOURCE_GROUPS.abilities))} · ` +
+        `eventos ${p(events)}${ok(events <= EVENT_SHARE_MAX)} · casino ${p(group(SOURCE_GROUPS.casino))} · ` +
+        `espera más larga sin comprar ${time(gap)}${ok(gap <= MAX_GAP_SEC)} · ${buys} compras`,
+    );
+    const parts = MONEY_SOURCES.filter((id) => shareOf(id) >= 0.005);
+    console.log(`     ${parts.map((id) => `${SOURCE_NAMES[id]} ${p(shareOf(id))}`).join(' · ')}`);
   }
 }
 

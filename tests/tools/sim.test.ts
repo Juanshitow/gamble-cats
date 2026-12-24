@@ -17,4 +17,15 @@ describe('simulador de balance (npm run sim)', () => {
     expect(r.snapshots.map((s) => s.minute)).toEqual([5]);
     expect(r.final.state.stats.eggsOpened).toBeGreaterThan(10);
   });
+
+  it('reparte todo el dinero ganado entre sus orígenes', () => {
+    const r = simulate({ seed: 2, minutes: 20, rebirths: 1 });
+    const run = r.runs[0]!;
+    const total = Object.values(run.sources).reduce((a, b) => a + b, 0);
+    expect(total).toBeGreaterThan(0);
+    expect(Math.min(...Object.values(run.sources))).toBeGreaterThanOrEqual(0);
+    expect(run.sources.eggs / total).toBeGreaterThan(0.2);
+    expect(run.longestGap).toBeGreaterThan(0);
+    expect(run.purchases).toBeGreaterThan(20);
+  });
 });

@@ -16,7 +16,7 @@ import { particleCount } from './math';
 export const MAX_PARTICLES = 200;
 
 export type ParticleKind =
-  'heart' | 'star' | 'sparkle' | 'shell' | 'puff' | 'dust' | 'confetti' | 'ring' | 'coin';
+  'heart' | 'star' | 'sparkle' | 'shell' | 'puff' | 'dust' | 'confetti' | 'ring' | 'coin' | 'tip';
 
 export interface BurstOptions {
   /** Color (o colores, uno al azar por partícula) para los que se tiñen. */
@@ -94,6 +94,15 @@ function configs(): Record<ParticleKind, Config> {
       speed: { min: 30, max: 90 },
       angle: { min: 70, max: 110 },
       gravityY: 260,
+    },
+    // Propina de un click a Mamá: una moneda que salta y cae.
+    tip: {
+      anim: animKey('coin', 'spin'),
+      lifespan: { min: 450, max: 650 },
+      speed: { min: 80, max: 140 },
+      angle: { min: 235, max: 305 },
+      gravityY: 420,
+      scale: SHRINK_AT_END,
     },
     // Anillo que se expande: una sola "partícula" quieta que se anima.
     ring: {

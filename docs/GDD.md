@@ -38,6 +38,9 @@ CLICK a Mamá ──► barra de progreso +X ──► barra llena ──► cae
 ### 2.1 Clicks y barra
 - Cada click a Mamá suma `poderDeClick` (base **1**) a la barra.
 - `clicksRequeridos = ceil(10 × 1.6^nivelMamá × 0.93^nivelBarraExpres)`, mínimo **1**. (Era 1.08, después 1.3 y 1.4 con la revelación rápida, cuando la barra pasó a marcar el ritmo; subió a 1.6 con los eventos del Hito 6, que dan dinero y huevos extra.)
+- **Propina** (2026-12-24): cada click manual paga además el **8%** de lo que vale un gato promedio en ese momento (contando
+  hasta Épico, con la suerte, el nivel de Mamá, las mejoras y los buffs de ahora). Un crítico paga **×5**. La Patita
+  Mecánica no deja propina, y con la canasta llena tampoco hay.
 - **Click crítico**: probabilidad `critChance` (base 0%) → suma ×10 y efecto especial "¡CRÍTICO!".
 - **Racha (combo)**: cada click en < 0.6 s del anterior sube el combo (+1). Multiplicador de combo
   `1 + min(combo, comboMax) × 0.02` aplicado al progreso. Se pierde si pasan 1.5 s sin clickear.
@@ -77,13 +80,19 @@ no paran el juego:
 ### 2.4 Dinero por gato
 ```
 dinero = valorBase[rareza] × multVariante × multMamá × multDinero × multÁlbum × multVIP × multEventos
-multMamá   = 1.2^nivelMamá
+multMamá   = 1.6^nivelMamá
 multÁlbum  = 1 + 0.01 × especiesDescubiertasAlgunaVez
 ```
 
+- **El multiplicador de los buffs se le pega al huevo cuando cae** (2026-12-24): un huevo que cae durante un Frenesí vale
+  ×5 se abra cuando se abra, y uno guardado de antes vale lo normal aunque lo abras en pleno Frenesí. Se ve: aura dorada y
+  "×5" encima. Antes contaba al abrir, y convenía guardar hasta 100 huevos y esperar.
+
 ### 2.5 Nivel de Mamá (el motor de los números locos)
 - Cada huevo abierto da 1 XP. Subir de nivel cuesta `ceil(5 × 1.3^nivel)` XP (era 1.4: ahora Mamá sube más seguido).
-- Al subir: dinero ×1.2 (multiplicativo, acumulado) y la barra pide 60% más clicks.
+- Al subir: dinero ×1.6 (multiplicativo, acumulado) y la barra pide 60% más clicks. **Regla: subir de nivel nunca empobrece**;
+  el dinero crece al menos lo que crece la barra (un test lo vigila). Era ×1.2: cada nivel dejaba un 25% menos por click.
+- Mamá suelta **2 huevos de regalo** mientras festeja (caen aunque la canasta esté llena).
 - Celebración: Mamá se pone un accesorio nuevo cada 5 niveles (Nv. 5 flor de trébol → 10 gorrito de fiesta →
   15 fedora → 20 sombrero de copa → 25 tiara → 30 corona; cada uno reemplaza al anterior), fanfarria, confeti.
 - En las fórmulas el nivel empieza en **0**; al jugador se le muestra desde **1** ("Mamá Nv. 1").
@@ -165,13 +174,13 @@ Las mejoras que puedes pagar brillan y rebotan suavemente. Tooltip con valor act
 
 | id | ES | EN | Efecto por nivel | Base | Crec. | Máx |
 |---|---|---|---|---:|---:|---:|
-| strong_paws | Patitas Fuertes | Strong Paws | +1 progreso por click | $8 | 1.6 | ∞ |
+| strong_paws | Patitas Fuertes | Strong Paws | +1 progreso por click | $8 | 2.0 | ∞ |
 | express_bar | Barra Exprés | Express Bar | clicks requeridos ×0.93 | $50 | 2.2 | 15 |
 | golden_milk | Leche de Oro | Golden Milk | dinero ×1.25 | $100 | 1.9 | ∞ |
 | midas_touch | Toque de Midas | Midas Touch | prob. de dorado ×1.15 (1/64 → ~1/16 al máximo) | $500 | 2.0 | 10 |
 | chip_magnet | Imán de Fichas | Chip Magnet | Fichas Doradas ×1.1 más seguido (cada ~120 s → ~46 s al máximo) | $5K | 2.2 | 10 |
-| extra_nest | Nido Extra | Extra Nest | +1 huevo por barra | $5,000 | 6.0 | 9 |
-| crit_swipe | Zarpazo Crítico | Critical Swipe | +2% prob. crítico (×10) | $300 | 2.0 | 25 |
+| extra_nest | Nido Extra | Extra Nest | +1 huevo por barra | $5,000 | 10 | 9 |
+| crit_swipe | Zarpazo Crítico | Critical Swipe | +2% prob. crítico (×10) | $300 | 2.6 | 25 |
 | four_leaf | Trébol de 4 Hojas | Four-Leaf Clover | +1 nivel de suerte | $500 | 1.8 | 50 |
 | cat_streak | Racha Gatuna | Cat Streak | +10 al combo máximo | $1,000 | 3.0 | 10 |
 | robo_paw | Patita Mecánica | Robo Paw | +1 click automático cada 4 s (0,25/s) | $10,000 | 2.6 | 20 |
@@ -187,13 +196,14 @@ Las mejoras que puedes pagar brillan y rebotan suavemente. Tooltip con valor act
 - **Imán de Fichas** (`chip_magnet`: Ficha Dorada 10% más seguido, $5,000, crec. 2.2, máx 10) pasa al
   **Hito 6**, junto con la Ficha Dorada: sin ella no hace nada.
 - Balance del Hito 5: las mejoras de click (Patitas, Barra Exprés, Zarpazo, Racha, Nido, Patita Mecánica)
-  encarecen rápido para que no vuelvan trivial la barra; la Leche de Oro crece ×1.9 (con ×1.45 amplificaba
+  encarecen rápido para que no vuelvan trivial la barra (Patitas, Zarpazo y Nido, todavía más desde el 2026-12-24: con más
+  dinero por nivel, si no, cada click daba un huevo); la Leche de Oro crece ×1.9 (con ×1.45 amplificaba
   todos los demás multiplicadores y el dinero explotaba).
 
 ### 5.1 Habilidades activas (se compran una vez, luego se usan con cooldown)
 | id | ES | EN | Efecto | Precio | Cooldown |
 |---|---|---|---|---:|---:|
-| happy_hour | Hora Feliz | Happy Hour | Dinero ×7 por 30 s | $5K | 5 min |
+| happy_hour | Hora Feliz | Happy Hour | Huevos que caen y propinas ×5 por 30 s | $5K | 5 min |
 | egg_rain | Lluvia de Huevos | Egg Rain | Caen 10 huevos ya mismo (ignora capacidad) | $25K | 8 min |
 | all_on_red | Todo al Rojo | All on Red | El próximo huevo es mínimo Épico | $100K | 15 min |
 
@@ -203,31 +213,37 @@ Tienen botón grande con cooldown circular; al estar listas laten y hacen "ding"
 
 ## 6. Eventos aleatorios (durante la partida)
 - **Ficha Dorada**: aparece flotando en un lugar aleatorio cada 60–180 s, dura 10 s. Click →
-  premio aleatorio (pesos): Frenesí (dinero ×7, 30 s) 35% · Botín (dinero = 15 min de ingresos estimados, mín $50) 30% ·
-  Clic Furioso (poder de click ×77, 10 s) 20% · Lluvia de huevos (5) 10% · **Giro gratis en la Rueda de la Fortuna** 5%.
+  premio aleatorio (pesos): Frenesí (dinero ×5, 20 s) 35% · Botín (dinero = 3 min de ingresos estimados, mín $50) 30% ·
+  Clic Furioso (poder de click ×20, 10 s) 20% · Lluvia de huevos (5) 10% · **Giro gratis en la Rueda de la Fortuna** 5%.
 - **Rueda de la Fortuna** (desde la partida 1, gratis, sin apuesta): rueda con 8 premios (dinero, huevos,
   buffs, un huevo Legendario garantizado en la casilla más pequeña). Es el primer contacto con el casino.
 - **Visita del Crupier** (cada 5–8 min): un gato crupier cruza el escenario y ofrece una jugada **gratis**
   en un minijuego aleatorio ya desbloqueado (o en la Rueda si no hay ninguno).
 
 *(Hito 6, números concretos — viven en `src/data/events.ts`)*
-- **Buffs**: Frenesí (dinero ×7, 30 s), Clic Furioso (clicks ×77, 10 s) y Hora Feliz **se multiplican
-  entre sí** (Hora Feliz + Frenesí = ×49). Si sale el mismo buff otra vez, vuelve a empezar su tiempo.
+- **Los eventos acompañan, no reemplazan** (2026-12-24): clickear y abrir huevos tiene que dar al menos el 55% del dinero de
+  la primera partida, y los eventos, como mucho el 25%. Lo mide `npm run sim`. Con los tamaños de antes (Botín de 15 min,
+  Frenesí ×7 por 30 s, Clic Furioso ×77) era 16% y 73%.
+- **Solo avanzan mientras juegas**: la espera de la Ficha y del Crupier se detiene si pasan 5 s sin clickear a Mamá, abrir
+  un huevo, comprar ni usar una habilidad. Quedarse mirando no trae premios.
+- **Buffs**: Frenesí (dinero ×5, 20 s), Clic Furioso (clicks ×20, 10 s) y Hora Feliz **se multiplican
+  entre sí** (Hora Feliz + Frenesí = ×25). Los de dinero valen para las propinas y los huevos que **caen** mientras duran (§2.4). Si sale el mismo buff otra vez, vuelve a empezar su tiempo.
   Cada uno tiene su cartel con cuenta regresiva arriba del escenario.
 - **Botín**: el ingreso estimado = lo ganado en los últimos 5 min de juego (mínimo 1 min medido),
-  llevado a los minutos del premio; nunca menos de $50. Ese ingreso se guarda: al recargar la página se parte
+  llevado a los minutos del premio; nunca menos de $50. Se mide **sin lo que multiplicaron los buffs**: un Botín después de
+  un Frenesí no se multiplica dos veces. Ese ingreso se guarda: al recargar la página se parte
   del último conocido.
 - **Rueda de la Fortuna**: cada casilla ocupa en la rueda **lo mismo que su probabilidad** (lo que ves es
   lo que hay), y la tabla está al lado.
 
   | Casilla | Premio | Prob. |
   |---|---|---:|
-  | Botín chico | 5 min de ingresos | 22% |
+  | Botín chico | 1 min de ingresos | 22% |
   | 3 huevos | caen 3 huevos | 18% |
-  | Frenesí | dinero ×7, 30 s | 14% |
+  | Frenesí | dinero ×5, 20 s | 14% |
   | Huevo Épico | un huevo Épico o mejor | 10% |
-  | Botín grande | 15 min de ingresos | 12% |
-  | Clic Furioso | clicks ×77, 10 s | 10% |
+  | Botín grande | 3 min de ingresos | 12% |
+  | Clic Furioso | clicks ×20, 10 s | 10% |
   | 10 huevos | caen 10 huevos | 10% |
   | Huevo Legendario | un huevo Legendario o mejor | 4% |
 
@@ -519,7 +535,8 @@ de media luna abajo (boceto del dueño). A la izquierda, la misma barra de ficha
 
 ### 9.1 En cada click a Mamá
 - Squash & stretch de Mamá (80 ms), partícula de corazón/estrella en el punto del click.
-- Texto flotante "+1" (tamaño/color según cuánto suma), con dispersión aleatoria.
+- **Propina**: "+$X" flotando desde el click (naranja si es crítico), en tres carriles para que los clicks seguidos no se
+  encimen; salta una monedita y la moneda del contador da un brinco. Lo que sumó a la barra ("+1") sale chiquito sobre ella.
 - Sonido "pop" con **tono aleatorio ±8%** y que sube con el combo.
 - La barra se llena con easing y un brillo que la recorre.
 - **Crítico** (×10): "¡CRÍTICO!" dorado sobre el click (como mucho uno cada 0,35 s, para que no se
@@ -560,10 +577,12 @@ de media luna abajo (boceto del dueño). A la izquierda, la misma barra de ficha
 - **Botones de habilidades** abajo a la izquierda: mientras se recargan, un reloj tramado tapa la parte
   que falta y se ve el tiempo ("12m", "42s"); listas, laten y suena `ability_ready`. Usarla:
   `ability_use`, estrellas y chispas.
-  - Hora Feliz: cartel "¡HORA FELIZ! ×7 · 0:27" arriba con cuenta regresiva, destello dorado, confeti y
+  - Hora Feliz: cartel "¡HORA FELIZ! ×5 · 0:27" arriba con cuenta regresiva, destello dorado, confeti y
     las luces de las tragamonedas corren 3× más rápido mientras dura.
+  - Los huevos que caen con Hora Feliz o Frenesí llevan aura dorada y su "×5" encima hasta que los abres.
   - Lluvia de Huevos: los 10 huevos caen escalonados (uno cada 0,11 s) y la pantalla tiembla un poco.
   - Todo al Rojo: una ficha roja late junto a la barra hasta que cae el huevo garantizado.
+- **Regalo de nivel**: cuando Mamá festeja, sale "¡2 huevos de regalo!" y caen uno detrás del otro.
 - **Accesorio de Mamá** (cada 5 niveles): al cerrar la tarjeta que la sube de nivel, el accesorio nuevo
   cae sobre su cabeza con rebote, estrellas y el aviso "¡Mamá estrena accesorio: …!". Sigue a la cabeza
   en cada frame (respiración, click, squash & stretch).
@@ -620,6 +639,29 @@ frontal, o para una mesa o modo especial): fondo en `art/backgrounds/casinoTop.t
 ---
 
 ## 11. Ritmo objetivo (validar con `npm run sim`)
+**Vigente desde el 2026-12-24** (pedido del dueño: más dinámico, y que avance el que juega). El simulado ahora clickea 4,5
+veces por segundo, como una persona (antes 6). Medianas de 20 partidas:
+
+| Momento | Objetivo | Antes | Ahora |
+|---|---|---:|---:|
+| Primera mejora | < 30 s | 24 s | 12 s |
+| Primer Épico | 3–6 min | 6,8 min | 5,0 min |
+| Primera habilidad (Hora Feliz) | 3–7 min | 12,1 min | 4,6 min |
+| Primer Renacer | 10–16 min | 29,9 min | 12,8 min |
+| Segundo / tercer Renacer (desde el anterior) | 7–12 / 6–12 min | 17,0 / 15,8 min | 9,0 / 7,8 min |
+| Primer Mítico | 30–90 min | más de 90 min | 47 min |
+| Dinero de la 1.ª partida por jugar (propinas, huevos, regalos) | ≥ 55% | 16% | 64% |
+| Dinero de la 1.ª partida por eventos | ≤ 25% | 73% | 25% |
+| Espera más larga sin poder comprar (1.ª partida) | ≤ 1 min | 3,6 min | 0,7 min |
+| Compras en la 1.ª partida | – | 70 | 107 |
+
+Es un demo: los minutos son una guía para que nada se trabe, no una meta a afinar. Recortar solo los eventos, sin tocar el
+nivel de Mamá, empeoraba todo (primer renacer a los 45 min): los dos cambios van juntos. Lo que queda flojo: desde el
+minuto 10 cada huevo pide solo 3–4 clicks a Mamá (antes, entre 13 y 18), así que se pasa más tiempo abriendo. Ojo al sumar gatos: las
+fichas salen de copias de una misma especie, así que con más especies por rareza el renacer se alarga y hay que ajustar los lotes.
+
+**Historia** (con 6 clicks/s y la economía de antes; los párrafos que siguen son de esas versiones):
+
 | Momento | Objetivo | Sim (Hito 5, con revelación rápida) | Sim (Hito 6, con eventos) | Sim (Hito 7, 3 renaceres) | Sim (Hito 7, árbol VIP) |
 |---|---|---|---|---|---|
 | Primer huevo | < 10 s | 1,5 s | 1,5 s | 1,5 s | 1,5 s |
@@ -832,3 +874,8 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-23 | **Tus cartas del Blackjack, más grandes** (28×40; las de la casa siguen en 22×30) y con dibujos más detallados | Pedido del dueño: por la perspectiva se veían más chicas que las del Crupier, aunque medían igual |
 | 2026-12-23 | Con un Blackjack natural **tuyo** el Crupier se enoja (antes aplaudía) y con uno **de la casa** festeja | Pedido del dueño: que cada Blackjack tenga su reacción. Los pagos no cambian |
 | 2026-12-23 | El **Árbol Cósmico** es un cielo nocturno déco: rayos detrás de la ruleta, una constelación de gato por rama, luna y planeta con orejas; las ramas abiertas son **neón del color de su palo** y las cerradas, líneas de constelación | Última fase del rediseño: el tapete borgoña no decía "cósmico" y las ramas y los nodos se perdían. Precios, lugares y reglas no cambian |
+| 2026-12-24 | **Subir de nivel nunca empobrece**: dinero ×1,6 por nivel (era ×1,2), igual que la barra, y Mamá regala 2 huevos. Patitas, Zarpazo y Nido encarecen más rápido (crec. 2, 2,6 y 10) | Pedido del dueño: el inicio era lento y cada nivel se sentía como un castigo. Lo era: 25% menos de dinero por click. Las mejoras de click suben de precio para que Mamá siga importando |
+| 2026-12-24 | **Propina** por cada click a Mamá: 8% de un gato promedio, ×5 si es crítico | Pedido del dueño: que el juego premie clickear, no solo abrir |
+| 2026-12-24 | **Eventos más chicos**: Botín de 3 min (era 15) y sin contar lo multiplicado por buffs, Frenesí ×5 por 20 s (era ×7 por 30 s), Hora Feliz ×5, Clic Furioso ×20 (era ×77) | Pedido del dueño: convenía más esperar un evento que jugar. Daban el 73% del dinero de la primera partida |
+| 2026-12-24 | El **multiplicador se pega al huevo cuando cae** y la espera de la Ficha y del Crupier **solo corre mientras juegas** | Con el multiplicador al abrir convenía guardar 100 huevos y esperar un Frenesí |
+| 2026-12-24 | Guardado **v12**: cada huevo guarda su multiplicador | Los huevos de guardados viejos valen lo normal |

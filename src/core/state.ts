@@ -22,6 +22,11 @@ export interface Egg {
   catId: string;
   /** Toques que faltan para abrirlo. */
   tapsLeft: number;
+  /**
+   * Lo que multiplicaban los buffs de dinero (Frenesí, Hora Feliz) cuando cayó: se le queda pegado,
+   * se abra cuando se abra. Así conviene clickear durante el buff y no guardar huevos (1 = sin buff).
+   */
+  moneyMult: number;
 }
 
 /** Entrada del Catdex: existe si el gato se descubrió alguna vez (sobrevive al renacer). */

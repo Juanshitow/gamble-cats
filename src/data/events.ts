@@ -34,20 +34,28 @@ export interface WeightedReward {
 }
 
 // ---- Premios compartidos -----------------------------------------------------------------------
+// Tamaños del 2026-12-24: con un Botín de 15 min, ×7 y ×77, los eventos daban el 73% del dinero de la
+// primera partida y clickear, el 16%. Siguen siendo una fiesta, pero avanza el que juega.
 export const FRENZY: Reward = {
   kind: 'buff',
   source: 'frenzy',
   stat: 'money',
-  mult: 7,
-  durationMs: 30 * SECOND,
+  mult: 5,
+  durationMs: 20 * SECOND,
 };
 export const CLICK_FRENZY: Reward = {
   kind: 'buff',
   source: 'click_frenzy',
   stat: 'clickPower',
-  mult: 77,
+  mult: 20,
   durationMs: 10 * SECOND,
 };
+
+/**
+ * La espera de la Ficha Dorada y del Crupier solo corre mientras se juega: si pasa esto sin clickear a
+ * Mamá, abrir un huevo ni comprar, se detiene. Quedarse mirando no trae premios.
+ */
+export const ACTIVE_PLAY_MS = 5 * SECOND;
 
 // ---- Ficha Dorada (GDD §6) ---------------------------------------------------------------------
 export const GOLDEN_CHIP = {
@@ -64,7 +72,7 @@ export const CHIP_PRIZES: readonly WeightedReward[] = [
     id: 'loot',
     icon: 'reward_loot_big',
     weight: 30,
-    reward: { kind: 'loot', minutes: 15, min: 50 },
+    reward: { kind: 'loot', minutes: 3, min: 50 },
   },
   { id: 'click_frenzy', icon: 'reward_click_frenzy', weight: 20, reward: CLICK_FRENZY },
   { id: 'egg_shower', icon: 'reward_eggs_many', weight: 10, reward: { kind: 'eggs', count: 5 } },
@@ -92,7 +100,7 @@ export const WHEEL_SLICES: readonly WeightedReward[] = [
     id: 'loot_small',
     icon: 'reward_loot',
     weight: 22,
-    reward: { kind: 'loot', minutes: 5, min: 50 },
+    reward: { kind: 'loot', minutes: 1, min: 50 },
   },
   { id: 'eggs_3', icon: 'reward_eggs', weight: 18, reward: { kind: 'eggs', count: 3 } },
   { id: 'frenzy', icon: 'reward_frenzy', weight: 14, reward: FRENZY },
@@ -106,7 +114,7 @@ export const WHEEL_SLICES: readonly WeightedReward[] = [
     id: 'loot_big',
     icon: 'reward_loot_big',
     weight: 12,
-    reward: { kind: 'loot', minutes: 15, min: 50 },
+    reward: { kind: 'loot', minutes: 3, min: 50 },
   },
   { id: 'click_frenzy', icon: 'reward_click_frenzy', weight: 10, reward: CLICK_FRENZY },
   { id: 'eggs_10', icon: 'reward_eggs_many', weight: 10, reward: { kind: 'eggs', count: 10 } },

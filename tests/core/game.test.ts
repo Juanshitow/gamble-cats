@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { createGame, type GameCore } from '../../src/core/game';
 import type { GameEvents } from '../../src/core/events';
 import { createRng } from '../../src/core/rng';
+import { CLICK_TIP_CRIT_MULT, CLICK_TIP_FRACTION, LEVEL_GIFT_EGGS } from '../../src/core/economy';
+import { DEFAULT_ROLL_OPTIONS, averageBaseValue } from '../../src/core/rarity';
 import { getAbility } from '../../src/data/abilities';
 import { getRarity } from '../../src/data/rarities';
 import { getUpgrade } from '../../src/data/upgrades';
@@ -30,7 +32,13 @@ function record(game: GameCore): (keyof GameEvents)[] {
 }
 
 function putEgg(game: GameCore, egg: Partial<Egg> & Pick<Egg, 'rarity' | 'catId'>): Egg {
-  const full: Egg = { id: game.state.nextEggId++, variant: 'normal', tapsLeft: 1, ...egg };
+  const full: Egg = {
+    id: game.state.nextEggId++,
+    variant: 'normal',
+    tapsLeft: 1,
+    moneyMult: 1,
+    ...egg,
+  };
   game.state.eggs.push(full);
   return full;
 }
@@ -53,7 +61,7 @@ describe('click a Mamá → barra → huevo', () => {
     expect(game.state.stats.eggsDropped).toBe(1);
     expect(log.filter((e) => e === 'egg:dropped')).toHaveLength(1);
     // El orden importa para la presentación: el click, luego el huevo, luego la barra.
-    expect(log.slice(-3)).toEqual(['mom:clicked', 'egg:dropped', 'bar:changed']);
+    expect(log.slice(-4)).toEqual(['mom:clicked', 'money:changed', 'egg:dropped', 'bar:changed']);
   });
 
   it('el huevo trae su rareza, gato y toques decididos al caer', () => {
@@ -77,8 +85,10 @@ describe('click a Mamá → barra → huevo', () => {
 
     let gained = -1;
     game.events.on('mom:clicked', (e) => (gained = e.gained));
+    const money = game.state.money;
     game.clickMom();
     expect(gained).toBe(0);
+    expect(game.state.money.eq(money)).toBe(true); // ni progreso ni propina
     expect(game.state.eggs).toHaveLength(capacity);
 
     // Al abrir un huevo, el que estaba esperando cae enseguida y la barra se vacía.
@@ -165,7 +175,66 @@ describe('nivel de Mamá', () => {
     const game = newGame();
     game.state.momLevel = 2;
     game.tapEgg(putEgg(game, { rarity: 'common', catId: 'bolita' }).id);
-    expect(game.state.money.toNumber()).toBeCloseTo(1.2 ** 2, 10);
+    expect(game.state.money.toNumber()).toBeCloseTo(1.6 ** 2, 10);
+  });
+
+  it('al subir de nivel suelta 2 huevos de regalo, justo antes del aviso', () => {
+    const game = newGame();
+    game.state.momXp = 4;
+    const log = record(game);
+    const incoming: GameEvents['eggs:incoming'][] = [];
+    game.events.on('eggs:incoming', (e) => incoming.push(e));
+    game.tapEgg(putEgg(game, { rarity: 'common', catId: 'bolita' }).id);
+    expect(incoming).toEqual([{ count: LEVEL_GIFT_EGGS, source: 'level' }]);
+    expect(game.state.eggs).toHaveLength(LEVEL_GIFT_EGGS);
+    const level = log.indexOf('mom:levelUp');
+    expect(log.slice(level - 2, level)).toEqual(['egg:dropped', 'egg:dropped']);
+  });
+});
+
+describe('propina por click (GDD §2.1)', () => {
+  const tipOf = (game: GameCore): number => {
+    let tip = 0;
+    const off = game.events.on('mom:clicked', (e) => (tip = e.tip.toNumber()));
+    game.clickMom();
+    off();
+    return tip;
+  };
+  /** Valor medio de un gato sin suerte, contando hasta Épico. */
+  const average = averageBaseValue(DEFAULT_ROLL_OPTIONS, 'epic');
+
+  it('cada click paga una parte de un gato promedio, y cuenta como dinero ganado', () => {
+    const game = newGame();
+    expect(tipOf(game)).toBeCloseTo(average * CLICK_TIP_FRACTION, 10);
+    expect(game.state.money.toNumber()).toBeCloseTo(average * CLICK_TIP_FRACTION, 10);
+    expect(game.state.stats.moneyEarned.eq(game.state.money)).toBe(true);
+  });
+
+  it('crece con el nivel de Mamá y con los buffs de dinero', () => {
+    const game = newGame();
+    const base = tipOf(game);
+    game.state.momLevel = 3;
+    expect(tipOf(game) / base).toBeCloseTo(1.6 ** 3, 8);
+    game.state.buffs.push({
+      source: 'frenzy',
+      stat: 'money',
+      mult: 5,
+      msLeft: 1000,
+      durationMs: 1000,
+    });
+    expect(tipOf(game) / base).toBeCloseTo(1.6 ** 3 * 5, 8);
+  });
+
+  it('un crítico deja una propina ×5', () => {
+    const game = newGame(4);
+    const base = tipOf(game);
+    game.state.upgrades.crit_swipe = 25; // 50%
+    const tips = new Set<number>();
+    for (let i = 0; i < 40; i++) {
+      tips.add(Math.round((tipOf(game) / base) * 1000) / 1000);
+      game.state.eggs.length = 0;
+    }
+    expect([...tips].sort()).toEqual([1, CLICK_TIP_CRIT_MULT]);
   });
 });
 
@@ -416,20 +485,51 @@ describe('habilidades (GDD §5.1)', () => {
     expect(game.abilityReady('happy_hour')).toBe(true);
   });
 
-  it('Hora Feliz: dinero ×7 durante 30 s', () => {
+  it('Hora Feliz: dinero ×5 durante 30 s', () => {
     const game = rich();
     game.state.money = new Decimal(getAbility('happy_hour')!.price);
     game.buyAbility('happy_hour');
     game.useAbility('happy_hour');
-    expect(game.moneyMult().toNumber()).toBe(7);
-    game.tapEgg(putEgg(game, { rarity: 'common', catId: 'michi_pan' }).id);
-    expect(game.state.money.toNumber()).toBe(7);
+    expect(game.moneyMult().toNumber()).toBe(5);
+    game.tapEgg(putEgg(game, { rarity: 'common', catId: 'michi_pan', moneyMult: 5 }).id);
+    expect(game.state.money.toNumber()).toBe(5);
     const ended: string[] = [];
     game.events.on('buff:ended', (e) => ended.push(e.buff.source));
     for (let t = 0; t < 30_000; t += 250) game.tick(250);
     expect(ended).toEqual(['happy_hour']);
     // Queda el +2% del logro "Primer huevo".
     expect(game.moneyMult().toNumber()).toBe(1.02);
+  });
+
+  it('el multiplicador se pega al huevo cuando cae: guardar huevos no sirve', () => {
+    const game = rich();
+    game.buyAbility('happy_hour');
+    const drop = (): Egg => {
+      for (let i = 0; i < 10; i++) game.clickMom();
+      return game.state.eggs[game.state.eggs.length - 1]!;
+    };
+    const before = drop();
+    game.useAbility('happy_hour');
+    const during = drop();
+    expect([before.moneyMult, during.moneyMult]).toEqual([1, 5]);
+
+    // El de antes, abierto en plena Hora Feliz, vale lo normal; el de durante, ×5 aunque ya terminó.
+    const paid: number[] = [];
+    game.events.on('cat:revealed', (e) => {
+      paid.push(e.money.div(getRarity(e.rarity).baseValue).toNumber());
+    });
+    const open = (egg: Egg): void => {
+      egg.variant = 'normal';
+      egg.tapsLeft = 1;
+      game.tapEgg(egg.id);
+    };
+    open(before);
+    for (let t = 0; t < 31_000; t += 250) game.tick(250);
+    expect(game.state.buffs).toHaveLength(0);
+    open(during);
+    expect(paid[0]).toBeLessThan(1.5); // logros y Álbum, sin el ×5
+    expect(paid[1]).toBeGreaterThanOrEqual(5);
+    expect(paid[1]).toBeLessThan(7);
   });
 
   it('Lluvia de Huevos: caen 10 aunque la canasta esté llena', () => {
@@ -591,8 +691,9 @@ describe('renacer y Árbol Cósmico (Hito 7)', () => {
       });
       let elapsed = 0;
       while (at < 0 && elapsed < 3_600_000) {
+        game.clickMom(); // la espera solo corre mientras se juega
         game.tick(1000);
-        elapsed += 1000;
+        elapsed += 250; // un paso nunca avanza más de MAX_TICK_MS
       }
       return at;
     };

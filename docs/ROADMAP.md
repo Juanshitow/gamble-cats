@@ -119,6 +119,17 @@ Pedido del dueño antes del pulido: un pixel art más prolijo, completo y propio
   cuadritos detrás de las ventanas pasa a ser liso, al 60 %.
 **Terminado cuando:** no queda nada del dibujo anterior a la vista y el dueño lo aprueba jugando.
 
+## Ritmo y dinamismo  `v0.8.6`
+Pedido del dueño después de jugar un rato, antes del pulido: que el juego sea más dinámico y que avance el que juega, no
+el que espera. Es un demo: importan las reglas (que aguanten contenido nuevo), no afinar minutos. Un PR por parte.
+- [x] Ritmo y recompensa por jugar: subir de nivel nunca empobrece y regala huevos, propina por click, eventos más chicos que
+  solo avanzan jugando, y el multiplicador se pega al huevo cuando cae. El sim mide de dónde sale el dinero.
+- [ ] Pausa del tiempo: durante la revelación, la tarjeta y la Rueda se congela todo el reloj (también la Patita y el
+  Abrelatas: si no, trabajarían gratis con el buff).
+- [ ] Sala VIP con el primer renacer: el Rasca y Gana de regalo, una mesa por renacer si vas directo, la jugada gratis más
+  chica, y el botón de Renacer visible desde el inicio con su progreso y un aviso al activarse.
+**Terminado cuando:** el dueño lo juega y siente que avanza él.
+
 ## Hito 9 — Pulido  `v0.9.0`
 - [ ] Ajustes completos, tutorial de 60 s, estadísticas, logros completos.
 - [ ] Música (opción A del doc de arte).

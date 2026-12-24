@@ -305,6 +305,10 @@ export class UIScene extends Scene {
     listen(this, bus, 'ability:bought', (e) => this.abilities.onBought(e));
     listen(this, bus, 'ability:ready', (e) => this.abilities.onReady(e));
     listen(this, bus, 'mom:levelUp', (e) => this.onLevelUp(e));
+    // Propina: la moneda del contador da un saltito con cada click.
+    listen(this, bus, 'mom:clicked', (e) => {
+      if (e.tip.gt(0)) this.pop(this.coinIcon, e.crit ? 1.4 : 1.15);
+    });
     listen(this, bus, 'cat:revealed', (e) => {
       this.onCatRevealed(e);
       this.catdex.refresh();

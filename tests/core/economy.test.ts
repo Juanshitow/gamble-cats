@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  LEVEL_GIFT_EGGS,
+  MOM_LEVEL_CLICK_GROWTH,
+  MOM_MONEY_GROWTH,
   albumMult,
   catMoney,
   clicksRequired,
@@ -31,9 +34,15 @@ describe('nivel de Mamá (GDD §2.5)', () => {
     expect(momXpToNext(10)).toBe(69); // ceil(68.93)
   });
 
-  it('cada nivel multiplica el dinero ×1.2', () => {
+  it('cada nivel multiplica el dinero ×1.6', () => {
     expect(momMoneyMult(0).toNumber()).toBe(1);
-    expect(momMoneyMult(2).toNumber()).toBeCloseTo(1.44, 10);
+    expect(momMoneyMult(2).toNumber()).toBeCloseTo(2.56, 10);
+  });
+
+  it('subir de nivel nunca empobrece: el dinero crece al menos lo que crece la barra', () => {
+    expect(MOM_MONEY_GROWTH).toBeGreaterThanOrEqual(MOM_LEVEL_CLICK_GROWTH);
+    // Y el regalo no se paga solo: pide más huevos de los que da (no hay niveles infinitos).
+    expect(LEVEL_GIFT_EGGS).toBeLessThan(momXpToNext(0));
   });
 });
 
@@ -51,7 +60,7 @@ describe('dinero por gato (GDD §2.4)', () => {
       discoveredSpecies: 10,
       extraMult: 2,
     });
-    expect(m.toNumber()).toBeCloseTo(getRarity('legendary').baseValue * 5 * 1.2 * 1.1 * 2, 6);
+    expect(m.toNumber()).toBeCloseTo(getRarity('legendary').baseValue * 5 * 1.6 * 1.1 * 2, 6);
   });
 
   it('holográfico ×50', () => {

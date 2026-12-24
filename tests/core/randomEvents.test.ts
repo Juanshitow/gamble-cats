@@ -21,9 +21,17 @@ function newGame(seed = 1, eventSeed = 2): GameCore {
   });
 }
 
-/** Avanza el reloj en pasos de 250 ms. */
+/** Avanza el reloj en pasos de 250 ms (sin jugar: nadie clickea). */
 function advance(game: GameCore, ms: number): void {
   for (let t = 0; t < ms; t += 250) game.tick(250);
+}
+
+/** Lo mismo, jugando: un click a Mamá por paso. */
+function play(game: GameCore, ms: number): void {
+  for (let t = 0; t < ms; t += 250) {
+    game.clickMom();
+    game.tick(250);
+  }
 }
 
 const sum = (list: readonly WeightedReward[]): number => list.reduce((a, p) => a + p.weight, 0);
@@ -93,7 +101,7 @@ describe('Ficha Dorada', () => {
       game.events.on('chip:expired', () => (expiredAt ??= t));
       while (expiredAt === null && t < 400_000) {
         t += 250;
-        game.tick(250);
+        play(game, 250);
       }
       expect(spawnedAt).not.toBeNull();
       expect(spawnedAt!).toBeGreaterThanOrEqual(GOLDEN_CHIP.minIntervalMs);
@@ -103,6 +111,23 @@ describe('Ficha Dorada', () => {
     }
   });
 
+  it('quedarse quieto no la trae: la espera solo corre mientras se juega', () => {
+    const game = newGame();
+    let chips = 0;
+    let dealers = 0;
+    game.events.on('chip:spawned', () => chips++);
+    game.events.on('dealer:arrived', () => dealers++);
+    advance(game, 30 * 60_000);
+    expect([chips, dealers]).toEqual([0, 0]);
+    // Un click vale por unos segundos de juego, no más.
+    game.clickMom();
+    advance(game, 30 * 60_000);
+    expect([chips, dealers]).toEqual([0, 0]);
+    play(game, 10 * 60_000);
+    expect(chips).toBeGreaterThan(0);
+    expect(dealers).toBeGreaterThan(0);
+  });
+
   it('el Imán de Fichas la hace salir más seguido', () => {
     const count = (magnet: number): number => {
       const game = newGame(1, 9);
@@ -110,7 +135,7 @@ describe('Ficha Dorada', () => {
       game.replaceState(game.state); // vuelve a sortear la espera con el Imán
       let n = 0;
       game.events.on('chip:spawned', () => n++);
-      advance(game, 60 * 60_000);
+      play(game, 60 * 60_000);
       return n;
     };
     expect(count(10)).toBeGreaterThan(count(0) * 2);
@@ -157,36 +182,60 @@ describe('premios', () => {
     throw new Error(`no salió ${prize}`);
   }
 
-  it('Frenesí: dinero ×7 por 30 s; si sale otra vez, se reinicia (no se apila)', () => {
+  it('Frenesí: dinero ×5 por 20 s; si sale otra vez, se reinicia (no se apila)', () => {
     const game = newGame();
     const first = collectUntil(game, 'frenzy');
     expect(first).toMatchObject({ kind: 'buff', refreshed: false });
-    expect(game.moneyMult().toNumber()).toBe(7);
-    advance(game, 20_000);
+    expect(game.moneyMult().toNumber()).toBe(5);
+    advance(game, 15_000);
     const again = collectUntil(game, 'frenzy');
     expect(again).toMatchObject({ kind: 'buff', refreshed: true });
     expect(game.state.buffs.filter((b) => b.source === 'frenzy')).toHaveLength(1);
-    expect(game.state.buffs[0]!.msLeft).toBe(30_000);
+    expect(game.state.buffs[0]!.msLeft).toBe(20_000);
   });
 
-  it('Frenesí y Hora Feliz se multiplican entre sí (×49)', () => {
+  it('Frenesí y Hora Feliz se multiplican entre sí (×25)', () => {
     const game = newGame();
     game.state.money = new Decimal(1e9);
     game.buyAbility('happy_hour');
     game.useAbility('happy_hour');
     collectUntil(game, 'frenzy');
-    expect(game.moneyMult().toNumber()).toBe(49);
+    expect(game.moneyMult().toNumber()).toBe(25);
   });
 
-  it('Clic Furioso: poder de click ×77 por 10 s', () => {
+  it('Clic Furioso: poder de click ×20 por 10 s', () => {
     const game = newGame();
     collectUntil(game, 'click_frenzy');
-    expect(game.clickPower()).toBe(77);
+    expect(game.clickPower()).toBe(20);
     advance(game, 10_000);
     expect(game.clickPower()).toBe(1);
   });
 
-  it('Botín: nunca menos de $50; con ingresos, 15 min de lo ganado', () => {
+  it('Botín: con ingresos, 3 min de lo ganado, sin contar lo que multiplicó un buff', () => {
+    const lootAfter = (moneyMult: number): number => {
+      const game = newGame();
+      for (let i = 0; i < 4; i++) {
+        const id = game.state.nextEggId++;
+        game.state.eggs.push({
+          id,
+          rarity: 'legendary',
+          variant: 'normal',
+          catId: 'rey_poker',
+          tapsLeft: 1,
+          moneyMult,
+        });
+        game.tapEgg(id);
+      }
+      const perMinute = game.state.incomePerMin.toNumber();
+      const loot = collectUntil(game, 'loot');
+      if (loot.kind !== 'loot') throw new Error('no fue un Botín');
+      expect(loot.money.toNumber()).toBe(Math.floor(perMinute * 3));
+      return loot.money.toNumber();
+    };
+    expect(lootAfter(5)).toBe(lootAfter(1));
+  });
+
+  it('Botín: nunca menos de $50', () => {
     const game = newGame();
     const before = game.state.money;
     const loot = collectUntil(game, 'loot');
@@ -205,6 +254,7 @@ describe('premios', () => {
         variant: 'normal',
         catId: 'michi_pan',
         tapsLeft: 1,
+        moneyMult: 1,
       });
     }
     const before = game.state.eggs.length;
@@ -272,7 +322,7 @@ describe('Visita del Crupier', () => {
     game.events.on('dealer:left', (e) => (left ??= { t, accepted: e.accepted }));
     while (left === null && t < 10 * 60_000) {
       t += 250;
-      game.tick(250);
+      play(game, 250);
     }
     expect(arrived!).toBeGreaterThanOrEqual(DEALER.minIntervalMs);
     expect(arrived!).toBeLessThanOrEqual(DEALER.maxIntervalMs + 250);

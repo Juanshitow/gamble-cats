@@ -3,7 +3,7 @@
  * misma lógica que el juego, sin copiarla) y anota cuándo llega a cada momento del ritmo objetivo.
  *
  * Cómo juega:
- * - Hace `cps` clicks por segundo. Cada click es a Mamá o un toque a un huevo (abre los huevos en
+ * - Hace `cps` clicks por segundo (4,5: una persona, no un robot). Cada click es a Mamá o un toque a un huevo (abre los huevos en
  *   cuanto caen, uno por uno).
  * - Al abrir un huevo espera su revelación (data/reveal.ts) y tarda un poco en cerrar la tarjeta
  *   (más si el gato es nuevo: se queda mirándolo).
@@ -33,6 +33,9 @@ import {
 import { VARIANTS } from '../../src/data/variants.ts';
 import {
   AUTO_CLICK_CRIT_FACTOR,
+  CLICK_TIP_CRIT_MULT,
+  CLICK_TIP_FRACTION,
+  CLICK_TIP_MAX_RARITY,
   CRIT_MULT,
   MAX_TICK_MS,
   albumMult,
@@ -41,7 +44,13 @@ import {
   momMoneyMult,
 } from '../../src/core/economy.ts';
 import { createGame, type GameCore } from '../../src/core/game.ts';
-import { rarityChances, variantChance, type RollOptions } from '../../src/core/rarity.ts';
+import {
+  averageBaseValue,
+  rarityChances,
+  variantChance,
+  type RollOptions,
+} from '../../src/core/rarity.ts';
+import type { RewardOutcome } from '../../src/core/rewards.ts';
 import { chipsFromInventory } from '../../src/core/rebirth.ts';
 import { createRng } from '../../src/core/rng.ts';
 import { createInitialState } from '../../src/core/state.ts';
@@ -86,8 +95,8 @@ export interface SimOptions {
 }
 
 export const DEFAULT_SIM: Omit<SimOptions, 'seed'> = {
-  cps: 6,
-  minutes: 150,
+  cps: 4.5,
+  minutes: 60,
   closeMs: 500,
   newCatMs: 1500,
   buyMs: 1000,
@@ -168,12 +177,42 @@ export interface Purchase {
   vip?: number;
 }
 
+/**
+ * De dónde sale el dinero. `tips`, `eggs` y `gifts` son jugar (clickear y abrir); `happyHour` y
+ * `eggRain`, habilidades compradas; `frenzy`, `furious`, `loot` y `eventEggs`, eventos.
+ * Lo que un buff multiplica cuenta para el buff; el huevo sin buff, para el juego.
+ */
+export const MONEY_SOURCES = [
+  'tips',
+  'eggs',
+  'gifts',
+  'happyHour',
+  'eggRain',
+  'frenzy',
+  'furious',
+  'loot',
+  'eventEggs',
+  'casino',
+] as const;
+export type MoneySource = (typeof MONEY_SOURCES)[number];
+export const SOURCE_GROUPS = {
+  play: ['tips', 'eggs', 'gifts'],
+  abilities: ['happyHour', 'eggRain'],
+  events: ['frenzy', 'furious', 'loot', 'eventEggs'],
+  casino: ['casino'],
+} as const satisfies Record<string, readonly MoneySource[]>;
+
 /** Una partida terminada con un renacer. */
 export interface RunResult {
   /** Segundos que duró (desde el renacer anterior o el inicio). */
   seconds: number;
   chips: number;
   eggsOpened: number;
+  /** Dinero ganado en esta partida, por origen. */
+  sources: Record<MoneySource, number>;
+  /** La espera más larga sin poder comprar nada (segundos) y cuántas compras hizo. */
+  longestGap: number;
+  purchases: number;
 }
 
 export interface SimResult {
@@ -273,7 +312,15 @@ function incomeRate(
   // Mientras abre huevos la Patita sigue sumando; el resto lo pone clickeando.
   const clickSec = Math.max(0, (required - autoPerSec * openSec) / (manualPerSec + autoPerSec));
   const cycleSec = clickSec + openSec;
-  return (mods.eggsPerBar * moneyPerEgg) / cycleSec;
+  const tip =
+    CLICK_TIP_FRACTION *
+    averageBaseValue(roll, CLICK_TIP_MAX_RARITY) *
+    momMoneyMult(state.momLevel).toNumber() *
+    albumMult(Object.keys(state.catdex).length) *
+    mods.moneyMult.toNumber() *
+    moneyBonus *
+    (1 + (CLICK_TIP_CRIT_MULT - 1) * mods.critChance);
+  return (mods.eggsPerBar * moneyPerEgg + tip * clickSec * opts.cps) / cycleSec;
 }
 
 /** Dinero esperado de un huevo con rareza mínima (Todo al Rojo) menos el de uno normal. */
@@ -520,14 +567,56 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
   let runStart = 0;
   let runEggsStart = 0;
 
+  // De dónde sale el dinero de esta partida (ver MONEY_SOURCES).
+  const noSources = (): Record<MoneySource, number> =>
+    Object.fromEntries(MONEY_SOURCES.map((id) => [id, 0])) as Record<MoneySource, number>;
+  let sources = noSources();
+  /** De qué salió cada huevo que no cayó por llenar la barra, y qué buff de dinero trae. */
+  const eggSource = new Map<number, { from: MoneySource; buff: MoneySource }>();
+  let incoming: { left: number; from: MoneySource } = { left: 0, from: 'eggs' };
+  const hasBuff = (source: string): boolean => game.state.buffs.some((b) => b.source === source);
+  const moneyBuff = (): MoneySource => (hasBuff('frenzy') ? 'frenzy' : 'happyHour');
+  /** Reparte: lo que valdría sin buff va a `from`; lo que sumó el buff, al buff. */
+  const addMoney = (from: MoneySource, buff: MoneySource, money: Decimal, mult: number): void => {
+    const plain = money.toNumber() / mult;
+    sources[from] += plain;
+    sources[buff] += money.toNumber() - plain;
+  };
+  const addOutcome = (outcome: RewardOutcome): void => {
+    if (outcome.kind === 'loot') sources.loot += outcome.money.toNumber();
+  };
+
   /** Gatos que salieron y todavía no miró (tocando un huevo o con el Abrelatas). */
   type Revealed = { rarity: RarityId; isNew: boolean; isNewVariant: boolean };
   const pendingReveals: Revealed[] = [];
   const comboSamples: number[] = [];
   const ctx: IncomeContext = { game, opts, avgCombo: 0 };
 
-  game.events.on('egg:dropped', () => mark('firstEgg'));
+  game.events.on('eggs:incoming', (e) => {
+    incoming = { left: e.count, from: e.source === 'level' ? 'gifts' : 'eventEggs' };
+  });
+  game.events.on('ability:used', (e) => {
+    const effect = getAbility(e.id)?.effect;
+    if (effect?.kind === 'eggRain') incoming = { left: effect.eggs, from: 'eggRain' };
+  });
+  game.events.on('egg:dropped', (e) => {
+    mark('firstEgg');
+    let from: MoneySource = hasBuff('click_frenzy') ? 'furious' : 'eggs';
+    if (incoming.left > 0) {
+      incoming.left--;
+      from = incoming.from;
+    }
+    eggSource.set(e.egg.id, { from, buff: moneyBuff() });
+  });
+  game.events.on('chip:collected', (e) => addOutcome(e.outcome));
+  game.events.on('wheel:claimed', (e) => addOutcome(e.outcome));
+  game.events.on('table:paid', (e) => {
+    sources.casino += (e.free ? e.payout : e.payout.sub(e.stake)).toNumber();
+  });
   game.events.on('cat:revealed', (e) => {
+    const origin = eggSource.get(e.egg.id) ?? { from: 'eggs', buff: 'happyHour' };
+    eggSource.delete(e.egg.id);
+    addMoney(origin.from, origin.buff, e.money, e.egg.moneyMult);
     pendingReveals.push({ rarity: e.rarity, isNew: e.isNew, isNewVariant: e.isNewVariant });
     moneyByRarity.total[e.rarity] = moneyByRarity.total[e.rarity].add(e.money);
     if (t < EARLY_MS) moneyByRarity.early[e.rarity] = moneyByRarity.early[e.rarity].add(e.money);
@@ -537,6 +626,8 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
     if (runs.length === 0 && game.chips().canRebirth) mark('rebirthReady');
   });
   game.events.on('mom:clicked', (e) => {
+    const mult = game.state.buffs.reduce((m, b) => (b.stat === 'money' ? m * b.mult : m), 1);
+    addMoney('tips', moneyBuff(), e.tip, mult);
     comboSamples.push(e.combo);
     if (comboSamples.length > 200) comboSamples.shift();
   });
@@ -666,7 +757,18 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
     const chips = game.rebirth();
     if (chips === null) return;
     const seconds = (t - runStart) / 1000;
-    runs.push({ seconds, chips, eggsOpened: eggs });
+    const bought = purchases.filter((p) => !p.vip && p.t * 1000 >= runStart).map((p) => p.t);
+    const marks = [runStart / 1000, ...bought, t / 1000];
+    runs.push({
+      seconds,
+      chips,
+      eggsOpened: eggs,
+      sources,
+      longestGap: Math.max(...marks.slice(1).map((at, i) => at - (marks[i] as number))),
+      purchases: bought.length,
+    });
+    sources = noSources();
+    eggSource.clear();
     if (runs.length === 2) milestones.secondRebirth = seconds;
     if (runs.length === 3) milestones.thirdRebirth = seconds;
     runStart = t;

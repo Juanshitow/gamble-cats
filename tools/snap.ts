@@ -512,7 +512,9 @@ async function main(): Promise<void> {
       // estrena la fedora, que cae con estrellas y aviso.
       await act(shop, 'almostLevelUp');
       await openAndCollect(shop);
-      await shop.waitForTimeout(900);
+      await shop.waitForTimeout(250);
+      await shot(shop, 'game-regalo'); // los 2 huevos de regalo del nivel, cayendo
+      await shop.waitForTimeout(650);
       await shot(shop, 'game-accesorio');
       // Ráfaga de clicks (unos 8 por segundo): el combo se llena (llama y ×) y salen críticos.
       await clicks(shop, 'mom', 32, 110);
@@ -584,6 +586,10 @@ async function main(): Promise<void> {
       await clickGamePoint(ev, 'ability_happy_hour');
       await ev.waitForTimeout(600);
       await shot(ev, 'game-frenesi');
+      // Los huevos que caen durante el Frenesí llevan pegado su multiplicador (brillo dorado y "×N").
+      await clicks(ev, 'mom', 3, 200);
+      await ev.waitForTimeout(700);
+      await shot(ev, 'game-frenesi-huevos');
       // Abrir un huevo cumple varios logros de golpe: el primero y después el resumen.
       await openAndCollect(ev);
       await ev.waitForTimeout(300);

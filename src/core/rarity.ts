@@ -45,6 +45,16 @@ export function rarityChances(opts: RollOptions = DEFAULT_ROLL_OPTIONS): Record<
   ) as Record<RarityId, number>;
 }
 
+/**
+ * Lo que vale en promedio un gato sin multiplicadores (valor base × probabilidad), contando solo
+ * hasta `maxRarity`: así un Mítico, que es un golpe de suerte, no infla el promedio.
+ */
+export function averageBaseValue(opts: RollOptions, maxRarity: RarityId): number {
+  const chances = rarityChances(opts);
+  const max = rarityIndex(maxRarity);
+  return RARITIES.reduce((sum, r, i) => (i <= max ? sum + chances[r.id] * r.baseValue : sum), 0);
+}
+
 /** `minRarity` ("Todo al Rojo"): las rarezas más bajas no pueden salir; el resto, con sus pesos. */
 export function rollRarity(
   rng: Rng,

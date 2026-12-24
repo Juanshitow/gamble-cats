@@ -18,6 +18,7 @@
   },
   "fx": {
     "crit": "CRITICAL!",
+    "levelGift": "{n} gift eggs!",
     "newAccessory": "Mom has a new accessory: {name}!"
   },
   "abilities": {
@@ -289,7 +290,7 @@
   "ability": {
     "happy_hour": {
       "name": "Happy Hour",
-      "desc": "Money ×{mult} for {s} s"
+      "desc": "Eggs and tips ×{mult} for {s} s"
     },
     "egg_rain": {
       "name": "Egg Rain",
@@ -314,7 +315,7 @@
     "legendary_egg": "Legendary Egg"
   },
   "rewardDetail": {
-    "money": "Money ×{mult} for {s} s",
+    "money": "Eggs and tips ×{mult} for {s} s",
     "clicks": "Clicks ×{mult} for {s} s",
     "lootPromise": "{min} min of earnings",
     "rareEgg": "{rarity} egg or better",

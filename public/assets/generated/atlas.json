@@ -34780,186 +34780,6 @@
         "h": 16
       }
     },
-    "vip_feline_legacy/default/0": {
-      "frame": {
-        "x": 1733,
-        "y": 3411,
-        "w": 16,
-        "h": 16
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 16,
-        "h": 16
-      },
-      "sourceSize": {
-        "w": 16,
-        "h": 16
-      }
-    },
-    "vip_born_lucky/default/0": {
-      "frame": {
-        "x": 1751,
-        "y": 3411,
-        "w": 16,
-        "h": 16
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 16,
-        "h": 16
-      },
-      "sourceSize": {
-        "w": 16,
-        "h": 16
-      }
-    },
-    "vip_seed_money/default/0": {
-      "frame": {
-        "x": 1769,
-        "y": 3411,
-        "w": 16,
-        "h": 16
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 16,
-        "h": 16
-      },
-      "sourceSize": {
-        "w": 16,
-        "h": 16
-      }
-    },
-    "vip_veteran_mom/default/0": {
-      "frame": {
-        "x": 1787,
-        "y": 3411,
-        "w": 16,
-        "h": 16
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 16,
-        "h": 16
-      },
-      "sourceSize": {
-        "w": 16,
-        "h": 16
-      }
-    },
-    "vip_better_rate/default/0": {
-      "frame": {
-        "x": 1805,
-        "y": 3411,
-        "w": 16,
-        "h": 16
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 16,
-        "h": 16
-      },
-      "sourceSize": {
-        "w": 16,
-        "h": 16
-      }
-    },
-    "vip_auto_opener/default/0": {
-      "frame": {
-        "x": 1823,
-        "y": 3411,
-        "w": 16,
-        "h": 16
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 16,
-        "h": 16
-      },
-      "sourceSize": {
-        "w": 16,
-        "h": 16
-      }
-    },
-    "vip_telescope/default/0": {
-      "frame": {
-        "x": 1841,
-        "y": 3411,
-        "w": 16,
-        "h": 16
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 16,
-        "h": 16
-      },
-      "sourceSize": {
-        "w": 16,
-        "h": 16
-      }
-    },
-    "vip_deep_pockets/default/0": {
-      "frame": {
-        "x": 1859,
-        "y": 3411,
-        "w": 16,
-        "h": 16
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 16,
-        "h": 16
-      },
-      "sourceSize": {
-        "w": 16,
-        "h": 16
-      }
-    },
-    "vip_friendly_dealer/default/0": {
-      "frame": {
-        "x": 1877,
-        "y": 3411,
-        "w": 16,
-        "h": 16
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 16,
-        "h": 16
-      },
-      "sourceSize": {
-        "w": 16,
-        "h": 16
-      }
-    },
     "vip_node/diamonds/0": {
       "frame": {
         "x": 972,
@@ -35240,9 +35060,129 @@
         "h": 13
       }
     },
+    "vip_feline_legacy/default/0": {
+      "frame": {
+        "x": 1733,
+        "y": 3411,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      }
+    },
+    "vip_seed_money/default/0": {
+      "frame": {
+        "x": 1751,
+        "y": 3411,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      }
+    },
+    "vip_better_rate/default/0": {
+      "frame": {
+        "x": 1769,
+        "y": 3411,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      }
+    },
+    "vip_slots_table/default/0": {
+      "frame": {
+        "x": 1787,
+        "y": 3411,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      }
+    },
     "vip_high_roller/default/0": {
       "frame": {
-        "x": 1895,
+        "x": 1805,
+        "y": 3411,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      }
+    },
+    "vip_deep_pockets/default/0": {
+      "frame": {
+        "x": 1823,
+        "y": 3411,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      }
+    },
+    "vip_veteran_mom/default/0": {
+      "frame": {
+        "x": 1841,
         "y": 3411,
         "w": 16,
         "h": 16
@@ -35262,27 +35202,7 @@
     },
     "vip_feline_strength/default/0": {
       "frame": {
-        "x": 1913,
-        "y": 3411,
-        "w": 16,
-        "h": 16
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 16,
-        "h": 16
-      },
-      "sourceSize": {
-        "w": 16,
-        "h": 16
-      }
-    },
-    "vip_inherited_paw/default/0": {
-      "frame": {
-        "x": 1931,
+        "x": 1859,
         "y": 3411,
         "w": 16,
         "h": 16
@@ -35302,7 +35222,27 @@
     },
     "vip_sharp_claw/default/0": {
       "frame": {
-        "x": 1949,
+        "x": 1877,
+        "y": 3411,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      }
+    },
+    "vip_inherited_paw/default/0": {
+      "frame": {
+        "x": 1895,
         "y": 3411,
         "w": 16,
         "h": 16
@@ -35322,7 +35262,27 @@
     },
     "vip_eternal_combo/default/0": {
       "frame": {
-        "x": 1967,
+        "x": 1913,
+        "y": 3411,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      }
+    },
+    "vip_blackjack_table/default/0": {
+      "frame": {
+        "x": 1931,
         "y": 3411,
         "w": 16,
         "h": 16
@@ -35342,7 +35302,7 @@
     },
     "vip_generous_nest/default/0": {
       "frame": {
-        "x": 1985,
+        "x": 1949,
         "y": 3411,
         "w": 16,
         "h": 16
@@ -35361,6 +35321,46 @@
       }
     },
     "vip_golden_glow/default/0": {
+      "frame": {
+        "x": 1967,
+        "y": 3411,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      }
+    },
+    "vip_auto_opener/default/0": {
+      "frame": {
+        "x": 1985,
+        "y": 3411,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      }
+    },
+    "vip_scratch_table/default/0": {
       "frame": {
         "x": 2003,
         "y": 3411,
@@ -35400,7 +35400,7 @@
         "h": 16
       }
     },
-    "vip_golden_lure/default/0": {
+    "vip_born_lucky/default/0": {
       "frame": {
         "x": 2,
         "y": 3437,
@@ -35420,7 +35420,7 @@
         "h": 16
       }
     },
-    "vip_regular_client/default/0": {
+    "vip_golden_lure/default/0": {
       "frame": {
         "x": 20,
         "y": 3437,
@@ -35440,7 +35440,7 @@
         "h": 16
       }
     },
-    "vip_slots_table/default/0": {
+    "vip_regular_client/default/0": {
       "frame": {
         "x": 38,
         "y": 3437,
@@ -35460,7 +35460,7 @@
         "h": 16
       }
     },
-    "vip_blackjack_table/default/0": {
+    "vip_telescope/default/0": {
       "frame": {
         "x": 56,
         "y": 3437,
@@ -35480,7 +35480,7 @@
         "h": 16
       }
     },
-    "vip_scratch_table/default/0": {
+    "vip_dice_table/default/0": {
       "frame": {
         "x": 74,
         "y": 3437,
@@ -35500,7 +35500,7 @@
         "h": 16
       }
     },
-    "vip_dice_table/default/0": {
+    "vip_friendly_dealer/default/0": {
       "frame": {
         "x": 92,
         "y": 3437,

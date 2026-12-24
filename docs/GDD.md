@@ -595,12 +595,12 @@ La tarjeta de revelación es una **ventana emergente** sobre el escenario (fondo
    Botón [♻] (Hito 7: a la derecha, debajo de la Tienda) → **Árbol Cósmico** a pantalla completa (ver abajo).
    Aparece cuando el canje ya daría alguna ficha; a su izquierda muestra el avance (`52/150`) y late al
    llegar al mínimo. El contador "◆ 37 fichas" aparece junto a ⚙ desde que tienes fichas.
-   **Árbol Cósmico**: al abrirlo el casino se oscurece con un tramado y se convierte en un tapete borgoña con
+   **Árbol Cósmico**: al abrirlo el casino se oscurece con un tramado y se convierte en un cielo nocturno con
    marco dorado; Mamá se queda en su cojín y detrás de ella crece una ruleta que gira (8 fotogramas
-   dibujados, sin rotar el sprite). Del aro salen cuatro cintas (una por palo) y los nodos aparecen
-   uno tras otro como fichas de casino: dorada ♦, violeta ♠, rosa ♥ y verde ♣; gris con candado si
-   falta el padre. Comprados llevan aro cian (doble aro dorado al máximo) y su cinta a los hijos se
-   vuelve dorada. Click en un nodo → ventanita con nombre, nivel, descripción, "actual → siguiente",
+   dibujados, sin rotar el sprite). Del aro salen cuatro ramas (una por palo) y los nodos aparecen
+   uno tras otro como fichas de casino: dorada ♦, violeta ♠, rosa ♥ y verde ♣; apagada y con candado si
+   falta el padre. Comprados llevan aro de neón cian (de oro con brillantes al máximo) y su rama a los
+   hijos se enciende en neón del color del palo. Click en un nodo → ventanita con nombre, nivel, descripción, "actual → siguiente",
    precio y Comprar. Arriba: tus fichas y ✕ (o Esc); abajo: [Canje: +N] (abre la Mesa de Canje encima)
    y [¡RENACER!] (pide confirmación). El juego sigue corriendo atrás; al renacer, el árbol se vuelve
    a abrir cuando las fichas llegan al contador.
@@ -831,3 +831,4 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-23 | Blackjack: el salón es un rincón de la **Sala VIP** (neones, columnas y un arco con rayos detrás del Crupier, sin la araña) y **tus fichas y las del círculo son las grandes** de la Ruleta (hasta 6 por pila, antes 8) | Rediseño de arte, fase 4. Las fichas chiquitas eran las que al dueño no le gustaron en la Ruleta. Ni las reglas ni los pagos cambian |
 | 2026-12-23 | **Tus cartas del Blackjack, más grandes** (28×40; las de la casa siguen en 22×30) y con dibujos más detallados | Pedido del dueño: por la perspectiva se veían más chicas que las del Crupier, aunque medían igual |
 | 2026-12-23 | Con un Blackjack natural **tuyo** el Crupier se enoja (antes aplaudía) y con uno **de la casa** festeja | Pedido del dueño: que cada Blackjack tenga su reacción. Los pagos no cambian |
+| 2026-12-23 | El **Árbol Cósmico** es un cielo nocturno déco: rayos detrás de la ruleta, una constelación de gato por rama, luna y planeta con orejas; las ramas abiertas son **neón del color de su palo** y las cerradas, líneas de constelación | Última fase del rediseño: el tapete borgoña no decía "cósmico" y las ramas y los nodos se perdían. Precios, lugares y reglas no cambian |

@@ -115,7 +115,7 @@ Pedido del dueño antes del pulido: un pixel art más prolijo, completo y propio
 - [x] Fase 1 — pantalla principal: huevos, puerta VIP y su cartel, paneles, barra e íconos de los 3 gatos.
 - [x] Fase 2 — los otros 26 gatos (sprite + ícono), por lotes de rareza.
 - [x] Fase 3 — objetos e íconos: Tienda, habilidades, Patita, ruleta de premios, fichas, botones y accesorios de Mamá.
-- [ ] Fase 4 — Sala VIP y mesas (el Blackjack solo necesita ajustes) y Árbol Cósmico. El velo de
+- [x] Fase 4 — Sala VIP y mesas (el Blackjack solo necesita ajustes) y Árbol Cósmico. El velo de
   cuadritos detrás de las ventanas pasa a ser liso, al 60 %.
 **Terminado cuando:** no queda nada del dibujo anterior a la vista y el dueño lo aprueba jugando.
 

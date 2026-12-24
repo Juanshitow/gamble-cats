@@ -450,7 +450,7 @@ que todos lo tengan).*
 - **Puesto de la Ruleta** (`station_roulette`): la Gata Ruleta detrás de una mesa baja con una ruedita en perspectiva
   que gira en 2 fotogramas y un mini tapete. Las bombitas de las dos mesas grandes salen de `bulbsAround`
   (`art/backgrounds/bulbPath.ts`).
-- **El cero verde del Árbol**: ficha `vip_node` · `zero` (verde con muescas crema), su insignia `vip_suit` · `zero` y el
+- **El cero verde del Árbol**: ficha `vip_node` · `zero` (verde con muescas de oro), su insignia `vip_suit` · `zero` y el
   ícono `vip_roulette_table` (una ruedita vista desde arriba con el 0 arriba).
 - **Sonidos de la Ruleta**: `roulette_throw` (la bola sale: zumbido y tic), `roulette_roll` (la bola rodando, se repite
   más lento y grave mientras frena), `roulette_bounce` (tic seco en cada rebote) y `roulette_land` (cla-clac al quedar en
@@ -546,3 +546,17 @@ revisión, está en la skill `.claude/skills/estilo-gamble-cats`.
 - Compartidas: `chipFace` (ficha con canto, muescas y gato), `spinFrames` (giro de monedas y fichas),
   `MONEY_BAG` (saco con orejas) y `catEgg` (huevos con orejitas, en 2 tamaños y 4 colores).
 - Cada parte se contornea una sola vez y después se apila: pasar `finishIcon` dos veces deja el borde doble.
+
+**Árbol Cósmico y galaxia** (`art/backgrounds/sky.ts`, `vipSalon.ts`, `galaxy.ts`)
+- Un **cielo nocturno déco**: `drawRays` pinta un halo cortado en rayos con los tonos de `SKY` (tinta → noche → ciruela).
+  Los escalones son limpios, con una franja angosta de tramado (`skyTone`).
+- Piezas compartidas: `constellation` (cuatro gatos hechos de estrellas, uno por palo), `moonCat` (la luna con su gato
+  dormido), `planetCat` (el planeta con orejas y anillo), `cloudBank` (nubes en abanico) y `drawStars`. Lo que va detrás
+  de los nodos es tenue: mandan las fichas y sus precios.
+- **Ruleta**: aro de oro con bombitas y un tubo de neón rosa (`bg_vip_rim`); casillas con cabecitas de gato y cono con
+  rayos que giran (`bg_vip_spin`).
+- **Ramas** (`VipScene.ts`, `RIBBON_NEON`): abiertas, un tubo de neón del color del palo; cerradas, una línea fina con
+  estrellitas, como una constelación.
+- **Nodos** (`vipTree.ts`): fichas con volumen, canto y el centro hundido; las bloqueadas, del color de la noche. Comprada:
+  aro de neón celeste. Al máximo: aro de oro con brillantes. La cerradura del candado es un gato.
+- **Los 24 íconos** están juntos en `art/sprites/vipIcons.ts`, por rama, con los tonos puestos a mano y `finishIcon`.

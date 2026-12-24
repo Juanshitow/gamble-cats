@@ -1,14 +1,14 @@
 /**
  * Piezas sueltas de la mesa de Dados (medidas en art/backgrounds/diceLayout.ts):
  *
- * - `die_you` y `die_house` (44×44): `face` (6 frames: el 1, el 2…) · `roll` (una vuelta entera).
- * - `die_shadow` (32×12): la sombra en el tapete, tramada.
- * - `dice_step` (34×18): un escalón de la escalera. `off` · `on` · `next` (el que se está arriesgando).
+ * - `die_you` y `die_house` (94×94): `face` (6 frames: el 1, el 2…) · `roll` (una vuelta entera).
+ * - `die_shadow` (68×20): la sombra en el tapete.
+ * - `dice_step` (76×26): un escalón de la escalera. `off` · `on` · `next` (el que se está arriesgando).
  */
 import { DICE_STEP, DIE, DIE_SHADOW } from '../backgrounds/diceLayout.ts';
 import type { PaletteName } from '../palette.ts';
 import { drawn, inkOutline } from './canvasSprite.ts';
-import { DIE_HOUSE, DIE_YOU, drawDie, restingDie, tumblingDie, type DieColors } from './cube.ts';
+import { DIE_HOUSE, DIE_YOU, drawBigDie, restingDie, tumblingDie, type DieColors } from './cube.ts';
 import type { Rows, SpriteDef } from './dsl.ts';
 import { canvasSprite, still } from './lounge.ts';
 
@@ -16,9 +16,9 @@ const ROLL_FRAMES = 12;
 
 function die(id: string, colors: DieColors): SpriteDef {
   const { size, edge } = DIE;
-  const at = (turn: Parameters<typeof drawDie>[4]): Rows =>
+  const at = (turn: Parameters<typeof drawBigDie>[4]): Rows =>
     drawn(size, size, (c) => {
-      drawDie(c, size / 2, size / 2, edge, turn, colors);
+      drawBigDie(c, size / 2, size / 2, edge, turn, colors);
       inkOutline(c);
     });
   const range = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
@@ -34,8 +34,8 @@ function die(id: string, colors: DieColors): SpriteDef {
 
 const shadow: Rows = drawn(DIE_SHADOW.w, DIE_SHADOW.h, (c) => {
   const { w, h } = DIE_SHADOW;
-  c.ditherEllipse(w / 2, h / 2, w / 2, h / 2, 'ink', 8);
-  c.ditherEllipse(w / 2, h / 2, w / 2 - 4, h / 2 - 2, 'ink', 12);
+  c.ellipse(w / 2, h / 2, w / 2, h / 2, 'felt_1');
+  c.ellipse(w / 2, h / 2, w / 2 - 3, h / 2 - 2, 'felt_0');
 });
 
 function step(fill: PaletteName, light: PaletteName, dark: PaletteName, frame: PaletteName): Rows {
@@ -44,6 +44,9 @@ function step(fill: PaletteName, light: PaletteName, dark: PaletteName, frame: P
     c.rect(1, 0, w - 2, h, 'ink');
     c.rect(0, 1, w, h - 2, 'ink');
     c.rect(1, 1, w - 2, h - 2, frame);
+    c.hline(1, h - 2, w - 2, 'gold_0');
+    c.vline(w - 2, 1, h - 2, 'gold_0');
+    c.rect(2, 2, w - 4, h - 4, 'ink');
     c.rect(3, 3, w - 6, h - 6, fill);
     c.hline(3, 3, w - 6, light);
     c.hline(3, h - 4, w - 6, dark);

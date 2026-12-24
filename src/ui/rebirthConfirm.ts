@@ -3,13 +3,12 @@
  * huevos sin abrir avisa, porque no cuentan para el canje. Fondo tramado que atrapa los clicks.
  */
 import { Geom, type Scene } from 'phaser';
-import { ATLAS, frameName } from '../../art/assetKeys';
 import { SCREEN } from '../../art/backgrounds/casinoLayout';
 import type { PaletteName } from '../../art/palette';
 import { registerSnapPoint, removeSnapPoints } from '../debug/snapHooks';
 import { t } from '../i18n';
 import { makeButton } from './button';
-import { panel, pixelText } from './pixel';
+import { dimLayer, panel, pixelText } from './pixel';
 
 const BOX = { w: 300, h: 176 } as const;
 const TEXT_W = BOX.w - 24;
@@ -34,10 +33,7 @@ export class RebirthConfirm {
     const s = this.scene;
     const x = Math.round((SCREEN.width - BOX.w) / 2);
     const y = Math.round((SCREEN.height - BOX.h) / 2);
-    const dim = s.add
-      .tileSprite(0, 0, SCREEN.width, SCREEN.height, ATLAS.key, frameName('ui_dim', 'default', 0))
-      .setOrigin(0, 0)
-      .setInteractive();
+    const dim = dimLayer(s).setInteractive();
     const box = s.add.container(x, y, [panel(s, 0, 0, BOX.w, BOX.h)]);
     const line = (ty: number, text: string, color: PaletteName, scale = 1) => {
       const txt = pixelText(s, BOX.w / 2, ty, text, color, scale)

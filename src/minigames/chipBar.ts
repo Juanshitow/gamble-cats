@@ -97,6 +97,9 @@ interface BarButton {
   x: number;
 }
 
+/** Aire que necesita el texto del botón grande, sumando los dos lados (px). */
+const MAIN_PAD = 14;
+
 export class ChipBar {
   private readonly rack: RackRow[];
   private readonly giftRow: RackRow;
@@ -187,7 +190,10 @@ export class ChipBar {
       rebet: button(0, row2, wide, 'rebet'),
       double: button(wide + BTN.gap, row2, rowW - wide - BTN.gap, 'double'),
     };
-    const mainLabel = pixelText(s, 0, 0, o.main.text, 'gold_4', 2).setOrigin(0.5, 0.5);
+    const mainLabel = pixelText(s, 0, 0, o.main.text, 'gold_4', 2);
+    // Una palabra larga (REPARTIR) junta las letras 1 px para no tocar el borde del botón.
+    if (mainLabel.width > rowW - MAIN_PAD) mainLabel.setLetterSpacing(-0.5);
+    mainLabel.setOrigin(0.5, 0.5);
     const cx = x + w / 2;
     const cy = y + MAIN_BTN.y + MAIN_BTN.h / 2;
     const main = s.add

@@ -21,7 +21,7 @@ import type { Rng } from '../core/rng';
 import { getRarity, type RarityId } from '../data/rarities';
 import { revealTier, type RevealTier } from '../data/reveal';
 import { t } from '../i18n';
-import { pixelText } from '../ui/pixel';
+import { dimLayer, pixelText } from '../ui/pixel';
 import { ditherKeys } from './dither';
 import { effectsReduced, flash, shakeAll } from './effects';
 import type { Particles } from './particles';
@@ -73,9 +73,9 @@ function raysColor(tier: RevealTier, rarity: RarityId): PaletteName | 'rainbow' 
 
 export class RevealSequence {
   private rarity: RarityId = 'common';
-  /** Capa invisible que se traga los clicks y lo que se ve detrás (tramado, negro o galaxia). */
+  /** Capa invisible que se traga los clicks y lo que se ve detrás (velo, negro o galaxia). */
   private blocker: Phaser.GameObjects.Zone | null = null;
-  private backdrop: Phaser.GameObjects.TileSprite | Phaser.GameObjects.Rectangle | null = null;
+  private backdrop: Phaser.GameObjects.Rectangle | null = null;
   private galaxy: Phaser.GameObjects.Image | null = null;
   /** La copia del huevo: el huevo, sus grietas y su aura (si tiene). */
   private egg: Phaser.GameObjects.Sprite[] = [];
@@ -158,17 +158,11 @@ export class RevealSequence {
       .setDepth(depth)
       .setInteractive();
 
-    const dim = (): Phaser.GameObjects.TileSprite =>
-      this.scene.add
-        .tileSprite(0, 0, width, height, ATLAS.key, frameName('ui_dim', 'default', 0))
-        .setOrigin(0, 0)
-        .setDepth(depth);
-
     if (tier.backdrop === 'dim') {
-      this.backdrop = dim();
+      this.backdrop = dimLayer(this.scene).setDepth(depth);
     } else if (tier.backdrop === 'black') {
-      // Primero tramado, enseguida negro total.
-      this.backdrop = dim();
+      // Primero el velo, enseguida negro total.
+      this.backdrop = dimLayer(this.scene).setDepth(depth);
       this.after(BACKDROP_STEP_MS, () => {
         this.backdrop?.destroy();
         this.backdrop = this.scene.add

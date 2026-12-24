@@ -351,6 +351,7 @@
     "freePlay": "¡JUGADA GRATIS!",
     "freeStake": "La casa pone {money}",
     "cap": "Tope: {min} min de ganancias",
+    "capShort": "Tope: {min} min",
     "pays": "Paga",
     "chance": "Prob.",
     "lose": "Sin premio",

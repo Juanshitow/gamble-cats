@@ -28,10 +28,36 @@ export function insideTable(x: number, y: number, inset = 0): boolean {
   return ex * ex + ey * ey <= 1;
 }
 
-/** Una carta: lo que mide el dibujo (con su sombra de 1 px abajo y a la derecha). */
-export const CARD = { w: 22, h: 30, sprite: { w: 23, h: 31 } } as const;
-/** Cuánto se corre cada carta sobre la anterior. */
-export const CARD_STEP = 14;
+/**
+ * Un tamaño de carta: su sprite, lo que mide el dibujo (y con su sombra de 1 px abajo y a la derecha), cuánto se corre
+ * cada carta sobre la anterior y el ancho máximo de una mano (con muchas cartas, se pisan más).
+ */
+export interface CardSize {
+  id: 'card' | 'card_big';
+  w: number;
+  h: number;
+  step: number;
+  hand: number;
+  sprite: { w: number; h: number };
+}
+/** Las cartas de la casa: están del otro lado de la mesa. */
+export const CARD: CardSize = {
+  id: 'card',
+  w: 22,
+  h: 30,
+  step: 14,
+  hand: 200,
+  sprite: { w: 23, h: 31 },
+};
+/** Las tuyas, más grandes: las tienes enfrente. */
+export const CARD_BIG: CardSize = {
+  id: 'card_big',
+  w: 28,
+  h: 40,
+  step: 22,
+  hand: 96,
+  sprite: { w: 29, h: 41 },
+};
 
 /**
  * El Crupier, sentado frente a ti (esquina de arriba a la izquierda del sprite). `table`: en qué fila
@@ -42,6 +68,41 @@ export const BLACKJACK_DEALER_SIZE = {
   w: 200,
   h: 164,
   table: BLACKJACK_FELT.edge - 24,
+} as const;
+
+/**
+ * El berrinche del Crupier cuando el Blackjack es tuyo (ms): se queda helado, frunce el ceño, da `slams` golpes con las dos
+ * patas y `drums` más rápidos, de a una. Lo comparten el dibujo y el juego, para que la mesa tiemble justo en cada golpe.
+ */
+export const DEALER_TANTRUM = {
+  freeze: 520,
+  frown: 300,
+  up: 170,
+  down: 170,
+  slams: 2,
+  drum: 120,
+  drums: 6,
+} as const;
+/** Cuándo cae cada golpe, desde que empieza, y si es de los fuertes (con las dos patas). */
+export const TANTRUM_HITS: readonly { at: number; slam: boolean }[] = (() => {
+  const { freeze, frown, up, down, slams, drum, drums } = DEALER_TANTRUM;
+  const start = freeze + frown;
+  return [
+    ...Array.from({ length: slams }, (_, i) => ({ at: start + up + i * (up + down), slam: true })),
+    ...Array.from({ length: drums }, (_, i) => ({
+      at: start + slams * (up + down) + i * drum,
+      slam: false,
+    })),
+  ];
+})();
+/** Su festejo cuando el Blackjack es de la casa (ms): se agacha, da `hops` saltitos y `claps` aplausos. */
+export const DEALER_PARTY = {
+  gasp: 260,
+  hop: 160,
+  land: 130,
+  hops: 5,
+  clap: 110,
+  claps: 4,
 } as const;
 
 /**
@@ -67,7 +128,7 @@ export const BLACKJACK_DISCARD = { x: 138, y: 116, w: 42, h: 34, top: { x: 160, 
 
 /** Las cartas de la casa y las tuyas: centro de la fila y borde de arriba. */
 export const DEALER_CARDS: Point = { x: 258, y: 164 };
-export const PLAYER_CARDS: Point = { x: 186, y: 220 };
+export const PLAYER_CARDS: Point = { x: 186, y: 214 };
 
 /**
  * Los textos del tapete (los escribe el juego, en curva): centro y cuánto suben a los costados. Las
@@ -77,7 +138,7 @@ export const FELT_LINES = {
   pays: { x: 258, y: 202 },
   rule: { x: 258, y: 213 },
   curve: 900,
-  lines: [197, 225],
+  lines: [197, 221],
   half: 118,
 } as const;
 
@@ -88,15 +149,18 @@ export const DOUBLE_STACK: Point = { x: 292, y: 247 };
 /** Los botones de la mano (PEDIR, PLANTARSE, DOBLAR), sobre la baranda: centro de cada uno. */
 export const HAND_BUTTONS = { y: 266, w: 74, h: 20, xs: [176, 258, 340] } as const;
 
-/** Tus fichas, a la izquierda (el centro de abajo de cada pila): suben y bajan con tu dinero. */
+/**
+ * Tus fichas, a la izquierda, en fila siguiendo la baranda (el centro de abajo de cada pila): suben y bajan con tu
+ * dinero. Son las fichas grandes de la Ruleta (`ROULETTE_PILE`).
+ */
 export const BLACKJACK_PURSE = {
   slots: [
-    { x: 70, y: 196 },
-    { x: 84, y: 199 },
-    { x: 98, y: 196 },
-    { x: 112, y: 199 },
+    { x: 64, y: 183 },
+    { x: 83, y: 189 },
+    { x: 102, y: 193 },
+    { x: 121, y: 196 },
   ],
-  max: 8,
+  max: 6,
 } as const;
 
 /** El cartel del premio (su centro), a la derecha, sobre el tapete. */

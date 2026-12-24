@@ -111,6 +111,9 @@ export const SFX_IDS = [
   'card_deal',
   'card_flip',
   'card_shuffle',
+  'dealer_party',
+  'dealer_angry',
+  'table_thump',
 ] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 

@@ -8561,29 +8561,6 @@
       "silhouette": null
     },
     {
-      "id": "ui_dim",
-      "group": "interfaz",
-      "size": [
-        2,
-        2
-      ],
-      "animations": [
-        {
-          "name": "default",
-          "key": "ui_dim/default",
-          "fps": 1,
-          "loop": false,
-          "frames": [
-            {
-              "name": "ui_dim/default/0",
-              "ms": 1000
-            }
-          ]
-        }
-      ],
-      "silhouette": null
-    },
-    {
       "id": "ui_bar",
       "group": "interfaz",
       "size": [
@@ -9352,213 +9329,6 @@
       "silhouette": null
     },
     {
-      "id": "vip_feline_legacy",
-      "group": "renacer",
-      "size": [
-        16,
-        16
-      ],
-      "animations": [
-        {
-          "name": "default",
-          "key": "vip_feline_legacy/default",
-          "fps": 1,
-          "loop": false,
-          "frames": [
-            {
-              "name": "vip_feline_legacy/default/0",
-              "ms": 1000
-            }
-          ]
-        }
-      ],
-      "silhouette": null
-    },
-    {
-      "id": "vip_born_lucky",
-      "group": "renacer",
-      "size": [
-        16,
-        16
-      ],
-      "animations": [
-        {
-          "name": "default",
-          "key": "vip_born_lucky/default",
-          "fps": 1,
-          "loop": false,
-          "frames": [
-            {
-              "name": "vip_born_lucky/default/0",
-              "ms": 1000
-            }
-          ]
-        }
-      ],
-      "silhouette": null
-    },
-    {
-      "id": "vip_seed_money",
-      "group": "renacer",
-      "size": [
-        16,
-        16
-      ],
-      "animations": [
-        {
-          "name": "default",
-          "key": "vip_seed_money/default",
-          "fps": 1,
-          "loop": false,
-          "frames": [
-            {
-              "name": "vip_seed_money/default/0",
-              "ms": 1000
-            }
-          ]
-        }
-      ],
-      "silhouette": null
-    },
-    {
-      "id": "vip_veteran_mom",
-      "group": "renacer",
-      "size": [
-        16,
-        16
-      ],
-      "animations": [
-        {
-          "name": "default",
-          "key": "vip_veteran_mom/default",
-          "fps": 1,
-          "loop": false,
-          "frames": [
-            {
-              "name": "vip_veteran_mom/default/0",
-              "ms": 1000
-            }
-          ]
-        }
-      ],
-      "silhouette": null
-    },
-    {
-      "id": "vip_better_rate",
-      "group": "renacer",
-      "size": [
-        16,
-        16
-      ],
-      "animations": [
-        {
-          "name": "default",
-          "key": "vip_better_rate/default",
-          "fps": 1,
-          "loop": false,
-          "frames": [
-            {
-              "name": "vip_better_rate/default/0",
-              "ms": 1000
-            }
-          ]
-        }
-      ],
-      "silhouette": null
-    },
-    {
-      "id": "vip_auto_opener",
-      "group": "renacer",
-      "size": [
-        16,
-        16
-      ],
-      "animations": [
-        {
-          "name": "default",
-          "key": "vip_auto_opener/default",
-          "fps": 1,
-          "loop": false,
-          "frames": [
-            {
-              "name": "vip_auto_opener/default/0",
-              "ms": 1000
-            }
-          ]
-        }
-      ],
-      "silhouette": null
-    },
-    {
-      "id": "vip_telescope",
-      "group": "renacer",
-      "size": [
-        16,
-        16
-      ],
-      "animations": [
-        {
-          "name": "default",
-          "key": "vip_telescope/default",
-          "fps": 1,
-          "loop": false,
-          "frames": [
-            {
-              "name": "vip_telescope/default/0",
-              "ms": 1000
-            }
-          ]
-        }
-      ],
-      "silhouette": null
-    },
-    {
-      "id": "vip_deep_pockets",
-      "group": "renacer",
-      "size": [
-        16,
-        16
-      ],
-      "animations": [
-        {
-          "name": "default",
-          "key": "vip_deep_pockets/default",
-          "fps": 1,
-          "loop": false,
-          "frames": [
-            {
-              "name": "vip_deep_pockets/default/0",
-              "ms": 1000
-            }
-          ]
-        }
-      ],
-      "silhouette": null
-    },
-    {
-      "id": "vip_friendly_dealer",
-      "group": "renacer",
-      "size": [
-        16,
-        16
-      ],
-      "animations": [
-        {
-          "name": "default",
-          "key": "vip_friendly_dealer/default",
-          "fps": 1,
-          "loop": false,
-          "frames": [
-            {
-              "name": "vip_friendly_dealer/default/0",
-              "ms": 1000
-            }
-          ]
-        }
-      ],
-      "silhouette": null
-    },
-    {
       "id": "vip_node",
       "group": "renacer",
       "size": [
@@ -9771,6 +9541,98 @@
       "silhouette": null
     },
     {
+      "id": "vip_feline_legacy",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_feline_legacy/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_feline_legacy/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_seed_money",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_seed_money/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_seed_money/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_better_rate",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_better_rate/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_better_rate/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_slots_table",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_slots_table/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_slots_table/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "vip_high_roller",
       "group": "renacer",
       "size": [
@@ -9786,6 +9648,52 @@
           "frames": [
             {
               "name": "vip_high_roller/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_deep_pockets",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_deep_pockets/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_deep_pockets/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_veteran_mom",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_veteran_mom/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_veteran_mom/default/0",
               "ms": 1000
             }
           ]
@@ -9817,29 +9725,6 @@
       "silhouette": null
     },
     {
-      "id": "vip_inherited_paw",
-      "group": "renacer",
-      "size": [
-        16,
-        16
-      ],
-      "animations": [
-        {
-          "name": "default",
-          "key": "vip_inherited_paw/default",
-          "fps": 1,
-          "loop": false,
-          "frames": [
-            {
-              "name": "vip_inherited_paw/default/0",
-              "ms": 1000
-            }
-          ]
-        }
-      ],
-      "silhouette": null
-    },
-    {
       "id": "vip_sharp_claw",
       "group": "renacer",
       "size": [
@@ -9863,6 +9748,29 @@
       "silhouette": null
     },
     {
+      "id": "vip_inherited_paw",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_inherited_paw/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_inherited_paw/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "vip_eternal_combo",
       "group": "renacer",
       "size": [
@@ -9878,6 +9786,29 @@
           "frames": [
             {
               "name": "vip_eternal_combo/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_blackjack_table",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_blackjack_table/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_blackjack_table/default/0",
               "ms": 1000
             }
           ]
@@ -9932,6 +9863,52 @@
       "silhouette": null
     },
     {
+      "id": "vip_auto_opener",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_auto_opener/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_auto_opener/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_scratch_table",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_scratch_table/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_scratch_table/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "vip_inherited_sweep",
       "group": "renacer",
       "size": [
@@ -9947,6 +9924,29 @@
           "frames": [
             {
               "name": "vip_inherited_sweep/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_born_lucky",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_born_lucky/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_born_lucky/default/0",
               "ms": 1000
             }
           ]
@@ -10001,7 +10001,7 @@
       "silhouette": null
     },
     {
-      "id": "vip_slots_table",
+      "id": "vip_telescope",
       "group": "renacer",
       "size": [
         16,
@@ -10010,58 +10010,12 @@
       "animations": [
         {
           "name": "default",
-          "key": "vip_slots_table/default",
+          "key": "vip_telescope/default",
           "fps": 1,
           "loop": false,
           "frames": [
             {
-              "name": "vip_slots_table/default/0",
-              "ms": 1000
-            }
-          ]
-        }
-      ],
-      "silhouette": null
-    },
-    {
-      "id": "vip_blackjack_table",
-      "group": "renacer",
-      "size": [
-        16,
-        16
-      ],
-      "animations": [
-        {
-          "name": "default",
-          "key": "vip_blackjack_table/default",
-          "fps": 1,
-          "loop": false,
-          "frames": [
-            {
-              "name": "vip_blackjack_table/default/0",
-              "ms": 1000
-            }
-          ]
-        }
-      ],
-      "silhouette": null
-    },
-    {
-      "id": "vip_scratch_table",
-      "group": "renacer",
-      "size": [
-        16,
-        16
-      ],
-      "animations": [
-        {
-          "name": "default",
-          "key": "vip_scratch_table/default",
-          "fps": 1,
-          "loop": false,
-          "frames": [
-            {
-              "name": "vip_scratch_table/default/0",
+              "name": "vip_telescope/default/0",
               "ms": 1000
             }
           ]
@@ -10085,6 +10039,29 @@
           "frames": [
             {
               "name": "vip_dice_table/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "vip_friendly_dealer",
+      "group": "renacer",
+      "size": [
+        16,
+        16
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "vip_friendly_dealer/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "vip_friendly_dealer/default/0",
               "ms": 1000
             }
           ]
@@ -11424,8 +11401,8 @@
       "id": "die_you",
       "group": "sala vip",
       "size": [
-        44,
-        44
+        94,
+        94
       ],
       "animations": [
         {
@@ -11523,8 +11500,8 @@
       "id": "die_house",
       "group": "sala vip",
       "size": [
-        44,
-        44
+        94,
+        94
       ],
       "animations": [
         {
@@ -11622,8 +11599,8 @@
       "id": "die_shadow",
       "group": "sala vip",
       "size": [
-        32,
-        12
+        68,
+        20
       ],
       "animations": [
         {
@@ -11645,8 +11622,8 @@
       "id": "dice_step",
       "group": "sala vip",
       "size": [
-        34,
-        18
+        76,
+        26
       ],
       "animations": [
         {
@@ -11719,47 +11696,23 @@
       "id": "roulette_dealer",
       "group": "sala vip",
       "size": [
-        56,
-        48
+        190,
+        158
       ],
       "animations": [
         {
           "name": "idle",
           "key": "roulette_dealer/idle",
-          "fps": 6,
+          "fps": 2,
           "loop": true,
           "frames": [
             {
               "name": "roulette_dealer/idle/0",
-              "ms": 180
+              "ms": 900
             },
             {
               "name": "roulette_dealer/idle/1",
-              "ms": 180
-            },
-            {
-              "name": "roulette_dealer/idle/2",
-              "ms": 180
-            },
-            {
-              "name": "roulette_dealer/idle/3",
-              "ms": 180
-            },
-            {
-              "name": "roulette_dealer/idle/4",
-              "ms": 180
-            },
-            {
-              "name": "roulette_dealer/idle/5",
-              "ms": 180
-            },
-            {
-              "name": "roulette_dealer/idle/6",
-              "ms": 180
-            },
-            {
-              "name": "roulette_dealer/idle/7",
-              "ms": 180
+              "ms": 900
             }
           ]
         },
@@ -11771,11 +11724,19 @@
           "frames": [
             {
               "name": "roulette_dealer/blink/0",
-              "ms": 110
+              "ms": 50
             },
             {
               "name": "roulette_dealer/blink/1",
-              "ms": 100
+              "ms": 110
+            },
+            {
+              "name": "roulette_dealer/blink/2",
+              "ms": 50
+            },
+            {
+              "name": "roulette_dealer/blink/3",
+              "ms": 60
             }
           ]
         },
@@ -11811,15 +11772,15 @@
           "frames": [
             {
               "name": "roulette_dealer/look/0",
-              "ms": 520
+              "ms": 700
             },
             {
               "name": "roulette_dealer/look/1",
-              "ms": 140
+              "ms": 160
             },
             {
               "name": "roulette_dealer/look/2",
-              "ms": 520
+              "ms": 600
             },
             {
               "name": "roulette_dealer/look/3",
@@ -11835,19 +11796,19 @@
           "frames": [
             {
               "name": "roulette_dealer/throw/0",
-              "ms": 90
+              "ms": 130
             },
             {
               "name": "roulette_dealer/throw/1",
-              "ms": 260
+              "ms": 110
             },
             {
               "name": "roulette_dealer/throw/2",
-              "ms": 90
+              "ms": 150
             },
             {
               "name": "roulette_dealer/throw/3",
-              "ms": 60
+              "ms": 80
             }
           ]
         },
@@ -11895,11 +11856,11 @@
           "frames": [
             {
               "name": "roulette_dealer/happy/0",
-              "ms": 160
+              "ms": 170
             },
             {
               "name": "roulette_dealer/happy/1",
-              "ms": 160
+              "ms": 170
             }
           ]
         },
@@ -11911,27 +11872,157 @@
           "frames": [
             {
               "name": "roulette_dealer/smug/0",
-              "ms": 200
+              "ms": 240
             },
             {
               "name": "roulette_dealer/smug/1",
-              "ms": 150
-            },
-            {
-              "name": "roulette_dealer/smug/2",
               "ms": 120
             },
             {
+              "name": "roulette_dealer/smug/2",
+              "ms": 160
+            },
+            {
               "name": "roulette_dealer/smug/3",
-              "ms": 180
+              "ms": 200
             },
             {
               "name": "roulette_dealer/smug/4",
-              "ms": 150
+              "ms": 120
             },
             {
               "name": "roulette_dealer/smug/5",
+              "ms": 800
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "roulette_dealer_tail",
+      "group": "sala vip",
+      "size": [
+        84,
+        46
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "roulette_dealer_tail/idle",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "roulette_dealer_tail/idle/0",
               "ms": 700
+            },
+            {
+              "name": "roulette_dealer_tail/idle/1",
+              "ms": 110
+            },
+            {
+              "name": "roulette_dealer_tail/idle/2",
+              "ms": 110
+            },
+            {
+              "name": "roulette_dealer_tail/idle/3",
+              "ms": 110
+            },
+            {
+              "name": "roulette_dealer_tail/idle/4",
+              "ms": 110
+            },
+            {
+              "name": "roulette_dealer_tail/idle/5",
+              "ms": 110
+            },
+            {
+              "name": "roulette_dealer_tail/idle/6",
+              "ms": 110
+            },
+            {
+              "name": "roulette_dealer_tail/idle/7",
+              "ms": 110
+            },
+            {
+              "name": "roulette_dealer_tail/idle/8",
+              "ms": 110
+            },
+            {
+              "name": "roulette_dealer_tail/idle/9",
+              "ms": 110
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "roulette_pile",
+      "group": "sala vip",
+      "size": [
+        19,
+        13
+      ],
+      "animations": [
+        {
+          "name": "c0",
+          "key": "roulette_pile/c0",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_pile/c0/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c1",
+          "key": "roulette_pile/c1",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_pile/c1/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c2",
+          "key": "roulette_pile/c2",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_pile/c2/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c3",
+          "key": "roulette_pile/c3",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_pile/c3/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "gold",
+          "key": "roulette_pile/gold",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "roulette_pile/gold/0",
+              "ms": 1000
             }
           ]
         }
@@ -12845,6 +12936,689 @@
       "silhouette": null
     },
     {
+      "id": "card_big",
+      "group": "sala vip",
+      "size": [
+        29,
+        41
+      ],
+      "animations": [
+        {
+          "name": "back",
+          "key": "card_big/back",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/back/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "f0",
+          "key": "card_big/f0",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/f0/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "f1",
+          "key": "card_big/f1",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/f1/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "f2",
+          "key": "card_big/f2",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/f2/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c0",
+          "key": "card_big/c0",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c0/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c1",
+          "key": "card_big/c1",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c1/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c2",
+          "key": "card_big/c2",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c2/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c3",
+          "key": "card_big/c3",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c3/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c4",
+          "key": "card_big/c4",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c4/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c5",
+          "key": "card_big/c5",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c5/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c6",
+          "key": "card_big/c6",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c6/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c7",
+          "key": "card_big/c7",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c7/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c8",
+          "key": "card_big/c8",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c8/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c9",
+          "key": "card_big/c9",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c9/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c10",
+          "key": "card_big/c10",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c10/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c11",
+          "key": "card_big/c11",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c11/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c12",
+          "key": "card_big/c12",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c12/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c13",
+          "key": "card_big/c13",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c13/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c14",
+          "key": "card_big/c14",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c14/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c15",
+          "key": "card_big/c15",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c15/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c16",
+          "key": "card_big/c16",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c16/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c17",
+          "key": "card_big/c17",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c17/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c18",
+          "key": "card_big/c18",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c18/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c19",
+          "key": "card_big/c19",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c19/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c20",
+          "key": "card_big/c20",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c20/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c21",
+          "key": "card_big/c21",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c21/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c22",
+          "key": "card_big/c22",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c22/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c23",
+          "key": "card_big/c23",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c23/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c24",
+          "key": "card_big/c24",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c24/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c25",
+          "key": "card_big/c25",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c25/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c26",
+          "key": "card_big/c26",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c26/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c27",
+          "key": "card_big/c27",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c27/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c28",
+          "key": "card_big/c28",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c28/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c29",
+          "key": "card_big/c29",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c29/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c30",
+          "key": "card_big/c30",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c30/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c31",
+          "key": "card_big/c31",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c31/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c32",
+          "key": "card_big/c32",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c32/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c33",
+          "key": "card_big/c33",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c33/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c34",
+          "key": "card_big/c34",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c34/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c35",
+          "key": "card_big/c35",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c35/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c36",
+          "key": "card_big/c36",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c36/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c37",
+          "key": "card_big/c37",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c37/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c38",
+          "key": "card_big/c38",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c38/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c39",
+          "key": "card_big/c39",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c39/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c40",
+          "key": "card_big/c40",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c40/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c41",
+          "key": "card_big/c41",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c41/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c42",
+          "key": "card_big/c42",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c42/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c43",
+          "key": "card_big/c43",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c43/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c44",
+          "key": "card_big/c44",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c44/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c45",
+          "key": "card_big/c45",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c45/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c46",
+          "key": "card_big/c46",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c46/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c47",
+          "key": "card_big/c47",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c47/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c48",
+          "key": "card_big/c48",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c48/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c49",
+          "key": "card_big/c49",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c49/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c50",
+          "key": "card_big/c50",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c50/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "c51",
+          "key": "card_big/c51",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "card_big/c51/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "blackjack_dealer",
       "group": "sala vip",
       "size": [
@@ -12876,10 +13650,18 @@
           "frames": [
             {
               "name": "blackjack_dealer/blink/0",
-              "ms": 120
+              "ms": 50
             },
             {
               "name": "blackjack_dealer/blink/1",
+              "ms": 110
+            },
+            {
+              "name": "blackjack_dealer/blink/2",
+              "ms": 50
+            },
+            {
+              "name": "blackjack_dealer/blink/3",
               "ms": 60
             }
           ]
@@ -13103,16 +13885,164 @@
         {
           "name": "cheer",
           "key": "blackjack_dealer/cheer",
-          "fps": 6,
-          "loop": true,
+          "fps": 10,
+          "loop": false,
           "frames": [
             {
               "name": "blackjack_dealer/cheer/0",
-              "ms": 160
+              "ms": 260
             },
             {
               "name": "blackjack_dealer/cheer/1",
               "ms": 160
+            },
+            {
+              "name": "blackjack_dealer/cheer/2",
+              "ms": 130
+            },
+            {
+              "name": "blackjack_dealer/cheer/3",
+              "ms": 160
+            },
+            {
+              "name": "blackjack_dealer/cheer/4",
+              "ms": 130
+            },
+            {
+              "name": "blackjack_dealer/cheer/5",
+              "ms": 160
+            },
+            {
+              "name": "blackjack_dealer/cheer/6",
+              "ms": 130
+            },
+            {
+              "name": "blackjack_dealer/cheer/7",
+              "ms": 160
+            },
+            {
+              "name": "blackjack_dealer/cheer/8",
+              "ms": 130
+            },
+            {
+              "name": "blackjack_dealer/cheer/9",
+              "ms": 160
+            },
+            {
+              "name": "blackjack_dealer/cheer/10",
+              "ms": 130
+            },
+            {
+              "name": "blackjack_dealer/cheer/11",
+              "ms": 110
+            },
+            {
+              "name": "blackjack_dealer/cheer/12",
+              "ms": 110
+            },
+            {
+              "name": "blackjack_dealer/cheer/13",
+              "ms": 110
+            },
+            {
+              "name": "blackjack_dealer/cheer/14",
+              "ms": 110
+            },
+            {
+              "name": "blackjack_dealer/cheer/15",
+              "ms": 110
+            },
+            {
+              "name": "blackjack_dealer/cheer/16",
+              "ms": 110
+            },
+            {
+              "name": "blackjack_dealer/cheer/17",
+              "ms": 110
+            },
+            {
+              "name": "blackjack_dealer/cheer/18",
+              "ms": 110
+            }
+          ]
+        },
+        {
+          "name": "angry",
+          "key": "blackjack_dealer/angry",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "blackjack_dealer/angry/0",
+              "ms": 520
+            },
+            {
+              "name": "blackjack_dealer/angry/1",
+              "ms": 300
+            },
+            {
+              "name": "blackjack_dealer/angry/2",
+              "ms": 170
+            },
+            {
+              "name": "blackjack_dealer/angry/3",
+              "ms": 170
+            },
+            {
+              "name": "blackjack_dealer/angry/4",
+              "ms": 170
+            },
+            {
+              "name": "blackjack_dealer/angry/5",
+              "ms": 170
+            },
+            {
+              "name": "blackjack_dealer/angry/6",
+              "ms": 120
+            },
+            {
+              "name": "blackjack_dealer/angry/7",
+              "ms": 120
+            },
+            {
+              "name": "blackjack_dealer/angry/8",
+              "ms": 120
+            },
+            {
+              "name": "blackjack_dealer/angry/9",
+              "ms": 120
+            },
+            {
+              "name": "blackjack_dealer/angry/10",
+              "ms": 120
+            },
+            {
+              "name": "blackjack_dealer/angry/11",
+              "ms": 120
+            }
+          ]
+        },
+        {
+          "name": "sulk",
+          "key": "blackjack_dealer/sulk",
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            {
+              "name": "blackjack_dealer/sulk/0",
+              "ms": 420
+            },
+            {
+              "name": "blackjack_dealer/sulk/1",
+              "ms": 520
+            },
+            {
+              "name": "blackjack_dealer/sulk/2",
+              "ms": 360
+            },
+            {
+              "name": "blackjack_dealer/sulk/3",
+              "ms": 460
             }
           ]
         },
@@ -13630,8 +14560,8 @@
       "id": "bg_dice_table",
       "image": "bg_dice_table.png",
       "size": [
-        244,
-        178
+        512,
+        236
       ]
     },
     {

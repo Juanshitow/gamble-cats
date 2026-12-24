@@ -4,7 +4,11 @@
  */
 import type { Scene } from 'phaser';
 import { ATLAS, FONT_SMALL, PANEL_CORNER, frameName } from '../../art/assetKeys';
+import { SCREEN } from '../../art/backgrounds/casinoLayout';
 import { paletteInt, type PaletteName } from '../../art/palette';
+
+/** Cuánto oscurece el velo que va detrás de las ventanas (elegido por el dueño: 60 %). */
+const DIM_ALPHA = 0.6;
 
 /** Texto con la fuente pixel, teñido con un color de la paleta y sombra de 1 px en tinta. */
 export function pixelText(
@@ -19,6 +23,16 @@ export function pixelText(
     .bitmapText(Math.round(x), Math.round(y), FONT_SMALL.key, value, FONT_SMALL.size * scale)
     .setTint(paletteInt(color))
     .setDropShadow(scale, scale, paletteInt('ink'), 1);
+}
+
+/**
+ * Velo liso que oscurece toda la pantalla detrás de una ventana. Es la única transparencia parcial del
+ * juego: el tramado de 1 px ensuciaba lo que tapaba y cambiaba de color al escalar la pantalla.
+ */
+export function dimLayer(scene: Scene): Phaser.GameObjects.Rectangle {
+  return scene.add
+    .rectangle(0, 0, SCREEN.width, SCREEN.height, paletteInt('ink'), DIM_ALPHA)
+    .setOrigin(0, 0);
 }
 
 /** Panel con marco dorado (9-slice): las esquinas no se deforman al estirarlo. */

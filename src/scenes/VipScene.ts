@@ -1,9 +1,9 @@
 /**
  * El Árbol Cósmico (GDD §7.4): las mejoras permanentes, en su propia escena encima de todo.
  *
- * Al abrirlo, el casino se oscurece con un tramado y se convierte en un tapete borgoña; Mamá se
+ * Al abrirlo, el casino se oscurece con un tramado y se convierte en un cielo nocturno; Mamá se
  * queda en su lugar y detrás de ella crece una ruleta que gira despacio. Desde los medallones de los
- * palos del aro salen cuatro cintas, una por rama (♦ dinero, ♠ clicks, ♥ huevos, ♣ suerte), y los
+ * palos del aro salen cuatro ramas de neón, una por palo (♦ dinero, ♠ clicks, ♥ huevos, ♣ suerte), y los
  * nodos aparecen uno tras otro. Click en un nodo: una ventanita con precio, descripción y Comprar.
  * Abajo, el Canje (la lista de fichas) y el botón RENACER.
  *
@@ -74,6 +74,18 @@ const STEP_MS = { normal: 140, reduced: 70 } as const;
 /** Cuánto tarda cada nivel de cintas en llegar a sus nodos. */
 const GROW_MS = { normal: 190, reduced: 90 } as const;
 const RIBBON_POINTS = 16;
+/**
+ * El neón de cada rama (resplandor · tubo · núcleo), encendido cuando el camino está abierto. Apagada, es la línea de una
+ * constelación, con una estrellita cada tantos puntos.
+ */
+const RIBBON_NEON: Record<VipGroup, readonly [PaletteName, PaletteName, PaletteName]> = {
+  diamonds: ['gold_1', 'gold_3', 'gold_4'],
+  spades: ['plum_2', 'rare_epic', 'pastel_lilac'],
+  hearts: ['plum_2', 'rare_mythic', 'pink'],
+  clubs: ['felt_1', 'felt_3', 'pastel_mint'],
+  zero: ['felt_1', 'felt_3', 'pastel_mint'],
+};
+const RIBBON_STARS = 4;
 /** Cuánto se curvan las cintas (fracción de su largo). */
 const RIBBON_BEND = 0.14;
 const NODE_SIZE = 26;
@@ -105,6 +117,7 @@ interface NodeView {
 interface Ribbon {
   /** Nodo de donde sale (`null`: el medallón del palo en el aro, siempre encendido). */
   fromId: string | null;
+  suit: VipGroup;
   points: Pt[];
   tier: number;
 }
@@ -352,6 +365,7 @@ export class VipScene extends Scene {
       const from = parent ? vipNodePoint(parent, suit) : suitBadgePoint(suit);
       this.ribbons.push({
         fromId: parent ?? null,
+        suit,
         points: ribbonPoints(from, at, this.ribbons.length % 2 === 0 ? 1 : -1),
         tier,
       });
@@ -440,7 +454,7 @@ export class VipScene extends Scene {
     } else {
       node.label
         .setText(this.session.number(quote.cost))
-        .setTint(paletteInt(quote.affordable ? 'gold_3' : 'grey_1'));
+        .setTint(paletteInt(quote.affordable ? 'gold_3' : 'grey_2'));
     }
 
     // Lo que se puede comprar ya "respira" para llamar la atención.
@@ -484,7 +498,7 @@ export class VipScene extends Scene {
     });
   }
 
-  /** Las cintas: oro si su nodo de origen ya está comprado (camino abierto), terciopelo si no. */
+  /** Las ramas: neón de su palo si el nodo de origen ya está comprado (camino abierto); si no, una constelación. */
   private drawRibbons(): void {
     const g = this.ribbonGfx;
     g.clear();
@@ -495,9 +509,21 @@ export class VipScene extends Scene {
       const count = Math.max(2, Math.ceil(p * r.points.length));
       const pts = r.points.slice(0, count);
       const lit = r.fromId === null || core.vipLevel(r.fromId) > 0;
-      strokePath(g, pts, 5, 'ink');
-      strokePath(g, pts, 3, lit ? 'gold_2' : 'velvet_2');
-      strokePath(g, pts, 1, lit ? 'gold_4' : 'velvet_3');
+      if (lit) {
+        const [glow, tube, core2] = RIBBON_NEON[r.suit];
+        strokePath(g, pts, 5, glow);
+        strokePath(g, pts, 3, tube);
+        strokePath(g, pts, 1, core2);
+        continue;
+      }
+      strokePath(g, pts, 3, 'ink');
+      strokePath(g, pts, 1, 'grey_2');
+      pts.forEach((at, i) => {
+        if (i % RIBBON_STARS !== RIBBON_STARS / 2) return;
+        g.fillStyle(paletteInt('pastel_lilac')).fillRect(at.x - 1, at.y, 3, 1);
+        g.fillRect(at.x, at.y - 1, 1, 3);
+        g.fillStyle(paletteInt('white')).fillRect(at.x, at.y, 1, 1);
+      });
     }
   }
 
@@ -551,7 +577,7 @@ export class VipScene extends Scene {
       parts.push(
         this.add.image(
           VIP_CENTER.x - half - (1 - i) * 15,
-          38,
+          41,
           ATLAS.key,
           frameName('vip_suit', suit, 0),
         ),
@@ -559,7 +585,7 @@ export class VipScene extends Scene {
     );
     (['hearts', 'clubs'] as const).forEach((suit, i) =>
       parts.push(
-        this.add.image(VIP_CENTER.x + half + i * 15, 38, ATLAS.key, frameName('vip_suit', suit, 0)),
+        this.add.image(VIP_CENTER.x + half + i * 15, 41, ATLAS.key, frameName('vip_suit', suit, 0)),
       ),
     );
 
@@ -634,7 +660,7 @@ export class VipScene extends Scene {
     else
       this.rebirthText
         .setText(t('vip.missing', { n: 150 - Math.min(150, s.total) }))
-        .setTint(paletteInt('grey_1'));
+        .setTint(paletteInt('grey_2'));
   }
 
   private pressRebirth(): void {

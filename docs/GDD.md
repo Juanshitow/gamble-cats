@@ -427,19 +427,20 @@ cobra solo el ×64 y da el logro "Dobles de racha".
 - **Suspenso solo si es de verdad**: si tu último dado decide la tirada, sale más lento, con el corazón y "¡Necesitas 5 o
   más!"; si ya está ganada o perdida, cae normal. Un click en la mesa apura los dados y avisa que el resultado no cambia.
 - La propina del Crupier Amigo se suma una sola vez, al cobrar.
+- La mesa ocupa casi toda la pantalla: la casa a la izquierda y tú a la derecha, con dados grandes. La apuesta va en una
+  barra angosta, y cada escalón de la escalera muestra lo que paga **y su probabilidad**; el resto, en "Probabilidades".
 
 **Ruleta europea** (hecho, PR 5 del Hito 8; con varias fichas desde el PR siguiente). La mesa ocupa casi toda la
 pantalla y se juega como en un casino: se reparten **fichas** por el tapete (0 a 36 en 3×12, las columnas "2 a 1" al
 final de cada fila, las tres docenas y Par / Rojo / Negro / Impar) y GIRAR cobra todo lo que hay.
 
-- **La Gata Ruleta es la crupier**: está sentada pegada a la rueda, detrás de la caja de fichas de la casa, con su corbata
-  de moño. Mientras esperas respira, mueve la cola y de vez en cuando parpadea, mueve una oreja o mira alrededor; al
-  girar estira la pata y lanza la bola, y la sigue con la mirada. Si cobras al menos lo que pusiste, aplaude; si gana la
-  casa, sonríe pícara y arrastra tus fichas.
-- **La mesa tiene vida** (solo presentación, no cambia nada del juego): la caja de la casa con cuatro pilas que crecen
-  con lo que pierdes y bajan con lo que paga; tus fichas a la izquierda, que suben y bajan con tu dinero (lo que no está
-  en el tapete); la rueda con su base de madera y un brillo fijo; el foco que la ilumina, con polvito flotando y un
-  destello cuando cae la bola; el platito con la bola de repuesto y la pista dorada, y algún destello en los dorados.
+- **La Gata Ruleta es la crupier**: está echada sobre el paño, a la izquierda de la rueda y con una pata apoyada en su
+  aro. Mientras esperas respira, mece la cola y de vez en cuando parpadea, mueve una oreja o mira la rueda; al girar le
+  da un zarpazo a la rueda, sale la bola y la sigue con la mirada. Si cobras al menos lo que pusiste, te saluda con la
+  patita en alto, como el gato de la suerte; si gana la casa, sonríe pícara y arrastra las fichas.
+- **La mesa tiene vida** (solo presentación, no cambia nada del juego): entre las patas de la gata, cuatro pilas de fichas
+  de la casa que crecen con lo que pierdes y bajan con lo que paga; la rueda con su base de madera y un brillo fijo; el
+  foco que la ilumina, con polvito flotando y un destello cuando cae la bola, y algún destello en los dorados.
   Con **Reducir efectos** no hay polvito, destellos ni fichas volando; la gata se sigue moviendo.
 
 - **Las fichas** son tu dinero puesto en la mesa, no otra moneda: no hay que cambiar nada, y se ven con su valor en $
@@ -506,7 +507,8 @@ de media luna abajo (boceto del dueño). A la izquierda, la misma barra de ficha
   demás, a su ritmo. Si ya te pasaste, no hay suspenso. Un click en la mesa apura y la ventana dice que no cambia nada.
 - **El Crupier tiene cara de póquer**: respira, baraja mientras la mesa espera, reparte deslizando las cartas, espía su
   carta tapada, se toca la visera cuando ganas y te paga de su caja, sonríe apenas cuando gana la casa y se lleva tus
-  fichas. Solo un **Blackjack natural** le rompe la cara de póquer: aplaude (y da el logro "Blackjack natural").
+  fichas. Solo un **Blackjack natural** le rompe la cara de póquer: si es **tuyo**, se enoja (se queda helado, echa vapor, golpea la
+  mesa y se cruza de brazos) y sale el logro "Blackjack natural"; si es **suyo**, festeja a los saltitos y aplaude.
 - Juice: "¡BLACKJACK!" con rayos y monedas, "¡TE PASASTE!", "¡LA CASA SE PASA!", el total que brilla con 21, el foco con
   polvito y destellos en los dorados. Con **Reducir efectos** no hay polvito, destellos, fichas que vuelan ni temblores; el
   Crupier se sigue moviendo.
@@ -593,12 +595,12 @@ La tarjeta de revelación es una **ventana emergente** sobre el escenario (fondo
    Botón [♻] (Hito 7: a la derecha, debajo de la Tienda) → **Árbol Cósmico** a pantalla completa (ver abajo).
    Aparece cuando el canje ya daría alguna ficha; a su izquierda muestra el avance (`52/150`) y late al
    llegar al mínimo. El contador "◆ 37 fichas" aparece junto a ⚙ desde que tienes fichas.
-   **Árbol Cósmico**: al abrirlo el casino se oscurece con un tramado y se convierte en un tapete borgoña con
+   **Árbol Cósmico**: al abrirlo el casino se oscurece con un tramado y se convierte en un cielo nocturno con
    marco dorado; Mamá se queda en su cojín y detrás de ella crece una ruleta que gira (8 fotogramas
-   dibujados, sin rotar el sprite). Del aro salen cuatro cintas (una por palo) y los nodos aparecen
-   uno tras otro como fichas de casino: dorada ♦, violeta ♠, rosa ♥ y verde ♣; gris con candado si
-   falta el padre. Comprados llevan aro cian (doble aro dorado al máximo) y su cinta a los hijos se
-   vuelve dorada. Click en un nodo → ventanita con nombre, nivel, descripción, "actual → siguiente",
+   dibujados, sin rotar el sprite). Del aro salen cuatro ramas (una por palo) y los nodos aparecen
+   uno tras otro como fichas de casino: dorada ♦, violeta ♠, rosa ♥ y verde ♣; apagada y con candado si
+   falta el padre. Comprados llevan aro de neón cian (de oro con brillantes al máximo) y su rama a los
+   hijos se enciende en neón del color del palo. Click en un nodo → ventanita con nombre, nivel, descripción, "actual → siguiente",
    precio y Comprar. Arriba: tus fichas y ✕ (o Esc); abajo: [Canje: +N] (abre la Mesa de Canje encima)
    y [¡RENACER!] (pide confirmación). El juego sigue corriendo atrás; al renacer, el árbol se vuelve
    a abrir cuando las fichas llegan al contador.
@@ -823,3 +825,10 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-22 | Blackjack **en primera persona** (reemplaza la mesa vista desde arriba): el Crupier grande (200×164) sentado enfrente, el salón detrás y la mesa abajo | Pedido del dueño con boceto: el Crupier se veía chico, como sentado arriba de la mesa. Es solo presentación |
 | 2026-12-22 | **Rediseño de arte "art déco felino con neón"** antes del Hito 9 (`v0.8.5`, en fases, un PR cada una) | Pedido del dueño: un pixel art más prolijo, completo y propio. Va antes del pulido para no pulir dos veces lo mismo. Es solo presentación: ni reglas ni números cambian |
 | 2026-12-22 | Los huevos tienen **orejitas de gato** | Los hace propios del juego y se leen mejor sobre el fieltro; la rareza sigue en el cascarón |
+| 2026-12-23 | El **velo** detrás de las ventanas es liso (tinta al 60 %) en vez de cuadriculado | Elegido por el dueño con una comparación: el tramado ensuciaba el fondo y cambiaba de color al escalar. Única transparencia parcial del juego |
+| 2026-12-23 | **Mesa de Dados más grande** (512×236 en vez de 244×178, dados de 52 px en vez de 24) con la apuesta en una barra angosta y las probabilidades en un desplegable y en la escalera | Pedido del dueño: se veían más los menús que el juego. Mismas reglas y números |
+| 2026-12-23 | **La Gata Ruleta, echada en la mesa** y mucho más grande (190×158 en vez de 56×48), con la pata en la rueda y las fichas de la casa entre las patas. Se van la caja, tus fichas sueltas, el platito y la pista dorada | Pedido del dueño con boceto aprobado: la gata se veía rara y poco integrada, y las fichas de abajo a la izquierda, feas. Ni la rueda, ni el tapete, ni las reglas cambian |
+| 2026-12-23 | Blackjack: el salón es un rincón de la **Sala VIP** (neones, columnas y un arco con rayos detrás del Crupier, sin la araña) y **tus fichas y las del círculo son las grandes** de la Ruleta (hasta 6 por pila, antes 8) | Rediseño de arte, fase 4. Las fichas chiquitas eran las que al dueño no le gustaron en la Ruleta. Ni las reglas ni los pagos cambian |
+| 2026-12-23 | **Tus cartas del Blackjack, más grandes** (28×40; las de la casa siguen en 22×30) y con dibujos más detallados | Pedido del dueño: por la perspectiva se veían más chicas que las del Crupier, aunque medían igual |
+| 2026-12-23 | Con un Blackjack natural **tuyo** el Crupier se enoja (antes aplaudía) y con uno **de la casa** festeja | Pedido del dueño: que cada Blackjack tenga su reacción. Los pagos no cambian |
+| 2026-12-23 | El **Árbol Cósmico** es un cielo nocturno déco: rayos detrás de la ruleta, una constelación de gato por rama, luna y planeta con orejas; las ramas abiertas son **neón del color de su palo** y las cerradas, líneas de constelación | Última fase del rediseño: el tapete borgoña no decía "cósmico" y las ramas y los nodos se perdían. Precios, lugares y reglas no cambian |

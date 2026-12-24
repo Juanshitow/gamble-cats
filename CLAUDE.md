@@ -71,7 +71,7 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   `game-ruleta*`: ventana, fichas, probabilidades, cerca (la cámara acercada), resultado, pleno, cero, perdida, reducido;
   `ruleta-tira.png`; `game-en-ruleta*`), el Blackjack (sección blackjack: `game-salon-blackjack*`; `game-sala-blackjack`;
   `game-blackjack*`: ventana, fichas, probabilidades, mano, resultado, decide, doblar, doblado, natural, pasaste, empate,
-  casa-blackjack, suspenso, casa-se-pasa, reducido; `blackjack-tira.png` y `blackjack-natural-tira.png`; `game-en-blackjack*`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
+  casa-blackjack, suspenso, casa-se-pasa, reducido; `blackjack-tira.png`, `blackjack-natural-tira.png` y `blackjack-casa-tira.png`; `game-en-blackjack*`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
   Las escenas publican puntos clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`,
   `shopDemo()` (Tienda comprada), `readyAbilities()`, `spawnChip()`, `summonDealer()`, `freeSpin()`, `eventBuffs()`,
   `readyRebirth()` (inventario para ~160 fichas), `richChips()` (+5000 fichas), `casinoDemo()` (Rasca y Gana comprado),
@@ -135,8 +135,8 @@ art/
   sprites/objectKit.ts    # objetos e íconos: finishIcon (contorno), catMark, chipFace, spinFrames, catEgg
   sprites/                # sprites como texto, un archivo por grupo (mom, eggs, items, ui, cats/...)
   backgrounds/            # fondos (casino.ts frontal, casinoTop.ts cenital, pieces.ts compartidas) y su
-                          #   layout compartido con el juego (casinoLayout.ts); light.ts (luz de neón) y deco.ts
-                          #   (telas, columnas, papel tapiz, máquinas)
+                          #   layout compartido con el juego (casinoLayout.ts); light.ts (luz de neón), deco.ts
+                          #   (telas, columnas, papel tapiz, máquinas) y sky.ts (cielo del Árbol y la galaxia)
   fonts/                  # fuente bitmap propia gc_small (DSL de letras)
   png/                    # PNG dibujados a mano (Aseprite/LibreSprite) que se incluyen en el atlas
 tools/                    # build-sprites.ts, peek.ts, build-sfx.ts, sim.ts, snap.ts, gallery.html (+ lib/)

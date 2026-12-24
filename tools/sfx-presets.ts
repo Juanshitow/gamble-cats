@@ -1215,6 +1215,104 @@ export const SFX_PRESETS: Readonly<Record<SfxId, SfxPreset>> = {
     ],
   },
 
+  dealer_party: {
+    description:
+      'Blackjack de la casa: el Crupier festeja con un "¡miau-miau!" y una tonadita que sube.',
+    peak: 0.6,
+    layers: [
+      ...[N.C5, N.E5, N.G5, N.C6].map((f, i) => note(i * 95, f, 40, 70, { p_duty: 0.45 })),
+      note(400, N.G5, 30, 50, { p_duty: 0.45 }),
+      note(490, N.C6, 110, 260, { p_duty: 0.45, p_vib_strength: 0.12, p_vib_speed: 0.5 }),
+      ...[60, 330].map((at) => ({
+        at,
+        gain: 0.8,
+        params: {
+          wave_type: WAVE.saw,
+          p_base_freq: hz(620),
+          p_freq_ramp: 0.16,
+          p_freq_dramp: -0.22,
+          p_env_attack: ms(30),
+          p_env_sustain: ms(90),
+          p_env_decay: ms(120),
+          p_lpf_freq: 0.32,
+        },
+      })),
+    ],
+  },
+
+  dealer_angry: {
+    description: 'Blackjack tuyo: el Crupier se enoja: "¡mrrraaau!" ronco, con un bufido.',
+    peak: 0.6,
+    layers: [
+      {
+        at: 0,
+        params: {
+          wave_type: WAVE.saw,
+          p_base_freq: hz(300),
+          p_freq_ramp: 0.14,
+          p_freq_dramp: -0.16,
+          p_vib_strength: 0.35,
+          p_vib_speed: 0.75,
+          p_env_attack: ms(60),
+          p_env_sustain: ms(260),
+          p_env_decay: ms(260),
+          p_lpf_freq: 0.3,
+        },
+      },
+      {
+        at: 0,
+        gain: 0.6,
+        params: {
+          wave_type: WAVE.square,
+          p_base_freq: hz(150),
+          p_freq_ramp: 0.1,
+          p_vib_strength: 0.4,
+          p_vib_speed: 0.8,
+          p_env_attack: ms(40),
+          p_env_sustain: ms(240),
+          p_env_decay: ms(200),
+          p_lpf_freq: 0.22,
+        },
+      },
+      {
+        at: 120,
+        gain: 0.35,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.75,
+          p_env_attack: ms(60),
+          p_env_sustain: ms(120),
+          p_env_decay: ms(260),
+          p_lpf_freq: 0.7,
+          p_hpf_freq: 0.25,
+        },
+      },
+    ],
+  },
+
+  table_thump: {
+    description: 'El Crupier golpea la mesa: "¡pum!" de madera, y las fichas tintinean.',
+    peak: 0.7,
+    layers: [
+      note(0, 120, 18, 130, { p_duty: 0.5, p_freq_ramp: -0.22, p_env_punch: 0.7, p_lpf_freq: 0.3 }),
+      {
+        at: 0,
+        gain: 0.5,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.18,
+          p_env_sustain: ms(10),
+          p_env_decay: ms(90),
+          p_lpf_freq: 0.3,
+        },
+      },
+      ...[45, 80, 120].map((at, i) => ({
+        ...note(at, 1900 + i * 260, 3, 30, { p_duty: 0.3, p_hpf_freq: 0.25 }),
+        gain: 0.28 - i * 0.06,
+      })),
+    ],
+  },
+
   dealer_arrive: {
     description: 'Llega el crupier: silbidito simpático de dos notas.',
     peak: 0.6,

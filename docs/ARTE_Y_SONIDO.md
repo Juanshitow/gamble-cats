@@ -226,7 +226,7 @@ Esto es lo que funcionó y hay que mantener en todo el arte que venga:
 **Composición**
 - **Mamá es la protagonista**: 96×96, al centro, bajo el foco de luz. Lo que compita con ella por
   espacio (tienda, Catdex, renacer, mesas) va en **botones de borde que despliegan cajones**, nunca en
-  paneles fijos. Las ventanas emergentes (tarjeta de revelación) oscurecen el fondo con el tramado `ui_dim`.
+  paneles fijos. Las ventanas emergentes (tarjeta de revelación) oscurecen el fondo con un velo liso.
 - **Vista frontal** elegida. La vista cenital (`art/backgrounds/casinoTop.ts`, layout `TOP`) queda guardada
   por si la cantidad de huevos no cabe más adelante.
 - Todo se dibuja **a su tamaño real** (nada de agrandar sprites ×1,5). Excepción aceptada: el gato de la
@@ -253,7 +253,9 @@ Esto es lo que funcionó y hay que mantener en todo el arte que venga:
 **Interfaz y texto**
 - Paneles con marco dorado biselado y remaches (9-slice de 18×18), interior `night_2`.
 - Texto siempre con `gc_small`, teñido con un color de la paleta y sombra de 1 px en `ink`.
-- Nada de transparencias parciales: para oscurecer se usa tramado (1 de cada 2 píxeles).
+- Nada de transparencias parciales, con **una excepción** aprobada por el dueño (2026-12-23): el velo detrás de las
+  ventanas es tinta lisa al 60 % (`dimLayer` en `src/ui/pixel.ts`). El tramado de antes ensuciaba lo que tapaba y
+  cambiaba de color cuando la pantalla no agranda el juego en un número entero.
 
 ## 9. Efectos visuales (Hito 3)
 Sprites en `art/sprites/fx.ts`; el código de cada efecto en `src/fx/`.
@@ -281,9 +283,8 @@ que todos lo tengan).*
   con el fieltro verde y el oro del escenario.
 
 ## 11. Gatos, variantes y sellos (Hito 4)
-- **Piezas compartidas** (`art/sprites/cats/parts.ts`): cabeza chibi de 36×26 (`catHead` + `withFace`),
-  ojos oscuros o de color, ojo cerrado, nariz, boca y mejillas; cuerpo sentado, patitas y cola; cabeza
-  de ícono de 24×22. Un gato nuevo arranca de ahí y le suma lo suyo (accesorios, pelaje, efectos).
+- **Piezas compartidas** (`art/sprites/cats/deco.ts`, ver §15): cabezas con luz, ojos, hocicos, patitas, colas e íconos.
+  Un gato nuevo arranca de ahí y le suma lo suyo (accesorios, pelaje, efectos).
 - **Un archivo por gato** (`art/sprites/cats/<id>.ts`): el sprite `cat_<id>` (48×48, animación `idle`)
   y su ícono `cat_<id>_icon` (24×24, con silueta para el Catdex). Los efectos (monedas, llamas,
   destellos, el olor de Basurín) viven dentro del propio sprite.
@@ -374,89 +375,123 @@ que todos lo tengan).*
 - **Puerta** (`lounge_door`, 96×124): arco dorado, cortinas con 6 frames para abrirse y un pasillo iluminado.
   **Cartel** (`lounge_sign`, 126×50; `lounge_title` es el mismo colgado adentro): cinta curva con bombitas. Los
   carteles no llevan texto: lo escribe el juego en cada idioma; `curvedText` baja cada letra con la curva, sin girarla.
-- **Sala** (`bg_lounge`): paredes borgoña, nicho con columnas para el Crupier, fieltro y alfombra roja en
-  perspectiva. Los haces de los focos (`lounge_beam`) son sprites tramados que se prenden con cada mesa.
-  **Telón** (`bg_lounge_curtain`): media cortina; la otra mitad es su espejo.
+- **Sala** (`bg_lounge`): el papel de abanicos de la pantalla principal pero en borgoña (`drawFanWallpaper` acepta
+  `FanTones`), el nicho con forma de cabeza de gato a escala (`nicheField` acepta un `NicheShape`), dos cabezas de neón
+  (♠ y ♥), charcos de luz en el fieltro, y una alfombra con huella que baja de la tarima. Los haces de los focos
+  (`lounge_beam`) son sprites que se prenden con cada mesa: el tramado usa marrones casi igual de oscuros que la pared,
+  así se lee como luz. **Telón** (`bg_lounge_curtain`): media cortina con media cabeza de gato; el espejo la completa.
 - **Una mesa nueva** = `station_<id>` (`open` con bombitas corriendo, `closed` con `dimmed`) en
-  `art/sprites/stations.ts`, apoyada en su `STATION_SPOTS`. El gato va detrás de la mesa (`cat`); si la atiende desde
-  adentro (`inside: true`), además `station_<id>_back`. Su tela `cover_<id>` ya está: tiene la forma de lo que tapa.
+  `art/sprites/stations.ts`, apoyada en su `STATION_SPOTS`, con su esmalte y su neón en `STYLES` y las piezas de siempre:
+  `catSign` (cartel con orejas), `fanPanel`, `neonTube`, `playPlate` y `pawBase` (base con patitas). El gato va detrás de la mesa (`cat`); si la atiende desde
+  adentro (`inside: true`), además `station_<id>_back`. Su tela `cover_<id>` ya está: tiene la forma de lo que tapa,
+  con las orejas del cartel. El ruedo va bien abajo, para que el precio quede sobre la tela lisa. Si se usa un tono nuevo de
+  la paleta, sumarlo a `DIM` (`canvasSprite.ts`) o no se apaga con el resto.
 - **Sonido nuevo**: `curtain` (terciopelo que se corre): telón, puerta y telas.
-- **Tragamonedas grande** (`bg_slots_machine`, 176×202, medidas en `art/backgrounds/slotsLayout.ts`): gabinete rojo con
-  molduras doradas y **tres huecos transparentes**. Los símbolos giran por detrás y el gabinete tapa lo que sobra, así no
+- **Tragamonedas grande** (`bg_slots_machine`, 176×202, medidas en `art/backgrounds/slotsLayout.ts`): es un gato, con
+  orejas a los lados de la marquesina, la bandeja de monedas como boca (nariz y bigotes) y patitas en la base; esmalte rojo
+  con un tubo de neón rosa por costado y **tres huecos transparentes**. La curva del cilindro son pocas líneas oscuras
+  arriba y abajo, sin tramado, para no ensuciar los símbolos. Los símbolos giran por detrás y el gabinete tapa lo que sobra, así no
   hace falta recortar nada; la sombra de arriba y abajo, tramada sobre el hueco, los hace ver como cilindros. Sueltas van la
   palanca (`slots_lever`: `idle` · `pull`) y las bombitas (`slots_bulb`), una por punto de `SLOTS_BULBS`.
 - **Símbolos borrosos**: cada `sym_<id>` tiene su `blur` (el dibujo desdoblado línea por medio) para cuando el rodillo va
   rápido. Se genera solo a partir del símbolo.
+- **Símbolos y tarjeta** (`art/sprites/casino.ts`, `art/backgrounds/scratchCard.ts`): cada símbolo conserva su color (celeste,
+  rosa, violeta, oro, rojo, tricolor) porque así se reconoce de un vistazo. El 7 tiene orejas, la campana lleva un gato
+  grabado y `sym_mom` es la cara de Mamá de la pantalla principal (mismas manchas y ojos): si cambia una, cambia la otra.
+  La lámina (`scratch_foil`) lleva un gato en relieve, y el cartón es claro para que se lea la línea de abajo.
 - **Sonidos de la Tragamonedas**: `slots_lever` (cla-chunk), `slots_spin` (trinquete, se repite mientras giran), `reel_stop`
   (clac, más agudo en cada rodillo) y `slots_jackpot` (campana de casino con fanfarria).
-- **Mesa de Dados** (`bg_dice_table`, 244×178, medidas en `art/backgrounds/diceLayout.ts`): fieltro verde con baranda
-  roja y bombitas (las mismas `slots_bulb`, ahora en `src/minigames/bulbs.ts`), un marco por lado, sus sumas y la
-  escalera de dobles abajo (`dice_step`: `off` · `on` · `next`, que titila). Dadito va detrás: la baranda le tapa las patas.
+- **Mesa de Dados** (`bg_dice_table`, 512×236, casi toda la pantalla; medidas en `art/backgrounds/diceLayout.ts`): canto
+  de oro y rollo de terciopelo rojo con bombitas (las mismas `slots_bulb`, ahora en `src/minigames/bulbs.ts`), fieltro
+  verde con un óvalo de luz y abanicos en las esquinas. La casa a la izquierda y tú a la derecha: un marco hundido con
+  orejas por lado, su suma debajo y, en el medio, un galón con una medalla de gato y lo que está en juego. Al frente, la
+  escalera de dobles (`dice_step`: `off` · `on` · `next`, que titila) con lo que paga cada escalón y su probabilidad.
+  Dadito va detrás: la baranda le tapa las patas.
 - **Dados en 3D, píxel a píxel** (`art/sprites/cube.ts`): `npm run art` gira un cubo de verdad y pinta cada píxel con la
-  cara que le toca. De ahí salen `die_you` (marfil) y `die_house` (rojo): `face` (los 6 números, quietos) y `roll` (12
-  dibujos girando). Nada se rota en el juego. Las caras vistas muy de canto van sin puntos: en tan poco alto eran rayitas.
+  cara que le toca. De ahí salen `die_you` (marfil) y `die_house` (rojo), de 94×94: `face` (los 6 números, quietos) y
+  `roll` (12 dibujos girando). Nada se rota en el juego. Son grandes, así que llevan **aristas redondeadas** que toman la
+  luz (`drawBigDie`) y puntos hundidos; el 1 es un **gato**: negro en los tuyos, dorado en los de la casa. Los del puesto de
+  la sala, de 13 px, usan la versión simple (`drawDie`).
 - **Sonidos de los Dados**: `dice_roll` (tracatraca de madera), `dice_land` (toc, más suave en cada rebote), `dice_step`
   (escalón ganado, más agudo en cada doble) y `dice_risk` (redoble al arriesgar). El quinto doble usa `slots_jackpot`.
 - **Mesa de Ruleta** (`bg_roulette_table`, 516×284, casi toda la pantalla; medidas en
-  `art/backgrounds/rouletteLayout.ts`): la misma baranda y fieltro que los Dados (`feltTable` en `pieces.ts`), el plato
-  de madera con su pista y los 8 rombos dorados, el marcador de la derecha y el tapete (0 a 36 en 3×12 con casillas de
-  34×20, las columnas "2 a 1", docenas, Par / Rojo / Negro / Impar). Los números y las palabras del tapete los escribe el
-  juego, así se traducen. Alrededor de la rueda, el **halo del foco** (tapete más claro, tramado); debajo, su **base de
-  madera** (se ve el canto, como un cilindro) y su sombra; a la izquierda, el **platito** con la bola de repuesto y la
-  **pista dorada** que baja hasta el tapete. A la izquierda de la mesa, la barra de la apuesta.
-- **La Gata Ruleta de crupier** (`roulette_dealer`, 56×48, `art/sprites/rouletteDealer.ts`): la misma gata del Catdex
-  armada con sus piezas (`cats/parts.ts`), con corbata de moño roja y brazos que se mueven. Animaciones: `idle`
-  (respira y mece la cola), `blink`, `twitch` (la oreja negra), `look`, `throw` (estira la pata hasta la rueda),
-  `watch_up` · `watch_mid` · `watch_down` (sigue la bola corriendo los ojos 1 px), `happy` (ojos ^ ^ y aplaude) y
-  `smug` (párpados a media asta, sonrisa de lado y arrastra fichas). La ventana elige cuál según la mesa
-  (`src/minigames/rouletteDecor.ts`).
-- **La caja de la casa** (`roulette_tray`, 64×18): `back` (el fondo con cuatro compartimentos) detrás de las pilas y
-  `front` (madera, filete y plaquita dorados) delante. Las pilas son `roulette_stack` (11×7, la ficha de canto, en los
-  colores de las del tapete) cada 2 px; las mismas fichas forman tus pilas a la izquierda.
+  `art/backgrounds/rouletteLayout.ts`): la misma baranda y fieltro que los Dados (`feltTable` en `pieces.ts`), el cuenco
+  de la rueda (aro de oro con **orejas de gato**, pista de laca oscura y 8 destellos), el marcador de la derecha, también
+  con orejas, y el tapete (0 a 36 en 3×12 con casillas de 34×20, las columnas "2 a 1", docenas, Par / Rojo / Negro /
+  Impar, y un gato bordado en cada esquina libre). Los números y las palabras del tapete los escribe el juego, así se
+  traducen. Alrededor de la rueda, los **rayos del foco** (déco, en verde claro); debajo, su **base de madera** (se ve el
+  canto, como un cilindro) y su sombra; a la izquierda, la sombra de la gata echada y de sus fichas. A la izquierda de la
+  mesa, la barra de la apuesta. El rojo, el negro y el verde de las casillas
+  son información: no se tocan ni se tapan con brillos.
+- **La Gata Ruleta de crupier** (`roulette_dealer`, 190×158, `art/sprites/rouletteDealer.ts`): la misma gata del Catdex,
+  **grande y echada sobre el paño**, con una pata en el aro de la rueda (nunca sobre la pista de la bola). Se dibuja por
+  partes con volumen: cada parte dice hacia dónde mira la piel (`tube` para patas, cola y lomo; `dome` para la cabeza) y
+  la luz la sombrea sola. El contorno es oscuro hacia afuera y un pliegue gris claro sobre su propio cuerpo; donde una
+  parte nace de otra (hombro, cola, pechera) no lleva contorno. Cada cuadro es una pose. Animaciones: `idle` (respira),
+  `blink`, `twitch` (la oreja negra), `look`, `throw` (zarpazo a la rueda), `watch_up` · `watch_mid` · `watch_down` (sigue
+  la bola), `happy` (ojos ^ ^ y la patita en alto, como el gato de la suerte) y `smug` (párpados a media asta y arrastra
+  fichas). La **cola** es otro sprite (`roulette_dealer_tail`, 84×46) y se mece siempre, más rápido si está cazando la bola
+  o contenta. La ventana elige cuál según la mesa (`src/minigames/rouletteDecor.ts`).
+- **Las pilas de la casa** (`roulette_pile`, 19×13): fichas grandes de canto entre las patas de la gata, una pila por valor,
+  en los colores de las del tapete, cada 4 px para que se vean las muescas de cada una, y corridas hasta 1 px.
+- **La caja de la casa** (`roulette_tray`, 64×18, y sus fichas `roulette_stack`, 11×7): solo la usa la mesa de Blackjack.
 - **Brillo y luz**: `roulette_glint` (52×52) es el reflejo fijo arriba a la izquierda de la rueda (no gira con ella, así
-  parece pulida) y `roulette_spot` el halo más claro que destella cuando cae la bola. El polvito del foco son píxeles
+  parece pulida; brilla solo en los aros de oro, para no tapar colores) y `roulette_spot`, el paño
+  entre los rayos, que destella cuando cae la bola (se calcula sobre la mesa dibujada: solo pinta fieltro). El polvito del foco son píxeles
   sueltos `cream` y `gold_4` que suben despacio.
 - **La rueda, píxel a píxel** (`bg_roulette_wheel`, hoja de 1240×992 con **74 fotogramas** de 124×124): `npm run art`
-  pinta cada píxel según su ángulo (casillas rojas, negras y el 0 verde, separadores y aro dorados, cono de madera
-  tramado y 4 rayos con perilla). Cada fotograma gira medio bolsillo, así que la rueda frena con la casilla justa arriba
+  pinta cada píxel según su ángulo (casillas rojas, negras y el 0 verde, separadores y aro dorados, cono de
+  marquetería de 16 gajos, 4 rayos con perilla y una medalla de gato en el centro). Cada fotograma gira medio bolsillo, así que la rueda frena con la casilla justa arriba
   sin rotar nada en el juego. La bola (`roulette_ball`, 7×7) va suelta, en posiciones enteras.
-- **Fichas de la Ruleta** (`roulette_chip`, 13×13, con canto de cuatro muescas): una por valor, de la más chica a la más
+- **Fichas de la Ruleta** (`roulette_chip`, 13×13, con canto de cuatro muescas y una cabeza de gato): una por valor, de la más chica a la más
   grande, `c0` blanca y celeste · `c1` roja · `c2` violeta · `c3` negra y dorada; y `gold`, la dorada de la casa. En el
   tapete se apilan de a 2 px (se ven las últimas 3); la ficha tapa el número, como en una mesa de verdad, y en las
   casillas anchas va a la derecha para que se siga leyendo.
 - **Puesto de la Ruleta** (`station_roulette`): la Gata Ruleta detrás de una mesa baja con una ruedita en perspectiva
   que gira en 2 fotogramas y un mini tapete. Las bombitas de las dos mesas grandes salen de `bulbsAround`
   (`art/backgrounds/bulbPath.ts`).
-- **El cero verde del Árbol**: ficha `vip_node` · `zero` (verde con muescas crema), su insignia `vip_suit` · `zero` y el
+- **El cero verde del Árbol**: ficha `vip_node` · `zero` (verde con muescas de oro), su insignia `vip_suit` · `zero` y el
   ícono `vip_roulette_table` (una ruedita vista desde arriba con el 0 arriba).
 - **Sonidos de la Ruleta**: `roulette_throw` (la bola sale: zumbido y tic), `roulette_roll` (la bola rodando, se repite
   más lento y grave mientras frena), `roulette_bounce` (tic seco en cada rebote) y `roulette_land` (cla-clac al quedar en
   la casilla). En los rebotes suena el corazón de siempre.
 - **Mesa de Blackjack en primera persona** (`bg_blackjack_table`, 516×284, medidas en
-  `art/backgrounds/blackjackLayout.ts`; boceto del dueño): como sentado a la mesa, con el Crupier enfrente. Arriba, el
-  salón: techo con la araña y dos focos, la pared de terciopelo con su flor de lis y la luz detrás del Crupier (para que el
-  pelaje negro se despegue), cuatro columnas de madera con apliques encendidos, las cortinas recogidas a los costados y el
-  zócalo. Abajo, la mesa de media luna vista desde tu silla (`BLACKJACK_FELT`: la recta de la casa y el arco de tu lado;
-  `insideTable` dice qué píxel cae en el tapete), con la baranda de madera y sus lamparitas, el **zapato** a tu derecha y
-  la **bandeja de las usadas** a tu izquierda, el halo del foco y el **círculo** achatado por la perspectiva. Las dos frases
-  del tapete las escribe el juego con `curvedText` entre dos líneas doradas que suben a los costados. Alrededor, el marco con
-  canto dorado; las bombitas corren por el marco (`blackjackBulbs`).
-- **Las cartas** (`card`, 23×31: la carta de 22×30 y su sombra de 1 px, `art/sprites/cards.ts`): `c0`…`c51` en el
+  `art/backgrounds/blackjackLayout.ts`; boceto del dueño): como sentado a la mesa, con el Crupier enfrente. El salón es un
+  rincón de la **Sala VIP** y usa sus mismas piezas: papel tapiz de abanicos, cenefa y cortinas (`deco.ts`), columnas con
+  capitel de gato y dos **neones** de cabeza de gato con pica y corazón (`neonCat`, de `lounge.ts`). Detrás del Crupier, un
+  **arco déco** con rayos morados y tubo rosa, para que el pelaje negro se despegue. Abajo, la mesa de media luna vista
+  desde tu silla (`BLACKJACK_FELT`: la recta de la casa y el arco de tu lado; `insideTable` dice qué píxel cae en el
+  tapete), con la baranda de terciopelo y sus tachas de cabeza de gato, el **zapato** a tu derecha y la **bandeja de las
+  usadas** a tu izquierda (de madera, como la caja de fichas), la luz del foco en escalones limpios y el **círculo** de la
+  apuesta, con orejas. Las dos frases del tapete las escribe el juego con `curvedText` sobre una cinta de paño oscuro con dos líneas doradas que suben a
+  los costados. El marco es el de las otras mesas (`feltTable`); las bombitas corren por él (`blackjackBulbs`).
+- **Las cartas de la casa** (`card`, 23×31: la carta de 22×30 y su sombra de 1 px, `art/sprites/cards.ts`): `c0`…`c51` en el
   orden del core (palo × 13 + figura). Arriba a la izquierda, la figura y el palo chicos; abajo a la derecha, el palo dado
   vuelta (la figura dada vuelta, a este tamaño, se confundía: un 9 parecía un 6); en el medio, el palo grande con su brillo.
   El As lleva un aro dorado. **J, Q y K son retratos de gatos**: un gatito gris con boina y pluma, una gata blanca con
-  tiara y un gato naranja con corona. El dorso: terciopelo rojo con rombos, filete dorado y una huella.
+  tiara y un gato naranja con corona. El dorso: terciopelo rojo con rayos déco, filete dorado y una cabeza de gato de oro.
+- **Tus cartas son más grandes** (`card_big`, 29×41, `art/sprites/cardsBig.ts`): las tienes enfrente, y del mismo tamaño
+  que las de la casa parecían más chicas. Están dibujadas de nuevo, no estiradas: la figura en 6×8 con trazo doble y su
+  palo al lado (es lo que se ve cuando se pisan), el palo grande con carita de gato, el As en un aro con orejas y retratos
+  con volumen en J, Q y K. Salen chicas del zapato y crecen a mitad del vuelo.
 - **Darla vuelta sin rotar nada**: `back` → `f0` (el dorso angosto) → `f1` (de canto) → `f2` (el frente angosto, en
   blanco) → la carta. El vuelo desde el zapato y los cuadros de la vuelta salen de `src/fx/cardFlight.ts` (con su test).
 - **El Crupier de mesa** (`blackjack_dealer`, 200×164, `art/sprites/blackjackDealer.ts`): el gato esmoquin del Catdex
-  grande, sentado frente a ti, dibujado con el lienzo por partes (torso con chaleco y moño, cabeza con visera, cada manga y
-  cada pata), cada una con su contorno. Una **pose** dice dónde van el codo y la pata de cada brazo y qué cara pone; cada
+  grande, sentado frente a ti: visera verde translúcida con filete de oro, ligas doradas en las mangas, chaleco con una carta
+  en el bolsillo, moño de satén y neón celeste y rosa en el pelaje. Se dibuja con volumen, igual que la Gata Ruleta: las
+  herramientas (`tube`, `dome`, `triangle`, `paint`, `part` y `bowTie`) están en **`art/sprites/sculpt.ts`**, para cualquier
+  gato grande. Una **pose** dice dónde van el codo y la pata de cada brazo y qué cara pone; cada
   cuadro es una pose. De la fila `table` para abajo lo tapa la mesa y solo asoman los brazos: va **delante** de su caja de
   fichas, así apoya las patas encima. Animaciones: `idle` (respira), `blink`, `twitch`, `look`, `shuffle` (las dos
   mitades del mazo se intercalan entre las patas), `deal` (la pata al zapato y la carta por el paño), `flip`, `peek`,
-  `tip` (se toca la visera), `pay`, `smirk` (párpados a media asta, la sonrisita y arrastra tus fichas), `cheer` (ojos ^ ^,
-  boca abierta y aplaude: solo con un natural) y `watch_down`. La ventana elige cuál (`src/minigames/blackjackDecor.ts`).
-  La caja de la casa, sus pilas y tus fichas son las de la Ruleta.
+  `tip` (se toca la visera), `pay`, `smirk` (párpados a media asta, la sonrisita y arrastra tus fichas), `cheer` (el
+  Blackjack es suyo: saltitos con las patas arriba y la visera por el aire, y aplaude), `angry` (es tuyo: ojos como platos,
+  orejas de avioncito, dientes, venita y vapor, y golpea la mesa), `sulk` (ofendido, de brazos cruzados) y `watch_down`. Los
+  tiempos de los golpes y los saltitos están en `blackjackLayout.ts` (`DEALER_TANTRUM`, `DEALER_PARTY`), así el temblor, las
+  fichas que saltan y los sonidos (`dealer_angry`, `table_thump`, `dealer_party`) caen justo.
+  La ventana elige cuál (`src/minigames/blackjackDecor.ts`).
+  La caja de la casa y sus pilas (`roulette_tray` y `roulette_stack`) están en `art/sprites/roulette.ts`. Tus fichas y las
+  del círculo son las grandes de la Ruleta (`roulette_pile`).
 - **Puesto del Blackjack** (`station_blackjack`, 144×64): una mesa de media luna delante del nicho, con el frente curvo de
   terciopelo, bombitas en la moldura, cartas chiquitas, el zapato y unas fichas. No trae gato: lo atiende el mismo Crupier de
   la sala, que queda parado detrás.
@@ -493,7 +528,7 @@ revisión, está en la skill `.claude/skills/estilo-gamble-cats`.
   (rampas de pelaje), `finish` (contorno + filo de neón), ojos (`eyeGlossy`, `eyeIris`, dormido, contento),
   `furBlob` (pelota de pelo), `tube` (colas y bigotes que se afinan) y `stripes` (atigrado).
 - Cada gato cambia la **silueta**, no solo el accesorio: la cabeza cuadrada de Dadito, el cojín de Siestas, el
-  bigote de Don Bigotes. `parts.ts` es de los dibujos viejos: no usarlo en gatos nuevos.
+  bigote de Don Bigotes. `parts.ts` es la cabeza vieja de la silueta desconocida: no usarlo.
 
 **Movimiento**
 - Idle de 7–12 frames con **una acción propia** por gato, además de respirar y parpadear.
@@ -511,3 +546,17 @@ revisión, está en la skill `.claude/skills/estilo-gamble-cats`.
 - Compartidas: `chipFace` (ficha con canto, muescas y gato), `spinFrames` (giro de monedas y fichas),
   `MONEY_BAG` (saco con orejas) y `catEgg` (huevos con orejitas, en 2 tamaños y 4 colores).
 - Cada parte se contornea una sola vez y después se apila: pasar `finishIcon` dos veces deja el borde doble.
+
+**Árbol Cósmico y galaxia** (`art/backgrounds/sky.ts`, `vipSalon.ts`, `galaxy.ts`)
+- Un **cielo nocturno déco**: `drawRays` pinta un halo cortado en rayos con los tonos de `SKY` (tinta → noche → ciruela).
+  Los escalones son limpios, con una franja angosta de tramado (`skyTone`).
+- Piezas compartidas: `constellation` (cuatro gatos hechos de estrellas, uno por palo), `moonCat` (la luna con su gato
+  dormido), `planetCat` (el planeta con orejas y anillo), `cloudBank` (nubes en abanico) y `drawStars`. Lo que va detrás
+  de los nodos es tenue: mandan las fichas y sus precios.
+- **Ruleta**: aro de oro con bombitas y un tubo de neón rosa (`bg_vip_rim`); casillas con cabecitas de gato y cono con
+  rayos que giran (`bg_vip_spin`).
+- **Ramas** (`VipScene.ts`, `RIBBON_NEON`): abiertas, un tubo de neón del color del palo; cerradas, una línea fina con
+  estrellitas, como una constelación.
+- **Nodos** (`vipTree.ts`): fichas con volumen, canto y el centro hundido; las bloqueadas, del color de la noche. Comprada:
+  aro de neón celeste. Al máximo: aro de oro con brillantes. La cerradura del candado es un gato.
+- **Los 24 íconos** están juntos en `art/sprites/vipIcons.ts`, por rama, con los tonos puestos a mano y `finishIcon`.

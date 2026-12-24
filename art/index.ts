@@ -22,6 +22,7 @@ import { LOUNGE_SPRITES } from './sprites/lounge.ts';
 import { DICE_SPRITES } from './sprites/dice.ts';
 import { ROULETTE_SPRITES } from './sprites/roulette.ts';
 import { CARD_SPRITES } from './sprites/cards.ts';
+import { CARD_BIG_SPRITES } from './sprites/cardsBig.ts';
 import { blackjackDealer } from './sprites/blackjackDealer.ts';
 import { SLOTS_SPRITES } from './sprites/slots.ts';
 import { STATION_SPRITES } from './sprites/stations.ts';
@@ -36,6 +37,7 @@ import { casinoTopBackground } from './backgrounds/casinoTop.ts';
 import { galaxyBackground } from './backgrounds/galaxy.ts';
 import { wheelBackground, wheelBurst, wheelRibbon } from './backgrounds/wheel.ts';
 import { vipBackground, vipRim, vipSpin } from './backgrounds/vipSalon.ts';
+import { VIP_ICON_SPRITES } from './sprites/vipIcons.ts';
 import { VIP_TREE_SPRITES } from './sprites/vipTree.ts';
 
 export const ALL_SPRITES: readonly SpriteDef[] = [
@@ -50,6 +52,7 @@ export const ALL_SPRITES: readonly SpriteDef[] = [
   ...SHOP_SPRITES,
   ...VIP_SPRITES,
   ...VIP_TREE_SPRITES,
+  ...VIP_ICON_SPRITES,
   ...EVENT_SPRITES,
   ...CASINO_SPRITES,
   ...LOUNGE_SPRITES,
@@ -58,6 +61,7 @@ export const ALL_SPRITES: readonly SpriteDef[] = [
   ...DICE_SPRITES,
   ...ROULETTE_SPRITES,
   ...CARD_SPRITES,
+  ...CARD_BIG_SPRITES,
   blackjackDealer,
   ...FX_SPRITES,
   ...BACKGROUND_SPRITES,

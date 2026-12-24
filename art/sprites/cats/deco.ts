@@ -1,7 +1,7 @@
 /**
  * Piezas compartidas de los gatos del estilo "art déco felino con neón" (docs/ARTE_Y_SONIDO.md §15):
  * cabezas con volumen y silueta propia, ojos, hocicos, patitas y el acabado de contorno + neón.
- * Reemplaza a `parts.ts` (que sigue vivo para lo que aún no se redibujó).
+ * Reemplaza a `parts.ts` (del que solo queda la cabeza de la silueta desconocida).
  */
 import {
   art,
@@ -395,6 +395,12 @@ export function iconFace(rows: Rows, eye: Rows, right = eye, dy = 0): Rows {
 export const PATCH = {
   orange: { w: 'o', q: 'O', s: 'Q' },
   black: { w: 'b', q: 'b', s: 'B' },
+} as const;
+
+/** Lo mismo sobre pelaje crema (Mamá). */
+export const PATCH_CREAM = {
+  orange: { C: 'o', c: 'o', d: 'O', D: 'Q' },
+  black: { C: 'n', c: 'b', d: 'b', D: 'B' },
 } as const;
 
 /** Pinta una mancha solo sobre el pelaje, respetando la sombra. */

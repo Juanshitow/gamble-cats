@@ -60,11 +60,10 @@ import {
   type SpinPlan,
 } from '../fx/rouletteSpin';
 import { getLang, t } from '../i18n';
-import { makeButton } from '../ui/button';
 import { panel, pixelText } from '../ui/pixel';
 import { BulbRing } from './bulbs';
 import { ChipBar, chipLabel, chipLook, type BarKey, type ChipTool } from './chipBar';
-import { BIG_MULT, CENTER_X, PAY_PANEL_W, TableModal, type PayRow } from './tableModal';
+import { BIG_MULT, CENTER_X, TableModal, type PayRow } from './tableModal';
 
 /** La mesa, pegada al borde derecho; a su izquierda, la barra de la apuesta. */
 const TABLE = { x: SCREEN.width - 6 - ROULETTE_TABLE.w, y: 42 } as const;
@@ -77,8 +76,6 @@ const WIN_HOLD_MS = 700;
 /** La línea de abajo: lo que hay en la mesa, lo que se toca o lo que salió. */
 const SUMMARY = { x: TABLE.x + ROULETTE_TABLE.w / 2, y: TABLE.y + ROULETTE_TABLE.h + 12, h: 20 };
 const SUMMARY_PAD = 9;
-/** El botón de las probabilidades, a la izquierda del ✕. */
-const ODDS = { right: SCREEN.width - 33, y: 6, w: 104, h: 20 } as const;
 /** La cámara se acerca al doble (entero: los píxeles quedan limpios) mientras la bola rebota. */
 const ZOOM = { scale: 2, inMs: 420, outMs: 380 } as const;
 const HURRY_SPEED = 4;
@@ -205,7 +202,7 @@ export class RouletteModal extends TableModal {
   private root: Phaser.GameObjects.Container | null = null;
   private wheel: Phaser.GameObjects.Image | null = null;
   private ball: Phaser.GameObjects.Image | null = null;
-  /** La gata, la caja de fichas, tus fichas, el brillo y la luz (rouletteDecor.ts). */
+  /** La gata, las pilas de la casa, el brillo y la luz (rouletteDecor.ts). */
   private decor: RouletteDecor | null = null;
   private hover: Frame | null = null;
   private wins: Frame[] = [];
@@ -216,8 +213,6 @@ export class RouletteModal extends TableModal {
   private summary: Phaser.GameObjects.Container | null = null;
   private bulbs: BulbRing | null = null;
   private bar: ChipBar | null = null;
-  private odds: Phaser.GameObjects.Container | null = null;
-  private oddsArrow: Phaser.GameObjects.Rectangle[] = [];
 
   protected title(): string {
     return t('roulette.title');
@@ -421,31 +416,6 @@ export class RouletteModal extends TableModal {
     });
   }
 
-  /** El botón "Probabilidades" arriba y su tabla de pagos, que se despliega debajo. */
-  private buildOdds(): void {
-    const s = this.scene;
-    const { right, y, w, h } = ODDS;
-    const label = pixelText(s, -w / 2 + 8, -5, t('roulette.odds'), 'cream');
-    // La flechita: tres rayitas, de 5, 3 y 1 px.
-    this.oddsArrow = [5, 3, 1].map((len, i) =>
-      s.add
-        .rectangle(w / 2 - 12 + (5 - len) / 2, -2 + i, len, 1, paletteInt('gold_3'))
-        .setOrigin(0, 0),
-    );
-    const cx = right - w / 2;
-    const cy = y + h / 2;
-    const button = s.add
-      .container(cx, cy, [panel(s, -w / 2, -h / 2, w, h), label, ...this.oddsArrow])
-      .setDepth(this.depth + 3)
-      .setSize(w, h);
-    makeButton(button, () => this.toggleOdds());
-    this.own(button);
-    registerSnapPoint('table_ui_odds', cx, cy);
-    this.odds = this.own(this.payPanel(right - PAY_PANEL_W, y + h + 2))
-      .setDepth(this.depth + 4)
-      .setVisible(false);
-  }
-
   protected teardown(): void {
     this.scene.events.off('update', this.onUpdate);
     this.resetCamera();
@@ -463,8 +433,6 @@ export class RouletteModal extends TableModal {
     this.summary = null;
     this.bulbs = null;
     this.bar = null;
-    this.odds = null;
-    this.oddsArrow = [];
     this.spin = null;
     this.plan = null;
     this.phase = 'idle';
@@ -780,14 +748,6 @@ export class RouletteModal extends TableModal {
     if (this.phase === 'idle') this.showSummary();
   }
 
-  private toggleOdds(open = !this.odds?.visible): void {
-    if (!this.odds || this.odds.visible === open) return;
-    this.odds.setVisible(open);
-    // La flechita apunta para abajo cerrado y para arriba abierto.
-    this.oddsArrow.forEach((r, i) => r.setY(open ? -2 + (2 - i) : -2 + i));
-    if (open) sfx().play('click_pop', { pitch: 1.1, volume: 0.5, vary: false });
-  }
-
   /** Montos, esperas y qué se puede apretar (el dinero y los ingresos cambian con la ventana abierta). */
   protected override refresh(): void {
     super.refresh();
@@ -830,13 +790,6 @@ export class RouletteModal extends TableModal {
       },
       main: idle && (repeat.gt(0) ? !waiting && repeat.lte(limit) : this.gift() !== undefined),
     });
-    // Tus fichas al costado: lo que no está en el tapete (girando, ya está cobrado).
-    const purse = this.phase === 'spinning' ? core.state.money : core.state.money.sub(paid);
-    this.decor?.setPurse(
-      purse,
-      this.values,
-      this.values.map((_, i) => this.lookOf(i)),
-    );
   }
 
   // ---- Jugar -------------------------------------------------------------------------------------

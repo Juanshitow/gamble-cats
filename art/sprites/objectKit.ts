@@ -48,6 +48,23 @@ export function catMark(size: 5 | 6, ch: string): Rows {
   return recolor(size === 5 ? CAT_5 : CAT_6, { '#': ch });
 }
 
+/** Cabeza de gato grande (17×14), para estampar en láminas y bordar en el paño. */
+export const CAT_STAMP = art`
+  .#.............#.
+  .##...........##.
+  .####.......####.
+  .#####.....#####.
+  .###############.
+  #################
+  #################
+  ####..#####..####
+  ####..#####..####
+  #################
+  .######...######.
+  .#######.#######.
+  ..#############..
+  ....#########....
+`;
 /**
  * Giro de una moneda o ficha sobre su eje. `front` es el dibujo de frente (disco de `size` px de ancho,
  * centrado, sin contorno) y `widths` el ancho de la cara en cada fotograma. La cara se angosta por
@@ -184,3 +201,16 @@ const SHELLS = {
 export function catEgg(size: 'm' | 's', shell: keyof typeof SHELLS = 'cream'): Rows {
   return finishIcon(recolor(size === 'm' ? EGG_M : EGG_S, SHELLS[shell]));
 }
+
+/** Patita dorada de las bases y los pedestales, vista de frente (15×9), con contorno. */
+export const PAW_FOOT = art`
+  ....kkkkkkk....
+  ..kklllyyyykk..
+  .kllyyyyyyyYYk.
+  .klyyyyyyyyYYk.
+  klyyyyyyyyyyYUk
+  klyyykyyykyyYUk
+  kyyyykyyykyYYUk
+  kyYYYkYYYkYYUUk
+  .kkkkkkkkkkkkk.
+`;

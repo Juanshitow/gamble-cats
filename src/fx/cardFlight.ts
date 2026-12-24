@@ -5,7 +5,7 @@
  * Darla vuelta sin rotar nada (rompería los píxeles): se achica el dorso, se ve de canto, se abre el
  * frente en blanco y aparece la carta. Es el truco de siempre del pixel art: cuadros dibujados.
  */
-import { CARD, CARD_STEP } from '../../art/backgrounds/blackjackLayout';
+import { CARD, type CardSize } from '../../art/backgrounds/blackjackLayout';
 import type { Pt } from './math';
 
 /** Cuánto dura un vuelo y una vuelta (ms, a velocidad normal). */
@@ -19,13 +19,14 @@ export const FLIP_FRAMES = ['back', 'f0', 'f1', 'f2'] as const;
 export type FlipFrame = (typeof FLIP_FRAMES)[number];
 
 /**
- * La esquina de arriba a la izquierda de la carta `i` de una mano de `n`, centrada en `center`
- * (las cartas se pisan: cada una se corre CARD_STEP sobre la anterior). En enteros.
+ * La esquina de arriba a la izquierda de la carta `i` de una mano de `n`, centrada en `center` (las cartas se pisan:
+ * cada una se corre `step` sobre la anterior, o menos si la mano no entra en `hand` px). En enteros.
  */
-export function cardSlot(center: Pt, n: number, i: number): Pt {
-  const width = CARD.w + Math.max(0, n - 1) * CARD_STEP;
-  const left = Math.round(center.x - width / 2);
-  return { x: left + i * CARD_STEP, y: center.y };
+export function cardSlot(center: Pt, n: number, i: number, size: CardSize = CARD): Pt {
+  const gaps = Math.max(0, n - 1);
+  const step = gaps === 0 ? 0 : Math.min(size.step, Math.floor((size.hand - size.w) / gaps));
+  const left = Math.round(center.x - (size.w + gaps * step) / 2);
+  return { x: left + i * step, y: center.y };
 }
 
 /** Frena al llegar (sale rápido del zapato y se apoya despacio). */

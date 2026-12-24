@@ -93,18 +93,6 @@ export const iconShop = icon('icon_shop', 16, shopIcon);
 export const iconCatdex = icon('icon_catdex', 16, catdexIcon);
 export const iconClose = icon('icon_close', 12, closeIcon);
 
-/**
- * Tramado para oscurecer la pantalla detrás de un menú o una tarjeta: 1 de cada 2 píxeles en
- * tinta (sin semitransparencias, así no aparecen colores fuera de la paleta). Se repite en mosaico.
- */
-export const uiDim = defineSprite({
-  id: 'ui_dim',
-  group: 'interfaz',
-  size: [2, 2],
-  allowOrphans: true,
-  animations: { default: { fps: 1, loop: false, frames: [['k.', '.k']] } },
-});
-
 // ---- Barra de progreso de Mamá ----------------------------------------------------------------
 
 /** Marco: contorno de tinta, bisel dorado (luz arriba-izquierda) y fondo oscuro. */
@@ -271,7 +259,7 @@ export const uiArrow = defineSprite({
 });
 
 // ---- Espera de una habilidad (18×18, 24 frames) ---------------------------------------------
-// Un círculo tramado (1 de cada 2 píxeles en tinta, como ui_dim) que tapa la parte de la espera
+// Un círculo tramado (1 de cada 2 píxeles en tinta) que tapa la parte de la espera
 // que falta: el frame i deja ver i/24 de la vuelta, en sentido horario desde arriba. Así el
 // "reloj" queda en la grilla de píxeles y sin colores fuera de la paleta. Una marca de oro corre por el borde, corta para no tapar el
 // tiempo que se escribe encima.
@@ -319,7 +307,6 @@ export const UI_SPRITES = [
   iconShop,
   iconCatdex,
   iconClose,
-  uiDim,
   uiBar,
   uiBarFill,
   uiRibbon,

@@ -38,6 +38,18 @@ export const GREEN_LIGHT: LightRamp = {
   felt_lit: 'felt_3',
 };
 
+const DARKER_FELT: LightRamp = {
+  felt_3: 'felt_lit',
+  felt_lit: 'felt_2',
+  felt_2: 'felt_1',
+  felt_1: 'felt_0',
+};
+/** Sombra sobre el paño: baja un escalón el píxel. */
+export function darkenFelt(c: PixelCanvas, x: number, y: number): void {
+  const color = c.get(x, y);
+  if (color) c.set(x, y, DARKER_FELT[color] ?? color);
+}
+
 /**
  * Ilumina una zona. `at` dice cuántos escalones sube cada píxel (con decimales): 1,5 cae justo en la
  * franja tramada entre el escalón 1 y el 2.

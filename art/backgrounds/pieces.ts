@@ -4,6 +4,7 @@
  */
 import type { PaletteName } from '../palette.ts';
 import type { PixelCanvas } from '../sprites/canvas.ts';
+import { darkenFelt, GREEN_LIGHT, relight } from './light.ts';
 import { SCREEN, TOP_SLOT_MACHINE } from './casinoLayout.ts';
 
 const W = SCREEN.width;
@@ -213,33 +214,104 @@ export function solid(
   roundedBox(c, x, y, w, h, r, (ry, rx, rw) => c.hline(rx, ry, rw, color));
 }
 
-/** Recuadro hundido con marco dorado y rayas (los de los Dados y el marcador de la Ruleta). */
+/** Recuadro hundido con marco de oro (los de los Dados y el marcador de la Ruleta). */
 export function plaque(c: PixelCanvas, x: number, y: number, w: number, h: number): void {
   solid(c, x, y, w, h, 3, 'gold_2');
   c.hline(x + 2, y + 1, w - 4, 'gold_4');
+  c.vline(x + 1, y + 2, h - 4, 'gold_3');
+  c.vline(x + w - 2, y + 2, h - 4, 'gold_1');
   c.hline(x + 2, y + h - 2, w - 4, 'gold_1');
   c.rect(x + 3, y + 3, w - 6, h - 6, 'ink');
   c.rect(x + 4, y + 4, w - 8, h - 8, 'night_1');
-  for (let i = y + 4; i < y + h - 4; i += 2) c.hline(x + 4, i, w - 8, 'night_2');
+  c.hline(x + 4, y + h - 5, w - 8, 'plum_1');
 }
 
-/** Mesa de casino vista desde arriba: baranda de terciopelo con canto dorado y tapete verde. */
+/** Rectángulo redondeado liso, sin contorno, metido `inset` px hacia adentro de uno de w×h. */
+function insetFill(
+  c: PixelCanvas,
+  inset: number,
+  w: number,
+  h: number,
+  r: number,
+  color: (y: number) => PaletteName,
+): void {
+  const radius = Math.max(0, r - inset);
+  for (let y = inset; y < h - inset; y++) {
+    const edge = Math.min(y - inset, h - inset - 1 - y);
+    const cut =
+      edge < radius
+        ? Math.round(radius - Math.sqrt(radius * radius - (radius - edge) * (radius - edge)))
+        : 0;
+    c.hline(inset + cut, y, w - (inset + cut) * 2, color(y));
+  }
+}
+
+/** La baranda, del canto hacia el paño: un rollo de terciopelo con el lomo iluminado. */
+const ROLL: readonly PaletteName[] = [
+  'velvet_1',
+  'velvet_2',
+  'velvet_3',
+  'velvet_3',
+  'velvet_2',
+  'velvet_2',
+  'velvet_1',
+  'velvet_0',
+];
+const ROLL_SHADE: Partial<Record<PaletteName, PaletteName>> = {
+  velvet_3: 'velvet_2',
+  velvet_2: 'velvet_1',
+  velvet_1: 'velvet_0',
+};
+
+/**
+ * Mesa de casino vista desde arriba: canto de oro, baranda de terciopelo y paño verde con luz en el
+ * medio, un hilo bordado que sigue el borde y un abanico en cada esquina.
+ */
 export function feltTable(c: PixelCanvas, w: number, h: number, r: number, rim: number): void {
-  // Baranda: canto dorado y terciopelo abombado (claro arriba, oscuro abajo).
   roundedBox(c, 0, 0, w, h, r, (y, x, rw) => {
-    c.hline(x, y, rw, y < 3 ? 'gold_4' : y > h - 5 ? 'gold_1' : 'gold_2');
-    c.set(x, y, 'gold_3');
+    c.hline(x, y, rw, y < 2 ? 'gold_4' : y < 4 ? 'gold_3' : y > h - 4 ? 'gold_1' : 'gold_2');
+    c.set(x, y, 'gold_4');
+    c.set(x + rw - 1, y, 'gold_1');
   });
-  solid(c, 2, 2, w - 4, h - 4, r - 2, 'velvet_2');
-  roundedBox(c, 3, 3, w - 6, h - 6, r - 3, (y, x, rw) => {
-    c.hline(x, y, rw, y < 7 ? 'velvet_3' : y > h - 8 ? 'velvet_1' : 'velvet_2');
-    c.hline(x, y, 2, 'velvet_3');
-    c.hline(x + rw - 2, y, 2, 'velvet_1');
-  });
-  // Tapete: más claro en el medio, con sombra bajo la baranda.
+  const last = rim - 2;
+  for (let i = 3; i <= last; i++) {
+    const tone = ROLL[Math.round(((i - 3) / (last - 3)) * (ROLL.length - 1))] ?? 'velvet_2';
+    insetFill(c, i, w, h, r, (y) => (y > h - rim ? (ROLL_SHADE[tone] ?? tone) : tone));
+  }
+  insetFill(c, rim - 1, w, h, r, (y) => (y < rim ? 'gold_1' : 'gold_2'));
   solid(c, rim, rim, w - rim * 2, h - rim * 2, r - rim + 2, 'felt_2');
-  c.ditherEllipse(w / 2, h / 2, w / 2 - 22, h / 2 - 18, 'felt_3', 3);
-  c.ditherEllipse(w / 2, h / 2, w / 2 - 54, h / 2 - 34, 'felt_3', 5);
-  c.ditherOver(rim + 4, rim + 1, w - rim * 2 - 8, 4, 'felt_1', 11);
-  c.ditherOver(rim + 1, rim + 6, 3, h - rim * 2 - 12, 'felt_1', 9);
+
+  // La luz: un óvalo más claro en el medio, con el borde limpio.
+  const [cx, cy] = [w / 2, h / 2];
+  relight(
+    c,
+    rim + 1,
+    rim + 1,
+    w - rim - 1,
+    h - rim - 1,
+    GREEN_LIGHT,
+    (x, y) => {
+      const d = Math.hypot((x + 0.5 - cx) / (cx - rim), (y + 0.5 - cy) / (cy - rim));
+      return Math.max(0, Math.min(1, (1.35 - d) * 1.1));
+    },
+    0.06,
+  );
+  // Hilo bordado y abanicos de las esquinas.
+  const inset = rim + 5;
+  const thread = (x: number, y: number): void => darkenFelt(c, x, y);
+  for (let x = inset + 12; x < w - inset - 12; x++)
+    for (const y of [inset, h - 1 - inset]) thread(x, y);
+  for (let y = inset + 12; y < h - inset - 12; y++)
+    for (const x of [inset, w - 1 - inset]) thread(x, y);
+  for (let y = 0; y <= 13; y++) {
+    for (let x = 0; x <= 13; x++) {
+      const d = Math.round(Math.hypot(x, y));
+      if (d !== 12 && d !== 8 && d !== 4) continue;
+      for (const px of [inset + x, w - 1 - inset - x])
+        for (const py of [inset + y, h - 1 - inset - y]) thread(px, py);
+    }
+  }
+  // La baranda da sombra arriba y a la izquierda.
+  for (let y = rim + 1; y < h - rim - 1; y++)
+    for (let x = rim + 1; x < w - rim - 1; x++) if (y < rim + 4 || x < rim + 3) darkenFelt(c, x, y);
 }

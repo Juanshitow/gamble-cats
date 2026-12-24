@@ -150,13 +150,30 @@ export const ROULETTE_BOARD = { x: 388, y: 24, w: 64, h: 48 } as const;
 /** Debajo del marcador, el cartel del premio (su centro). */
 export const ROULETTE_PRIZE: Point = { x: 420, y: 122 };
 
-/** La Gata Ruleta de crupier, pegada a la rueda (esquina de arriba a la izquierda del sprite). */
-export const ROULETTE_DEALER: Point = { x: 138, y: 64 };
+/**
+ * La Gata Ruleta de crupier, echada en el paño a la izquierda de la rueda, con una pata en el aro (esquina de
+ * arriba a la izquierda del sprite). La cola va aparte, así se mece siempre.
+ */
+export const ROULETTE_DEALER: Point = { x: 12, y: 12 };
 /** Lo que mide el sprite de la gata (art/sprites/rouletteDealer.ts). */
-export const ROULETTE_DEALER_SIZE = { w: 56, h: 48 } as const;
+export const ROULETTE_DEALER_SIZE = { w: 190, h: 158 } as const;
+/** La cola: su esquina dentro del sprite de la gata y lo que mide. */
+export const ROULETTE_TAIL = { x: 0, y: 112, w: 84, h: 46 } as const;
 
 /**
- * La caja de fichas de la casa, delante de la gata (esquina de arriba a la izquierda). `wall`: alto del
+ * Las pilas de fichas de la casa, entre las patas de la gata: el centro de abajo de cada una, de la ficha más
+ * chica a la más grande (primero las de atrás). Cada ficha sube `step` px sobre la de abajo.
+ */
+export const ROULETTE_PILE = { w: 19, h: 13, step: 4, max: 5 } as const;
+export const ROULETTE_PILES: readonly Point[] = [
+  { x: 176, y: 150 },
+  { x: 194, y: 152 },
+  { x: 184, y: 165 },
+  { x: 203, y: 166 },
+];
+
+/**
+ * La caja de fichas de la casa, en la mesa de Blackjack (esquina de arriba a la izquierda). `wall`: alto del
  * fondo (el frente empieza ahí). `slots`: el centro de cada compartimento, de la ficha más chica a la
  * más grande. `base`: dónde apoya la ficha de abajo de cada pila. `max`: cuántas entran en una pila.
  */
@@ -173,23 +190,6 @@ export const ROULETTE_TRAY = {
 
 /** Las pilas de fichas: cada ficha sube `step` px sobre la de abajo. */
 export const ROULETTE_STACK = { w: 11, h: 7, step: 2 } as const;
-
-/**
- * Tus fichas, en el tapete a la izquierda (el centro de abajo de cada pila, de la más chica a la más
- * grande): suben y bajan con tu dinero. `max`: cuántas entran en una pila.
- */
-export const ROULETTE_PURSE = {
-  slots: [
-    { x: 56, y: 158 },
-    { x: 70, y: 161 },
-    { x: 84, y: 158 },
-    { x: 98, y: 161 },
-  ],
-  max: 8,
-} as const;
-
-/** El platito con la bola de repuesto (centro) y la pista dorada que baja hasta el tapete. */
-export const ROULETTE_DISH: Point = { x: 46, y: 116 };
 
 /** El foco que ilumina la rueda: un halo de luz en el tapete alrededor del cuenco. */
 export const ROULETTE_SPOT = { r: 96 } as const;

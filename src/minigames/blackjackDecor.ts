@@ -17,8 +17,15 @@ import {
   BLACKJACK_SHOE,
   BLACKJACK_SPOT,
   BLACKJACK_TRAY,
+  DEALER_PARTY,
+  DEALER_TANTRUM,
+  TANTRUM_HITS,
 } from '../../art/backgrounds/blackjackLayout';
-import { ROULETTE_CHIP_STATES, ROULETTE_STACK } from '../../art/backgrounds/rouletteLayout';
+import {
+  ROULETTE_CHIP_STATES,
+  ROULETTE_PILE,
+  ROULETTE_STACK,
+} from '../../art/backgrounds/rouletteLayout';
 import { paletteInt } from '../../art/palette';
 import type { BlackjackOutcome } from '../core/minigames/blackjack';
 import { effectsReduced } from '../fx/effects';
@@ -38,12 +45,14 @@ type DealerAnim =
   | 'pay'
   | 'smirk'
   | 'cheer'
+  | 'angry'
+  | 'sulk'
   | 'watch_down';
 
 /** Cada cuánto puede hacer un gesto mientras espera (ms, al azar entre los dos). */
 const FIDGET_MS = { min: 1800, max: 4600 } as const;
-/** Cuánto aplaude con un Blackjack natural (ms). */
-const CHEER_MS = 1800;
+/** Cuánto saltan las fichas con cada golpe en la mesa (px y ms de subida). */
+const RATTLE = { slam: 4, drum: 2, ms: 55 } as const;
 /** Polvito en la luz del foco: cuántos y cuánto dura cada uno (ms). */
 const MOTES = { count: 11, minMs: 2600, maxMs: 4800, rise: { min: 8, max: 18 } } as const;
 /** Un destello en algún dorado, cada tanto (ms) y con qué probabilidad. */
@@ -51,6 +60,16 @@ const SPARKLE = { everyMs: 1300, chance: 0.55 } as const;
 /** Cuántas fichas tiene cada pila de la caja de la casa al abrir la mesa. */
 const HOUSE_START = { min: 2, max: 5 } as const;
 const FLY_MS = 380;
+/** Lo que pasa afuera del Crupier cuando se le va la cara de póquer (sonidos, papelitos, temblores). */
+export interface DealerMoods {
+  /** Cada saltito del festejo: `side` alterna a su izquierda y a su derecha. */
+  hop: (side: -1 | 1) => void;
+  /** Rompe a gritar. */
+  growl: () => void;
+  /** Le pega a la mesa. */
+  thump: (slam: boolean) => void;
+}
+
 /** Los gestos que terminan solos y vuelven a esperar. */
 const ONE_SHOTS: readonly DealerAnim[] = [
   'blink',
@@ -61,6 +80,10 @@ const ONE_SHOTS: readonly DealerAnim[] = [
   'peek',
   'tip',
   'pay',
+  'cheer',
+  'angry',
+  'sulk',
+  'smirk',
 ];
 
 const slotOf = (look: ChipLook): number =>
@@ -82,7 +105,10 @@ export class BlackjackDecor {
   /** Hay una mano en curso o recién terminada: no se distrae. */
   private busy = false;
 
-  constructor(private readonly deps: DecorDeps) {
+  constructor(
+    private readonly deps: DecorDeps,
+    private readonly moods: DealerMoods,
+  ) {
     const s = deps.scene;
     this.dealer = s.add
       .sprite(BLACKJACK_DEALER.x, BLACKJACK_DEALER.y, ATLAS.key)
@@ -134,21 +160,59 @@ export class BlackjackDecor {
 
   /**
    * El resultado, con su cara de póquer: si ganaste, se toca la visera y paga; si ganó la casa,
-   * una sonrisita y se lleva tus fichas. Solo un Blackjack natural lo hace aplaudir.
+   * una sonrisita y se lleva tus fichas. Solo un Blackjack se la rompe: el suyo lo festeja y el tuyo lo enfurece.
    */
   react(outcome: BlackjackOutcome): void {
     this.busy = true;
     if (outcome === 'natural') {
+      this.play('angry');
+      this.duringMood('angry', DEALER_TANTRUM.freeze, () => this.moods.growl());
+      for (const { at, slam } of TANTRUM_HITS) {
+        this.duringMood('angry', at, () => {
+          this.rattle(slam ? RATTLE.slam : RATTLE.drum);
+          this.moods.thump(slam);
+        });
+      }
+    } else if (outcome === 'houseNatural') {
       this.play('cheer');
-      this.deps.after(CHEER_MS, () => {
-        if (this.anim === 'cheer') this.play('pay');
-      });
+      const { gasp, hop, land, hops } = DEALER_PARTY;
+      for (let i = 0; i < hops; i++) {
+        this.duringMood('cheer', gasp + i * (hop + land), () => this.moods.hop(i % 2 ? 1 : -1));
+      }
     } else if (outcome === 'win' || outcome === 'houseBust') {
       this.play('tip');
     } else if (outcome === 'push') {
       this.play('look');
     } else {
       this.play('smirk');
+    }
+  }
+
+  /** Hace algo a los `ms` de empezar una reacción, si para entonces no se cortó. */
+  private duringMood(anim: DealerAnim, ms: number, fn: () => void): void {
+    this.deps.after(ms, () => {
+      if (this.anim === anim) fn();
+    });
+  }
+
+  /** Las fichas de la mesa pegan un saltito. */
+  private rattle(px: number): void {
+    if (effectsReduced()) return;
+    const { tweens } = this.deps.scene;
+    for (const [pile, y] of [
+      [this.purse, 0],
+      [this.house, BLACKJACK_TRAY.y],
+    ] as const) {
+      tweens.killTweensOf(pile);
+      pile.y = y;
+      tweens.add({
+        targets: this.deps.tracks(pile),
+        y: y - px,
+        duration: RATTLE.ms,
+        ease: 'Quad.easeOut',
+        yoyo: true,
+        onUpdate: () => (pile.y = Math.round(pile.y)),
+      });
     }
   }
 
@@ -180,15 +244,13 @@ export class BlackjackDecor {
 
   private onDone(key: string): void {
     const done = ONE_SHOTS.find((a) => key === animKey('blackjack_dealer', a));
-    if (key === animKey('blackjack_dealer', 'smirk')) {
-      this.rest();
-      return;
-    }
     if (!done) return;
     if (this.busy) {
       // A mitad de la mano, entre gesto y gesto mira las cartas.
       if (done === 'tip') this.play('pay');
-      else if (done === 'pay' || done === 'look') this.rest();
+      else if (done === 'cheer') this.play('smirk');
+      else if (done === 'angry') this.play('sulk');
+      else if (['pay', 'look', 'smirk', 'sulk'].includes(done)) this.rest();
       else this.play('watch_down');
       return;
     }
@@ -277,7 +339,18 @@ export class BlackjackDecor {
       const at = BLACKJACK_PURSE.slots[i];
       const look = ROULETTE_CHIP_STATES[i];
       if (!at || !look) return;
-      for (let k = 0; k < n; k++) this.purse.add(this.stackChip(look, at.x, at.y, k));
+      const { w, h, step } = ROULETTE_PILE;
+      for (let k = 0; k < n; k++) {
+        const chip = this.deps.scene.add
+          .image(
+            at.x - Math.floor(w / 2),
+            at.y - h - k * step,
+            ATLAS.key,
+            frame('roulette_pile', look),
+          )
+          .setOrigin(0, 0);
+        this.purse.add(chip);
+      }
     });
   }
 

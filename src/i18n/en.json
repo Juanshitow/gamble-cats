@@ -351,6 +351,7 @@
     "freePlay": "FREE PLAY!",
     "freeStake": "The house bets {money}",
     "cap": "Limit: {min} min of earnings",
+    "capShort": "Limit: {min} min",
     "pays": "Pays",
     "chance": "Odds",
     "lose": "No prize",

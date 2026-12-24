@@ -1,12 +1,13 @@
 /**
- * Las cartas del Blackjack (`card`, 23×31: la carta de 22×30 y su sombra de 1 px sobre el tapete).
+ * Las cartas de la casa en el Blackjack (`card`, 23×31: la carta de 22×30 y su sombra de 1 px sobre el tapete). Las
+ * tuyas son las mismas en grande: `cardsBig.ts`.
  *
  * - `c0` … `c51`: cada carta, como las cuenta el core (src/core/minigames/blackjack.ts): el palo es
  *   `n / 13` (picas, corazones, diamantes, tréboles) y `n % 13` la figura (As, 2…10, J, Q, K). Arriba
  *   a la izquierda y abajo a la derecha, la figura y el palo chicos; en el medio, el palo grande. La J,
  *   la Q y la K son **retratos de gatos**: un gatito gris con boina y pluma, una gata blanca con
  *   tiara y un gato naranja con corona. El As lleva su palo dentro de un aro dorado.
- * - `back`: el dorso, de terciopelo rojo con filete dorado, rombos y una huella en el medio.
+ * - `back`: el dorso, de terciopelo rojo con filete dorado, rayos déco y una cabeza de gato de oro en el medio.
  * - `f0` · `f1` · `f2`: para darla vuelta sin rotar nada (rompería los píxeles): el dorso angosto, el
  *   canto y el frente angosto, en blanco. Después va la carta de verdad.
  */
@@ -21,9 +22,9 @@ const { w: W, h: H } = CARD;
 const SW = CARD.sprite.w;
 const SH = CARD.sprite.h;
 
-const SUITS = ['spades', 'hearts', 'diamonds', 'clubs'] as const;
-type Suit = (typeof SUITS)[number];
-const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'] as const;
+export const SUITS = ['spades', 'hearts', 'diamonds', 'clubs'] as const;
+export type Suit = (typeof SUITS)[number];
+export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'] as const;
 
 // ---- Letras y palos -------------------------------------------------------------------------------
 
@@ -123,7 +124,7 @@ const GLYPHS: Readonly<Record<string, Rows>> = {
 };
 
 /** El palo chico (5×5) de las esquinas. */
-const SMALL: Readonly<Record<Suit, Rows>> = {
+export const SMALL: Readonly<Record<Suit, Rows>> = {
   spades: art`
     ..#..
     .###.
@@ -208,10 +209,10 @@ interface Ink {
 }
 const RED: Ink = { base: 'velvet_2', shine: 'velvet_3' };
 const BLACK: Ink = { base: 'night_1', shine: 'night_3' };
-const inkOf = (suit: Suit): Ink => (suit === 'hearts' || suit === 'diamonds' ? RED : BLACK);
+export const inkOf = (suit: Suit): Ink => (suit === 'hearts' || suit === 'diamonds' ? RED : BLACK);
 
 /** Estampa un dibujo de `#` en (x, y); con `flip`, dado vuelta (como la esquina de abajo). */
-function stamp(
+export function stamp(
   c: PixelCanvas,
   rows: Rows,
   x: number,
@@ -330,12 +331,18 @@ function portrait(c: PixelCanvas, p: Portrait, x: number, y: number): void {
     layer.set(ex + dir, oy + 4, 'pink');
   }
   layer.ellipse(ox + 7, oy + 8.5, 6.2, 4.6, p.fur);
+  // La sombra de abajo a la derecha, y el cachete rosado.
   layer.hline(ox + 3, oy + 12, 9, p.shade);
+  layer.vline(ox + 12, oy + 8, 3, p.shade);
+  layer.vline(ox + 11, oy + 10, 2, p.shade);
+  layer.set(ox + 3, oy + 10, 'pink');
+  layer.set(ox + 11, oy + 10, 'pink');
   // Ojos, hocico y nariz.
   for (const ex of [ox + 4, ox + 9]) {
-    layer.rect(ex, oy + 7, 2, 2, p.eye);
-    layer.set(ex, oy + 7, 'ink');
-    layer.set(ex + 1, oy + 8, 'ink');
+    // Ojos grandes: tinta, un brillo y el color abajo.
+    layer.rect(ex, oy + 6, 2, 3, 'ink');
+    layer.set(ex, oy + 6, 'white');
+    layer.hline(ex, oy + 8, 2, p.eye);
   }
   layer.rect(ox + 6, oy + 10, 3, 2, p.muzzle);
   layer.set(ox + 7, oy + 10, 'pink');
@@ -393,33 +400,36 @@ function face(rank: string, suit: Suit): Rows {
 
 // ---- El dorso y la vuelta -----------------------------------------------------------------------------
 
-const PAW = art`
-  .#.#.#.
-  .#.#.#.
-  .......
-  ..###..
-  .#####.
-  .#####.
-  ..###..
+const CAT = art`
+  #.......#
+  ##.....##
+  #########
+  #########
+  ##.###.##
+  #########
+  .###.###.
+  ..#####..
 `;
 
-function backPattern(c: PixelCanvas, x0: number, w: number, paw: boolean): void {
+function backPattern(c: PixelCanvas, x0: number, w: number, cat: boolean): void {
   c.rect(x0 + 2, 2, w - 4, H - 4, 'gold_2');
   c.hline(x0 + 2, 2, w - 4, 'gold_3');
   c.rect(x0 + 3, 3, w - 6, H - 6, 'velvet_2');
-  // Rombos tramados.
-  for (let y = 4; y < H - 4; y++) {
-    for (let x = x0 + 4; x < x0 + w - 4; x++) {
-      const u = (x - x0 + y) % 6;
-      const v = (x - x0 - y + 60) % 6;
-      if (u === 0 || v === 0) c.set(x, y, 'velvet_1');
-      else if ((u === 3 && v === 3) || (x + y) % 11 === 0) c.set(x, y, 'velvet_3');
+  // Rayos déco que salen del medio.
+  const [cx, cy] = [x0 + w / 2, H / 2];
+  for (let y = 3; y < H - 3; y++) {
+    for (let x = x0 + 3; x < x0 + w - 3; x++) {
+      const a = (Math.atan2(y + 0.5 - cy, x + 0.5 - cx) / Math.PI) * 8 + 16.5;
+      if (Math.floor(a) % 2 === 0) c.set(x, y, 'velvet_1');
     }
   }
-  if (!paw) return;
-  const px = x0 + Math.floor((w - 7) / 2);
-  c.rect(px - 1, 11, 9, 9, 'velvet_1');
-  stamp(c, PAW, px, 12, 'cream');
+  if (!cat) return;
+  c.ellipse(cx, cy, 6.8, 6.8, 'gold_2');
+  c.ellipse(cx, cy, 5.9, 5.9, 'velvet_0');
+  const px = x0 + Math.floor((w - 9) / 2);
+  stamp(c, CAT, px + 1, 11, 'gold_1');
+  stamp(c, CAT, px, 11, 'gold_3');
+  c.hline(px, 13, 4, 'gold_4');
 }
 
 const back = drawn(SW, SH, (c) => {

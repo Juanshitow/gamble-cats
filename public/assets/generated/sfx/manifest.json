@@ -263,5 +263,20 @@
     "id": "card_shuffle",
     "description": "El Crupier baraja: \"brrrrt\" de cartas que se intercalan y un toque al juntarlas.",
     "ms": 249
+  },
+  {
+    "id": "dealer_party",
+    "description": "Blackjack de la casa: el Crupier festeja con un \"¡miau-miau!\" y una tonadita que sube.",
+    "ms": 860
+  },
+  {
+    "id": "dealer_angry",
+    "description": "Blackjack tuyo: el Crupier se enoja: \"¡mrrraaau!\" ronco, con un bufido.",
+    "ms": 580
+  },
+  {
+    "id": "table_thump",
+    "description": "El Crupier golpea la mesa: \"¡pum!\" de madera, y las fichas tintinean.",
+    "ms": 153
   }
 ]

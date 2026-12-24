@@ -28,7 +28,7 @@ import type { Particles } from '../fx/particles';
 import { getLang, t } from '../i18n';
 import type { Session } from '../session';
 import { makeButton } from '../ui/button';
-import { panel, pixelText } from '../ui/pixel';
+import { dimLayer, panel, pixelText } from '../ui/pixel';
 import { rewardName, rewardPromise } from '../ui/rewardText';
 
 /** Centro de la rueda en la pantalla. */
@@ -99,11 +99,7 @@ export class WheelModal {
     this.state = 'ready';
     this.winner = -1;
     const s = this.scene;
-    const dim = s.add
-      .tileSprite(0, 0, SCREEN.width, SCREEN.height, ATLAS.key, frameName('ui_dim', 'default', 0))
-      .setOrigin(0, 0)
-      .setDepth(this.depth)
-      .setInteractive();
+    const dim = dimLayer(s).setDepth(this.depth).setInteractive();
     this.parts = [dim];
 
     this.buildStage();

@@ -975,6 +975,11 @@ async function main(): Promise<void> {
       await shot(di, 'game-sala-dados');
       await openDice();
       await shot(di, 'game-dados');
+      // La tabla de pagos se despliega desde "Probabilidades".
+      await clickGamePoint(di, 'table_ui_odds');
+      await di.waitForTimeout(200);
+      await shot(di, 'game-dados-probabilidades');
+      await clickGamePoint(di, 'table_ui_odds');
       // Apostar de verdad: los dados de la casa, los tuyos y lo que salga.
       await clickGamePoint(di, 'table_ui_bet_25');
       const roll0 = await clock();
@@ -1304,12 +1309,16 @@ async function main(): Promise<void> {
       await waitForHand();
       await shot(bj, 'game-blackjack-doblado');
       await closeTable();
-      // El natural: el Crupier rompe su cara de póquer (y sale el logro).
+      // El natural: el Crupier se enoja y golpea la mesa (y sale el logro).
       await act(bj, 'blackjackNatural');
       await openBlackjack();
       const natural0 = await clock();
       await saveStrip(
-        await framesAt(bj, natural0, [200, 500, 900, 1200, 1500, 1800, 2200, 2600]),
+        await framesAt(
+          bj,
+          natural0,
+          [300, 700, 1100, 1300, 1450, 1650, 1800, 2000, 2250, 2400, 2900, 3500],
+        ),
         4,
         'blackjack-natural-tira',
       );
@@ -1319,7 +1328,22 @@ async function main(): Promise<void> {
       await bj.waitForTimeout(3500); // se va el cartel del logro
       await rigged('blackjackBust', 'game-blackjack-pasaste');
       await rigged('blackjackPush', 'game-blackjack-empate');
-      await rigged('blackjackHouseNatural', 'game-blackjack-casa-blackjack');
+      // El Blackjack de la casa: el Crupier festeja a los saltitos.
+      await act(bj, 'blackjackHouseNatural');
+      await openBlackjack();
+      const house0 = await clock();
+      await saveStrip(
+        await framesAt(
+          bj,
+          house0,
+          [300, 600, 800, 950, 1100, 1250, 1400, 1700, 2000, 2400, 2800, 3300],
+        ),
+        4,
+        'blackjack-casa-tira',
+      );
+      await waitForHand();
+      await shot(bj, 'game-blackjack-casa-blackjack');
+      await closeTable();
       // La casa pide con 16 (latidos) y se pasa; un click apura (el resultado no cambia).
       await act(bj, 'blackjackHouseBust');
       await openBlackjack();

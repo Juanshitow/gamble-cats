@@ -32,6 +32,7 @@ import {
   NEON_GOLD,
   NEON_PINK,
   PINK_LIGHT,
+  darkenFelt,
   neon,
   neonWord,
   relight,
@@ -301,17 +302,6 @@ function drawTable(c: PixelCanvas): void {
       if (e < 0.72) darkenFelt(c, x, y);
     }
   }
-}
-
-const DARKER: Partial<Record<PaletteName, PaletteName>> = {
-  felt_3: 'felt_lit',
-  felt_lit: 'felt_2',
-  felt_2: 'felt_1',
-  felt_1: 'felt_0',
-};
-function darkenFelt(c: PixelCanvas, x: number, y: number): void {
-  const color = c.get(x, y);
-  if (color) c.set(x, y, DARKER[color] ?? color);
 }
 
 /** Filo de neón en el costado de las máquinas que mira al nicho. */

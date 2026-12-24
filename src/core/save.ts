@@ -51,7 +51,7 @@ import {
   type Volume,
 } from './state.ts';
 
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 export const SAVE_GAME_ID = 'gamble-cats';
 
 export const SAVE_KEY = 'gamble-cats/save';
@@ -134,6 +134,13 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     ...s,
     blackjack: null,
     stats: { ...(isObject(s.stats) ? s.stats : {}), blackjackNaturals: 0 },
+  }),
+  // v12 (ritmo): cada huevo guarda el multiplicador de los buffs que había cuando cayó.
+  11: (s) => ({
+    ...s,
+    eggs: Array.isArray(s.eggs)
+      ? s.eggs.map((e: unknown) => (isObject(e) ? { ...e, moneyMult: 1 } : e))
+      : s.eggs,
   }),
 };
 
@@ -286,12 +293,15 @@ function parseEgg(v: unknown, path: string): Egg | null {
   // Si el gato ya no existe (se quitó del juego), el huevo trae otro de la misma rareza.
   if (getCat(catId)?.rarity !== e.rarity) catId = catsOfRarity(e.rarity)[0]?.id ?? '';
   if (!catId) return null;
+  const mult = e.moneyMult;
   return {
     id: int(e.id, `${path}.id`, 1),
     rarity: e.rarity,
     variant: e.variant,
     catId,
     tapsLeft: Math.min(taps, int(e.tapsLeft, `${path}.tapsLeft`, 1)),
+    // Uno raro no invalida nada: el huevo vale lo normal.
+    moneyMult: typeof mult === 'number' && Number.isFinite(mult) && mult >= 1 ? mult : 1,
   };
 }
 

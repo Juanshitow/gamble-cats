@@ -22,9 +22,10 @@ export interface TableResult {
 export interface GameEvents {
   /**
    * Click a Mamá. `gained` = progreso sumado a la barra (0 si la canasta está llena), con el
-   * combo y el crítico ya aplicados. `combo` = combo después del click.
+   * combo y el crítico ya aplicados. `combo` = combo después del click. `tip` = la propina que dejó
+   * (0 con la canasta llena).
    */
-  'mom:clicked': { gained: number; crit: boolean; combo: number };
+  'mom:clicked': { gained: number; crit: boolean; combo: number; tip: Decimal };
   /** Click de la Patita Mecánica (no usa ni mueve el combo). */
   'mom:autoClicked': { gained: number; crit: boolean };
   /** El combo subió, se perdió (`lost`) o cambió su máximo (al comprar Racha Gatuna). */
@@ -67,8 +68,11 @@ export interface GameEvents {
   'dealer:arrived': { id: number; visitMs: number; offer: DealerOffer };
   /** El crupier se fue: `accepted` si se aceptó su regalo. */
   'dealer:left': { id: number; accepted: boolean };
-  /** Van a caer `count` huevos de premio de golpe (la presentación los escalona). */
-  'eggs:incoming': { count: number };
+  /**
+   * Van a caer `count` huevos de golpe (la presentación los escalona): el premio de un evento o el
+   * regalo de Mamá al subir de nivel (que llega justo antes de su 'mom:levelUp').
+   */
+  'eggs:incoming': { count: number; source: 'event' | 'level' };
   /** Se ganó un giro gratis de la Rueda. */
   'wheel:spinGranted': { freeSpins: number };
   /** Se tiró la Rueda: salió la casilla `slice` (todavía sin cobrar: la rueda está girando). */

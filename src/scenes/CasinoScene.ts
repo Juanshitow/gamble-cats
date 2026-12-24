@@ -57,6 +57,8 @@ const SHINE_LOOP_MS = 700;
 /** A partir de qué combo (clicks rápidos seguidos) salen estrellas además de corazones. */
 const COMBO_STARS = 5;
 const COMBO_MORE_STARS = 12;
+/** Las propinas de clicks seguidos salen en tres carriles (px desde el click): no se enciman. */
+const TIP_LANES = [0, -34, 34] as const;
 /** Con muchos críticos seguidos, el cartel "¡CRÍTICO!" sale como mucho cada tanto (no se amontona). */
 const CRIT_TEXT_GAP_MS = 350;
 /**
@@ -68,6 +70,10 @@ const SWEEP_PITCH_STEP = 0.05;
 const SWEEP_PITCH_STEPS = 12;
 /** Lluvia de Huevos: cada huevo cae un poco después del anterior. */
 const RAIN_STAGGER_MS = 110;
+/** Huevo que cayó durante un buff de dinero: su cartelito "×5" flota a esta altura sobre el piso. */
+const BOOST_LABEL_Y = 33;
+/** "¡2 huevos de regalo!" sale del fieltro, debajo de la barra (arriba lo taparía el letrero). */
+const GIFT_TEXT_Y = PROGRESS_BAR.y + 74;
 /** Hora Feliz: las luces de las tragamonedas corren más rápido. */
 const HAPPY_LIGHTS_SPEED = 3;
 
@@ -80,8 +86,10 @@ interface EggView {
   sprite: Phaser.GameObjects.Sprite;
   shadow: Phaser.GameObjects.Image;
   crack: Phaser.GameObjects.Image;
-  /** Aura que late detrás de los huevos más raros (null si su rareza no tiene). */
+  /** Aura que late detrás de los huevos más raros y de los que cayeron con un buff de dinero. */
   aura: Phaser.GameObjects.Sprite | null;
+  /** "×5": lo que multiplicaba el buff de dinero cuando cayó (null si no había). */
+  boost: Phaser.GameObjects.BitmapText | null;
 }
 
 export class CasinoScene extends Scene {
@@ -101,6 +109,8 @@ export class CasinoScene extends Scene {
   /** Lluvia de Huevos en curso (durante el mismo evento) y cuántos huevos van. */
   private raining = false;
   private lastCritText = -Infinity;
+  /** Carril de la próxima propina (índice en TIP_LANES). */
+  private tipLane = 0;
   /** Barrida en curso (Patita Barredora): cuántos huevos seguidos y cuál se está abriendo ahora. */
   private sweep = { streak: 0, last: -Infinity, eggId: -1 };
   private rainIndex = 0;
@@ -123,6 +133,9 @@ export class CasinoScene extends Scene {
    * empieza su secuencia (si había otra tarjeta abierta) y entonces "suben" al centro.
    */
   private waiting = new Map<number, EggView>();
+  /** Regalo de Mamá al subir de nivel: ya cayó en el core y se suelta cuando ella festeja. */
+  private gifts: Egg[] = [];
+  private gifting = false;
 
   constructor() {
     super('Casino');
@@ -156,6 +169,8 @@ export class CasinoScene extends Scene {
     this.hint = null;
     this.rainbowAuras = new Set();
     this.waiting = new Map();
+    this.gifts = [];
+    this.gifting = false;
     removeSnapPoints('egg');
 
     this.add.image(0, 0, BACKGROUNDS.casino.key).setOrigin(0, 0);
@@ -203,7 +218,12 @@ export class CasinoScene extends Scene {
     listen(this, bus, 'buff:ended', (e) => this.onBuff(e.buff, false));
     listen(this, bus, 'bar:changed', (e) => this.onBarChanged(e));
     listen(this, bus, 'egg:dropped', (e) => this.onEggDropped(e));
-    listen(this, bus, 'eggs:incoming', () => this.startRain());
+    listen(this, bus, 'eggs:incoming', (e) => {
+      if (e.source === 'level') this.gifting = true;
+      else this.startRain();
+    });
+    // El aviso del nivel llega justo después de sus huevos: lo que caiga luego ya no es regalo.
+    listen(this, bus, 'mom:levelUp', () => (this.gifting = false));
     listen(this, bus, 'dealer:arrived', (e) => this.dealer.onArrived(e));
     listen(this, bus, 'dealer:left', (e) => this.dealer.onLeft(e));
     listen(this, bus, 'table:ready', (e) => this.door.onReady(e.table));
@@ -388,12 +408,22 @@ export class CasinoScene extends Scene {
     });
   }
 
-  private onMomClicked({ gained, crit, combo }: GameEvents['mom:clicked']): void {
+  private onMomClicked({ gained, crit, combo, tip }: GameEvents['mom:clicked']): void {
     sfx().play('click_pop', { pitch: comboPitch(combo) });
     const { x, y } = this.lastClick;
     if (gained > 0) {
       const power = this.session.core.clickPower();
-      this.floats.show(`+${this.session.number(gained)}`, x, y - 6, floatStyle(gained, power));
+      // La propina, en grande donde hiciste click; lo que sumó a la barra, chiquito sobre ella.
+      const lane = TIP_LANES[this.tipLane++ % TIP_LANES.length] as number;
+      this.floats.show(`+${this.session.money(tip)}`, x + lane, y - 6, {
+        color: floatStyle(gained, power).color,
+        scale: 2,
+      });
+      this.floats.show(`+${this.session.number(gained)}`, this.barTip(), PROGRESS_BAR.y - 1, {
+        color: 'cream',
+        scale: 1,
+      });
+      this.particles.burst('tip', x, y, crit ? 5 : 1);
       this.particles.burst('heart', x, y, 2);
       if (combo >= COMBO_STARS)
         this.particles.burst('star', x, y, combo >= COMBO_MORE_STARS ? 2 : 1);
@@ -437,6 +467,20 @@ export class CasinoScene extends Scene {
     this.shineMom();
     // Cada 5 niveles, un accesorio nuevo (el nivel que ve el jugador empieza en 1).
     this.accessory.levelUp(level + 1);
+    this.dropGifts();
+  }
+
+  /** Los huevos de regalo del nivel caen uno detrás del otro mientras Mamá festeja. */
+  private dropGifts(): void {
+    const eggs = this.gifts.splice(0);
+    if (eggs.length === 0) return;
+    this.floats.show(t('fx.levelGift', { n: eggs.length }), STAGE_X, GIFT_TEXT_Y, {
+      color: 'gold_4',
+      scale: 1,
+    });
+    eggs.forEach((egg, i) => {
+      this.time.delayedCall((i + 1) * RAIN_STAGGER_MS, () => this.showNewEgg(egg));
+    });
   }
 
   /** Mamá salta y suelta estrellas y destellos (subida de nivel, renacer). */
@@ -482,6 +526,11 @@ export class CasinoScene extends Scene {
     this.barShown = PMath.Clamp(core.state.barProgress / core.clicksRequired(), 0, 1);
     this.applyBarFill();
     this.setBarText(core.state.barProgress, core.clicksRequired(), core.isBarBlocked());
+  }
+
+  /** Dónde va la punta del relleno de la barra (x en pantalla). */
+  private barTip(): number {
+    return PROGRESS_BAR.x + PROGRESS_BAR.inset + this.fillWidth();
   }
 
   private fillWidth(): number {
@@ -612,7 +661,8 @@ export class CasinoScene extends Scene {
     const aura = this.createAura(egg, spot);
     // Mientras cae no se ve: aparece al tocar el fieltro.
     aura?.setVisible(!animate);
-    const view: EggView = { id: egg.id, spot, sprite, shadow, crack, aura };
+    const boost = this.createBoost(egg, spot)?.setVisible(!animate) ?? null;
+    const view: EggView = { id: egg.id, spot, sprite, shadow, crack, aura, boost };
     this.eggs.set(egg.id, view);
     registerSnapPoint(`egg_${egg.id}`, spot.x, spot.y - 14);
     this.showCrack(view, egg);
@@ -664,19 +714,29 @@ export class CasinoScene extends Scene {
   /** El aura va detrás del huevo, con el huevo en el mismo lugar dentro de ella. */
   private createAura(egg: Egg, spot: Point): Phaser.GameObjects.Sprite | null {
     const rarity = getRarity(egg.rarity);
-    if (!rarity.aura) return null;
+    if (!rarity.aura && egg.moneyMult <= 1) return null;
     const m = EGG_AURA_MARGIN;
     const aura = this.add
       .sprite(spot.x, spot.y, ATLAS.key)
       .setOrigin(0.5, (EGG_SIZE.h + m) / (EGG_SIZE.h + 2 * m))
       .setDepth(spot.y - 0.75)
-      .setTint(paletteInt(rarity.color))
+      .setTint(paletteInt(rarity.aura ? rarity.color : 'gold_3'))
       .play({ key: animKey('egg_aura', 'pulse'), startFrame: this.fxRng.int(0, 5) });
     if (rarity.rainbow) this.rainbowAuras.add(aura);
     return aura;
   }
 
+  /** "×5" sobre el huevo que cayó durante un Frenesí o una Hora Feliz. */
+  private createBoost(egg: Egg, spot: Point): Phaser.GameObjects.BitmapText | null {
+    if (egg.moneyMult <= 1) return null;
+    return pixelText(this, spot.x, spot.y - BOOST_LABEL_Y, `×${egg.moneyMult}`, 'gold_4')
+      .setOrigin(0.5, 1)
+      .setDepth(spot.y + 0.6);
+  }
+
   private removeAura(view: EggView): void {
+    view.boost?.destroy();
+    view.boost = null;
     if (!view.aura) return;
     this.rainbowAuras.delete(view.aura);
     view.aura.destroy();
@@ -685,6 +745,7 @@ export class CasinoScene extends Scene {
 
   private landEgg(view: EggView): void {
     view.aura?.setVisible(true);
+    view.boost?.setVisible(true);
     sfx().play('egg_bounce');
     this.particles.burst('dust', view.spot.x, view.spot.y - 3, 4);
     view.sprite.setScale(1.2, 0.8);
@@ -721,18 +782,25 @@ export class CasinoScene extends Scene {
 
   private onEggDropped({ egg }: GameEvents['egg:dropped']): void {
     if (!this.session.core.state.nextEggMinRarity) this.spendRedChip();
-    const show = (): void => {
-      this.addEgg(egg, true);
-      this.updateEggSnapPoint();
-      this.updateHint();
-    };
+    if (this.gifting) {
+      this.gifts.push(egg);
+      return;
+    }
     if (this.raining) {
       // Lluvia de Huevos: la barra no se llenó; los huevos caen de a uno, escalonados.
-      this.time.delayedCall(this.rainIndex++ * RAIN_STAGGER_MS, show);
+      this.time.delayedCall(this.rainIndex++ * RAIN_STAGGER_MS, () => this.showNewEgg(egg));
       return;
     }
     this.barWrapped = true;
-    show();
+    this.showNewEgg(egg);
+  }
+
+  /** Dibuja un huevo que acaba de caer (si esperó su turno, puede que el Abrelatas ya lo abriera). */
+  private showNewEgg(egg: Egg): void {
+    if (!this.session.core.state.eggs.some((e) => e.id === egg.id)) return;
+    this.addEgg(egg, true);
+    this.updateEggSnapPoint();
+    this.updateHint();
   }
 
   /** Centro del huevo (para soltar partículas desde ahí). */

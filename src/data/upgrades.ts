@@ -57,9 +57,9 @@ export interface UpgradeDef {
 }
 
 /**
- * En el orden en que aparecen en la Tienda. Números del balance del Hito 5 (docs/GDD.md §5): las
- * mejoras de click encarecen rápido para que no vuelvan trivial la barra, que crece 40% por nivel
- * de Mamá. Se ajustan con `npm run sim`.
+ * En el orden en que aparecen en la Tienda (docs/GDD.md §5). Las mejoras de click encarecen rápido
+ * para que no vuelvan trivial la barra: con más dinero por nivel de Mamá (2026-12-24), Patitas,
+ * Zarpazo y Nido suben más de precio o cada click daría un huevo. Se ajustan con `npm run sim`.
  */
 export const UPGRADES: readonly UpgradeDef[] = [
   {
@@ -67,7 +67,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     effect: 'clickPower',
     perLevel: 1,
     baseCost: 8,
-    costGrowth: 1.6,
+    costGrowth: 2,
     maxLevel: Infinity,
   },
   {
@@ -108,7 +108,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     effect: 'eggsPerBar',
     perLevel: 1,
     baseCost: 5000,
-    costGrowth: 6,
+    costGrowth: 10,
     maxLevel: 9,
   },
   {
@@ -116,7 +116,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     effect: 'critChance',
     perLevel: 0.02,
     baseCost: 300,
-    costGrowth: 2,
+    costGrowth: 2.6,
     maxLevel: 25,
   },
   {

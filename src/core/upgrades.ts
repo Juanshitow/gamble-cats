@@ -15,6 +15,7 @@ import {
   BASE_CRIT_CHANCE,
   BASE_EGGS_PER_BAR,
   SWEEP_MAX_RARITIES,
+  cachedPow,
 } from './economy.ts';
 
 /** Cuántos niveles compra un click en la Tienda. */
@@ -23,7 +24,7 @@ export const BUY_MODES: readonly BuyMode[] = [1, 10, 'max'];
 
 /** Costo de pasar del nivel `level` al siguiente: base × crecimiento^nivel. */
 export function upgradeCost(def: UpgradeDef, level: number): Decimal {
-  return Decimal.pow(def.costGrowth, level).mul(def.baseCost);
+  return cachedPow(def.costGrowth, level).mul(def.baseCost);
 }
 
 /** Costo de comprar `count` niveles seguidos desde `level` (serie geométrica). */
@@ -122,8 +123,7 @@ function total(levels: Readonly<Record<string, number>>, effect: UpgradeEffect):
 export function upgradeModifiers(levels: Readonly<Record<string, number>>): Modifiers {
   let money = new Decimal(1);
   for (const def of UPGRADES) {
-    if (def.effect === 'moneyMult')
-      money = money.mul(Decimal.pow(def.perLevel, levels[def.id] ?? 0));
+    if (def.effect === 'moneyMult') money = money.mul(cachedPow(def.perLevel, levels[def.id] ?? 0));
   }
   return {
     clickPower: BASE_CLICK_POWER + total(levels, 'clickPower'),

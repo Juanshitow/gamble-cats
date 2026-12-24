@@ -70,7 +70,9 @@ function richState(): GameState {
   const s = createInitialState('en', true);
   s.money = new Decimal(1e9);
   s.barProgress = 40;
-  s.eggs = [{ id: 7, rarity: 'common', variant: 'normal', catId: 'michi_pan', tapsLeft: 1 }];
+  s.eggs = [
+    { id: 7, rarity: 'common', variant: 'normal', catId: 'michi_pan', tapsLeft: 1, moneyMult: 1 },
+  ];
   s.nextEggId = 8;
   s.momLevel = 12;
   s.momXp = 30;

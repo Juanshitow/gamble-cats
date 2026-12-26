@@ -198,6 +198,15 @@ export interface GameCore {
    * ni se van, para que el jugador no se los pierda.
    */
   holdVisits(held: boolean): void;
+  /**
+   * Congela el reloj del juego entero (con una revelación, una tarjeta o la Rueda en pantalla): ni
+   * los buffs ni el combo se gastan, pero tampoco avanzan las esperas, la Patita ni el Abrelatas.
+   * Si solo se frenara el buff, dejar una tarjeta abierta los haría trabajar gratis con él.
+   */
+  freezeTime(frozen: boolean): void;
+  isTimeFrozen(): boolean;
+  /** ¿La Ficha Dorada y el crupier están quietos? (reloj congelado o escenario tapado). */
+  visitsPaused(): boolean;
   /** Mesas del casino: cuál está abierta, su espera y sus jugadas gratis. */
   tableStatus(id: TableId): TableStatus;
   /** El tope de una apuesta ahora mismo. */
@@ -345,6 +354,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
   let chipWait = 0;
   let dealerWait = 0;
   let visitsHeld = false;
+  let frozen = false;
   const resetEvents = (): void => {
     chip = null;
     dealer = null;
@@ -745,7 +755,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
 
   const tick = (dtMs: number): void => {
     const dt = clampTick(dtMs);
-    if (dt === 0) return;
+    if (dt === 0 || frozen) return;
     clock += dt;
 
     if (lastClickAt !== null && comboExpired(combo, clock - lastClickAt)) setCombo(0);
@@ -899,6 +909,11 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     holdVisits(held) {
       visitsHeld = held;
     },
+    freezeTime(value) {
+      frozen = value;
+    },
+    isTimeFrozen: () => frozen,
+    visitsPaused: () => frozen || visitsHeld,
 
     tableStatus,
     betCap: currentCap,

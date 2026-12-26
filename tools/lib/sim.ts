@@ -639,6 +639,13 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
     }
   };
 
+  /** Mira una tarjeta o la Rueda: el jugador tarda, pero el reloj del juego está congelado. */
+  const watch = (ms: number): void => {
+    game.freezeTime(true);
+    wait(ms);
+    game.freezeTime(false);
+  };
+
   let earnedAtLastSnapshot = new Decimal(0);
   let last = { clicks: 0, dropped: 0, opened: 0 };
   const takeSnapshot = (minute: number): void => {
@@ -716,7 +723,7 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
       game.acceptDealer(dealer.id);
     }
     if (game.state.freeSpins > 0 && game.spinWheel() !== null) {
-      wait(opts.wheelMs);
+      watch(opts.wheelMs);
       game.claimWheel();
     }
   };
@@ -800,7 +807,7 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
     }
     // Mira las tarjetas de los gatos que salieron (mientras mira, pueden salir más).
     for (let reveal = pendingReveals.shift(); reveal; reveal = pendingReveals.shift()) {
-      wait(revealWaitMs(reveal, opts));
+      watch(revealWaitMs(reveal, opts));
     }
   }
 

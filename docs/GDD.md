@@ -229,6 +229,10 @@ Tienen botón grande con cooldown circular; al estar listas laten y hacen "ding"
   Frenesí ×7 por 30 s, Clic Furioso ×77) era 16% y 73%.
 - **Solo avanzan mientras juegas**: la espera de la Ficha y del Crupier se detiene si pasan 5 s sin clickear a Mamá, abrir
   un huevo, comprar ni usar una habilidad. Quedarse mirando no trae premios.
+- **Pausa del tiempo** (2026-12-26): el reloj del juego se congela desde que empieza una revelación con tarjeta hasta que la
+  cobras, y mientras la Rueda está abierta. Se congela **todo**: buffs, combo, esperas de habilidades y mesas, Patita
+  Mecánica, Abrelatas, Ficha Dorada y Crupier. Si solo se frenara el buff, dejar una tarjeta abierta los haría trabajar gratis
+  con el multiplicador. La Tienda, el Catdex, la Sala VIP y sus mesas **no** pausan; los repetidos sin tarjeta, tampoco.
 - **Buffs**: Frenesí (dinero ×5, 20 s), Clic Furioso (clicks ×20, 10 s) y Hora Feliz **se multiplican
   entre sí** (Hora Feliz + Frenesí = ×25). Los de dinero valen para los huevos que **caen** mientras duran (§2.4). Si sale el mismo buff otra vez, vuelve a empezar su tiempo.
   Cada uno tiene su cartel con cuenta regresiva arriba del escenario.
@@ -584,6 +588,8 @@ de media luna abajo (boceto del dueño). A la izquierda, la misma barra de ficha
   `ability_use`, estrellas y chispas.
   - Hora Feliz: cartel "¡HORA FELIZ! ×5 · 0:27" arriba con cuenta regresiva, destello dorado, confeti y
     las luces de las tragamonedas corren 3× más rápido mientras dura.
+  - En pausa, los carteles se mudan a un panel "EN PAUSA" abajo a la derecha, con el tiempo que les queda y dos barritas
+    que parpadean; al seguir vuelven a su lugar con un salto.
   - Los huevos que caen con Hora Feliz o Frenesí llevan aura dorada y su "×5" encima hasta que los abres (también el huevo gordo).
   - Lluvia de Huevos: los 10 huevos caen escalonados (uno cada 0,11 s) y la pantalla tiembla un poco.
   - Todo al Rojo: una ficha roja late junto a la barra hasta que cae el huevo garantizado.
@@ -650,14 +656,14 @@ veces por segundo, como una persona (antes 6). Medianas de 20 partidas:
 | Momento | Objetivo | Antes | Ahora |
 |---|---|---:|---:|
 | Primera mejora | < 30 s | 24 s | 10 s |
-| Primer Épico | 3–6 min | 6,8 min | 4,1 min |
+| Primer Épico | 3–6 min | 6,8 min | 5,7 min |
 | Primera habilidad (Hora Feliz) | 3–7 min | 12,1 min | 4,7 min |
-| Primer Renacer | 10–16 min | 29,9 min | 12,0 min |
-| Segundo / tercer Renacer (desde el anterior) | 7–12 / 6–12 min | 17,0 / 15,8 min | 8,9 / 7,6 min |
-| Primer Mítico | 30–90 min | más de 90 min | 46 min |
+| Primer Renacer | 10–16 min | 29,9 min | 13,2 min |
+| Segundo / tercer Renacer (desde el anterior) | 7–12 / 6–12 min | 17,0 / 15,8 min | 9,0 / 8,4 min |
+| Primer Mítico | 30–90 min | más de 90 min | 50 min |
 | Dinero de la 1.ª partida por jugar (huevos, gordos, gatos nuevos, regalos) | ≥ 55% | 16% | 63% |
-| Dinero de la 1.ª partida por eventos | ≤ 25% | 73% | 19% |
-| Espera más larga sin poder comprar (1.ª partida) | ≤ 1 min | 3,6 min | 0,9 min |
+| Dinero de la 1.ª partida por eventos | ≤ 25% | 73% | 23% |
+| Espera más larga sin poder comprar (1.ª partida) | ≤ 1 min | 3,6 min | 0,7 min |
 | Compras en la 1.ª partida | – | 70 | 115 |
 
 Es un demo: los minutos son una guía para que nada se trabe, no una meta a afinar. Recortar solo los eventos, sin tocar el
@@ -887,3 +893,4 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-26 | **Se quita la propina** (no llegó a `main`): todo el dinero de jugar sale de abrir huevos | Pedido del dueño: "que el dinero lo den los huevos, no clickear a la gata". Al inicio, los 10 clicks de una barra pagaban $1,67 y el huevo común, $1 |
 | 2026-12-26 | **Gato nuevo ×3** y **huevo gordo ×5** cada 10 de la barra | Compensan la propina dentro del huevo y le dan una meta cercana a clickear, sin castigar parar para abrir (como haría una racha). Solo quitarla llevaba el primer renacer a 16 min |
 | 2026-12-26 | Guardado **v13**: qué huevos son gordos y cuántos van para el próximo | Los huevos de guardados viejos son normales y la cuenta empieza en 0 |
+| 2026-12-26 | **Pausa del tiempo**: con una revelación, su tarjeta o la Rueda en pantalla se congela todo el reloj del juego | Pedido del dueño: mirar un gato nuevo gastaba el Frenesí. Se congela todo y no solo el buff para que dejar la tarjeta abierta no dé ventaja |

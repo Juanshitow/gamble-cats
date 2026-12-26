@@ -193,10 +193,13 @@ export class UIScene extends Scene {
     super('UI');
   }
 
-  /** Cada frame: la espera de las habilidades, la cuenta de los buffs y la Sala VIP. */
+  /** Cada frame: la pausa, la espera de las habilidades, la cuenta de los buffs y la Sala VIP. */
   override update(): void {
+    // El reloj se congela desde que empieza una revelación hasta cobrar la tarjeta, y con la Rueda.
+    this.session.core.freezeTime(this.busy || this.wheel.isOpen);
     this.abilities.update();
-    this.buffBanner.update();
+    this.buffBanner.update(this.card.length > 0 || this.wheel.isOpen);
+    this.chip.update();
     this.lounge.update();
   }
 
@@ -231,7 +234,7 @@ export class UIScene extends Scene {
       this.particles,
       new Tooltip(this, DEPTH.hud + 1),
     );
-    this.buffBanner = new BuffBanner(this, this.session, DEPTH.hud);
+    this.buffBanner = new BuffBanner(this, this.session, DEPTH.hud, DEPTH.banner);
     this.chip = new GoldenChipView(this, this.session, DEPTH.chip, this.particles, this.fxRng);
     this.wheel = new WheelModal(this, this.session, DEPTH.modal, this.particles, this.fxRng, (c) =>
       this.onWheelClaimed(c),
@@ -290,6 +293,7 @@ export class UIScene extends Scene {
     this.game.events.on(FX_EVENTS.eggOpened, onEggOpened);
     this.game.events.on(FX_EVENTS.rebirthRevealed, onRebirthRevealed);
     this.events.once(Scenes.Events.SHUTDOWN, () => {
+      this.session.core.freezeTime(false);
       this.game.events.off(FX_EVENTS.openLounge, onOpenLounge);
       this.game.events.off(FX_EVENTS.eggOpened, onEggOpened);
       this.game.events.off(FX_EVENTS.rebirthRevealed, onRebirthRevealed);

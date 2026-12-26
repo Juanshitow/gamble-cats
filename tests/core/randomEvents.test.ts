@@ -364,6 +364,45 @@ describe('Visita del Crupier', () => {
   });
 });
 
+describe('tiempo congelado (revelación, tarjeta o Rueda en pantalla)', () => {
+  it('no se gastan los buffs ni el combo, y nada trabaja gratis; al seguir, todo continúa igual', () => {
+    const game = newGame();
+    game.state.upgrades = { robo_paw: 4, cat_streak: 1 };
+    game.state.buffs.push({
+      source: 'frenzy',
+      stat: 'money',
+      mult: 5,
+      msLeft: 20_000,
+      durationMs: 20_000,
+    });
+    game.state.abilities.happy_hour = { cooldownMs: 60_000 };
+    game.state.tables.scratch = { cooldownMs: 60_000, totalMs: 60_000 };
+    game.spawnChip();
+    game.summonDealer();
+    game.clickMom();
+    game.clickMom();
+    advance(game, 500);
+    const snapshot = (): unknown => ({
+      state: JSON.parse(JSON.stringify(game.state)),
+      combo: game.combo(),
+      chip: game.activeChip()!.msLeft,
+      dealer: game.activeDealer()!.msLeft,
+    });
+    const before = snapshot();
+    game.freezeTime(true);
+    expect([game.isTimeFrozen(), game.visitsPaused()]).toEqual([true, true]);
+    advance(game, 10 * 60_000);
+    expect(snapshot()).toEqual(before);
+
+    game.freezeTime(false);
+    expect([game.isTimeFrozen(), game.visitsPaused()]).toEqual([false, false]);
+    advance(game, 1000);
+    expect(game.state.buffs[0]!.msLeft).toBe(18_500);
+    expect(game.state.abilities.happy_hour.cooldownMs).toBe(58_500);
+    expect(game.tableStatus('scratch').waitMs).toBe(58_500);
+  });
+});
+
 describe('visitas en pausa (dentro de la Sala VIP)', () => {
   it('la Ficha y el crupier no llegan ni se van; al salir siguen donde estaban', () => {
     const game = newGame();

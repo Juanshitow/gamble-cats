@@ -57,7 +57,7 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   grilla, desplazada, fichas, probabilidades, inglés), la Tienda (`game-tienda*.png`: cajón, tooltip, x10,
   habilidades, inglés) y su juice (`game-regalo`, `game-accesorio`, `game-combo`, `game-hora-feliz`, `game-lluvia`,
   `game-habilidades`), la Patita Barredora y la columna de últimos gatos (`game-barrido`, `game-columna`),
-  los eventos (`game-crupier`, `game-rueda*`, `game-ficha*`, `game-frenesi*`, `game-huevo-gordo*`, `game-logro*`,
+  los eventos (`game-crupier`, `game-rueda*`, `game-ficha*`, `game-frenesi*`, `game-huevo-gordo*`, `game-pausa-*` (comprueba que la tarjeta y la Rueda congelan los buffs), `game-logro*`,
   `game-catdex-logros`, `game-en-rueda`), el renacer (`game-renacer*`: botón, canje, confirmación, Árbol
   tras renacer; `renacer-tira.png`: la animación; `game-en-renacer*`), el Árbol Cósmico (`game-salon*`: árbol, nodo,
   compras, bloqueado; `salon-tira.png`: la transición; `game-en-salon`), la Sala VIP (sección casino: `game-puerta-cerrada`,

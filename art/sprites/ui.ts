@@ -258,6 +258,33 @@ export const uiArrow = defineSprite({
   },
 });
 
+/** "En pausa": dos barritas doradas, junto al título del panel de los buffs congelados. */
+export const uiPause = defineSprite({
+  id: 'ui_pause',
+  group: 'interfaz',
+  size: [9, 9],
+  legend: OBJ,
+  animations: {
+    default: {
+      fps: 1,
+      loop: false,
+      frames: [
+        finishIcon(art`
+          .........
+          .ly...ly.
+          .lyY.lyY.
+          .lyY.lyY.
+          .lyY.lyY.
+          .lyY.lyY.
+          .yYU.yYU.
+          .YU...YU.
+          .........
+        `),
+      ],
+    },
+  },
+});
+
 // ---- Espera de una habilidad (18×18, 24 frames) ---------------------------------------------
 // Un círculo tramado (1 de cada 2 píxeles en tinta) que tapa la parte de la espera
 // que falta: el frame i deja ver i/24 de la vuelta, en sentido horario desde arriba. Así el
@@ -313,5 +340,6 @@ export const UI_SPRITES = [
   stampGoldenSprite,
   stampHoloSprite,
   uiArrow,
+  uiPause,
   uiCooldown,
 ];

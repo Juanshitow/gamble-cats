@@ -9627,6 +9627,18 @@
       "repeat": 0
     },
     {
+      "key": "ui_pause/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "ui_pause/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "ui_cooldown/default",
       "type": "frame",
       "frames": [

@@ -88,26 +88,31 @@ async function clickGamePoint(page: Page, pointName: string): Promise<void> {
  * Clickea al Crupier hasta que acepte: como camina, un click puede caer justo cuando pasa por detrás
  * de Mamá (que está adelante y se lo queda). Si ya se fue (compu muy cargada), lo vuelve a llamar.
  */
-async function catchDealer(page: Page): Promise<void> {
+async function catchDealer(page: Page, summon = 'summonDealer'): Promise<void> {
   for (let i = 0; i < 16; i++) {
     const here = await page.evaluate(
       () => 'dealer' in ((window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {}),
     );
     if (!here) {
-      await act(page, 'summonDealer');
+      await act(page, summon);
       await page.waitForTimeout(1200);
     }
     await clickGamePoint(page, 'dealer');
-    await page.waitForTimeout(350);
-    const thanked = await page.evaluate(() => {
-      const gc = (window as unknown as { __gc?: SnapHooks }).__gc;
-      return (
-        !gc ||
-        !('dealer' in gc.points) ||
-        Object.keys(gc.points).some((p) => p === 'wheel_button' || p === 'table_ui_close')
+    // Que ya no esté no alcanza (pudo irse solo): se espera a que se abra su regalo.
+    const opened = await page
+      .waitForFunction(
+        () => {
+          const points = (window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {};
+          return 'wheel_button' in points || 'table_ui_close' in points;
+        },
+        undefined,
+        { timeout: 2000 },
+      )
+      .then(
+        () => true,
+        () => false,
       );
-    });
-    if (thanked) return;
+    if (opened) return;
   }
   throw new Error('No se pudo clickear al Crupier');
 }
@@ -645,6 +650,20 @@ async function main(): Promise<void> {
       // ---- Renacer y Árbol Cósmico (Hito 7) -------------------------------------------------------
       // A 1×: el árbol tiene mucho texto chico y así se ve píxel por píxel.
       const rb = await open(1);
+      // Desde el principio: apagado y con candado. Al alcanzar, el candado salta y baja el aviso.
+      await rb.waitForTimeout(300);
+      await shot(rb, 'game-renacer-candado');
+      await act(rb, 'almostRebirth');
+      await clicks(rb, 'mom', 12);
+      await rb.waitForTimeout(800);
+      await openAndCollect(rb);
+      await rb.waitForTimeout(220);
+      await shot(rb, 'game-renacer-candado-salta');
+      // Primero termina de pasar el cartel del logro "Primer huevo".
+      await rb.waitForTimeout(3300);
+      await shot(rb, 'game-renacer-aviso');
+      await act(rb, 'reset');
+      await waitForScene(rb);
       await act(rb, 'readyRebirth');
       // Un huevo sin abrir en el piso: la confirmación avisa que no cuenta para el canje.
       await clicks(rb, 'mom', 12);
@@ -746,23 +765,32 @@ async function main(): Promise<void> {
       const cs = await open(1);
       await act(cs, 'shopDemo');
       await waitForScene(cs);
-      await act(cs, 'richChips');
+      await act(cs, 'readyRebirth');
       await waitForScene(cs);
       // Cerrada: las cortinas se sacuden y dice cómo abrirla.
       await clickGamePoint(cs, 'lounge_door');
       await cs.waitForTimeout(500);
       await shot(cs, 'game-puerta-cerrada');
-      // Comprar la mesa de verdad: el camino entero en el árbol y, al cerrarlo, se abre la puerta.
+      // Renacer de verdad: el Árbol muestra el Rasca y Gana de regalo y, al cerrarlo, se abre la puerta.
       await clickGamePoint(cs, 'rebirth');
       await waitForPoint(cs, 'vip_node_scratch_table');
       await cs.waitForTimeout(300);
-      for (const id of ['generous_nest', 'golden_glow', 'scratch_table']) {
-        await clickGamePoint(cs, `vip_node_${id}`);
-        await cs.waitForTimeout(250);
-        if (id === 'scratch_table') await shot(cs, 'game-salon-mesa');
-        await clickGamePoint(cs, 'vip_buy');
-        await cs.waitForTimeout(300);
-      }
+      await clickGamePoint(cs, 'vip_node_scratch_table');
+      await cs.waitForTimeout(250);
+      await shot(cs, 'game-salon-regalo-cerrado');
+      await clickGamePoint(cs, 'vip_blank');
+      await clickGamePoint(cs, 'vip_exchange');
+      await cs.waitForTimeout(300);
+      await clickGamePoint(cs, 'exchange_action');
+      await cs.waitForTimeout(300);
+      await clickGamePoint(cs, 'rebirth_confirm_yes');
+      await cs.waitForTimeout(3800);
+      await shot(cs, 'game-puerta-espera');
+      await waitForPoint(cs, 'vip_node_scratch_table');
+      await cs.waitForTimeout(1500);
+      await clickGamePoint(cs, 'vip_node_scratch_table');
+      await cs.waitForTimeout(250);
+      await shot(cs, 'game-salon-mesa');
       await clickGamePoint(cs, 'vip_close');
       const door0 = await cs.evaluate(() =>
         (window as unknown as { __gc: SnapHooks }).__gc.clock(),
@@ -772,6 +800,8 @@ async function main(): Promise<void> {
         4,
         'puerta-tira',
       );
+      await cs.waitForTimeout(800);
+      await shot(cs, 'game-puerta-regalo');
       // Entrar: se cierra el telón, se abre en la sala y la tela de la mesa nueva vuela.
       await clickGamePoint(cs, 'lounge_door');
       const room0 = await cs.evaluate(() =>
@@ -790,6 +820,11 @@ async function main(): Promise<void> {
       await cs.waitForTimeout(700);
       await shot(cs, 'game-sala-mesa');
       await clickGamePoint(cs, 'table_ui_close');
+      // Ya sin la jugada gratis: la mesa esperando.
+      await act(cs, 'casinoDemo');
+      await waitForScene(cs);
+      await cs.waitForTimeout(500);
+      await enterLounge(cs);
       await act(cs, 'tableWaiting');
       await cs.waitForTimeout(600);
       await shot(cs, 'game-sala-espera');
@@ -853,11 +888,11 @@ async function main(): Promise<void> {
       await clickGamePoint(rs, 'table_ui_close');
       await rs.waitForTimeout(300);
       await leaveLounge(rs);
-      // El Crupier, con una mesa comprada, regala una jugada en ella.
-      await act(rs, 'summonDealer');
+      // El Crupier, con una mesa, puede regalar una jugada en ella (la otra mitad trae un giro).
+      await act(rs, 'dealerTable');
       await rs.waitForTimeout(2500);
       await shot(rs, 'game-casino-crupier');
-      await catchDealer(rs);
+      await catchDealer(rs, 'dealerTable');
       await rs.waitForTimeout(1500);
       await shot(rs, 'game-rasca-crupier');
       await clickGamePoint(rs, 'table_ui_close');

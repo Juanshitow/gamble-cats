@@ -9136,6 +9136,29 @@
       "silhouette": null
     },
     {
+      "id": "ui_pause",
+      "group": "interfaz",
+      "size": [
+        9,
+        9
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "ui_pause/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "ui_pause/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "ui_cooldown",
       "group": "interfaz",
       "size": [

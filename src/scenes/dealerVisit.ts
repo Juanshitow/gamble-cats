@@ -31,6 +31,7 @@ const BUBBLE_DEPTH = 800;
 export class DealerVisit {
   private cat: Phaser.GameObjects.Sprite | null = null;
   private bubble: Phaser.GameObjects.Container | null = null;
+  private walk: Phaser.Tweens.Tween | null = null;
   private id = -1;
   private offer: DealerOffer = 'wheel';
 
@@ -44,9 +45,12 @@ export class DealerVisit {
     if (dealer) this.arrive(dealer.id, dealer.offer, dealer.msLeft, dealer.msLeft);
   }
 
-  /** Cada frame: el globo sigue al gato (y el punto de `npm run snap`). */
+  /** Cada frame: el globo sigue al gato (y el punto de `npm run snap`). En pausa no camina. */
   update(): void {
     if (!this.cat || !this.bubble) return;
+    const paused = this.session.core.visitsPaused();
+    if (this.walk?.isPlaying() && paused) this.walk.pause();
+    else if (this.walk?.isPaused() && !paused) this.walk.resume();
     this.bubble.setPosition(Math.round(this.cat.x), Math.round(this.cat.y - CAT - 6));
     registerSnapPoint('dealer', this.cat.x, this.cat.y - CAT / 2);
   }
@@ -65,6 +69,7 @@ export class DealerVisit {
     // ¡Aceptado! Salta de alegría y se va con un "puf".
     const cat = this.cat;
     this.scene.tweens.killTweensOf(cat);
+    this.walk = null;
     this.bubbleText(t('dealer.thanks'));
     this.particles.burst('heart', cat.x, cat.y - CAT, 6);
     this.particles.burst('star', cat.x, cat.y - CAT, 6, { tint: paletteInt('gold_3') });
@@ -101,7 +106,7 @@ export class DealerVisit {
     cat.setInteractive({ useHandCursor: true });
     cat.on('pointerdown', () => this.session.core.acceptDealer(id));
 
-    s.tweens.add({ targets: cat, x: to, duration: msLeft, ease: 'Linear' });
+    this.walk = s.tweens.add({ targets: cat, x: to, duration: msLeft, ease: 'Linear' });
     s.tweens.add({
       targets: cat,
       y: RAIL_Y + 2 - HOP.px,
@@ -149,6 +154,7 @@ export class DealerVisit {
   }
 
   private clear(): void {
+    this.walk = null;
     if (this.cat) {
       this.scene.tweens.killTweensOf(this.cat);
       this.cat.destroy();

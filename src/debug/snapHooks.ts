@@ -23,6 +23,8 @@ export interface SnapHooks {
    * Así `npm run snap` sabe si tiene que cobrar una tarjeta después de abrir un huevo.
    */
   reveals: { count: number; card: boolean };
+  /** Lo que les queda a los buffs, sumado (ms): así se comprueba que la pausa los congela. */
+  buffMs: () => number;
 }
 
 declare global {
@@ -40,6 +42,7 @@ function hooks(): SnapHooks {
     audio: [],
     clock: () => performance.now(),
     reveals: { count: 0, card: false },
+    buffMs: () => 0,
   };
   return window.__gc;
 }
@@ -67,6 +70,10 @@ export function markSceneReady(sceneKey: string): void {
 
 export function reportLoadedAudio(keys: string[]): void {
   hooks().audio = keys;
+}
+
+export function provideBuffMs(read: () => number): void {
+  hooks().buffMs = read;
 }
 
 export function noteReveal(card: boolean): void {

@@ -30,6 +30,8 @@ export class GoldenChipView {
   private sprite: Phaser.GameObjects.Sprite | null = null;
   private id = -1;
   private timers: Phaser.Time.TimerEvent[] = [];
+  /** Lo que falta para que empiece a parpadear (se detiene con las visitas en pausa). */
+  private blinkWait: Phaser.Time.TimerEvent | null = null;
 
   constructor(
     private readonly scene: Scene,
@@ -46,6 +48,11 @@ export class GoldenChipView {
   /** Dónde está la ficha ahora (para que el premio salga de ahí). */
   get position(): { x: number; y: number } | null {
     return this.sprite ? { x: this.sprite.x, y: this.sprite.y } : null;
+  }
+
+  /** Cada frame: con el juego en pausa, la ficha no se acerca a irse. */
+  update(): void {
+    if (this.blinkWait) this.blinkWait.paused = this.session.core.visitsPaused();
   }
 
   onSpawned({ id, lifetimeMs }: GameEvents['chip:spawned']): void {
@@ -117,17 +124,16 @@ export class GoldenChipView {
       }),
     );
     // Últimos segundos: parpadea para avisar que se va.
-    this.timers.push(
-      this.scene.time.delayedCall(Math.max(0, msLeft - BLINK_FROM_MS), () => {
-        this.timers.push(
-          this.scene.time.addEvent({
-            delay: BLINK_MS,
-            loop: true,
-            callback: () => sprite.setVisible(!sprite.visible),
-          }),
-        );
-      }),
-    );
+    this.blinkWait = this.scene.time.delayedCall(Math.max(0, msLeft - BLINK_FROM_MS), () => {
+      this.timers.push(
+        this.scene.time.addEvent({
+          delay: BLINK_MS,
+          loop: true,
+          callback: () => sprite.setVisible(!sprite.visible),
+        }),
+      );
+    });
+    this.timers.push(this.blinkWait);
   }
 
   private pickSpot(): { x: number; y: number } {
@@ -147,6 +153,7 @@ export class GoldenChipView {
   private clear(): void {
     for (const timer of this.timers) timer.remove();
     this.timers = [];
+    this.blinkWait = null;
     if (this.sprite) {
       this.scene.tweens.killTweensOf(this.sprite);
       this.sprite.destroy();

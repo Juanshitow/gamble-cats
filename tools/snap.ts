@@ -32,6 +32,7 @@ interface SnapHooks {
   audio: string[];
   clock: () => number;
   reveals: { count: number; card: boolean };
+  buffMs: () => number;
 }
 
 /** Huevos de la partida de muestra (src/debug/showcase.ts) cuya secuencia se captura. */
@@ -610,6 +611,34 @@ async function main(): Promise<void> {
       await ev.waitForTimeout(250);
       await shot(ev, 'game-catdex-logros');
       await ev.close();
+      // La pausa: con una tarjeta o la Rueda abierta los buffs no se gastan, y al cerrar siguen.
+      const pa = await open(2);
+      const buffMs = (): Promise<number> =>
+        pa.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.buffMs());
+      const checkPause = async (what: string, name: string): Promise<void> => {
+        const before = await buffMs();
+        await pa.waitForTimeout(1500);
+        await shot(pa, name);
+        const after = await buffMs();
+        if (before <= 0 || after !== before)
+          errors.push(`[eventos] ${what} no congela los buffs (${before} → ${after} ms)`);
+      };
+      await act(pa, 'eventBuffs');
+      await clicks(pa, 'mom', 2, 300);
+      await pa.waitForTimeout(700);
+      await openFirstEgg(pa);
+      await waitForCard(pa);
+      await checkPause('la tarjeta', 'game-pausa-tarjeta');
+      const held = await buffMs();
+      await clickGamePoint(pa, 'card');
+      await pa.waitForTimeout(700);
+      await shot(pa, 'game-pausa-sigue');
+      if ((await buffMs()) >= held)
+        errors.push('[eventos] al cerrar la tarjeta los buffs no siguen');
+      await act(pa, 'freeSpin');
+      await pa.waitForTimeout(1600);
+      await checkPause('la Rueda', 'game-pausa-rueda');
+      await pa.close();
     }
 
     if (wants('renacer')) {

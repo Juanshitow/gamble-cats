@@ -19,7 +19,7 @@ import {
 import { createInitialState, detectLang, type Lang, type Volume } from './core/state';
 import { CATS } from './data/cats';
 import { WHEEL_SLICES } from './data/events';
-import { debugActions, registerDebugAction } from './debug/snapHooks';
+import { debugActions, provideBuffMs, registerDebugAction } from './debug/snapHooks';
 import { diceMult, diceWon, type DiceThrow } from './core/minigames/dice';
 import { roulettePayout } from './core/minigames/roulette';
 import { blackjackMult, blackjackOutcome } from './core/minigames/blackjack';
@@ -126,6 +126,7 @@ function createSession(storage: SaveStorage): Session {
   window.addEventListener('beforeunload', save);
 
   // Herramientas de desarrollo (no existen en el build de producción).
+  provideBuffMs(() => core.state.buffs.reduce((sum, b) => sum + b.msLeft, 0));
   registerDebugAction('showcase', () => replace(showcaseState(core.state.settings.lang)));
   registerDebugAction('shopDemo', () => replace(shopDemoState(core.state.settings.lang)));
   registerDebugAction('reset', () => replace(newState(core.state.settings.lang)));

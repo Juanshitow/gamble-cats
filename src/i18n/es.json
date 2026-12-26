@@ -29,6 +29,7 @@
     "seconds": "{n}s"
   },
   "buff": {
+    "paused": "EN PAUSA",
     "happyHour": "¡HORA FELIZ! ×{mult} · {time}",
     "frenzy": "¡FRENESÍ! ×{mult} · {time}",
     "clickFrenzy": "¡CLIC FURIOSO! ×{mult} · {time}"

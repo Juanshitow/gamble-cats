@@ -16,6 +16,8 @@ export const CUSHION_SIZE = { w: 116, h: 30 } as const;
 /** Fila del cojín (desde su borde superior) donde se apoya Mamá. */
 export const CUSHION_SEAT = 11;
 export const EGG_SIZE = { w: 24, h: 30 } as const;
+/** El huevo gordo (sprites `egg_fat_*`). */
+export const FAT_EGG_SIZE = { w: 38, h: 40 } as const;
 
 /** Tragamonedas del fondo (gabinete sin la palanca) y su tira de luces animada. */
 export const SLOT_MACHINE = { w: 44, h: 104 } as const;
@@ -79,6 +81,13 @@ export const PROGRESS_FILL = {
 export const RAIL_Y = 236;
 export const RAIL_H = 7;
 
+/** Contador del huevo gordo ("7/10"), a la izquierda de la barra: centro del ícono y del texto. */
+export const FAT_COUNTER = {
+  x: PROGRESS_BAR.x - 13,
+  iconY: PROGRESS_BAR.y + 5,
+  textY: 279,
+} as const;
+
 const FRONT_CUSHION_Y = 232;
 
 /**
@@ -105,10 +114,10 @@ export const CAT_FEED = { x: 4, y: 72, w: 104, h: 26, gap: 2, max: 5 } as const;
 /** Mamá, su cojín, la barra, el texto "n/N" y el combo: ningún huevo puede taparlos. */
 const FRONT_MOM_ZONE: Rect = { x: STAGE_X - 68, y: 140, w: 136, h: 166 };
 /**
- * Abajo de Mamá, un poco más ancho: la palabra "COMBO", el multiplicador y la ficha de
- * "Todo al Rojo" a la derecha de la barra.
+ * Abajo de Mamá, un poco más ancho: la palabra "COMBO", el multiplicador, la ficha de "Todo al
+ * Rojo" a la derecha de la barra y el contador del huevo gordo a la izquierda.
  */
-const FRONT_BAR_ZONE: Rect = { x: STAGE_X - 84, y: 262, w: 168, h: 44 };
+const FRONT_BAR_ZONE: Rect = { x: STAGE_X - 90, y: 262, w: 180, h: 44 };
 /** Los botones de las habilidades (el HUD los taparía y no se podría clickear el huevo). */
 const FRONT_ABILITY_ZONE: Rect = {
   x: 0,

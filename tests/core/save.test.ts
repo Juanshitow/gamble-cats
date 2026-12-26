@@ -25,8 +25,24 @@ function sampleState(): GameState {
   s.money = new Decimal('1.2345e300');
   s.barProgress = 7;
   s.eggs = [
-    { id: 4, rarity: 'epic', variant: 'golden', catId: 'magnate', tapsLeft: 2 },
-    { id: 5, rarity: 'common', variant: 'normal', catId: 'michi_pan', tapsLeft: 1 },
+    {
+      id: 4,
+      rarity: 'epic',
+      variant: 'golden',
+      catId: 'magnate',
+      tapsLeft: 2,
+      moneyMult: 5,
+      fat: true,
+    },
+    {
+      id: 5,
+      rarity: 'common',
+      variant: 'normal',
+      catId: 'michi_pan',
+      tapsLeft: 1,
+      moneyMult: 1,
+      fat: false,
+    },
   ];
   s.nextEggId = 6;
   s.momLevel = 3;
@@ -355,6 +371,34 @@ describe('migraciones', () => {
     none.version = 9;
     none.state.roulette = null;
     expect(deserializeState(JSON.stringify(none))).toMatchObject({ roulette: null, momLevel: 3 });
+  });
+
+  it('v12 → v13: los huevos del piso son normales y la cuenta del gordo empieza en 0', () => {
+    const v12 = JSON.parse(serializeState(sampleState(), NOW));
+    v12.version = 12;
+    delete v12.state.fatProgress;
+    for (const egg of v12.state.eggs) delete egg.fat;
+    const back = deserializeState(JSON.stringify(v12));
+    expect(back.fatProgress).toBe(0);
+    expect(back.eggs.map((e) => e.fat)).toEqual([false, false]);
+    expect(back.eggs[0]?.moneyMult).toBe(5);
+
+    const odd = JSON.parse(serializeState(sampleState(), NOW));
+    odd.state.fatProgress = 500; // nunca pasa del último antes del gordo
+    expect(deserializeState(JSON.stringify(odd)).fatProgress).toBe(9);
+  });
+
+  it('v11 → v12: los huevos de antes valen lo normal; un multiplicador raro no invalida nada', () => {
+    const v11 = JSON.parse(serializeState(sampleState(), NOW));
+    v11.version = 11;
+    for (const egg of v11.state.eggs) delete egg.moneyMult;
+    const back = deserializeState(JSON.stringify(v11));
+    expect(back.eggs.map((e) => e.moneyMult)).toEqual([1, 1]);
+
+    const odd = JSON.parse(serializeState(sampleState(), NOW));
+    odd.state.eggs[0].moneyMult = 'mucho';
+    odd.state.eggs[1].moneyMult = -3;
+    expect(deserializeState(JSON.stringify(odd)).eggs.map((e) => e.moneyMult)).toEqual([1, 1]);
   });
 
   it('v10 → v11: un guardado de la Ruleta recibe el Blackjack sin perder nada', () => {

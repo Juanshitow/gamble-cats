@@ -32,7 +32,7 @@ export const ABILITIES: readonly AbilityDef[] = [
     id: 'happy_hour',
     price: 5_000,
     cooldownMs: 5 * MINUTE,
-    effect: { kind: 'buff', stat: 'money', mult: 7, durationMs: 30_000 },
+    effect: { kind: 'buff', stat: 'money', mult: 5, durationMs: 30_000 },
   },
   {
     id: 'egg_rain',

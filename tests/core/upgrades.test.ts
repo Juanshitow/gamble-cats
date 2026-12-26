@@ -40,7 +40,7 @@ describe('costos (GDD §5)', () => {
     expect(maxAffordable(paws, 0, five.sub(0.01))).toBe(4);
     expect(maxAffordable(paws, 0, new Decimal(paws.baseCost - 1))).toBe(0);
     // Con dinero gigante no rompe (y respeta el tope de las que tienen máximo).
-    expect(maxAffordable(paws, 0, new Decimal('1e300'))).toBeGreaterThan(1000);
+    expect(maxAffordable(paws, 0, new Decimal('1e400'))).toBeGreaterThan(1000);
     expect(maxAffordable(nest, 7, new Decimal('1e300'))).toBe(2);
     expect(maxAffordable(nest, 9, new Decimal('1e300'))).toBe(0);
   });

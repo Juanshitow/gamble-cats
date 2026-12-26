@@ -67,8 +67,11 @@ export interface GameEvents {
   'dealer:arrived': { id: number; visitMs: number; offer: DealerOffer };
   /** El crupier se fue: `accepted` si se aceptó su regalo. */
   'dealer:left': { id: number; accepted: boolean };
-  /** Van a caer `count` huevos de premio de golpe (la presentación los escalona). */
-  'eggs:incoming': { count: number };
+  /**
+   * Van a caer `count` huevos de golpe (la presentación los escalona): el premio de un evento o el
+   * regalo de Mamá al subir de nivel (que llega justo antes de su 'mom:levelUp').
+   */
+  'eggs:incoming': { count: number; source: 'event' | 'level' };
   /** Se ganó un giro gratis de la Rueda. */
   'wheel:spinGranted': { freeSpins: number };
   /** Se tiró la Rueda: salió la casilla `slice` (todavía sin cobrar: la rueda está girando). */

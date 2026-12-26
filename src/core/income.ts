@@ -2,6 +2,7 @@
  * Medidor de ingresos: anota el dinero que dan los gatos y estima cuánto se gana por minuto, para
  * el Botín de la Ficha Dorada y de la Rueda (docs/GDD.md §6) y para el tope de las apuestas (§8). Lo
  * medido no se guarda, solo el último ritmo (`state.incomePerMin`): al recargar se arranca de ahí.
+ * Quien anota descuenta los buffs: un Botín después de un Frenesí no se multiplica dos veces.
  */
 import Decimal from 'break_eternity.js';
 import { INCOME_MIN_SPAN_MS, INCOME_WINDOW_MS } from '../data/events.ts';

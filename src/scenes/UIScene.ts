@@ -5,6 +5,7 @@ import { RIBBON } from '../../art/sprites/ui';
 import { FRONT, SCREEN, STAGE_X } from '../../art/backgrounds/casinoLayout';
 import { paletteInt, type PaletteName } from '../../art/palette';
 import { sfx } from '../audio';
+import { NEW_CAT_MULT } from '../core/economy';
 import type { GameEvents } from '../core/events';
 import { createRng, randomSeed, type Rng } from '../core/rng';
 import { getCat } from '../data/cats';
@@ -602,7 +603,7 @@ export class UIScene extends Scene {
     const { egg, rarity } = item.reveal;
     const from = this.eggSpots.get(egg.id) ?? null;
     this.eggSpots.delete(egg.id);
-    this.sequence.play(rarity, from, () => this.showCard(item));
+    this.sequence.play(rarity, item.reveal.egg.fat, from, () => this.showCard(item));
     this.game.events.emit(FX_EVENTS.eggLifted, { eggId: egg.id });
   }
 
@@ -774,7 +775,7 @@ export class UIScene extends Scene {
 
   /** Cinta de terciopelo con "¡NUEVO!" en la esquina de la tarjeta (se estira al texto). */
   private newRibbon(x: number, y: number): Phaser.GameObjects.Container {
-    const text = pixelText(this, RIBBON.end, 3, t('reveal.new'), 'gold_4');
+    const text = pixelText(this, RIBBON.end, 3, t('reveal.new', { mult: NEW_CAT_MULT }), 'gold_4');
     const w = Math.round(text.width) + RIBBON.end * 2;
     const bg = this.add
       .nineslice(

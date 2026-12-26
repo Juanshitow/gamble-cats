@@ -4,6 +4,8 @@ import {
   CAT_FEED,
   COMBO_METER,
   EGG_SIZE,
+  FAT_COUNTER,
+  FAT_EGG_SIZE,
   FRONT,
   RAIL_Y,
   ROBO_PAW,
@@ -40,6 +42,19 @@ describe('dónde caen los huevos', () => {
     }
   });
 
+  it('el huevo gordo, que es más grande, tampoco los tapa', () => {
+    const rng = createRng(2);
+    const { w, h } = FAT_EGG_SIZE;
+    for (let i = 0; i < 200; i++) {
+      const p = pickEggSpot(rng, [], FRONT.eggFloor, FAT_EGG_SIZE);
+      for (const z of FRONT.eggFloor.blocked) {
+        const separate =
+          p.x - w / 2 >= z.x + z.w || p.x + w / 2 <= z.x || p.y - h >= z.y + z.h || p.y <= z.y;
+        expect(separate, `${p.x},${p.y}`).toBe(true);
+      }
+    }
+  });
+
   it('tampoco tapan el combo, la Patita Mecánica ni los botones de habilidades (Hito 5)', () => {
     const inside = (r: Rect): boolean =>
       FRONT.eggFloor.blocked.some(
@@ -47,6 +62,8 @@ describe('dónde caen los huevos', () => {
       );
     // El combo con su palabra a la izquierda y el multiplicador a la derecha (unos 30 px cada uno).
     expect(inside({ ...COMBO_METER, x: COMBO_METER.x - 32, w: COMBO_METER.w + 64 })).toBe(true);
+    // El contador del huevo gordo: ícono arriba, "7/10" abajo.
+    expect(inside({ x: FAT_COUNTER.x - 12, y: FAT_COUNTER.iconY - 7, w: 24, h: 24 })).toBe(true);
     expect(inside(ROBO_PAW)).toBe(true);
     const n = ABILITIES.length;
     const w = n * ABILITY_BAR.size + (n - 1) * ABILITY_BAR.gap;

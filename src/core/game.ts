@@ -6,6 +6,7 @@
 import Decimal from 'break_eternity.js';
 import { getAbility } from '../data/abilities.ts';
 import {
+  ACTIVE_PLAY_MS,
   CHIP_PRIZES,
   DEALER,
   GOLDEN_CHIP,
@@ -27,10 +28,14 @@ import {
   AUTO_CLICK_CRIT_FACTOR,
   BASE_BASKET_CAPACITY,
   CRIT_MULT,
+  FAT_EGG_EVERY,
+  LEVEL_GIFT_EGGS,
+  NEW_CAT_MULT,
   XP_PER_EGG,
   catMoney,
   clicksRequired,
   comboMult,
+  eggMoneyMult,
   momXpToNext,
 } from './economy.ts';
 import { achievementMult, newAchievements } from './achievements.ts';
@@ -306,6 +311,12 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
   // Reloj del juego y estado que no se guarda: el combo y la fracción de click automático.
   let clock = 0;
   let lastClickAt: number | null = null;
+  /** Lo último que hizo el jugador (clickear, abrir, comprar): sin eso no corren los eventos. */
+  let lastPlayedAt: number | null = null;
+  const played = (): void => {
+    lastPlayedAt = clock;
+  };
+  const isPlaying = (): boolean => lastPlayedAt !== null && clock - lastPlayedAt <= ACTIVE_PLAY_MS;
   let combo = 0;
   let autoClickCarry = 0;
   const income = createIncomeMeter();
@@ -368,7 +379,10 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     return { luckLevel: m.luck, cosmicUnlocked: vipMods().cosmic, goldenMult: m.goldenMult };
   };
   const achMult = (): number => achievementMult(state.achievements.length);
-  const moneyMult = (): Decimal => mods().moneyMult.mul(buffMult('money')).mul(achMult());
+  /** Lo que multiplica el dinero siempre: mejoras, Árbol Cósmico y logros. */
+  const steadyMult = (): Decimal => mods().moneyMult.mul(achMult());
+  /** Lo mismo con los buffs de ahora (así valen los huevos que caigan ya). */
+  const moneyMult = (): Decimal => steadyMult().mul(buffMult('money'));
   const comboInfo = (): ComboInfo => {
     const max = mods().comboMax;
     return { count: combo, mult: comboMult(combo, max), max };
@@ -388,15 +402,29 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     events.emit('money:changed', { money: state.money, delta });
   };
 
-  /** Cae un huevo. Con `forced` (premios de eventos) es como mínimo de esa rareza. */
-  const dropEgg = (forced?: RarityId): void => {
+  /**
+   * Cae un huevo. Con `forced` (premios de eventos) es como mínimo de esa rareza. Los de la barra
+   * (`fromBar`) cuentan para el huevo gordo.
+   */
+  const dropEgg = (forced?: RarityId, fromBar = false): void => {
     let minRarity = forced;
     if (!forced) {
       minRarity = state.nextEggMinRarity ?? undefined;
       state.nextEggMinRarity = null;
     }
     const roll = rollEgg(rng, rollOptions(), minRarity);
-    const egg: Egg = { id: state.nextEggId++, ...roll, tapsLeft: getRarity(roll.rarity).taps };
+    let fat = false;
+    if (fromBar) {
+      fat = ++state.fatProgress >= FAT_EGG_EVERY;
+      if (fat) state.fatProgress = 0;
+    }
+    const egg: Egg = {
+      id: state.nextEggId++,
+      ...roll,
+      tapsLeft: getRarity(roll.rarity).taps,
+      moneyMult: buffMult('money'),
+      fat,
+    };
     state.eggs.push(egg);
     state.stats.eggsDropped++;
     events.emit('egg:dropped', { egg: { ...egg } });
@@ -412,7 +440,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
         return;
       }
       const count = Math.min(eggsThisBar(), free);
-      for (let i = 0; i < count; i++) dropEgg();
+      for (let i = 0; i < count; i++) dropEgg(undefined, true);
       state.barProgress -= required();
     }
   };
@@ -429,31 +457,34 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     while (state.momXp >= momXpToNext(state.momLevel)) {
       state.momXp -= momXpToNext(state.momLevel);
       state.momLevel++;
+      // El regalo cae antes del aviso: la presentación lo suelta cuando festeja el nivel.
+      events.emit('eggs:incoming', { count: LEVEL_GIFT_EGGS, source: 'level' });
+      for (let i = 0; i < LEVEL_GIFT_EGGS; i++) dropEgg();
       events.emit('mom:levelUp', { level: state.momLevel });
     }
   };
 
   const openEgg = (egg: Egg): void => {
     const discovered = Object.keys(state.catdex).length;
+    const isNew = !state.catdex[egg.catId];
     const money = catMoney({
       rarity: egg.rarity,
       variant: egg.variant,
       momLevel: state.momLevel,
       discoveredSpecies: discovered,
-      extraMult: moneyMult(),
+      extraMult: steadyMult().mul(eggMoneyMult(egg) * (isNew ? NEW_CAT_MULT : 1)),
     });
 
-    const isNew = !state.catdex[egg.catId];
     const entry = (state.catdex[egg.catId] ??= { seenGolden: false, seenHolo: false });
     let isNewVariant = false;
     if (egg.variant === 'golden' && !entry.seenGolden) isNewVariant = entry.seenGolden = true;
     if (egg.variant === 'holo' && !entry.seenHolo) isNewVariant = entry.seenHolo = true;
 
     state.cats[egg.catId] = (state.cats[egg.catId] ?? 0) + 1;
-    state.money = state.money.add(money);
     state.stats.eggsOpened++;
+    state.money = state.money.add(money);
     state.stats.moneyEarned = state.stats.moneyEarned.add(money);
-    income.add(clock, money);
+    income.add(clock, money.div(egg.moneyMult)); // sin los buffs
     state.incomePerMin = income.estimate(clock, 1);
 
     events.emit('cat:revealed', {
@@ -538,7 +569,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
       }
       case 'eggs':
         // Como la Lluvia de Huevos: caen todos aunque la canasta esté llena.
-        events.emit('eggs:incoming', { count: reward.count });
+        events.emit('eggs:incoming', { count: reward.count, source: 'event' });
         for (let i = 0; i < reward.count; i++) dropEgg(reward.minRarity);
         emitBar();
         return { kind: 'eggs', count: reward.count, minRarity: reward.minRarity ?? null };
@@ -649,7 +680,10 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
   const blackjackCanDouble = (hand: BlackjackHand): boolean =>
     hand.player.length === 2 && (hand.free || state.money.gte(hand.stake));
 
-  /** Cuenta regresiva de la Ficha y del crupier: aparecen, y se van si nadie los clickea. */
+  /**
+   * Cuenta regresiva de la Ficha y del crupier: aparecen, y se van si nadie los clickea. La espera
+   * hasta que aparecen solo corre mientras se juega (GDD §6).
+   */
   const advanceEvents = (dt: number): void => {
     if (chip) {
       chip.msLeft -= dt;
@@ -658,7 +692,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
         chip = null;
         events.emit('chip:expired', { id });
       }
-    } else {
+    } else if (isPlaying()) {
       chipWait -= dt;
       if (chipWait <= 0) spawnChip();
     }
@@ -669,7 +703,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
         dealer = null;
         events.emit('dealer:left', { id, accepted: false });
       }
-    } else {
+    } else if (isPlaying()) {
       dealerWait -= dt;
       if (dealerWait <= 0) summonDealer();
     }
@@ -737,6 +771,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     const def = getAbility(id);
     const ability = state.abilities[id];
     if (!def || !ability || ability.cooldownMs > 0) return false;
+    played();
     ability.cooldownMs = def.cooldownMs;
     events.emit('ability:used', { id });
     const effect = def.effect;
@@ -781,6 +816,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
       // se mantiene si llega antes de que se pierda y vuelve a 0 si llega tarde.
       setCombo(comboAfterClick(combo, lastClickAt === null ? Infinity : clock - lastClickAt));
       lastClickAt = clock;
+      played();
       if (state.stats.maxCombo !== maxComboBefore) checkAchievements();
 
       if (blocked()) {
@@ -799,6 +835,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
       const index = state.eggs.findIndex((e) => e.id === eggId);
       const egg = state.eggs[index];
       if (!egg) return false;
+      played();
       egg.tapsLeft = Math.max(0, egg.tapsLeft - 1);
       if (egg.tapsLeft > 0) {
         events.emit('egg:cracked', { egg: { ...egg } });
@@ -1092,6 +1129,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
       const level = state.upgrades[id] ?? 0;
       const quote = quoteUpgrade(def, level, state.money, mode);
       if (quote.maxed || !quote.affordable) return false;
+      played();
       const comboMaxBefore = mods().comboMax;
       state.money = state.money.sub(quote.cost);
       state.upgrades[id] = level + quote.count;
@@ -1111,6 +1149,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     buyAbility(id) {
       const def = getAbility(id);
       if (!def || state.abilities[id] || state.money.lt(def.price)) return false;
+      played();
       const cost = new Decimal(def.price);
       state.money = state.money.sub(cost);
       state.abilities[id] = { cooldownMs: 0 };

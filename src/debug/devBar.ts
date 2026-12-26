@@ -62,6 +62,7 @@ const GROUPS: readonly { title: string; buttons: readonly [label: string, line: 
       ['Crupier', 'summonDealer'],
       ['Giro gratis', 'freeSpin'],
       ['Frenesí', 'eventBuffs'],
+      ['Huevo gordo', 'fatEgg'],
       ['Habilidades listas', 'readyAbilities'],
       ['Listo para renacer', 'readyRebirth'],
     ],

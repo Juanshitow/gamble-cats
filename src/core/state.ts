@@ -22,6 +22,13 @@ export interface Egg {
   catId: string;
   /** Toques que faltan para abrirlo. */
   tapsLeft: number;
+  /**
+   * Lo que multiplicaban los buffs de dinero (Frenesí, Hora Feliz) cuando cayó: se le queda pegado,
+   * se abra cuando se abra. Así conviene clickear durante el buff y no guardar huevos (1 = sin buff).
+   */
+  moneyMult: number;
+  /** Huevo gordo: sale cada FAT_EGG_EVERY huevos de la barra y paga ×FAT_EGG_MULT. */
+  fat: boolean;
 }
 
 /** Entrada del Catdex: existe si el gato se descubrió alguna vez (sobrevive al renacer). */
@@ -173,6 +180,8 @@ export interface GameState {
   money: Decimal;
   /** Progreso de la barra, en "clicks" (cada click suma el poder de click). */
   barProgress: number;
+  /** Huevos de la barra desde el último gordo (al llegar a FAT_EGG_EVERY sale otro). */
+  fatProgress: number;
   eggs: Egg[];
   /** Id del próximo huevo (para que cada huevo tenga un id único). */
   nextEggId: number;
@@ -242,6 +251,7 @@ export function createInitialState(lang: Lang = 'es', reduceEffects = false): Ga
   return {
     money: new Decimal(0),
     barProgress: 0,
+    fatProgress: 0,
     eggs: [],
     nextEggId: 1,
     momLevel: 0,

@@ -10,9 +10,8 @@ import { variantMoneyMult, type VariantId } from '../data/variants.ts';
 export const BASE_CLICK_POWER = 1;
 export const BASE_CLICKS_REQUIRED = 10;
 /**
- * Cada nivel de Mamá, la barra pide 60% más clicks (las mejoras de click la compensan). Era 1.3:
- * subió a 1.4 con la revelación rápida (2026-12-15), cuando la barra pasó a ser lo que marca el
- * ritmo, y a 1.6 con los eventos del Hito 6 (2026-12-18), que dan dinero y huevos extra.
+ * Cada nivel de Mamá, la barra pide 60% más clicks (las mejoras de click la compensan). Subir de
+ * nivel nunca puede empobrecer: el dinero (MOM_MONEY_GROWTH) crece al menos lo mismo.
  */
 export const MOM_LEVEL_CLICK_GROWTH = 1.6;
 export const MIN_CLICKS_REQUIRED = 1;
@@ -57,8 +56,13 @@ export const BASE_BASKET_CAPACITY = 100;
 export const XP_PER_EGG = 1;
 export const MOM_XP_BASE = 5;
 export const MOM_XP_GROWTH = 1.3;
-/** Cada nivel de Mamá multiplica el dinero por esto (acumulado). Era 1.3 hasta la revelación rápida. */
-export const MOM_MONEY_GROWTH = 1.2;
+/**
+ * Cada nivel de Mamá multiplica el dinero por esto (acumulado). Igual que lo que crece la barra: era
+ * 1.2 contra 1.6, y cada nivel dejaba un 25% menos de dinero por click (cambiado el 2026-12-24).
+ */
+export const MOM_MONEY_GROWTH = 1.6;
+/** Al subir de nivel, Mamá suelta estos huevos de regalo. */
+export const LEVEL_GIFT_EGGS = 2;
 
 // ---- Dinero por gato (GDD §2.4) --------------------------------------------------------------
 /** Bono de Álbum: +1% de dinero por cada especie descubierta alguna vez. */
@@ -76,8 +80,21 @@ export function momXpToNext(level: number): number {
   return Math.ceil(Number((MOM_XP_BASE * MOM_XP_GROWTH ** level).toFixed(9)));
 }
 
+/**
+ * base^n, recordando las ya calculadas. Los niveles se repiten en cada click y en cada huevo, y
+ * `Decimal.pow` es lo más lento de la economía. Los `Decimal` no se modifican: se pueden compartir.
+ */
+const powers = new Map<number, Map<number, Decimal>>();
+export function cachedPow(base: number, n: number): Decimal {
+  let known = powers.get(base);
+  if (!known) powers.set(base, (known = new Map()));
+  let value = known.get(n);
+  if (!value) known.set(n, (value = Decimal.pow(base, n)));
+  return value;
+}
+
 export function momMoneyMult(level: number): Decimal {
-  return Decimal.pow(MOM_MONEY_GROWTH, level);
+  return cachedPow(MOM_MONEY_GROWTH, level);
 }
 
 /** Multiplicador de progreso del combo: 1 + min(combo, máximo) × 0.02. */
@@ -97,6 +114,20 @@ export interface CatMoneyInput {
   discoveredSpecies: number;
   /** Multiplicadores que llegan en hitos posteriores (mejoras, VIP, eventos). */
   extraMult?: DecimalSource;
+}
+
+// ---- Premios dentro del huevo (GDD §2.4) -----------------------------------------------------
+// Todo el dinero sale de abrir huevos: clickear a Mamá no paga, pero acerca el próximo huevo gordo.
+/** La primera vez que sale un gato paga así de veces más. */
+export const NEW_CAT_MULT = 3;
+/** Cada cuántos huevos de la barra Mamá pone uno gordo (los de regalo y de eventos no cuentan). */
+export const FAT_EGG_EVERY = 10;
+/** Lo que multiplica el huevo gordo. */
+export const FAT_EGG_MULT = 5;
+
+/** Lo que multiplica este huevo por sí mismo: los buffs que había al caer y si es gordo. */
+export function eggMoneyMult(egg: { moneyMult: number; fat: boolean }): number {
+  return egg.moneyMult * (egg.fat ? FAT_EGG_MULT : 1);
 }
 
 /** dinero = valorBase × multVariante × multMamá × multÁlbum × (mejoras, VIP, eventos). */

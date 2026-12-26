@@ -26,8 +26,8 @@ import { EGG_AURA_MARGIN } from '../assetKeys.ts';
 const W = 24;
 const H = 30;
 /** Caracteres del cascarón (los adornos usan otros). */
-const SHELL_CHARS = new Set(['a', 'e', 'd', 'w']);
-const SHELL_RAMP: Ramps = { a: ['w', 'a', 'e', 'd'] };
+export const SHELL_CHARS = new Set(['a', 'e', 'd', 'w']);
+export const SHELL_RAMP: Ramps = { a: ['w', 'a', 'e', 'd'] };
 
 // Forma con sombreado: a = base, e = sombra, d = sombra profunda, w = luz (arriba-izquierda).
 // Todos los huevos tienen orejitas: este casino lo hicieron los gatos.
@@ -70,7 +70,14 @@ function finish(rows: Rows): Rows {
 }
 
 /** Aplica un dibujo (# = pintar) sobre el cascarón, respetando su luz y su sombra. */
-function decorate(rows: Rows, mark: Rows, x: number, y: number, lit: string, dark: string): Rows {
+export function decorate(
+  rows: Rows,
+  mark: Rows,
+  x: number,
+  y: number,
+  lit: string,
+  dark: string,
+): Rows {
   return recolorMask(rows, mark, x, y, { a: lit, w: lit, e: dark, d: dark });
 }
 
@@ -114,7 +121,7 @@ const TABBY: readonly [number, number][][] = [
   ],
 ];
 
-const commonLegend: Legend = {
+export const commonLegend: Legend = {
   a: 'cream',
   e: 'fur_cream_1',
   d: 'fur_cream_0',
@@ -141,7 +148,7 @@ export const eggCommon = defineSprite({
 });
 
 // ---- Legendario: cascarón dorado con franjas grabadas y un rubí engastado ---------------------
-const legendaryLegend: Legend = {
+export const legendaryLegend: Legend = {
   a: 'gold_3',
   e: 'gold_2',
   d: 'gold_1',
@@ -152,7 +159,7 @@ const legendaryLegend: Legend = {
   '8': 'neon_orange',
 };
 
-const gem = art`
+export const gem = art`
   ..kkkk..
   .kWttrk.
   kWttrrrk
@@ -180,7 +187,7 @@ const legendary = (() => {
   return finish(s);
 })();
 
-const sparkle = art`
+export const sparkle = art`
   ..W..
   ..W..
   WWWWW
@@ -212,7 +219,7 @@ export const eggLegendary = defineSprite({
 // Misma forma; el color dominante es el de la rareza y el adorno crece con ella.
 
 /** Recolorea los píxeles del cascarón (a/e/d/w) dentro de una región, respetando su sombra. */
-function paint(
+export function paint(
   rows: Rows,
   x: number,
   y: number,
@@ -224,7 +231,7 @@ function paint(
 }
 
 /** Píxel por píxel: `pick(x, y, ch)` devuelve el carácter nuevo (o el mismo). */
-function mapPixels(rows: Rows, pick: (x: number, y: number, ch: string) => string): Rows {
+export function mapPixels(rows: Rows, pick: (x: number, y: number, ch: string) => string): Rows {
   return rows.map((row, y) => [...row].map((ch, x) => pick(x, y, ch)).join(''));
 }
 
@@ -232,7 +239,7 @@ function mapPixels(rows: Rows, pick: (x: number, y: number, ch: string) => strin
  * Brillo que cruza el huevo en diagonal (de arriba-izquierda a abajo-derecha). `pos` = dónde está
  * la franja (x + y). Solo pinta cascarón, así que nunca se sale de la silueta.
  */
-function shineSweep(rows: Rows, pos: number, ch = 'W'): Rows {
+export function shineSweep(rows: Rows, pos: number, ch = 'W'): Rows {
   return mapPixels(rows, (x, y, c) => {
     const d = x + y - pos;
     return SHELL_CHARS.has(c) && d >= 0 && d < 3 ? ch : c;
@@ -240,7 +247,7 @@ function shineSweep(rows: Rows, pos: number, ch = 'W'): Rows {
 }
 
 // Poco común: cascarón crema con huellitas verde neón.
-const uncommonLegend: Legend = {
+export const uncommonLegend: Legend = {
   a: 'cream',
   e: 'fur_cream_1',
   d: 'fur_cream_0',
@@ -250,7 +257,7 @@ const uncommonLegend: Legend = {
   '7': 'rare_uncommon',
   '8': 'pastel_mint',
 };
-const pawMark = art`
+export const pawMark = art`
   .#.#.
   #...#
   ..#..
@@ -285,7 +292,7 @@ export const eggUncommon = defineSprite({
 });
 
 // Especial: rayas diagonales cian y blancas, como un caramelo.
-const specialLegend: Legend = {
+export const specialLegend: Legend = {
   a: 'rare_special',
   e: 'teal_2',
   d: 'teal_1',
@@ -320,7 +327,7 @@ export const eggSpecial = defineSprite({
 });
 
 // Épico: morado con dos zigzags rosa neón y un brillo que lo cruza de vez en cuando.
-const epicLegend: Legend = {
+export const epicLegend: Legend = {
   a: 'rare_epic',
   e: 'plum_2',
   d: 'plum_1',
@@ -331,7 +338,7 @@ const epicLegend: Legend = {
   '7': 'pink',
   '8': 'rare_mythic',
 };
-const ZIGZAG = [0, 1, 2, 1];
+export const ZIGZAG = [0, 1, 2, 1];
 function zigzag(rows: Rows, y0: number, thick: number): Rows {
   let s = rows;
   for (let x = 0; x < W; x++) {
@@ -363,7 +370,7 @@ export const eggEpic = defineSprite({
 
 // Mítico: rosa neón con franjas doradas y un corazón de oro. Detrás lleva un aura que late
 // (`egg_aura`, teñida de rosa en el juego).
-const mythicLegend: Legend = {
+export const mythicLegend: Legend = {
   a: 'rare_mythic',
   e: 'plum_3',
   d: 'plum_2',
@@ -411,8 +418,8 @@ export const eggMythic = defineSprite({
 });
 
 // Cósmico: negro estrellado con una franja de arcoíris ondulada que corre. También lleva aura.
-const BAND_COLORS = ['A', 'B', 'D', 'E', 'F', 'H'] as const;
-const cosmicLegend: Legend = {
+export const BAND_COLORS = ['A', 'B', 'D', 'E', 'F', 'H'] as const;
+export const cosmicLegend: Legend = {
   a: 'night_2',
   e: 'night_1',
   d: 'ink',
@@ -444,7 +451,7 @@ const STARS: readonly [number, number, string][] = [
   [3, 19, 'v'],
 ];
 const BAND_Y = 13;
-const BAND_WAVE = [0, 0, 1, 1, 1, 0, 0, -1, -1, -1];
+export const BAND_WAVE = [0, 0, 1, 1, 1, 0, 0, -1, -1, -1];
 
 // Nebulosa: dos nubes ciruela sobre el fondo.
 const NEBULA = overlay(ellipse(W, H, 8, 23, 5.5, 2.6, '#'), ellipse(W, H, 15, 9.5, 4, 1.8, '#'));
@@ -529,54 +536,43 @@ export const eggCrack = defineSprite({
 // ---- Aura de los huevos más raros -------------------------------------------------------------
 // Blanca (el juego la tiñe del color de la rareza) y tramada: nada de transparencias parciales.
 // Late creciendo y achicándose alrededor del huevo. Va detrás del huevo, centrada con él.
-const AURA_MARGIN = EGG_AURA_MARGIN;
-const AURA_W = W + AURA_MARGIN * 2;
-const AURA_H = H + AURA_MARGIN * 2;
-
-/** Distancia (en píxeles, tipo ajedrez) de cada punto del lienzo del aura al cascarón. */
-const shellDistance: number[][] = (() => {
-  const inShell = (x: number, y: number): boolean =>
-    shell[y - AURA_MARGIN]?.[x - AURA_MARGIN] !== undefined &&
-    shell[y - AURA_MARGIN]?.[x - AURA_MARGIN] !== '.';
-  return Array.from({ length: AURA_H }, (_, y) =>
-    Array.from({ length: AURA_W }, (_, x) => {
-      let best = Infinity;
-      for (let yy = 0; yy < AURA_H; yy++)
-        for (let xx = 0; xx < AURA_W; xx++) {
-          if (!inShell(xx, yy)) continue;
-          best = Math.min(best, Math.hypot(xx - x, yy - y));
-        }
-      return best;
+/** Frames del aura de una silueta: pegada al huevo es densa (tramado 1 de 2), lejos más rala. */
+export function auraFrames(shape: Rows): Rows[] {
+  const m = EGG_AURA_MARGIN;
+  const w = (shape[0] as string).length + m * 2;
+  const h = shape.length + m * 2;
+  const solid: [number, number][] = [];
+  shape.forEach((row, y) =>
+    [...row].forEach((c, x) => {
+      if (c !== '.') solid.push([x + m, y + m]);
     }),
   );
-})();
-
-/** Un frame del aura de radio `r`: pegada al huevo es densa (tramado 1 de 2), lejos más rala. */
-function auraFrame(r: number): Rows {
-  return shellDistance.map((row, y) =>
-    row
-      .map((d, x) => {
-        if (d < 1.5 || d > r) return '.';
-        if (d <= 2.6) return (x + y) % 2 === 0 ? 'w' : '.';
-        if (d <= 3.8) return (x + y) % 2 === 0 && y % 2 === 0 ? 'w' : '.';
-        return (x + 2 * y) % 8 === 0 ? 'w' : '.';
-      })
-      .join(''),
+  // Distancia (en píxeles) de cada punto del lienzo a la silueta.
+  const distance = Array.from({ length: h }, (_, y) =>
+    Array.from({ length: w }, (_, x) =>
+      solid.reduce((best, [sx, sy]) => Math.min(best, Math.hypot(sx - x, sy - y)), Infinity),
+    ),
+  );
+  return [2.6, 3.8, 5, 6.2, 5, 3.8].map((r) =>
+    distance.map((row, y) =>
+      row
+        .map((d, x) => {
+          if (d < 1.5 || d > r) return '.';
+          if (d <= 2.6) return (x + y) % 2 === 0 ? 'w' : '.';
+          if (d <= 3.8) return (x + y) % 2 === 0 && y % 2 === 0 ? 'w' : '.';
+          return (x + 2 * y) % 8 === 0 ? 'w' : '.';
+        })
+        .join(''),
+    ),
   );
 }
 
 export const eggAura = defineSprite({
   id: 'egg_aura',
   group: 'efectos',
-  size: [AURA_W, AURA_H],
+  size: [W + EGG_AURA_MARGIN * 2, H + EGG_AURA_MARGIN * 2],
   allowOrphans: true,
-  animations: {
-    pulse: {
-      fps: 6,
-      loop: true,
-      frames: [2.6, 3.8, 5, 6.2, 5, 3.8].map((r) => auraFrame(r)),
-    },
-  },
+  animations: { pulse: { fps: 6, loop: true, frames: auraFrames(shell) } },
 });
 
 // ---- Sombra tramada bajo los huevos (1 de cada 2 píxeles: deja ver el fieltro) ---------------

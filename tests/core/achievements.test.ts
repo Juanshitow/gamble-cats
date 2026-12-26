@@ -58,6 +58,8 @@ describe('logros (GDD §12)', () => {
       variant: 'normal',
       catId: 'michi_pan',
       tapsLeft: 1,
+      moneyMult: 1,
+      fat: false,
     });
     game.tapEgg(game.state.eggs[0]!.id);
     expect(unlocked).toEqual(['first_egg']);
@@ -69,6 +71,8 @@ describe('logros (GDD §12)', () => {
       variant: 'normal',
       catId: 'michi_pan',
       tapsLeft: 1,
+      moneyMult: 1,
+      fat: false,
     });
     game.tapEgg(game.state.eggs[0]!.id);
     expect(unlocked).toEqual(['first_egg']);

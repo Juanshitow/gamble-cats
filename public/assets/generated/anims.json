@@ -9147,6 +9147,282 @@
       "repeat": -1
     },
     {
+      "key": "egg_fat_common/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_fat_common/idle/0",
+          "duration": 1400
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_common/idle/1",
+          "duration": 250
+        }
+      ],
+      "frameRate": 2,
+      "repeat": -1
+    },
+    {
+      "key": "egg_fat_uncommon/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_fat_uncommon/idle/0",
+          "duration": 1300
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_uncommon/idle/1",
+          "duration": 250
+        }
+      ],
+      "frameRate": 2,
+      "repeat": -1
+    },
+    {
+      "key": "egg_fat_special/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_fat_special/idle/0",
+          "duration": 900
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_special/idle/1",
+          "duration": 220
+        }
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "egg_fat_epic/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_fat_epic/idle/0",
+          "duration": 1100
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_epic/idle/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_epic/idle/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_epic/idle/3"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_epic/idle/4"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_epic/idle/5"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_epic/idle/6"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_epic/idle/7",
+          "duration": 160
+        }
+      ],
+      "frameRate": 12,
+      "repeat": -1
+    },
+    {
+      "key": "egg_fat_legendary/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_fat_legendary/idle/0",
+          "duration": 700
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_legendary/idle/1",
+          "duration": 220
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_legendary/idle/2",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_legendary/idle/3",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_legendary/idle/4",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_legendary/idle/5",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_legendary/idle/6",
+          "duration": 80
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_legendary/idle/7",
+          "duration": 80
+        }
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "egg_fat_mythic/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_fat_mythic/idle/0",
+          "duration": 600
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_mythic/idle/1",
+          "duration": 180
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_mythic/idle/2",
+          "duration": 300
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_mythic/idle/3",
+          "duration": 180
+        }
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    {
+      "key": "egg_fat_cosmic/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_fat_cosmic/idle/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_cosmic/idle/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_cosmic/idle/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_cosmic/idle/3"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_cosmic/idle/4"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_cosmic/idle/5"
+        }
+      ],
+      "frameRate": 6,
+      "repeat": -1
+    },
+    {
+      "key": "egg_fat_crack/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_fat_crack/default/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_crack/default/1"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "egg_fat_aura/pulse",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_fat_aura/pulse/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_aura/pulse/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_aura/pulse/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_aura/pulse/3"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_aura/pulse/4"
+        },
+        {
+          "key": "sprites",
+          "frame": "egg_fat_aura/pulse/5"
+        }
+      ],
+      "frameRate": 6,
+      "repeat": -1
+    },
+    {
+      "key": "egg_fat_shadow/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_fat_shadow/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "egg_fat_icon/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "egg_fat_icon/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "coin/spin",
       "type": "frame",
       "frames": [

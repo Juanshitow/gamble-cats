@@ -55,9 +55,9 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   (`juice-tira.png` y `juice-huevo.png`: tiras de fotogramas; monedas, subida de nivel, ajustes, Reducir
   efectos), las secuencias de revelación por rareza (`secuencia-*.png`), el Catdex (`game-catdex*.png`:
   grilla, desplazada, fichas, probabilidades, inglés), la Tienda (`game-tienda*.png`: cajón, tooltip, x10,
-  habilidades, inglés) y su juice (`game-accesorio`, `game-combo`, `game-hora-feliz`, `game-lluvia`,
+  habilidades, inglés) y su juice (`game-regalo`, `game-accesorio`, `game-combo`, `game-hora-feliz`, `game-lluvia`,
   `game-habilidades`), la Patita Barredora y la columna de últimos gatos (`game-barrido`, `game-columna`),
-  los eventos (`game-crupier`, `game-rueda*`, `game-ficha*`, `game-frenesi`, `game-logro*`,
+  los eventos (`game-crupier`, `game-rueda*`, `game-ficha*`, `game-frenesi*`, `game-huevo-gordo*`, `game-logro*`,
   `game-catdex-logros`, `game-en-rueda`), el renacer (`game-renacer*`: botón, canje, confirmación, Árbol
   tras renacer; `renacer-tira.png`: la animación; `game-en-renacer*`), el Árbol Cósmico (`game-salon*`: árbol, nodo,
   compras, bloqueado; `salon-tira.png`: la transición; `game-en-salon`), la Sala VIP (sección casino: `game-puerta-cerrada`,
@@ -73,7 +73,7 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   `game-blackjack*`: ventana, fichas, probabilidades, mano, resultado, decide, doblar, doblado, natural, pasaste, empate,
   casa-blackjack, suspenso, casa-se-pasa, reducido; `blackjack-tira.png`, `blackjack-natural-tira.png` y `blackjack-casa-tira.png`; `game-en-blackjack*`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
   Las escenas publican puntos clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`,
-  `shopDemo()` (Tienda comprada), `readyAbilities()`, `spawnChip()`, `summonDealer()`, `freeSpin()`, `eventBuffs()`,
+  `shopDemo()` (Tienda comprada), `readyAbilities()`, `spawnChip()`, `summonDealer()`, `freeSpin()`, `eventBuffs()`, `fatEgg()` (el próximo huevo es el gordo),
   `readyRebirth()` (inventario para ~160 fichas), `richChips()` (+5000 fichas), `casinoDemo()` (Rasca y Gana comprado),
   `freePlay()`, `tableWaiting()` o `luckyCard()` (tarjeta con tres 7), `slotsDemo()` (las dos mesas compradas), `slotsFree()`,
   `slotsJackpot()`, `slotsTension()` o `slotsLose()` (tiradas a medias: se retoman al abrir la Tragamonedas),
@@ -93,8 +93,9 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
 - `npm run peek -- <escala> <id[:anim[:frame]]>…` — vista previa rápida de sprites ampliados en `screenshots/peek.png`, sin
   regenerar el atlas (`anim:*` = todos sus frames; `bg:<fondo> x y w h` recorta un fondo). Para mirar mientras se dibuja.
 - `npm run sfx` — regenera los efectos de sonido (`.wav`) desde `tools/sfx-presets.ts`. Se escuchan en la galería.
-- `npm run sim` — simulador de balance: 20 partidas de jugadores simulados que compran lo que más rinde;
-  imprime la mediana (y p10–p90) de cada hito de progreso del GDD §11 y si cumple el objetivo. Juega 3
+- `npm run sim` — simulador de balance: 20 partidas de 60 min de jugadores simulados (4,5 clicks/s) que compran lo que
+  más rinde; imprime la mediana (y p10–p90) de cada hito de progreso del GDD §11, de dónde sale el dinero de cada partida
+  (jugar, habilidades, eventos, casino), la espera más larga sin poder comprar y si cumple el objetivo. Juega 3
   renaceres comprando en el Árbol Cósmico; `--rebirths=N` cambia cuántos (0 = sin renacer), `--detail` muestra qué compró,
   `--casino=0.25` juega al Rasca y Gana apostando el 25%. Usa la mitad de los núcleos (`tools/lib/sim-worker.ts`).
 

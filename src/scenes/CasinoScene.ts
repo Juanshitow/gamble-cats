@@ -36,7 +36,7 @@ import { MomAccessoryView } from './momAccessory';
 import { RoboPawView } from './roboPaw';
 import { LoungeDoor } from './loungeDoor';
 import { FX_EVENTS } from './fxEvents';
-import { listen, restartOnLangChange } from './listen';
+import { listen, restartOnTextsChange } from './listen';
 
 /**
  * El escenario: el casino, Mamá, su barra de progreso y los huevos en el fieltro.
@@ -241,7 +241,7 @@ export class CasinoScene extends Scene {
     listen(this, bus, 'egg:cracked', (e) => this.onEggCracked(e));
     listen(this, bus, 'cat:revealed', (e) => this.onCatRevealed(e));
     listen(this, bus, 'state:replaced', () => this.scene.restart());
-    restartOnLangChange(this);
+    restartOnTextsChange(this);
     // La subida de nivel la anuncia UIScene cuando cierras la tarjeta: entonces Mamá festeja.
     const celebrate = ({ level }: { level: number }): void => this.celebrateMom(level);
     const lift = ({ eggId }: { eggId: number }): void => this.liftEgg(eggId);

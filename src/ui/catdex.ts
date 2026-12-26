@@ -1,11 +1,12 @@
 /**
  * Catdex (GDD §7.1). El botón 📖 de la izquierda, con el contador de descubiertos al lado, despliega
- * un cajón con dos pestañas:
+ * un cajón con cuatro pestañas:
  * - Gatos: todos, agrupados por rareza. Descubiertos: su ícono, las copias que tienes y los sellos
  *   de las variantes que viste. Sin descubrir: la silueta con "?" en el color de su rareza (la
  *   pista). Click en uno: su ficha (ver catdexDetail.ts).
  * - Probabilidades: la tabla real con la suerte actual (la misma que usa el huevo) y las variantes.
  * - Logros (Hito 6): los conseguidos con su trofeo y los que faltan en silueta (GDD §12).
+ * - Estadísticas (Hito 9): lo que hiciste desde el primer click (ver catdexStats.ts).
  *
  * La lista se desplaza de a una línea (rueda del mouse o flechas): ver ui/scrollList.ts.
  */
@@ -28,6 +29,7 @@ import { getRarity } from '../data/rarities';
 import { getLang, t, tKey } from '../i18n';
 import type { Session } from '../session';
 import { CatdexDetail } from './catdexDetail';
+import { CatdexStats } from './catdexStats';
 import { DRAWER_BUTTON, Drawer } from './drawer';
 import { pixelText } from './pixel';
 import { ScrollList, wheelScroll, type ScrollLine } from './scrollList';
@@ -49,8 +51,8 @@ const ODDS = { chance: 118, cats: 152, each: 212, rowH: 12 } as const;
 const ACHIEVEMENT_H = 26;
 
 /** Pestañas del cajón. */
-const TAB = { cats: 0, odds: 1, achievements: 2 } as const;
-const TAB_POINTS = ['tab_cats', 'tab_odds', 'tab_achievements'] as const;
+const TAB = { cats: 0, odds: 1, achievements: 2, stats: 3 } as const;
+const TAB_POINTS = ['tab_cats', 'tab_odds', 'tab_achievements', 'tab_stats'] as const;
 /** Pestañas con lista que se desplaza. */
 const SCROLLING_TABS: readonly number[] = [TAB.cats, TAB.achievements];
 
@@ -71,6 +73,7 @@ export class CatdexDrawer {
   private page: Phaser.GameObjects.Container | null = null;
   private list: ScrollList<Line> | null = null;
   private detail: CatdexDetail | null = null;
+  private stats: CatdexStats | null = null;
 
   constructor(
     private readonly scene: Scene,
@@ -102,7 +105,12 @@ export class CatdexDrawer {
     this.tabs = new Tabs(scene, {
       x: 8,
       y: 22,
-      labels: [t('catdex.tabCats'), t('catdex.tabOdds'), t('catdex.tabAchievements')],
+      labels: [
+        t('catdex.tabCats'),
+        t('catdex.tabOdds'),
+        t('catdex.tabAchievements'),
+        t('catdex.tabStats'),
+      ],
       active: memory.tab,
       onSelect: (i) => {
         if (i !== memory.tab) memory.offset = 0;
@@ -137,6 +145,11 @@ export class CatdexDrawer {
     }
   }
 
+  /** Cada frame: las Estadísticas a la vista siguen contando. */
+  update(): void {
+    if (this.drawer.isOpen) this.stats?.update();
+  }
+
   private bounceIcon(): void {
     const icon = this.drawer.icon;
     this.scene.tweens.killTweensOf(icon);
@@ -155,11 +168,13 @@ export class CatdexDrawer {
   private renderPage(): void {
     this.page?.destroy();
     this.list = null;
+    this.stats = null;
     this.page = this.scene.add.container(VIEW.x, VIEW.y);
     this.box.add(this.page);
     if (memory.tab === TAB.cats) this.buildCatLines();
     else if (memory.tab === TAB.odds) this.buildOdds();
-    else this.buildAchievements();
+    else if (memory.tab === TAB.achievements) this.buildAchievements();
+    else this.stats = new CatdexStats(this.scene, this.session, this.page);
     this.registerPoints();
   }
 

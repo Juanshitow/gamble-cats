@@ -39,6 +39,11 @@ const openDrawers = new Set<string>();
 /** Los cajones de las escenas vivas (para cerrar el otro del mismo lado al abrir uno). */
 const liveDrawers = new Set<Drawer>();
 
+/** Cierra los que estén abiertos (al cambiar de partida, la nueva empieza con la pantalla limpia). */
+export function closeDrawers(): void {
+  for (const drawer of liveDrawers) if (drawer.isOpen) drawer.close();
+}
+
 export class Drawer {
   readonly box: Phaser.GameObjects.Container;
   readonly button: Phaser.GameObjects.Container;

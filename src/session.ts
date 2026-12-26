@@ -11,12 +11,21 @@ import { randomSeed, createRng } from './core/rng';
 import {
   readSave,
   writeSave,
+  erasedState,
   exportSave,
   importSave,
+  restoredState,
   type LoadProblem,
+  type SavedGame,
   type SaveStorage,
 } from './core/save';
-import { createInitialState, detectLang, type Lang, type Volume } from './core/state';
+import {
+  createInitialState,
+  detectLang,
+  type Lang,
+  type Notation,
+  type Volume,
+} from './core/state';
 import { CATS } from './data/cats';
 import { WHEEL_SLICES } from './data/events';
 import { debugActions, provideBuffMs, registerDebugAction } from './debug/snapHooks';
@@ -37,7 +46,7 @@ import {
   showcaseState,
   slotsDemoState,
 } from './debug/showcase';
-import { setLang } from './i18n';
+import { refreshTexts, setLang } from './i18n';
 
 /** Cada cuánto se guarda solo (regla de arquitectura #7). */
 export const AUTOSAVE_MS = 15_000;
@@ -54,11 +63,18 @@ export interface Session {
   onSaveFailed(fn: () => void): void;
   changeLang(lang: Lang): void;
   setReduceEffects(on: boolean): void;
+  /** Números cortos (1,23M) o científicos (1,23e6). */
+  setNotation(notation: Notation): void;
   /** Cambia un volumen (0–1) y guarda. */
   setVolume(kind: keyof Volume, value: number): void;
+  /** La partida de ahora como texto, para guardar una copia. */
   exportCode(): string;
-  /** Carga un texto exportado. Lanza SaveError si no sirve (la partida actual no cambia). */
-  importCode(code: string): void;
+  /** Lee el texto de una copia sin cargarla. Lanza SaveError si no sirve. */
+  readCode(code: string): SavedGame;
+  /** Reemplaza la partida por una copia leída con `readCode`, y guarda. */
+  loadCopy(copy: SavedGame): void;
+  /** Borra la partida: empieza una nueva con los mismos ajustes, y guarda. */
+  erase(): void;
   money(value: DecimalSource): string;
   number(value: DecimalSource): string;
 }
@@ -405,12 +421,20 @@ function createSession(storage: SaveStorage): Session {
       core.state.settings.reduceEffects = on;
       save();
     },
+    setNotation(notation) {
+      if (core.state.settings.notation === notation) return;
+      core.state.settings.notation = notation;
+      refreshTexts();
+      save();
+    },
     setVolume(kind, value) {
       core.state.settings.volume[kind] = Math.min(1, Math.max(0, value));
       save();
     },
     exportCode: () => exportSave(core.state, Date.now()),
-    importCode: (code) => replace(importSave(code)),
+    readCode: (code) => importSave(code),
+    loadCopy: (copy) => replace(restoredState(copy.state, core.state)),
+    erase: () => replace(erasedState(core.state)),
     money: (value) => formatMoney(value, fmt()),
     number: (value) => formatNumber(value, fmt()),
   };

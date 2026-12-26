@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { wrappedLines } from '../art/fonts/dsl';
+import { measureText, wrappedLines } from '../art/fonts/dsl';
 import gcSmall from '../art/fonts/gc_small';
 import { ALL_SPRITES } from '../art/index';
 import { CATS, catsOfRarity } from '../src/data/cats';
@@ -34,6 +34,20 @@ describe('i18n', () => {
         const missing = [...text].filter((ch) => ch !== ' ' && !gcSmall.glyphs[ch]);
         expect(missing, `${lang}: "${text}"`).toEqual([]);
       }
+    }
+  });
+
+  it('los textos de Ajustes y las pestañas del Catdex entran en su lugar (es y en)', () => {
+    for (const lang of ['es', 'en'] as const) {
+      const width = (key: string): number => measureText(gcSmall, tKey(key, undefined, lang));
+      // Botones de media fila (75 px) y los de las ventanas (108 px), con aire a los lados.
+      for (const key of ['settings.saveCopy', 'settings.loadCopy'])
+        expect(width(key), `${lang} ${key}`).toBeLessThanOrEqual(67);
+      for (const key of ['copy.confirmNo', 'copy.confirmYes', 'erase.yes', 'erase.sureNo'])
+        expect(width(key), `${lang} ${key}`).toBeLessThanOrEqual(98);
+      const tabs = ['tabCats', 'tabOdds', 'tabAchievements', 'tabStats'];
+      const row = tabs.reduce((sum, key) => sum + width(`catdex.${key}`) + 12, -12);
+      expect(row, `${lang}: pestañas`).toBeLessThanOrEqual(220);
     }
   });
 

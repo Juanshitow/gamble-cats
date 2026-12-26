@@ -122,8 +122,9 @@ Pedido del dueño antes del pulido: un pixel art más prolijo, completo y propio
 ## Ritmo y dinamismo  `v0.8.6`
 Pedido del dueño después de jugar un rato, antes del pulido: que el juego sea más dinámico y que avance el que juega, no
 el que espera. Es un demo: importan las reglas (que aguanten contenido nuevo), no afinar minutos. Un PR por parte.
-- [x] Ritmo y recompensa por jugar: subir de nivel nunca empobrece y regala huevos, propina por click, eventos más chicos que
-  solo avanzan jugando, y el multiplicador se pega al huevo cuando cae. El sim mide de dónde sale el dinero.
+- [x] Ritmo y recompensa por jugar: subir de nivel nunca empobrece y regala huevos, el dinero sale de abrir huevos
+  (gato nuevo ×3 y un huevo gordo ×5 cada 10), eventos más chicos que solo avanzan jugando, y el multiplicador se pega al
+  huevo cuando cae. El sim mide de dónde sale el dinero.
 - [ ] Pausa del tiempo: durante la revelación, la tarjeta y la Rueda se congela todo el reloj (también la Patita y el
   Abrelatas: si no, trabajarían gratis con el buff).
 - [ ] Sala VIP con el primer renacer: el Rasca y Gana de regalo, una mesa por renacer si vas directo, la jugada gratis más

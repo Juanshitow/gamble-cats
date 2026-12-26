@@ -38,9 +38,7 @@ CLICK a Mamá ──► barra de progreso +X ──► barra llena ──► cae
 ### 2.1 Clicks y barra
 - Cada click a Mamá suma `poderDeClick` (base **1**) a la barra.
 - `clicksRequeridos = ceil(10 × 1.6^nivelMamá × 0.93^nivelBarraExpres)`, mínimo **1**. (Era 1.08, después 1.3 y 1.4 con la revelación rápida, cuando la barra pasó a marcar el ritmo; subió a 1.6 con los eventos del Hito 6, que dan dinero y huevos extra.)
-- **Propina** (2026-12-24): cada click manual paga además el **8%** de lo que vale un gato promedio en ese momento (contando
-  hasta Épico, con la suerte, el nivel de Mamá, las mejoras y los buffs de ahora). Un crítico paga **×5**. La Patita
-  Mecánica no deja propina, y con la canasta llena tampoco hay.
+- **Clickear a Mamá no da dinero** (2026-12-26): saca huevos, y cada uno acerca el próximo **huevo gordo** (§2.4).
 - **Click crítico**: probabilidad `critChance` (base 0%) → suma ×10 y efecto especial "¡CRÍTICO!".
 - **Racha (combo)**: cada click en < 0.6 s del anterior sube el combo (+1). Multiplicador de combo
   `1 + min(combo, comboMax) × 0.02` aplicado al progreso. Se pierde si pasan 1.5 s sin clickear.
@@ -87,6 +85,11 @@ multÁlbum  = 1 + 0.01 × especiesDescubiertasAlgunaVez
 - **El multiplicador de los buffs se le pega al huevo cuando cae** (2026-12-24): un huevo que cae durante un Frenesí vale
   ×5 se abra cuando se abra, y uno guardado de antes vale lo normal aunque lo abras en pleno Frenesí. Se ve: aura dorada y
   "×5" encima. Antes contaba al abrir, y convenía guardar hasta 100 huevos y esperar.
+- **Todo el dinero de jugar sale de abrir huevos** (2026-12-26). Dos premios van dentro del huevo:
+  - **Gato nuevo: ×3** la primera vez que sale en la vida (el Catdex sobrevive al renacer). La cinta de la tarjeta dice "¡NUEVO! ×3".
+  - **Huevo gordo: ×5**. Mamá pone uno cada **10 huevos de la barra** (también los que llena la Patita y los de Nido Extra;
+    los de regalo, de eventos y de Lluvia no cuentan). Su rareza se sortea como la de cualquiera. Junto a la barra se ve la
+    cuenta ("7/10"). Empieza de 0 al renacer. Se multiplica con los buffs: gordo en un Frenesí = ×25.
 
 ### 2.5 Nivel de Mamá (el motor de los números locos)
 - Cada huevo abierto da 1 XP. Subir de nivel cuesta `ceil(5 × 1.3^nivel)` XP (era 1.4: ahora Mamá sube más seguido).
@@ -203,7 +206,7 @@ Las mejoras que puedes pagar brillan y rebotan suavemente. Tooltip con valor act
 ### 5.1 Habilidades activas (se compran una vez, luego se usan con cooldown)
 | id | ES | EN | Efecto | Precio | Cooldown |
 |---|---|---|---|---:|---:|
-| happy_hour | Hora Feliz | Happy Hour | Huevos que caen y propinas ×5 por 30 s | $5K | 5 min |
+| happy_hour | Hora Feliz | Happy Hour | Huevos que caen ×5 por 30 s | $5K | 5 min |
 | egg_rain | Lluvia de Huevos | Egg Rain | Caen 10 huevos ya mismo (ignora capacidad) | $25K | 8 min |
 | all_on_red | Todo al Rojo | All on Red | El próximo huevo es mínimo Épico | $100K | 15 min |
 
@@ -221,13 +224,13 @@ Tienen botón grande con cooldown circular; al estar listas laten y hacen "ding"
   en un minijuego aleatorio ya desbloqueado (o en la Rueda si no hay ninguno).
 
 *(Hito 6, números concretos — viven en `src/data/events.ts`)*
-- **Los eventos acompañan, no reemplazan** (2026-12-24): clickear y abrir huevos tiene que dar al menos el 55% del dinero de
+- **Los eventos acompañan, no reemplazan** (2026-12-24): llenar la barra y abrir huevos tiene que dar al menos el 55% del dinero de
   la primera partida, y los eventos, como mucho el 25%. Lo mide `npm run sim`. Con los tamaños de antes (Botín de 15 min,
   Frenesí ×7 por 30 s, Clic Furioso ×77) era 16% y 73%.
 - **Solo avanzan mientras juegas**: la espera de la Ficha y del Crupier se detiene si pasan 5 s sin clickear a Mamá, abrir
   un huevo, comprar ni usar una habilidad. Quedarse mirando no trae premios.
 - **Buffs**: Frenesí (dinero ×5, 20 s), Clic Furioso (clicks ×20, 10 s) y Hora Feliz **se multiplican
-  entre sí** (Hora Feliz + Frenesí = ×25). Los de dinero valen para las propinas y los huevos que **caen** mientras duran (§2.4). Si sale el mismo buff otra vez, vuelve a empezar su tiempo.
+  entre sí** (Hora Feliz + Frenesí = ×25). Los de dinero valen para los huevos que **caen** mientras duran (§2.4). Si sale el mismo buff otra vez, vuelve a empezar su tiempo.
   Cada uno tiene su cartel con cuenta regresiva arriba del escenario.
 - **Botín**: el ingreso estimado = lo ganado en los últimos 5 min de juego (mínimo 1 min medido),
   llevado a los minutos del premio; nunca menos de $50. Se mide **sin lo que multiplicaron los buffs**: un Botín después de
@@ -535,8 +538,10 @@ de media luna abajo (boceto del dueño). A la izquierda, la misma barra de ficha
 
 ### 9.1 En cada click a Mamá
 - Squash & stretch de Mamá (80 ms), partícula de corazón/estrella en el punto del click.
-- **Propina**: "+$X" flotando desde el click (naranja si es crítico), en tres carriles para que los clicks seguidos no se
-  encimen; salta una monedita y la moneda del contador da un brinco. Lo que sumó a la barra ("+1") sale chiquito sobre ella.
+- Texto flotante "+1" (tamaño/color según cuánto suma), con dispersión aleatoria.
+- **Contador del huevo gordo** a la izquierda de la barra: el ícono salta con cada huevo; en 9/10 late y el número se pone
+  dorado. El gordo cae pesado: golpe en la mesa, polvo, estrellas, temblor de 2 px y "¡HUEVO GORDO! ×5" (como mucho un cartel
+  cada 1,2 s). Mientras espera lleva aura dorada y su "×5" encima.
 - Sonido "pop" con **tono aleatorio ±8%** y que sube con el combo.
 - La barra se llena con easing y un brillo que la recorre.
 - **Crítico** (×10): "¡CRÍTICO!" dorado sobre el click (como mucho uno cada 0,35 s, para que no se
@@ -579,7 +584,7 @@ de media luna abajo (boceto del dueño). A la izquierda, la misma barra de ficha
   `ability_use`, estrellas y chispas.
   - Hora Feliz: cartel "¡HORA FELIZ! ×5 · 0:27" arriba con cuenta regresiva, destello dorado, confeti y
     las luces de las tragamonedas corren 3× más rápido mientras dura.
-  - Los huevos que caen con Hora Feliz o Frenesí llevan aura dorada y su "×5" encima hasta que los abres.
+  - Los huevos que caen con Hora Feliz o Frenesí llevan aura dorada y su "×5" encima hasta que los abres (también el huevo gordo).
   - Lluvia de Huevos: los 10 huevos caen escalonados (uno cada 0,11 s) y la pantalla tiembla un poco.
   - Todo al Rojo: una ficha roja late junto a la barra hasta que cae el huevo garantizado.
 - **Regalo de nivel**: cuando Mamá festeja, sale "¡2 huevos de regalo!" y caen uno detrás del otro.
@@ -644,20 +649,20 @@ veces por segundo, como una persona (antes 6). Medianas de 20 partidas:
 
 | Momento | Objetivo | Antes | Ahora |
 |---|---|---:|---:|
-| Primera mejora | < 30 s | 24 s | 12 s |
-| Primer Épico | 3–6 min | 6,8 min | 5,0 min |
-| Primera habilidad (Hora Feliz) | 3–7 min | 12,1 min | 4,6 min |
-| Primer Renacer | 10–16 min | 29,9 min | 12,8 min |
-| Segundo / tercer Renacer (desde el anterior) | 7–12 / 6–12 min | 17,0 / 15,8 min | 9,0 / 7,8 min |
-| Primer Mítico | 30–90 min | más de 90 min | 47 min |
-| Dinero de la 1.ª partida por jugar (propinas, huevos, regalos) | ≥ 55% | 16% | 64% |
-| Dinero de la 1.ª partida por eventos | ≤ 25% | 73% | 25% |
-| Espera más larga sin poder comprar (1.ª partida) | ≤ 1 min | 3,6 min | 0,7 min |
-| Compras en la 1.ª partida | – | 70 | 107 |
+| Primera mejora | < 30 s | 24 s | 10 s |
+| Primer Épico | 3–6 min | 6,8 min | 4,1 min |
+| Primera habilidad (Hora Feliz) | 3–7 min | 12,1 min | 4,7 min |
+| Primer Renacer | 10–16 min | 29,9 min | 12,0 min |
+| Segundo / tercer Renacer (desde el anterior) | 7–12 / 6–12 min | 17,0 / 15,8 min | 8,9 / 7,6 min |
+| Primer Mítico | 30–90 min | más de 90 min | 46 min |
+| Dinero de la 1.ª partida por jugar (huevos, gordos, gatos nuevos, regalos) | ≥ 55% | 16% | 63% |
+| Dinero de la 1.ª partida por eventos | ≤ 25% | 73% | 19% |
+| Espera más larga sin poder comprar (1.ª partida) | ≤ 1 min | 3,6 min | 0,9 min |
+| Compras en la 1.ª partida | – | 70 | 115 |
 
 Es un demo: los minutos son una guía para que nada se trabe, no una meta a afinar. Recortar solo los eventos, sin tocar el
 nivel de Mamá, empeoraba todo (primer renacer a los 45 min): los dos cambios van juntos. Lo que queda flojo: desde el
-minuto 10 cada huevo pide solo 3–4 clicks a Mamá (antes, entre 13 y 18), así que se pasa más tiempo abriendo. Ojo al sumar gatos: las
+minuto 10 cada huevo pide solo unos 3 clicks a Mamá (antes, entre 13 y 18), así que se pasa más tiempo abriendo. Ojo al sumar gatos: las
 fichas salen de copias de una misma especie, así que con más especies por rareza el renacer se alarga y hay que ajustar los lotes.
 
 **Historia** (con 6 clicks/s y la economía de antes; los párrafos que siguen son de esas versiones):
@@ -879,3 +884,6 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-24 | **Eventos más chicos**: Botín de 3 min (era 15) y sin contar lo multiplicado por buffs, Frenesí ×5 por 20 s (era ×7 por 30 s), Hora Feliz ×5, Clic Furioso ×20 (era ×77) | Pedido del dueño: convenía más esperar un evento que jugar. Daban el 73% del dinero de la primera partida |
 | 2026-12-24 | El **multiplicador se pega al huevo cuando cae** y la espera de la Ficha y del Crupier **solo corre mientras juegas** | Con el multiplicador al abrir convenía guardar 100 huevos y esperar un Frenesí |
 | 2026-12-24 | Guardado **v12**: cada huevo guarda su multiplicador | Los huevos de guardados viejos valen lo normal |
+| 2026-12-26 | **Se quita la propina** (no llegó a `main`): todo el dinero de jugar sale de abrir huevos | Pedido del dueño: "que el dinero lo den los huevos, no clickear a la gata". Al inicio, los 10 clicks de una barra pagaban $1,67 y el huevo común, $1 |
+| 2026-12-26 | **Gato nuevo ×3** y **huevo gordo ×5** cada 10 de la barra | Compensan la propina dentro del huevo y le dan una meta cercana a clickear, sin castigar parar para abrir (como haría una racha). Solo quitarla llevaba el primer renacer a 16 min |
+| 2026-12-26 | Guardado **v13**: qué huevos son gordos y cuántos van para el próximo | Los huevos de guardados viejos son normales y la cuenta empieza en 0 |

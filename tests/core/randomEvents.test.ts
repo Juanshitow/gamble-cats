@@ -9,6 +9,7 @@ import { rarityIndex } from '../../src/data/rarities';
 import {
   CHIP_PRIZES,
   DEALER,
+  DEALER_WHEEL_SHARE,
   GOLDEN_CHIP,
   WHEEL_SLICES,
   type WeightedReward,
@@ -341,26 +342,53 @@ describe('Visita del Crupier', () => {
     expect(game.state.freeSpins).toBe(1);
   });
 
-  it('con una mesa abierta regala una jugada en ella en vez de la Rueda', () => {
+  /** Llama al crupier hasta que traiga lo que se busca. */
+  const dealerWith = (game: ReturnType<typeof newGame>, wheel: boolean) => {
+    for (let i = 0; i < 60; i++) {
+      game.summonDealer();
+      const dealer = game.activeDealer()!;
+      if ((dealer.offer === 'wheel') === wheel) return dealer;
+    }
+    throw new Error('El crupier nunca trajo ese regalo');
+  };
+
+  it('con una mesa abierta puede regalar una jugada en ella', () => {
     const game = newGame();
     game.state.vip = { scratch_table: 1 };
-    game.summonDealer();
-    const dealer = game.activeDealer()!;
+    const dealer = dealerWith(game, false);
     expect(dealer.offer).toBe('scratch');
     expect(game.acceptDealer(dealer.id)).toBe(true);
     expect(game.state.freeSpins).toBe(0);
     expect(game.tableStatus('scratch').freePlays).toBe(1);
   });
 
-  it('con varias mesas abiertas, elige una al azar', () => {
+  it('con mesas, la mitad de las visitas trae un giro y la otra mitad, una mesa al azar', () => {
     const game = newGame();
     game.state.vip = { scratch_table: 1, slots_table: 1, dice_table: 1 };
-    const offers = new Set<string>();
-    for (let i = 0; i < 40; i++) {
+    const N = 3000;
+    const offers: Record<string, number> = {};
+    for (let i = 0; i < N; i++) {
       game.summonDealer();
-      offers.add(game.activeDealer()!.offer);
+      const { offer } = game.activeDealer()!;
+      offers[offer] = (offers[offer] ?? 0) + 1;
     }
-    expect([...offers].sort()).toEqual(['dice', 'scratch', 'slots']);
+    expect(Object.keys(offers).sort()).toEqual(['dice', 'scratch', 'slots', 'wheel']);
+    expect(offers.wheel! / N).toBeCloseTo(DEALER_WHEEL_SHARE, 1);
+    for (const id of ['dice', 'scratch', 'slots'])
+      expect(offers[id]! / N).toBeCloseTo((1 - DEALER_WHEEL_SHARE) / 3, 1);
+  });
+
+  it('sin mesas siempre trae un giro, y con mesas el giro abre la Rueda igual', () => {
+    const empty = newGame();
+    for (let i = 0; i < 40; i++) {
+      empty.summonDealer();
+      expect(empty.activeDealer()!.offer).toBe('wheel');
+    }
+    const game = newGame();
+    game.state.vip = { scratch_table: 1 };
+    expect(game.acceptDealer(dealerWith(game, true).id)).toBe(true);
+    expect(game.state.freeSpins).toBe(1);
+    expect(game.tableStatus('scratch').freePlays).toBe(0);
   });
 });
 

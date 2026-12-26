@@ -14,22 +14,15 @@
  * - Renace apenas el canje llega al mínimo (hasta `rebirths` veces) y gasta las fichas en la
  *   Árbol Cósmico: compra la mejora que más rinde por ficha (si no le alcanza, ahorra para ella).
  * - Con el Abrelatas no toca los huevos hasta Épico: sigue clickeando a Mamá y se abren solos.
- * - Con `casino` > 0 compra primero el Rasca y Gana (y lo que lo desbloquea) y apuesta esa parte
- *   de su dinero cada vez que la mesa está lista.
+ * - Con `casino` > 0 juega al Rasca y Gana (regalo del primer renacer): apuesta esa parte de su
+ *   dinero cada vez que la mesa está lista.
  */
 import Decimal from 'break_eternity.js';
 import { ABILITIES, getAbility } from '../../src/data/abilities.ts';
 import { RARITIES, RARITY_IDS, getRarity, type RarityId } from '../../src/data/rarities.ts';
 import { CARD_POP_MS, needsCard, revealTier } from '../../src/data/reveal.ts';
 import { UPGRADES } from '../../src/data/upgrades.ts';
-import { getTable } from '../../src/data/minigames.ts';
-import {
-  AUTO_OPEN_MAX_RARITY,
-  VIP_UPGRADES,
-  getVip,
-  vipParent,
-  type VipDef,
-} from '../../src/data/vip.ts';
+import { AUTO_OPEN_MAX_RARITY, VIP_UPGRADES, getVip, type VipDef } from '../../src/data/vip.ts';
 import { VARIANTS } from '../../src/data/variants.ts';
 import {
   AUTO_CLICK_CRIT_FACTOR,
@@ -447,17 +440,6 @@ function vipGain(ctx: IncomeContext, def: VipDef, lastCats: Record<string, numbe
   }
 }
 
-/** Los nodos que hay que comprar para jugar al Rasca y Gana, de la raíz a la mesa. */
-function tablePath(): string[] {
-  const path: string[] = [];
-  let id: string | undefined = getTable('scratch').vip;
-  while (id !== undefined) {
-    path.unshift(id);
-    id = vipParent(id);
-  }
-  return path;
-}
-
 /**
  * Gasta las fichas: la mejora VIP que más rinde por ficha; si no le alcanza, ahorra. Un nodo
  * bloqueado cuenta como "padre + él": si el camino rinde, compra primero el padre.
@@ -468,20 +450,12 @@ function spendChips(
   onBuy: (id: string) => void,
 ): void {
   const { game } = ctx;
-  if (ctx.opts.casino > 0) {
-    // El que quiere jugar va derecho a la mesa; si no le alcanza, ahorra para ella.
-    for (const id of tablePath()) {
-      if (game.vipLevel(id) > 0) continue;
-      if (!game.buyVip(id)) return;
-      onBuy(id);
-    }
-  }
   for (let guard = 0; guard < 100; guard++) {
     let best: VipDef | null = null;
     let bestScore = 0;
     for (const def of VIP_UPGRADES) {
       const quote = game.quoteVip(def.id);
-      if (quote.maxed) continue;
+      if (quote.maxed || def.gift) continue;
       let buy = def;
       let score = vipGain(ctx, def, lastCats) / quote.cost;
       if (quote.locked) {

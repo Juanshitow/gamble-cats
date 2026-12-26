@@ -56,7 +56,7 @@ export const WAIT_MS_PER_BET_MINUTE = 30_000;
 export const WAIT_MIN_MS = 10_000;
 
 /** La jugada gratis del Crupier: la casa pone una apuesta de estos minutos de ingresos. */
-export const FREE_PLAY_MINUTES = 10;
+export const FREE_PLAY_MINUTES = 3;
 
 // ---- Retorno -----------------------------------------------------------------------------------
 /** Lo que devuelven las mesas a la larga, sin la propina de Crupier Amigo. */

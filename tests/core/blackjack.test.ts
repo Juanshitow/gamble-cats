@@ -27,7 +27,7 @@ import {
 } from '../../src/core/minigames/blackjack';
 import { createRng, type Rng } from '../../src/core/rng';
 import { createInitialState } from '../../src/core/state';
-import { BLACKJACK_PAYS, RTP_TOLERANCE } from '../../src/data/minigames';
+import { BLACKJACK_PAYS, FREE_PLAY_MINUTES, RTP_TOLERANCE } from '../../src/data/minigames';
 import { getVip } from '../../src/data/vip';
 
 const RATE = 1000;
@@ -341,7 +341,7 @@ describe('Blackjack: jugar', () => {
       game.state.freePlays = { blackjack: 1 };
       const hand = game.dealBlackjack('free')!;
       expect(hand).toMatchObject({ free: true });
-      expect(hand.stake.toNumber()).toBe(RATE * 10);
+      expect(hand.stake.toNumber()).toBe(RATE * FREE_PLAY_MINUTES);
       expect(game.tableStatus('blackjack').freePlays).toBe(0);
       if (!hand.done && hand.player.length === 2) {
         game.state.money = new Decimal(0);
@@ -349,7 +349,7 @@ describe('Blackjack: jugar', () => {
         expect(game.state.money.toNumber()).toBe(0);
         const result = game.claimBlackjack()!;
         expect(result).toMatchObject({ free: true });
-        expect(result.stake.toNumber()).toBe(RATE * 20);
+        expect(result.stake.toNumber()).toBe(2 * RATE * FREE_PLAY_MINUTES);
         return;
       }
       game.claimBlackjack();

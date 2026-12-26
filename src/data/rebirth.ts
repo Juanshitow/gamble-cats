@@ -2,6 +2,7 @@
  * Lotes y fichas del renacer (docs/GDD.md §7.2 y §7.3). Cada `copies` copias de una misma especie
  * forman un lote que vale `chips` fichas.
  */
+import type { TableId } from './minigames.ts';
 import type { RarityId } from './rarities.ts';
 
 export interface LotDef {
@@ -29,3 +30,6 @@ export const SET_BONUS = 0.25;
  * (~120 fichas a los 20 min): con 150 el primer renacer llega a los 20–25 min (balance del Hito 5).
  */
 export const MIN_CHIPS_TO_REBIRTH = 150;
+
+/** El primer renacer abre la Sala VIP: regala esta mesa y una jugada gratis en ella. */
+export const REBIRTH_GIFT_TABLE: TableId = 'scratch';

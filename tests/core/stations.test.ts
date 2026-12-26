@@ -18,12 +18,12 @@ describe('Sala VIP', () => {
     expect(new Set(LOUNGE_STATIONS).size).toBe(LOUNGE_STATIONS.length);
   });
 
-  it('está cerrada hasta la primera mesa, que muestra su precio en fichas', () => {
+  it('está cerrada hasta la primera mesa; las que faltan muestran su precio en fichas', () => {
     const game = newGame();
     expect(isLoungeOpen(game)).toBe(false);
-    expect(stationStatus(game, 'scratch')).toEqual({
+    expect(stationStatus(game, 'slots')).toEqual({
       kind: 'locked',
-      cost: getVip('scratch_table')!.baseCost,
+      cost: getVip('slots_table')!.baseCost,
     });
     expect(isLoungeOpen(newGame({ scratch_table: 1 }))).toBe(true);
   });

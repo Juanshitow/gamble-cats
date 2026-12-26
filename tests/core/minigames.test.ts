@@ -64,6 +64,7 @@ import {
   type CasinoSymbol,
   type ScratchPrize,
   type SlotsPrize,
+  FREE_PLAY_MINUTES,
   TABLES,
   WAIT_MIN_MS,
   WAIT_MS_PER_BET_MINUTE,
@@ -218,8 +219,8 @@ describe('Rasca y Gana: jugar', () => {
     game.state.tables = { scratch: { cooldownMs: 9000, totalMs: 10_000 } };
     const card = game.playScratch('free')!;
     expect(card.free).toBe(true);
-    // 10 min de ingresos, sin Bolsillos Profundos.
-    expect(card.stake.toNumber()).toBe(RATE * 10);
+    // FREE_PLAY_MINUTES de ingresos, sin Bolsillos Profundos.
+    expect(card.stake.toNumber()).toBe(RATE * FREE_PLAY_MINUTES);
     expect(game.state.money.toNumber()).toBe(1e6);
     expect(game.tableStatus('scratch')).toMatchObject({ freePlays: 0, waitMs: 9000 });
   });
@@ -357,7 +358,7 @@ describe('Tragamonedas: jugar', () => {
     const game = newGame({ slots_table: 1 });
     expect(game.playSlots('free')).toBeNull();
     game.state.freePlays = { slots: 1 };
-    expect(game.playSlots('free')?.stake.toNumber()).toBe(RATE * 10);
+    expect(game.playSlots('free')?.stake.toNumber()).toBe(RATE * FREE_PLAY_MINUTES);
     expect(game.state.money.toNumber()).toBe(1e6);
   });
 
@@ -546,7 +547,7 @@ describe('Dados: jugar', () => {
     for (let i = 0; i < 30; i++) {
       game.state.freePlays = { dice: 1 };
       const first = game.playDice('free')!;
-      expect(first.stake.toNumber()).toBe(RATE * 10);
+      expect(first.stake.toNumber()).toBe(RATE * FREE_PLAY_MINUTES);
       expect(game.tableStatus('dice')).toMatchObject({ waitMs: 0, freePlays: 0 });
       if (first.payout.gt(0)) {
         expect(game.doubleDice()).toMatchObject({ free: true, doubles: 1 });
@@ -779,7 +780,7 @@ describe('Ruleta: jugar', () => {
     expect(game.playRoulette([], RED)).toBeNull();
     game.state.freePlays = { roulette: 2 };
     const gift = game.playRoulette([], { kind: 'number', number: 9 })!;
-    expect(gift.gift?.stake.toNumber()).toBe(RATE * 10);
+    expect(gift.gift?.stake.toNumber()).toBe(RATE * FREE_PLAY_MINUTES);
     expect(gift.gift?.bet).toEqual({ kind: 'number', number: 9 });
     expect(game.state.money.toNumber()).toBe(1e6);
     expect(game.tableStatus('roulette')).toMatchObject({ waitMs: 0, freePlays: 1 });
@@ -791,7 +792,9 @@ describe('Ruleta: jugar', () => {
     const result = game.claimRoulette()!;
     expect(result).toMatchObject({ free: false });
     expect(result.stake.toNumber()).toBe(2000);
-    expect(result.payout.toNumber()).toBe(rouletteWins(RED, mixed.number) ? 4000 + RATE * 20 : 0);
+    expect(result.payout.toNumber()).toBe(
+      rouletteWins(RED, mixed.number) ? 4000 + 2 * RATE * FREE_PLAY_MINUTES : 0,
+    );
     // Con la mesa esperando, tus fichas no pueden girar (ni con la de la casa).
     game.state.freePlays = { roulette: 1 };
     expect(game.playRoulette([wager(RED, 10)], RED)).toBeNull();

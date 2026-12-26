@@ -17,6 +17,7 @@ import path from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { createServer } from 'vite';
 import { SFX_IDS } from '../art/assetKeys.ts';
+import { ACHIEVEMENTS } from '../src/data/achievements.ts';
 import { CARD_POP_MS, revealTier } from '../src/data/reveal.ts';
 import { blit, createImage, cropImage } from './lib/image.ts';
 import { decodePng, encodePng } from './lib/png.ts';
@@ -294,6 +295,7 @@ const SECTIONS = [
   'ruleta',
   'blackjack',
   'juice',
+  'ajustes',
   'secuencias',
   'galeria',
 ] as const;
@@ -1519,11 +1521,10 @@ async function main(): Promise<void> {
       await juice.waitForTimeout(950);
       await shot(juice, 'game-nivel');
 
-      // Ajustes, y una ráfaga con "Reducir efectos" (menos partículas, sin destellos ni temblores).
+      // Una ráfaga con "Reducir efectos" (menos partículas, sin destellos ni temblores).
       await juice.waitForTimeout(1200);
       await clickGamePoint(juice, 'settings');
       await juice.waitForTimeout(400);
-      await shot(juice, 'game-ajustes');
       await clickGamePoint(juice, 'settings_reduce');
       await clickGamePoint(juice, 'settings_close');
       await juice.waitForTimeout(300);
@@ -1538,6 +1539,147 @@ async function main(): Promise<void> {
       });
       if (reduced !== true) errors.push('[ajustes] "Reducir efectos" no quedó guardado');
       await juice.close();
+    }
+
+    if (wants('ajustes')) {
+      // ---- Ajustes y estadísticas (Hito 9) ----------------------------------------------------
+      const aj = await open(2);
+      await aj.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+      interface Stored {
+        version: number;
+        state: {
+          stats: Record<string, number | string>;
+          settings: { lang: string; notation: string };
+          achievements: string[];
+          eggs: unknown[];
+        };
+      }
+      const stored = (): Promise<Stored> =>
+        aj.evaluate(() => {
+          const gc = window as unknown as { __gc: { actions: Record<string, () => void> } };
+          gc.__gc.actions.save?.();
+          return JSON.parse(localStorage.getItem('gamble-cats/save') ?? '{}') as Stored;
+        });
+      const check = (ok: boolean, what: string): void => {
+        if (!ok) errors.push(`[ajustes] ${what}`);
+      };
+      const press = async (point: string, ms = 350): Promise<void> => {
+        await clickGamePoint(aj, point);
+        await aj.waitForTimeout(ms);
+      };
+      const pickLang = async (lang: 'es' | 'en'): Promise<void> => {
+        await press(`settings_lang_${lang}`, 100);
+        await waitForScene(aj);
+        await aj.waitForTimeout(300);
+      };
+
+      await act(aj, 'showcase');
+      await aj.waitForTimeout(400);
+      await press('settings');
+      await shot(aj, 'game-ajustes');
+      await press('settings_numbers_scientific', 600);
+      await shot(aj, 'game-ajustes-cientifica');
+      check((await stored()).state.settings.notation === 'scientific', 'la notación no se guardó');
+      await press('settings_numbers_short', 600);
+
+      // Guardar una copia: el texto queda en el portapapeles, y el campo sigue a la ventana.
+      await press('settings_save_copy');
+      await press('copy_ok', 200);
+      await shot(aj, 'game-copia');
+      const code = await aj.inputValue('.gc-field');
+      const copied = await aj.evaluate(() => navigator.clipboard.readText());
+      check(code.length > 500 && copied === code, 'la copia no llegó al portapapeles');
+      await aj.setViewportSize({ width: 1000, height: 700 });
+      await aj.waitForTimeout(900);
+      await shot(aj, 'game-copia-ventana');
+      await aj.setViewportSize({ width: GAME.width * 2, height: GAME.height * 2 });
+      await aj.waitForTimeout(900);
+      await press('copy_no');
+
+      // Cargar: un texto roto avisa y no toca nada.
+      const before = await stored();
+      await press('settings_load_copy');
+      await shot(aj, 'game-cargar');
+      await aj.fill('.gc-field', code.slice(0, 300));
+      await press('copy_ok', 200);
+      await shot(aj, 'game-cargar-invalida');
+      const after = await stored();
+      check(after.state.stats.momClicks === before.state.stats.momClicks, 'tocó la partida');
+      // Una copia avanzada (con todos los logros, para que no salten carteles): comparar y cargar.
+      const rich = JSON.parse(Buffer.from(code, 'base64').toString('utf8')) as Stored;
+      Object.assign(rich.state.stats, {
+        momClicks: 48_210,
+        crits: 3912,
+        maxCombo: 87,
+        eggsOpened: 6204,
+        moneyEarned: '7.31e18',
+        rebirths: 6,
+        chipsEarned: 1840,
+        jackpots: 2,
+        diceDoubles: 4,
+        rouletteNumbers: 3,
+        blackjackNaturals: 11,
+        playedMs: 11_538_000,
+      });
+      rich.state.achievements = ACHIEVEMENTS.map((a) => a.id);
+      const richCode = Buffer.from(JSON.stringify(rich)).toString('base64');
+      const paste = async (): Promise<void> => {
+        await aj.fill('.gc-field', richCode);
+        await press('copy_ok');
+      };
+      await paste();
+      await shot(aj, 'game-cargar-confirmar');
+      await press('copy_confirm_ok', 100);
+      await waitForScene(aj);
+      await aj.waitForTimeout(1200);
+      await shot(aj, 'game-copia-cargada');
+      check((await stored()).state.stats.momClicks === 48_210, 'la copia no se cargó');
+      await press('catdex');
+      await press('catdex_tab_stats');
+      await shot(aj, 'game-catdex-estadisticas');
+
+      // En inglés: el Catdex y Ajustes abiertos a la vez, y cada ventana.
+      await press('settings');
+      await pickLang('en');
+      await shot(aj, 'game-en-ajustes');
+      await press('settings_save_copy');
+      await press('copy_ok', 200);
+      await shot(aj, 'game-en-copia');
+      await press('copy_no');
+      await press('settings_load_copy');
+      await aj.fill('.gc-field', 'x');
+      await press('copy_ok', 200);
+      await shot(aj, 'game-en-cargar-invalida');
+      await paste();
+      await shot(aj, 'game-en-cargar-confirmar');
+      await press('copy_confirm_no');
+      await press('settings_erase');
+      await shot(aj, 'game-en-borrar');
+      await press('erase_yes');
+      await shot(aj, 'game-en-borrar-seguro');
+      await press('erase_sure_no');
+      await pickLang('es');
+
+      // Borrar: un doble click en el mismo lugar no borra; aceptar las dos veces, sí.
+      await press('settings_erase');
+      await shot(aj, 'game-borrar');
+      const yes = await pagePoint(aj, 'erase_yes');
+      await aj.mouse.click(yes.x, yes.y);
+      await aj.waitForTimeout(150);
+      await aj.mouse.click(yes.x, yes.y);
+      await aj.waitForTimeout(300);
+      check((await stored()).state.stats.momClicks === 48_210, 'un doble click borró la partida');
+      await press('settings_erase');
+      await press('erase_yes');
+      await shot(aj, 'game-borrar-seguro');
+      await press('erase_sure_yes', 100);
+      await waitForScene(aj);
+      await aj.waitForTimeout(1200);
+      await shot(aj, 'game-borrada');
+      const erased = (await stored()).state;
+      check(erased.stats.momClicks === 0 && erased.eggs.length === 0, 'la partida no se borró');
+      check(erased.settings.lang === 'es', 'borrar cambió los ajustes');
+      await aj.close();
     }
 
     if (wants('secuencias')) {

@@ -23,3 +23,6 @@ playwright-report/
 .DS_Store
 Thumbs.db
 *.log
+
+# Bocetos del dueño: referencias locales, no se publican
+bocetos/

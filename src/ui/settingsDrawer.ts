@@ -1,22 +1,32 @@
 /**
- * Ajustes mínimos (Hito 3): un botón ⚙ arriba a la derecha que despliega un cajón desde el borde
- * con idioma, volumen y "Reducir efectos". Se cierra con el mismo botón o con ✕ (GDD §10).
- * En el Hito 9 se completa (música, notación, exportar/importar, borrar partida...).
+ * Ajustes (GDD §10): un botón ⚙ arriba a la derecha que despliega un cajón desde el borde con idioma,
+ * cómo se escriben los números, volumen y "Reducir efectos"; abajo, la partida: guardar una copia,
+ * cargarla o borrar todo (ver saveDialogs.ts). Se cierra con el mismo botón o con ✕.
  */
 import { Geom, type Scene } from 'phaser';
 import { ATLAS, frameName } from '../../art/assetKeys';
 import { paletteInt } from '../../art/palette';
 import { sfx } from '../audio';
-import { LANGS, type Lang } from '../core/state';
+import { formatNumber } from '../core/format';
+import { LANGS, type Notation } from '../core/state';
 import { registerSnapPoint } from '../debug/snapHooks';
 import { getLang, t } from '../i18n';
 import type { Session } from '../session';
-import { makeButton } from './button';
-import { Drawer } from './drawer';
+import { makeButton, textButton } from './button';
+import { Drawer, closeDrawers } from './drawer';
 import { pixelText } from './pixel';
+import { SaveDialogs } from './saveDialogs';
 
 const BUTTON_Y = 4;
-const DRAWER = { w: 172, h: 98, y: 30 } as const;
+const DRAWER = { w: 172, h: 183, y: 30 } as const;
+/** Dónde va cada opción de una fila, desde el borde derecho. */
+const LANG_X = [42, 20] as const;
+const NOTATION_X = [62, 24] as const;
+const NOTATIONS: readonly Notation[] = ['short', 'scientific'];
+/** El número de muestra de cada notación: se ve qué hace sin explicarlo. */
+const NOTATION_SAMPLE = 1_230_000;
+/** Los botones de la partida: dos arriba y uno entero abajo. */
+const SAVE_ROW = { x: 8, y: 133, w: 75, h: 18, gap: 6, eraseY: 156 } as const;
 const VOLUME_STEPS = 10;
 const SEGMENT = { w: 4, h: 7, gap: 1 } as const;
 
@@ -25,12 +35,15 @@ export class SettingsDrawer {
   private readonly box: Phaser.GameObjects.Container;
   private segments: Phaser.GameObjects.Rectangle[] = [];
   private toggle!: Phaser.GameObjects.Sprite;
+  private readonly dialogs: SaveDialogs;
 
   constructor(
     private readonly scene: Scene,
     private readonly session: Session,
     depth: number,
+    dialogDepth: number,
   ) {
+    this.dialogs = new SaveDialogs(scene, session, dialogDepth, closeDrawers);
     this.drawer = new Drawer(scene, {
       id: 'settings',
       side: 'right',
@@ -69,33 +82,25 @@ export class SettingsDrawer {
     this.box.add(pixelText(s, 8, 6, t('settings.title'), 'gold_3'));
     this.drawer.addCloseButton();
 
-    // Idioma: el actual en dorado, el otro gris (se ilumina al pasar el mouse).
-    this.box.add(pixelText(s, 8, 24, t('settings.lang'), 'cream'));
-    const current = getLang();
-    LANGS.forEach((lang: Lang, i) => {
-      const label = pixelText(
-        s,
-        w - 42 + i * 22,
-        24,
-        t(`lang.${lang}`),
-        lang === current ? 'gold_3' : 'grey_1',
-      ).setOrigin(0.5, 0);
-      this.box.add(label);
-      if (lang === current) return;
-      label.on('pointerover', () => label.setTint(paletteInt('cream')));
-      label.on('pointerout', () => label.setTint(paletteInt('grey_1')));
-      makeButton(label, () => this.session.changeLang(lang));
+    const lang = getLang();
+    this.optionRow(24, t('settings.lang'), LANGS, LANG_X, lang, {
+      label: (l) => t(`lang.${l}`),
+      pick: (l) => this.session.changeLang(l),
+    });
+    this.optionRow(42, t('settings.numbers'), NOTATIONS, NOTATION_X, this.notation(), {
+      label: (notation) => formatNumber(NOTATION_SAMPLE, { lang, notation }),
+      pick: (notation) => this.session.setNotation(notation),
     });
 
     // Volumen general: [-] ▮▮▮▮▮▯▯▯▯▯ [+]
-    this.box.add(pixelText(s, 8, 42, t('settings.volume'), 'cream'));
+    this.box.add(pixelText(s, 8, 60, t('settings.volume'), 'cream'));
     const barX = w - 20 - VOLUME_STEPS * (SEGMENT.w + SEGMENT.gap) - 3;
-    const minus = this.smallButton(barX - 17, 40, '-', () => this.changeVolume(-1));
-    const plus = this.smallButton(w - 20, 40, '+', () => this.changeVolume(1));
+    const minus = this.smallButton(barX - 17, 58, '-', () => this.changeVolume(-1));
+    const plus = this.smallButton(w - 20, 58, '+', () => this.changeVolume(1));
     this.box.add([minus, plus]);
     for (let i = 0; i < VOLUME_STEPS; i++) {
       const seg = s.add
-        .rectangle(barX + i * (SEGMENT.w + SEGMENT.gap), 43, SEGMENT.w, SEGMENT.h, 0)
+        .rectangle(barX + i * (SEGMENT.w + SEGMENT.gap), 61, SEGMENT.w, SEGMENT.h, 0)
         .setOrigin(0, 0);
       this.segments.push(seg);
       this.box.add(seg);
@@ -103,15 +108,57 @@ export class SettingsDrawer {
     this.renderVolume();
 
     // Reducir efectos: interruptor y una línea que explica qué hace.
-    this.box.add(pixelText(s, 8, 62, t('settings.reduceEffects'), 'cream'));
-    this.toggle = s.add.sprite(w - 26, 63, ATLAS.key).setOrigin(0, 0);
+    this.box.add(pixelText(s, 8, 79, t('settings.reduceEffects'), 'cream'));
+    this.toggle = s.add.sprite(w - 26, 80, ATLAS.key).setOrigin(0, 0);
     this.renderToggle();
     this.box.add(this.toggle);
     makeButton(this.toggle, () => {
       this.session.setReduceEffects(!this.session.core.state.settings.reduceEffects);
       this.renderToggle();
     });
-    this.box.add(pixelText(s, 8, 78, t('settings.reduceEffectsHint'), 'grey_2'));
+    this.box.add(pixelText(s, 8, 93, t('settings.reduceEffectsHint'), 'grey_2'));
+
+    // La partida: una copia como texto, cargarla, y borrar todo.
+    const { x, y, w: half, h, gap, eraseY } = SAVE_ROW;
+    this.box.add([
+      s.add.rectangle(x, 110, w - 2 * x, 1, paletteInt('night_3')).setOrigin(0, 0),
+      pixelText(s, x, 117, t('settings.game'), 'gold_3'),
+      textButton(s, { x, y, w: half, h }, t('settings.saveCopy'), 'cream', () =>
+        this.dialogs.openExport(),
+      ),
+      textButton(s, { x: x + half + gap, y, w: half, h }, t('settings.loadCopy'), 'cream', () =>
+        this.dialogs.openImport(),
+      ),
+      textButton(s, { x, y: eraseY, w: 2 * half + gap, h }, t('settings.erase'), 'velvet_3', () =>
+        this.dialogs.openErase(),
+      ),
+    ]);
+  }
+
+  /** Una fila con opciones: la elegida en dorado, las otras en gris (se iluminan con el mouse). */
+  private optionRow<T extends string>(
+    y: number,
+    title: string,
+    options: readonly T[],
+    fromRight: readonly number[],
+    current: T,
+    { label, pick }: { label: (option: T) => string; pick: (option: T) => void },
+  ): void {
+    this.box.add(pixelText(this.scene, 8, y, title, 'cream'));
+    options.forEach((option, i) => {
+      const x = DRAWER.w - (fromRight[i] ?? 0);
+      const chosen = option === current;
+      const text = pixelText(this.scene, x, y, label(option), chosen ? 'gold_3' : 'grey_1');
+      this.box.add(text.setOrigin(0.5, 0));
+      if (chosen) return;
+      text.on('pointerover', () => text.setTint(paletteInt('cream')));
+      text.on('pointerout', () => text.setTint(paletteInt('grey_1')));
+      makeButton(text, () => pick(option));
+    });
+  }
+
+  private notation(): Notation {
+    return this.session.core.state.settings.notation;
   }
 
   private smallButton(
@@ -169,11 +216,15 @@ export class SettingsDrawer {
       const p = this.drawer.screen(x, y);
       registerSnapPoint(`settings_${name}`, p.x, p.y);
     };
-    point('lang_es', w - 42, 30);
-    point('lang_en', w - 20, 30);
-    point('volume_down', w - 20 - VOLUME_STEPS * 5 - 3 - 10, 47);
-    point('volume_up', w - 13, 47);
-    point('reduce', w - 17, 68);
+    LANGS.forEach((lang, i) => point(`lang_${lang}`, w - (LANG_X[i] ?? 0), 30));
+    NOTATIONS.forEach((n, i) => point(`numbers_${n}`, w - (NOTATION_X[i] ?? 0), 48));
+    point('volume_down', w - 20 - VOLUME_STEPS * 5 - 3 - 10, 65);
+    point('volume_up', w - 13, 65);
+    point('reduce', w - 17, 85);
+    const { x, y, w: half, h, gap, eraseY } = SAVE_ROW;
+    point('save_copy', x + half / 2, y + h / 2);
+    point('load_copy', x + half + gap + half / 2, y + h / 2);
+    point('erase', w / 2, eraseY + h / 2);
     this.drawer.registerClosePoint();
   }
 }

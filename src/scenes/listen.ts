@@ -5,7 +5,7 @@
  */
 import { Scenes, type Scene } from 'phaser';
 import type { EventBus } from '../core/events';
-import { onLangChange } from '../i18n';
+import { onTextsChange } from '../i18n';
 
 export function listen<Events extends object, K extends keyof Events>(
   scene: Scene,
@@ -17,8 +17,11 @@ export function listen<Events extends object, K extends keyof Events>(
   scene.events.once(Scenes.Events.SHUTDOWN, off);
 }
 
-/** Al cambiar el idioma, la escena se reconstruye (así todos sus textos pasan otra vez por t()). */
-export function restartOnLangChange(scene: Scene): void {
-  const off = onLangChange(() => scene.scene.restart());
+/**
+ * Al cambiar el idioma o la notación de los números, la escena se reconstruye (así todos sus textos
+ * se escriben otra vez).
+ */
+export function restartOnTextsChange(scene: Scene): void {
+  const off = onTextsChange(() => scene.scene.restart());
   scene.events.once(Scenes.Events.SHUTDOWN, off);
 }

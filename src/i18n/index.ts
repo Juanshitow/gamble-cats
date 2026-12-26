@@ -43,11 +43,16 @@ export function getLang(): Lang {
 export function setLang(lang: Lang): void {
   if (lang === current) return;
   current = lang;
-  for (const fn of [...listeners]) fn(lang);
+  refreshTexts();
 }
 
-/** Avisa cuando cambia el idioma. Devuelve una función para dejar de escuchar. */
-export function onLangChange(fn: (lang: Lang) => void): () => void {
+/** Vuelve a escribir todos los textos de la pantalla (cambió el idioma o cómo se ven los números). */
+export function refreshTexts(): void {
+  for (const fn of [...listeners]) fn(current);
+}
+
+/** Avisa cuando hay que volver a escribir los textos. Devuelve una función para dejar de escuchar. */
+export function onTextsChange(fn: (lang: Lang) => void): () => void {
   listeners.add(fn);
   return () => listeners.delete(fn);
 }

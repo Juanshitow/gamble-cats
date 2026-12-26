@@ -269,13 +269,17 @@ Tienen botón grande con cooldown circular; al estar listas laten y hacen "ding"
   inventario actual, sellos de variante vista, y tabla de probabilidades actual.
 - "Descubierto alguna vez" es **permanente** (sobrevive al renacer) y da el bono de Álbum (§2.4).
 - *(Hito 4)* Botón 📖 a la izquierda (debajo de "Mamá Nv.") con el contador `descubiertos/total`;
-  abre un cajón con dos pestañas:
+  abre un cajón con pestañas:
   - **Gatos**: por rareza (encabezado con `n/total`), 7 por fila. Click en un gato → su ficha: el gato
     en grande, nombre, rareza, descripción, copias y un selector para verlo en dorado u holo (solo las
     variantes que ya viste). Sin descubrir: silueta con "?" y solo la rareza como pista.
   - **Probabilidades**: por rareza, la probabilidad, cuántos gatos tiene y la de cada gato, con la
     suerte actual (las mismas opciones que usa el huevo); el Cósmico figura bloqueado (—) hasta el
     Telescopio. Debajo, las variantes: dorado 1/64 ×5 (sube con Toque de Midas), holo 1/1024 ×50.
+  - **Logros** *(Hito 6)*: §12.
+  - **Estadísticas** *(Hito 9)*: lo que hiciste desde el primer click, contando todos los renaceres: tiempo jugado, clicks,
+    críticos, mejor combo, huevos, dinero, renaceres, fichas y los récords de la Sala VIP. Se actualizan mientras las miras. El
+    tiempo jugado corre con el juego a la vista, también con una tarjeta abierta; con la pestaña oculta, no.
 
 ### 7.2 Lotes → Fichas
 Las **Fichas** (Lucky Chips) son la moneda del renacimiento. Se calculan de tu inventario de gatos:
@@ -649,9 +653,16 @@ sobre el fieltro delante de ella. La vista *cenital* (mesa ovalada vista desde a
 alrededor de Mamá) **queda guardada para usarla después** (p. ej. si la capacidad de huevos no cabe en la
 frontal, o para una mesa o modo especial): fondo en `art/backgrounds/casinoTop.ts` y layout `TOP` en
 `casinoLayout.ts`. No borrarla.
-- Ajustes: idioma, volumen música/SFX, notación (corta / científica), reducir efectos,
-  exportar/importar guardado, borrar partida (doble confirmación).
-- Primeros 60 s guiados con flechas/hints: "¡Haz click en Mamá!", "¡Abre el huevo!", "¡Compra tu primera mejora!".
+- Ajustes *(Hito 9)*: idioma, números (el mismo de muestra en las dos notaciones: `1,23M` o `1,23e6`), volumen y reducir
+  efectos. El volumen de la música llega con la música. Debajo, **Tu partida**:
+  - **Guardar copia**: muestra la partida como texto, ya seleccionado, con un botón Copiar. Si el navegador no deja copiar, dice
+    que uses Ctrl+C.
+  - **Cargar copia**: pegas el texto. Si no sirve, avisa y no toca nada. Si sirve, muestra tu partida y la copia lado a lado
+    (dinero, nivel, gatos, renaceres, tiempo) y recién ahí pide confirmar. La copia trae sus ajustes, pero nunca apaga
+    "Reducir efectos" si aquí está encendido.
+  - **Borrar partida**: pregunta dos veces, y la segunda con los botones al revés, para que un doble click no borre nada. Los
+    ajustes se quedan.
+- Primeros 60 s guiados por el Crupier (§12b). Hasta el Hito 9, solo las pistas "¡Haz click en Mamá!" y "¡Abre el huevo!".
 
 ---
 
@@ -751,6 +762,63 @@ muestran juntos en un solo cartel ("¡10 logros nuevos!"). Mamá también avisa 
 
 ---
 
+## 12b. Historia, deuda y tutorial (Hito 9)
+Pedido del dueño (2026-12-26). Todavía no está programado: esto es lo acordado; los números salen en su PR.
+
+### La historia
+Una noche entras al casino, apuestas, ganas muchísimo y lo pierdes todo en una mano de Blackjack trucada. El dueño del casino
+te encierra hasta que le pagues una deuda enorme.
+- **Tú**: un gato que nunca se ve. Todo se muestra en primera persona; a lo sumo, tus patitas.
+- **El Barón Zarpas** (nombre provisional): el villano y dueño del casino. Un persa enorme y elegante.
+- **El Crupier** (el de la mesa de Blackjack): repartió la mano trucada porque el Barón lo obligó. Se siente culpable, y por
+  eso te guía.
+- **Mamá y los gatitos** también están atrapados: pagas para liberarlos a todos, no solo a ti.
+- Ojo con *El Magnate* (Épico): su descripción dice "Compró el casino. Dos veces." Hay que ajustarla o convertirla en un guiño.
+- Propuesta: el que hace trampa es el Barón. Las mesas de la Sala VIP son limpias y muestran sus probabilidades reales (ver
+  "Diseño responsable" en `CLAUDE.md`); el Crupier lo dice.
+
+### La deuda
+- **5 pagarés**, cada uno mucho más grande que el anterior. Una sola cifra no sirve: en el sim (4,5 clicks/s, 8 partidas de
+  130 min con 12 renaceres) se ganan $2,3 M por minuto al minuto 10 y $558 mil M al minuto 90, así que la barra estaría en 0% casi
+  todo el juego y se llenaría de golpe. Ojo: entre renaceres seguidos el ingreso casi no sube ($12–30 M por minuto del 20 al
+  60), porque las partidas se acortan de 13,5 a 3,2 min; lo que lo dispara es quedarse en una partida larga.
+- Cada pagaré completo **rompe un candado de la salida**, trae una escena corta del Barón y da un premio (por definir).
+- Lo pagado **no se pierde al renacer**. Se puede abonar de a partes, y antes de renacer se ofrece abonar el dinero que sobra,
+  que si no se borra.
+- La deuda **nunca crece**: sin intereses ni plazos. Presiona la historia, no el juego.
+- Final a las **2–3 horas** de juego, calibrado con `npm run sim` (el sim tiene que aprender a pagar).
+
+### El final
+Pagas el último pagaré y el Barón ofrece "una última mano, doble o nada". El Crupier destapa la trampa delante de todos y salen
+todos. **Se gana por pagar, no por apostar**. Después se puede seguir jugando. Propuesta: el Barón queda como gato secreto del Catdex.
+
+### La intro
+Corta, se puede saltar y volver a ver desde Ajustes. Ilustraciones casi quietas con pocas cosas en movimiento, como el libro
+de Cuphead (referencia del dueño), y cada página **se da vuelta como una carta**:
+1. Noche de lluvia y el neón del casino. Empujas la puerta.
+2. El salón dorado, lleno de luces.
+3. Bajas la palanca de una tragamonedas: 777.
+4. Una montaña de fichas; todos te aplauden.
+5. Una sombra cubre la mesa: "¿Doble o nada?".
+6. Blackjack: tienes 20. El Crupier baja la mirada y el Barón saca 21.
+7. Tu patita firma el contrato de la deuda.
+8. Se cierran los candados. Se enciende una luz: Mamá te mira y empieza el juego, sin corte.
+
+### El tutorial
+Sobre el boceto del dueño (`bocetos/tutorial-crupier.webp`, solo en su compu): el Crupier en grande abajo a la izquierda, un cuadro
+de diálogo con su nombre, SALTAR y una flechita. El fondo se oscurece y solo queda iluminado lo que explica; al terminar, todo
+vuelve a la normalidad. Diálogos entretenidos, con animaciones.
+- **Al inicio, solo cuatro cosas**: Mamá, el huevo, la primera mejora y la deuda (esta, desde el PR 3). El Crupier vuelve con una
+  o dos frases cuando aparece algo nuevo: las habilidades, Renacer, el Árbol Cósmico, la Sala VIP.
+- **Tú haces cada acción de verdad**: el paso termina cuando clickeas a Mamá, abres el huevo o compras. El reloj se congela
+  mientras habla (`freezeTime`, §6).
+- **Siempre se puede saltar.**
+- El dinero lo dan los huevos, no los clicks: el texto del boceto pasa a ser "Toca a Mamá para que suelte huevos".
+- El cuadro del boceto tapa el lugar donde caen los huevos: en ese paso se muda arriba.
+- Propuesta: las partidas ya empezadas no ven el tutorial del inicio.
+
+---
+
 ## 13. Fuera de alcance (por ahora)
 Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segundo escenario.
 
@@ -758,7 +826,8 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 
 ## 14. Decisiones abiertas (preguntar al dueño cuando se llegue ahí)
 - Nombre propio de la Mamá gata (propuesta: "Mamá Lucky").
-- ¿Música original procedural o licenciada? (ver ARTE_Y_SONIDO.md).
+- Nombre del villano (provisional: "Barón Zarpas") y premio de cada pagaré (§12b).
+- ¿Música original procedural o licenciada? (ver ARTE_Y_SONIDO.md). Se decide escuchando una muestra, en el PR 6 del Hito 9.
 - ¿Segundo nivel de prestigio (p. ej. "Dueño del Casino") más adelante?
 
 ## 15. Registro de decisiones
@@ -907,3 +976,11 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-26 | Con mesas, el **Crupier** reparte mitad giros de la Rueda y mitad jugadas gratis, y la jugada gratis baja de 10 a 3 min de ingresos | Aprobado por el dueño. Con el regalo todos tienen mesa desde el primer renacer: sin esto, la Rueda casi desaparecía y el casino pagaba demasiado |
 | 2026-12-26 | Botón de **Renacer** visible desde el inicio, con candado y avance, y un cartel cuando se puede | Pedido del dueño: ni él ni un amigo sabían que existía. Van las dos ideas suyas, el candado y el aviso |
 | 2026-12-26 | Guardado **v14**: quien ya renació recibe el Rasca y Gana y su jugada gratis; si lo había comprado, vuelven sus 60 fichas | Que nadie pierda por haber jugado antes |
+| 2026-12-26 | El juego tiene **historia y final** (§12b): atrapado en el casino hasta pagar una deuda. El Hito 9 pasa a ser "Historia y pulido", en 6 PRs | Pedido del dueño: un propósito más allá de subir todo al máximo |
+| 2026-12-26 | La deuda son **5 pagarés** que no se pierden al renacer y nunca crecen; se gana por pagar, no por apostar | Aprobado por el dueño. El ingreso crece tanto que una sola cifra se pagaría de golpe al final |
+| 2026-12-26 | El **Crupier** guía el tutorial en grande, con el fondo oscurecido, y las pistas de texto se reemplazan | Pedido del dueño, con boceto |
+| 2026-12-26 | **Sin logros nuevos** en el Hito 9 | Los 21 del diseño ya están; los próximos llegan con más gatos y minijuegos |
+| 2026-12-26 | **Copia de la partida** como texto, en un campo HTML sobre el juego; antes de cargarla se ven las dos partidas lado a lado | En el canvas no se puede seleccionar ni pegar. Ver qué se pierde evita cargar la copia equivocada |
+| 2026-12-26 | Una copia trae sus ajustes, pero **no apaga "Reducir efectos"**; borrar la partida conserva los ajustes | Los ajustes son de quien juega. Una copia ajena no puede traer destellos a alguien fotosensible |
+| 2026-12-26 | La segunda confirmación de **Borrar partida** va con los botones al revés | Un doble click cae en "No" |
+| 2026-12-26 | Guardado **v15**: tiempo jugado. En las partidas de antes empieza en 0 | Nunca se había medido, y estimarlo sería inventarlo |

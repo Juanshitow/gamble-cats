@@ -98,6 +98,12 @@ export function formatClock(ms: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
+/** Un rato largo partido en horas, minutos y segundos enteros (el texto lo arma quien lo muestra). */
+export function splitDuration(ms: number): { h: number; m: number; s: number } {
+  const total = Math.floor(Math.max(0, ms) / 1000);
+  return { h: Math.floor(total / 3600), m: Math.floor(total / 60) % 60, s: total % 60 };
+}
+
 /**
  * Porcentaje para tablas de probabilidad: `60%`, `0,9%`, `0,01%`. `decimals`: los que llevan los de
  * 10% o más (los Dados necesitan uno: 48,5% no es 50%).

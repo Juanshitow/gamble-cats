@@ -31,6 +31,7 @@ import { getSession, type Session } from '../session';
 import { CatdexDrawer } from '../ui/catdex';
 import { dimLayer, panel, pixelText } from '../ui/pixel';
 import { SettingsDrawer } from '../ui/settingsDrawer';
+import { takeSaveNotice } from '../ui/saveDialogs';
 import { AbilityBar } from '../ui/abilityBar';
 import { AchievementPopups } from '../ui/achievementPopup';
 import { BuffBanner } from '../ui/buffBanner';
@@ -62,7 +63,7 @@ import {
   loungePremierePending,
   pendingRebirthChips,
 } from './rebirthCelebration';
-import { listen, restartOnLangChange } from './listen';
+import { listen, restartOnTextsChange } from './listen';
 
 /**
  * HUD superpuesto: dinero, nivel de Mamá, Catdex (📖), Tienda (💰), ajustes (⚙) y la tarjeta de
@@ -93,6 +94,8 @@ const DEPTH = {
   particles: 2100,
   coins: 2200,
   notice: 2300,
+  // Guardar, cargar o borrar la partida: su campo de texto es HTML y tapa todo el juego.
+  dialog: 2400,
 } as const;
 const MONEY_PANEL = { x: 4, y: 4, w: 112, h: 22 } as const;
 const CARD = { w: 184, h: 216 } as const;
@@ -206,6 +209,7 @@ export class UIScene extends Scene {
     this.buffBanner.update(this.card.length > 0 || this.wheel.isOpen);
     this.chip.update();
     this.lounge.update();
+    this.catdex.update();
   }
 
   create(): void {
@@ -220,7 +224,7 @@ export class UIScene extends Scene {
     this.wheelTimer = null;
 
     this.createMoneyHud();
-    new SettingsDrawer(this, this.session, DEPTH.drawer);
+    new SettingsDrawer(this, this.session, DEPTH.drawer, DEPTH.dialog);
     this.catdex = new CatdexDrawer(this, this.session, DEPTH.drawer);
     this.particles = new Particles(this, this.fxRng, DEPTH.particles);
     this.coins = new CoinFlight(this, this.fxRng, DEPTH.coins);
@@ -353,7 +357,7 @@ export class UIScene extends Scene {
     });
     listen(this, bus, 'achievement:unlocked', (e) => this.onAchievement(e));
     listen(this, bus, 'state:replaced', () => this.scene.restart());
-    restartOnLangChange(this);
+    restartOnTextsChange(this);
 
     this.showStartupWarnings();
     // Un giro sin usar de antes de recargar: la Rueda vuelve a abrirse (no en medio del renacer).
@@ -927,6 +931,11 @@ export class UIScene extends Scene {
       const key = problem === 'mainCorrupt' ? 'save.backupLoaded' : 'save.allCorrupt';
       this.time.delayedCall(600, () => showToast(this, t(key), 'gold_3', 6000));
     }
+    // Se cargó una copia o se borró la partida: se avisa cuando la escena ya se rehízo.
+    this.time.delayedCall(500, () => {
+      const notice = takeSaveNotice();
+      if (notice) showToast(this, t(notice), 'gold_3');
+    });
     if (!saveFailHooked) {
       saveFailHooked = true;
       // La escena se reinicia pero es siempre la misma instancia: `this` sigue sirviendo.

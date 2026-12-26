@@ -11,7 +11,8 @@ Gamble Cats: juego clicker incremental 2D en pixel art, ambientado en un casino.
 una mamá gata en el centro; cada click llena una barra; al llenarse caen huevos; al abrirlos sale un
 gatito con rareza (común → cósmico) que da dinero. Dinero → tienda de mejoras. Colección de gatos →
 fichas → Renacer → Árbol Cósmico (mejoras permanentes). Minijuegos de casino (tragamonedas, dados, ruleta, blackjack,
-rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, números que crecen.
+rasca y gana). Desde el Hito 9 tiene historia: estás encerrado en el casino hasta pagarle una deuda a su dueño (GDD §12b).
+Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, números que crecen.
 
 ## Sobre el dueño del proyecto
 - Sabe programar pero **nunca ha hecho videojuegos**. Explica brevemente los conceptos de gamedev nuevos
@@ -48,11 +49,11 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
 - `npm run typecheck` · `npm run lint` · `npm run test` — deben pasar antes de cada commit.
   `lint` = ESLint + `prettier --check`; `npm run format` arregla el formato.
 - `npm run snap` — (`-- --only=casino,juice` corre solo esas secciones; son independientes y se pueden correr
-  varias a la vez en procesos separados, de a dos: base, tienda, eventos, renacer, casino, rasca, tragamonedas, dados, ruleta, blackjack, juice, secuencias, galeria)
+  varias a la vez en procesos separados, de a dos: base, tienda, eventos, renacer, casino, rasca, tragamonedas, dados, ruleta, blackjack, juice, ajustes, secuencias, galeria)
   capturas con Playwright en `screenshots/`: el bucle completo a 1× y 2× (clicks,
   huevo, tarjeta; comprueba que la tarjeta espera el click), recarga (y comprueba que se guardó), partida
   de muestra con huevos de cada rareza, canasta llena (100 huevos), inglés, guardado corrupto, el juice
-  (`juice-tira.png` y `juice-huevo.png`: tiras de fotogramas; monedas, subida de nivel, ajustes, Reducir
+  (`juice-tira.png` y `juice-huevo.png`: tiras de fotogramas; monedas, subida de nivel, Reducir
   efectos), las secuencias de revelación por rareza (`secuencia-*.png`), el Catdex (`game-catdex*.png`:
   grilla, desplazada, fichas, probabilidades, inglés), la Tienda (`game-tienda*.png`: cajón, tooltip, x10,
   habilidades, inglés) y su juice (`game-regalo`, `game-accesorio`, `game-combo`, `game-hora-feliz`, `game-lluvia`,
@@ -72,7 +73,11 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   `game-ruleta*`: ventana, fichas, probabilidades, cerca (la cámara acercada), resultado, pleno, cero, perdida, reducido;
   `ruleta-tira.png`; `game-en-ruleta*`), el Blackjack (sección blackjack: `game-salon-blackjack*`; `game-sala-blackjack`;
   `game-blackjack*`: ventana, fichas, probabilidades, mano, resultado, decide, doblar, doblado, natural, pasaste, empate,
-  casa-blackjack, suspenso, casa-se-pasa, reducido; `blackjack-tira.png`, `blackjack-natural-tira.png` y `blackjack-casa-tira.png`; `game-en-blackjack*`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
+  casa-blackjack, suspenso, casa-se-pasa, reducido; `blackjack-tira.png`, `blackjack-natural-tira.png` y `blackjack-casa-tira.png`; `game-en-blackjack*`), los
+  ajustes y las estadísticas (sección ajustes: `game-ajustes*`: cajón, notación científica; `game-copia*`: guardar una copia, con otra
+  ventana, cargada; `game-cargar*`: vacía, inválida, confirmar; `game-borrar*` y `game-borrada`; `game-catdex-estadisticas`; `game-en-ajustes`,
+  `game-en-copia`, `game-en-cargar*`, `game-en-borrar*`; comprueba que la copia llega al portapapeles, que un texto roto no toca nada y
+  que un doble click no borra) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
   Las escenas publican puntos clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`,
   `shopDemo()` (Tienda comprada), `readyAbilities()`, `spawnChip()`, `summonDealer()`, `dealerTable()` (el Crupier con una jugada gratis), `freeSpin()`, `eventBuffs()`, `fatEgg()` (el próximo huevo es el gordo),
   `readyRebirth()` (inventario para ~160 fichas), `almostRebirth()` (lo mismo sin rehacer las escenas: el próximo gato avisa), `richChips()` (+5000 fichas), `casinoDemo()` (Rasca y Gana comprado),
@@ -122,7 +127,8 @@ src/
   session.ts              # une core y navegador: carga el guardado, crea el GameCore, autosave, idioma
   scenes/                 # Boot, Preload, CasinoScene (el escenario), UIScene (HUD + tarjeta, superpuesta)
   debug/                  # snapHooks (window.__gc para `npm run snap`), showcase (partida de muestra)
-  ui/                     # componentes reutilizables: Button, Panel(9-slice), ScrollList, Tooltip, Modal, Toast, Tabs
+  ui/                     # componentes reutilizables: Button, Panel(9-slice), Dialog, ScrollList, Tooltip, Toast, Tabs
+                          #   y textField.ts: el único HTML del juego (en el canvas no se puede pegar texto)
   fx/                     # juice: floatingText, particles, screenShake, rollingCounter, revealSequence, flash
   minigames/              # presentación: la Sala VIP (lounge.ts) y la ventana de cada minijuego
   audio/                  # gestor de sonido (variación de tono, límites de voces, volumen)

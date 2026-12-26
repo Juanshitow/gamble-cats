@@ -5,6 +5,7 @@ import {
   formatMoney,
   formatNumber,
   formatPercent,
+  splitDuration,
   suffixForGroup,
 } from '../../src/core/format';
 
@@ -98,6 +99,15 @@ describe('formatClock', () => {
     expect(formatClock(9_001)).toBe('0:10');
     expect(formatClock(0)).toBe('0:00');
     expect(formatClock(-50)).toBe('0:00');
+  });
+});
+
+describe('splitDuration', () => {
+  it('parte en horas, minutos y segundos enteros, sin negativos', () => {
+    expect(splitDuration(5_025_500)).toEqual({ h: 1, m: 23, s: 45 });
+    expect(splitDuration(59_999)).toEqual({ h: 0, m: 0, s: 59 });
+    expect(splitDuration(360_000_000)).toEqual({ h: 100, m: 0, s: 0 });
+    expect(splitDuration(-1)).toEqual({ h: 0, m: 0, s: 0 });
   });
 });
 

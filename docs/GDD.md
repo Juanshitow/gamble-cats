@@ -220,8 +220,8 @@ Tienen botón grande con cooldown circular; al estar listas laten y hacen "ding"
   Clic Furioso (poder de click ×20, 10 s) 20% · Lluvia de huevos (5) 10% · **Giro gratis en la Rueda de la Fortuna** 5%.
 - **Rueda de la Fortuna** (desde la partida 1, gratis, sin apuesta): rueda con 8 premios (dinero, huevos,
   buffs, un huevo Legendario garantizado en la casilla más pequeña). Es el primer contacto con el casino.
-- **Visita del Crupier** (cada 5–8 min): un gato crupier cruza el escenario y ofrece una jugada **gratis**
-  en un minijuego aleatorio ya desbloqueado (o en la Rueda si no hay ninguno).
+- **Visita del Crupier** (cada 5–8 min): un gato crupier cruza el escenario y ofrece un giro en la Rueda o, si ya
+  tienes mesas, la mitad de las veces una jugada **gratis** en una de ellas al azar.
 
 *(Hito 6, números concretos — viven en `src/data/events.ts`)*
 - **Los eventos acompañan, no reemplazan** (2026-12-24): llenar la barra y abrir huevos tiene que dar al menos el 55% del dinero de
@@ -256,8 +256,9 @@ Tienen botón grande con cooldown circular; al estar listas laten y hacen "ding"
 
   No se cierra sin girar (es gratis, no hay nada que perder). Lo que salió se guarda antes de la
   animación: recargar la página a mitad del giro no cambia el premio.
-- **Crupier**: cruza por la baranda detrás de Mamá en 12 s con un globo que dice qué regala: una jugada en una
-  de tus mesas al azar ("¡Rasca y Gana gratis!", §8) o, si todavía no tienes ninguna, un giro en la Rueda.
+- **Crupier**: cruza por la baranda detrás de Mamá en 12 s con un globo que dice qué regala. Sin mesas, siempre un giro en
+  la Rueda. Con mesas, cara o cruz: un giro, o una jugada en una de ellas al azar ("¡Rasca y Gana gratis!", §8). Antes, tener
+  una mesa terminaba con los giros; como la primera llega con el primer renacer, la Rueda casi desaparecía.
 
 ---
 
@@ -310,6 +311,9 @@ cada `N` copias de **una misma especie** forman un **lote**.
   El renacer de verdad (core + guardado) ocurre con la pantalla dorada: recargar en medio no pierde nada.
   Con "Reducir efectos": fundido más lento, menos fichas, sin saltos.
 - Luego se abre el Árbol Cósmico y empieza la partida nueva (con el Capital Inicial, si lo tienes).
+- **El primer renacer abre la Sala VIP** (2026-12-26): regala el Rasca y Gana y una jugada gratis en él. La confirmación y el
+  aviso lo anuncian. La puerta espera cerrada a que veas el Árbol: al volver al escenario se abre, baja el cartel "¡REGALO!"
+  y la primera vez que entras vuela la tela de la mesa.
 
 ### 7.4 Árbol Cósmico (permanente, se paga con fichas)
 Antes "Tienda VIP" y "Salón VIP". Son (rediseño del Hito 7, sobre el boceto del dueño) cuatro ramas, una por palo,
@@ -323,24 +327,24 @@ tiene al menos un nivel (las raíces, siempre). Cerca de la punta de cada rama h
 | ♦ | seed_money | Capital Inicial | Seed Money | feline_legacy | empezar con $ = 100 × 10^nivel | 20 | 2.5 | 10 |
 | ♦ | better_rate | Mejor Tasa | Better Rate | feline_legacy | −1 copia por lote (mín. 1) | 100 | 3.0 | 5 |
 | ♦ | high_roller | Gran Apostador | High Roller | better_rate | dinero ×2 por nivel | 300 | 3.0 | 5 |
-| ♦ | slots_table | Tragamonedas | Slot Machine | seed_money | abre la Tragamonedas (§8) | 100 | – | 1 |
+| ♦ | slots_table | Tragamonedas | Slot Machine | seed_money | abre la Tragamonedas (§8) | 70 | – | 1 |
 | ♦ | deep_pockets | Bolsillos Profundos | Deep Pockets | high_roller | +50% al tope de las apuestas por nivel | 120 | 2.0 | 4 |
 | ♠ clicks | veteran_mom | Mamá Veterana | Veteran Mom | – | la barra pide 10% menos clicks por nivel (×0,9ⁿ) | 40 | 2.2 | 10 |
 | ♠ | feline_strength | Fuerza Felina | Feline Strength | veteran_mom | +1 de fuerza de click por nivel | 50 | 2.0 | 10 |
 | ♠ | sharp_claw | Garra Afilada | Sharp Claw | veteran_mom | +2% de crítico por nivel | 40 | 1.8 | 10 |
 | ♠ | inherited_paw | Patita Heredada | Inherited Paw | feline_strength | +0,5 clicks automáticos/s por nivel | 80 | 2.2 | 8 |
-| ♠ | eternal_combo | Combo Eterno | Eternal Combo | sharp_claw | combo máximo +10 por nivel | 60 | 2.5 | 5 |
-| ♠ | blackjack_table | Blackjack | Blackjack | eternal_combo | abre el Blackjack (§8) | 120 | – | 1 |
+| ♠ | eternal_combo | Combo Eterno | Eternal Combo | sharp_claw | combo máximo +10 por nivel | 30 | 2.5 | 5 |
+| ♠ | blackjack_table | Blackjack | Blackjack | eternal_combo | abre el Blackjack (§8) | 40 | – | 1 |
 | ♥ huevos | generous_nest | Nido Generoso | Generous Nest | – | +20% de chance de un huevo de más por barra | 50 | 2.2 | 5 |
 | ♥ | golden_glow | Brillo Dorado | Golden Glow | generous_nest | dorados ×1,25 más seguido por nivel | 40 | 2.0 | 10 |
 | ♥ | auto_opener | Abrelatas | Can Opener | generous_nest | los huevos hasta Épico se abren solos tras 3 s | 150 | – | 1 |
 | ♥ | inherited_sweep | Escoba Heredada | Inherited Broom | auto_opener | Patita Barredora desde el inicio: +1 rareza por nivel | 60 | 4.0 | 3 |
-| ♥ | scratch_table | Rasca y Gana | Scratch Card | golden_glow | abre la mesa de Rasca y Gana (§8) | 60 | – | 1 |
+| ♥ | scratch_table | Rasca y Gana | Scratch Card | – | abre la mesa de Rasca y Gana (§8) | regalo | – | 1 |
 | ♣ suerte | born_lucky | Suerte de Nacimiento | Born Lucky | – | +2 niveles de suerte por nivel | 40 | 2.0 | 20 |
 | ♣ | golden_lure | Señuelo Dorado | Golden Lure | born_lucky | Ficha Dorada ×1,15 más seguido por nivel | 40 | 2.0 | 10 |
 | ♣ | regular_client | Cliente Habitual | Regular | born_lucky | Crupier ×1,15 más seguido por nivel | 50 | 2.2 | 8 |
 | ♣ | telescope | Telescopio | Telescope | golden_lure | desbloquea rareza Cósmica | 400 | – | 1 |
-| ♣ | dice_table | Dados | Dice | regular_client | abre los Dados (§8) | 120 | – | 1 |
+| ♣ | dice_table | Dados | Dice | regular_client | abre los Dados (§8) | 60 | – | 1 |
 | ♣ | friendly_dealer | Crupier Amigo | Friendly Dealer | dice_table | propina: +2% sobre lo que pagan las mesas, por nivel | 120 | 2.0 | 5 |
 | 0 | roulette_table | Ruleta | Roulette | 2 mesas | abre la Ruleta (§8) | 150 | – | 1 |
 
@@ -356,14 +360,15 @@ Precios del Hito 7 (escala de 150+ fichas por renacer; validados con `npm run si
 - Las mesas se activan en el **Hito 8**, una por PR junto con su minijuego. La **Ruleta** es el cero verde en lo
   alto del aro de la ruleta gigante (donde va el 0 de una de verdad): no tiene rama ni cinta y lleva candado hasta
   tener **2 mesas** cualesquiera; la ventanita dice cuántas tienes.
-- **Rasca y Gana** cuesta 60 para que el primer renacer (150 fichas) alcance justo para el camino entero:
-  Nido Generoso 50 + Brillo Dorado 40 + la mesa 60.
-- **Tragamonedas** cuesta 100: con Herencia Felina 60 y Capital Inicial 20 son 180, la mesa del segundo renacer.
-- **Dados** cuesta 120: con Suerte de Nacimiento 40 y Cliente Habitual 50 son 210, la mesa del segundo renacer si
-  vas directo (o del cuarto, si antes compras las otras dos). Detrás queda **Crupier Amigo**, que ya se puede comprar.
-- **Ruleta** cuesta 150, un renacer entero, porque antes hay que pagar dos mesas (de 60 a 120 cada una).
-- **Blackjack** cuesta 120: con Mamá Veterana 40, Garra Afilada 40 y Combo Eterno 60 son 260, casi dos renaceres si
-  vas directo (el camino también da menos clicks por huevo, crítico y combo).
+- **Rasca y Gana** no se compra: es el regalo del primer renacer (§7.3). En el Árbol se ve en la punta de ♥, después de
+  Brillo Dorado, con candado y "Regalo de tu primer renacer" hasta que llega.
+- **Una mesa por renacer, si vas directo** (2026-12-26): el camino entero hasta cada mesa cuesta 150, lo mínimo que da un
+  renacer. Un test lo comprueba.
+  - **Tragamonedas**: Herencia Felina 60 + Capital Inicial 20 + la mesa 70.
+  - **Dados**: Suerte de Nacimiento 40 + Cliente Habitual 50 + la mesa 60. Detrás queda **Crupier Amigo**.
+  - **Blackjack**: Mamá Veterana 40 + Garra Afilada 40 + Combo Eterno 30 + la mesa 40.
+  - **Ruleta**: 150, sin camino. Pide 2 mesas y el regalo cuenta: con una comprada ya se puede.
+  Las cinco son 600 fichas (4 renaceres). Antes eran 950 (7), contando los 150 del camino al Rasca y Gana.
 
 ---
 
@@ -379,13 +384,13 @@ Reglas comunes:
 - **Espera por mesa, proporcional a la apuesta**: 30 s por cada minuto de ingresos apostado (mínimo 10 s; la
   apuesta máxima sin Bolsillos espera 5 min). Con una espera fija convenía apostar siempre el máximo y el
   casino reemplazaba al clicker. Cada botón muestra la espera que dejaría.
-- **Jugada gratis** (Crupier, §6): la casa pone 10 min de ingresos, sin Bolsillos. No hace esperar, se puede
+- **Jugada gratis** (Crupier, §6): la casa pone 3 min de ingresos (eran 10), sin Bolsillos. No hace esperar, se puede
   usar con la mesa cerrada y sobrevive al renacer.
 - El resultado se decide y se guarda **al apostar**; la animación solo lo muestra. Cerrar la ventana a mitad de
   la jugada la cobra igual, y si recargas la página, la jugada sigue donde estaba.
 - Las mesas están en la **Sala VIP** (boceto del dueño), detrás de una puerta a la derecha de Mamá:
   - **La puerta**: un arco dorado con cortinas y el cartel "SALA VIP". Está cerrada y con el cartel apagado
-    hasta la primera mesa comprada; al volver del Árbol Cósmico el cartel parpadea, se prende y se corren las
+    hasta el primer renacer, que regala el Rasca y Gana; al volver del Árbol Cósmico el cartel parpadea, se prende y se corren las
     cortinas. Sus **5 luces** son las 5 mesas: prendida = lista, reloj = esperando, apagada = no es tuya; titila
     (y salta "¡GRATIS!") si hay una jugada regalada. Click cerrada: dice cómo abrirla.
   - **La sala**: pantalla completa, con un telón que se cierra y se abre al entrar y al salir. De izquierda a
@@ -623,8 +628,9 @@ La tarjeta de revelación es una **ventana emergente** sobre el escenario (fondo
 └──────────────────────────────────────────────────────────────────────────┘
    Botón [💰] → cajón de la Tienda desde la derecha (mejoras, x1/x10/MAX), sin tapar a Mamá.
    Botón [♻] (Hito 7: a la derecha, debajo de la Tienda) → **Árbol Cósmico** a pantalla completa (ver abajo).
-   Aparece cuando el canje ya daría alguna ficha; a su izquierda muestra el avance (`52/150`) y late al
-   llegar al mínimo. El contador "◆ 37 fichas" aparece junto a ⚙ desde que tienes fichas.
+   Se ve desde el principio, apagado y con candado (igual se puede entrar a mirar); a su izquierda muestra el avance
+   (`52/150`). Al llegar al mínimo el candado salta, el botón late y baja el cartel "¡YA PUEDES RENACER!" (pasa adelante de los
+   logros; si hay una tarjeta abierta, espera a que la cierres). El candado es solo para antes del primer renacer. El contador "◆ 37 fichas" aparece junto a ⚙ desde que tienes fichas.
    **Árbol Cósmico**: al abrirlo el casino se oscurece con un tramado y se convierte en un cielo nocturno con
    marco dorado; Mamá se queda en su cojín y detrás de ella crece una ruleta que gira (8 fotogramas
    dibujados, sin rotar el sprite). Del aro salen cuatro ramas (una por palo) y los nodos aparecen
@@ -659,8 +665,8 @@ veces por segundo, como una persona (antes 6). Medianas de 20 partidas:
 | Primer Épico | 3–6 min | 6,8 min | 5,7 min |
 | Primera habilidad (Hora Feliz) | 3–7 min | 12,1 min | 4,7 min |
 | Primer Renacer | 10–16 min | 29,9 min | 13,2 min |
-| Segundo / tercer Renacer (desde el anterior) | 7–12 / 6–12 min | 17,0 / 15,8 min | 9,0 / 8,4 min |
-| Primer Mítico | 30–90 min | más de 90 min | 50 min |
+| Segundo / tercer Renacer (desde el anterior) | 7–12 / 6–12 min | 17,0 / 15,8 min | 9,1 / 8,3 min |
+| Primer Mítico | 30–90 min | más de 90 min | 45 min |
 | Dinero de la 1.ª partida por jugar (huevos, gordos, gatos nuevos, regalos) | ≥ 55% | 16% | 63% |
 | Dinero de la 1.ª partida por eventos | ≤ 25% | 73% | 23% |
 | Espera más larga sin poder comprar (1.ª partida) | ≤ 1 min | 3,6 min | 0,7 min |
@@ -670,6 +676,9 @@ Es un demo: los minutos son una guía para que nada se trabe, no una meta a afin
 nivel de Mamá, empeoraba todo (primer renacer a los 45 min): los dos cambios van juntos. Lo que queda flojo: desde el
 minuto 10 cada huevo pide solo unos 3 clicks a Mamá (antes, entre 13 y 18), así que se pasa más tiempo abriendo. Ojo al sumar gatos: las
 fichas salen de copias de una misma especie, así que con más especies por rareza el renacer se alarga y hay que ajustar los lotes.
+
+**Con el casino** (2026-12-26, apostando el 25% en el Rasca y Gana): segundo y tercer renacer a +9,0 y +8,6 min, casi igual que sin
+jugar, y la ganancia neta es 0% del dinero. Con la jugada gratis de 10 min llegaba al 4–8% desde la segunda partida.
 
 **Historia** (con 6 clicks/s y la economía de antes; los párrafos que siguen son de esas versiones):
 
@@ -894,3 +903,7 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-26 | **Gato nuevo ×3** y **huevo gordo ×5** cada 10 de la barra | Compensan la propina dentro del huevo y le dan una meta cercana a clickear, sin castigar parar para abrir (como haría una racha). Solo quitarla llevaba el primer renacer a 16 min |
 | 2026-12-26 | Guardado **v13**: qué huevos son gordos y cuántos van para el próximo | Los huevos de guardados viejos son normales y la cuenta empieza en 0 |
 | 2026-12-26 | **Pausa del tiempo**: con una revelación, su tarjeta o la Rueda en pantalla se congela todo el reloj del juego | Pedido del dueño: mirar un gato nuevo gastaba el Frenesí. Se congela todo y no solo el buff para que dejar la tarjeta abierta no dé ventaja |
+| 2026-12-26 | **El primer renacer abre la Sala VIP** con el Rasca y Gana de regalo y una jugada gratis; el camino a cada mesa cuesta 150 fichas | Pedido del dueño: la sala se abría demasiado tarde. Así cada renacer trae una mesa nueva si vas directo |
+| 2026-12-26 | Con mesas, el **Crupier** reparte mitad giros de la Rueda y mitad jugadas gratis, y la jugada gratis baja de 10 a 3 min de ingresos | Aprobado por el dueño. Con el regalo todos tienen mesa desde el primer renacer: sin esto, la Rueda casi desaparecía y el casino pagaba demasiado |
+| 2026-12-26 | Botón de **Renacer** visible desde el inicio, con candado y avance, y un cartel cuando se puede | Pedido del dueño: ni él ni un amigo sabían que existía. Van las dos ideas suyas, el candado y el aviso |
+| 2026-12-26 | Guardado **v14**: quien ya renació recibe el Rasca y Gana y su jugada gratis; si lo había comprado, vuelven sus 60 fichas | Que nadie pierda por haber jugado antes |

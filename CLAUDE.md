@@ -58,10 +58,11 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   habilidades, inglés) y su juice (`game-regalo`, `game-accesorio`, `game-combo`, `game-hora-feliz`, `game-lluvia`,
   `game-habilidades`), la Patita Barredora y la columna de últimos gatos (`game-barrido`, `game-columna`),
   los eventos (`game-crupier`, `game-rueda*`, `game-ficha*`, `game-frenesi*`, `game-huevo-gordo*`, `game-pausa-*` (comprueba que la tarjeta y la Rueda congelan los buffs), `game-logro*`,
-  `game-catdex-logros`, `game-en-rueda`), el renacer (`game-renacer*`: botón, canje, confirmación, Árbol
+  `game-catdex-logros`, `game-en-rueda`), el renacer (`game-renacer*`: candado, aviso, botón, canje, confirmación, Árbol
   tras renacer; `renacer-tira.png`: la animación; `game-en-renacer*`), el Árbol Cósmico (`game-salon*`: árbol, nodo,
   compras, bloqueado; `salon-tira.png`: la transición; `game-en-salon`), la Sala VIP (sección casino: `game-puerta-cerrada`,
-  `puerta-tira.png`: se abre al comprar la primera mesa; `sala-tira.png`: el telón y la tela que vuela; `game-sala*`: lista, espera, gratis;
+  `game-puerta-espera` (cerrada hasta ver el Árbol), `puerta-tira.png`: se abre tras el primer renacer; `game-salon-regalo-cerrado` y
+  `game-salon-mesa`: el regalo en el Árbol; `sala-tira.png`: el telón y la tela que vuela; `game-sala*`: lista, espera, gratis;
   `game-casino*`: las luces de la puerta; `game-en-sala`), el Rasca y Gana (sección rasca: `game-rasca*`: ventana, raspando, resultado, premio;
   `rasca-tira.png`; `game-casino-crupier`; `game-en-rasca`), la Tragamonedas (sección tragamonedas: `game-tragamonedas*`: ventana,
   nada, suspenso, campanas, jackpot; `tragamonedas-tira.png` y `tragamonedas-jackpot-tira.png`; `game-sala-tragamonedas*`;
@@ -73,8 +74,8 @@ rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partícu
   `game-blackjack*`: ventana, fichas, probabilidades, mano, resultado, decide, doblar, doblado, natural, pasaste, empate,
   casa-blackjack, suspenso, casa-se-pasa, reducido; `blackjack-tira.png`, `blackjack-natural-tira.png` y `blackjack-casa-tira.png`; `game-en-blackjack*`) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
   Las escenas publican puntos clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`,
-  `shopDemo()` (Tienda comprada), `readyAbilities()`, `spawnChip()`, `summonDealer()`, `freeSpin()`, `eventBuffs()`, `fatEgg()` (el próximo huevo es el gordo),
-  `readyRebirth()` (inventario para ~160 fichas), `richChips()` (+5000 fichas), `casinoDemo()` (Rasca y Gana comprado),
+  `shopDemo()` (Tienda comprada), `readyAbilities()`, `spawnChip()`, `summonDealer()`, `dealerTable()` (el Crupier con una jugada gratis), `freeSpin()`, `eventBuffs()`, `fatEgg()` (el próximo huevo es el gordo),
+  `readyRebirth()` (inventario para ~160 fichas), `almostRebirth()` (lo mismo sin rehacer las escenas: el próximo gato avisa), `richChips()` (+5000 fichas), `casinoDemo()` (Rasca y Gana comprado),
   `freePlay()`, `tableWaiting()` o `luckyCard()` (tarjeta con tres 7), `slotsDemo()` (las dos mesas compradas), `slotsFree()`,
   `slotsJackpot()`, `slotsTension()` o `slotsLose()` (tiradas a medias: se retoman al abrir la Tragamonedas),
   `diceDemo()` (Dados comprados), `diceFree()`, `diceWin()` o `diceHot()` (ganada y sin cobrar: con 0 y con 4 dobles),

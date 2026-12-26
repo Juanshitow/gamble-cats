@@ -7,6 +7,7 @@ import gcSmall from './fonts/gc_small.ts';
 import type { BackgroundDef } from './sprites/canvas.ts';
 import type { SpriteDef } from './sprites/dsl.ts';
 import { EGG_SPRITES } from './sprites/eggs.ts';
+import { FAT_EGG_SPRITES } from './sprites/eggsFat.ts';
 import { EVENT_SPRITES } from './sprites/events.ts';
 import { FX_SPRITES } from './sprites/fx.ts';
 import { ITEM_SPRITES } from './sprites/items.ts';
@@ -47,6 +48,7 @@ export const ALL_SPRITES: readonly SpriteDef[] = [
   ...CAT_ICON_SPRITES,
   CAT_PLACEHOLDER,
   ...EGG_SPRITES,
+  ...FAT_EGG_SPRITES,
   ...ITEM_SPRITES,
   ...UI_SPRITES,
   ...SHOP_SPRITES,

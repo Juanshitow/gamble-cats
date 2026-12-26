@@ -38,7 +38,8 @@ describe('arte registrado', () => {
         expect(s.size, s.id).toEqual([24, 24]);
         expect(s.silhouette, s.id).toBe(true);
       }
-      if (s.group === 'huevos') expect(s.size, s.id).toEqual([24, 30]);
+      if (s.group === 'huevos')
+        expect(s.size, s.id).toEqual(s.id.startsWith('egg_fat_') ? [38, 40] : [24, 30]);
     }
     expect(ALL_SPRITES.find((s) => s.id === 'mom')?.size).toEqual([96, 96]);
   });

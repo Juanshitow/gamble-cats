@@ -8434,6 +8434,383 @@
       "silhouette": null
     },
     {
+      "id": "egg_fat_common",
+      "group": "huevos",
+      "size": [
+        38,
+        40
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "egg_fat_common/idle",
+          "fps": 2,
+          "loop": true,
+          "frames": [
+            {
+              "name": "egg_fat_common/idle/0",
+              "ms": 1400
+            },
+            {
+              "name": "egg_fat_common/idle/1",
+              "ms": 250
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_fat_uncommon",
+      "group": "huevos",
+      "size": [
+        38,
+        40
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "egg_fat_uncommon/idle",
+          "fps": 2,
+          "loop": true,
+          "frames": [
+            {
+              "name": "egg_fat_uncommon/idle/0",
+              "ms": 1300
+            },
+            {
+              "name": "egg_fat_uncommon/idle/1",
+              "ms": 250
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_fat_special",
+      "group": "huevos",
+      "size": [
+        38,
+        40
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "egg_fat_special/idle",
+          "fps": 3,
+          "loop": true,
+          "frames": [
+            {
+              "name": "egg_fat_special/idle/0",
+              "ms": 900
+            },
+            {
+              "name": "egg_fat_special/idle/1",
+              "ms": 220
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_fat_epic",
+      "group": "huevos",
+      "size": [
+        38,
+        40
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "egg_fat_epic/idle",
+          "fps": 12,
+          "loop": true,
+          "frames": [
+            {
+              "name": "egg_fat_epic/idle/0",
+              "ms": 1100
+            },
+            {
+              "name": "egg_fat_epic/idle/1",
+              "ms": 83
+            },
+            {
+              "name": "egg_fat_epic/idle/2",
+              "ms": 83
+            },
+            {
+              "name": "egg_fat_epic/idle/3",
+              "ms": 83
+            },
+            {
+              "name": "egg_fat_epic/idle/4",
+              "ms": 83
+            },
+            {
+              "name": "egg_fat_epic/idle/5",
+              "ms": 83
+            },
+            {
+              "name": "egg_fat_epic/idle/6",
+              "ms": 83
+            },
+            {
+              "name": "egg_fat_epic/idle/7",
+              "ms": 160
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_fat_legendary",
+      "group": "huevos",
+      "size": [
+        38,
+        40
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "egg_fat_legendary/idle",
+          "fps": 3,
+          "loop": true,
+          "frames": [
+            {
+              "name": "egg_fat_legendary/idle/0",
+              "ms": 700
+            },
+            {
+              "name": "egg_fat_legendary/idle/1",
+              "ms": 220
+            },
+            {
+              "name": "egg_fat_legendary/idle/2",
+              "ms": 80
+            },
+            {
+              "name": "egg_fat_legendary/idle/3",
+              "ms": 80
+            },
+            {
+              "name": "egg_fat_legendary/idle/4",
+              "ms": 80
+            },
+            {
+              "name": "egg_fat_legendary/idle/5",
+              "ms": 80
+            },
+            {
+              "name": "egg_fat_legendary/idle/6",
+              "ms": 80
+            },
+            {
+              "name": "egg_fat_legendary/idle/7",
+              "ms": 80
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_fat_mythic",
+      "group": "huevos",
+      "size": [
+        38,
+        40
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "egg_fat_mythic/idle",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            {
+              "name": "egg_fat_mythic/idle/0",
+              "ms": 600
+            },
+            {
+              "name": "egg_fat_mythic/idle/1",
+              "ms": 180
+            },
+            {
+              "name": "egg_fat_mythic/idle/2",
+              "ms": 300
+            },
+            {
+              "name": "egg_fat_mythic/idle/3",
+              "ms": 180
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_fat_cosmic",
+      "group": "huevos",
+      "size": [
+        38,
+        40
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "egg_fat_cosmic/idle",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "egg_fat_cosmic/idle/0",
+              "ms": 167
+            },
+            {
+              "name": "egg_fat_cosmic/idle/1",
+              "ms": 167
+            },
+            {
+              "name": "egg_fat_cosmic/idle/2",
+              "ms": 167
+            },
+            {
+              "name": "egg_fat_cosmic/idle/3",
+              "ms": 167
+            },
+            {
+              "name": "egg_fat_cosmic/idle/4",
+              "ms": 167
+            },
+            {
+              "name": "egg_fat_cosmic/idle/5",
+              "ms": 167
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_fat_crack",
+      "group": "efectos",
+      "size": [
+        38,
+        40
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "egg_fat_crack/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "egg_fat_crack/default/0",
+              "ms": 1000
+            },
+            {
+              "name": "egg_fat_crack/default/1",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_fat_aura",
+      "group": "efectos",
+      "size": [
+        50,
+        52
+      ],
+      "animations": [
+        {
+          "name": "pulse",
+          "key": "egg_fat_aura/pulse",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "egg_fat_aura/pulse/0",
+              "ms": 167
+            },
+            {
+              "name": "egg_fat_aura/pulse/1",
+              "ms": 167
+            },
+            {
+              "name": "egg_fat_aura/pulse/2",
+              "ms": 167
+            },
+            {
+              "name": "egg_fat_aura/pulse/3",
+              "ms": 167
+            },
+            {
+              "name": "egg_fat_aura/pulse/4",
+              "ms": 167
+            },
+            {
+              "name": "egg_fat_aura/pulse/5",
+              "ms": 167
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_fat_shadow",
+      "group": "efectos",
+      "size": [
+        36,
+        8
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "egg_fat_shadow/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "egg_fat_shadow/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "egg_fat_icon",
+      "group": "interfaz",
+      "size": [
+        16,
+        14
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "egg_fat_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "egg_fat_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "coin",
       "group": "objetos",
       "size": [

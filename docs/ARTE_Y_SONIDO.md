@@ -22,6 +22,8 @@
 | Sellos de variante (`stamp_golden`, `stamp_holo`) | 11×11 | 1 (+ silueta) |
 | Huevo | 24×30 *(era 16×20)* | idle 2 (brillo), temblor 3, grieta 3 etapas, estallido 4 |
 | Grietas del huevo (`egg_crack`) | 24×30, se superpone al huevo | 2 etapas (sirven para todas las rarezas) |
+| Huevo gordo (`egg_fat_<rareza>`, en `eggsFat.ts`) | 38×40: el mismo cascarón, panzón y con las patitas en la panza | idle como el normal; su grieta, aura y sombra son `egg_fat_crack`, `egg_fat_aura` y `egg_fat_shadow` |
+| Ícono del contador (`egg_fat_icon`) | 16×14, dorado | 1 |
 | Gato por dibujar (`cat_unknown`) | 48×48, blanco con sombras grises (se tiñe de la rareza) | idle 2 |
 | Barra de progreso (`ui_bar` + `ui_bar_fill`) | marco 128×12, relleno 122×6 recortado al progreso | relleno: rayas que corren, 4 |
 | Ficha Dorada | 16×16 | giro 8 |

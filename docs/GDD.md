@@ -269,13 +269,17 @@ Tienen botón grande con cooldown circular; al estar listas laten y hacen "ding"
   inventario actual, sellos de variante vista, y tabla de probabilidades actual.
 - "Descubierto alguna vez" es **permanente** (sobrevive al renacer) y da el bono de Álbum (§2.4).
 - *(Hito 4)* Botón 📖 a la izquierda (debajo de "Mamá Nv.") con el contador `descubiertos/total`;
-  abre un cajón con dos pestañas:
+  abre un cajón con pestañas:
   - **Gatos**: por rareza (encabezado con `n/total`), 7 por fila. Click en un gato → su ficha: el gato
     en grande, nombre, rareza, descripción, copias y un selector para verlo en dorado u holo (solo las
     variantes que ya viste). Sin descubrir: silueta con "?" y solo la rareza como pista.
   - **Probabilidades**: por rareza, la probabilidad, cuántos gatos tiene y la de cada gato, con la
     suerte actual (las mismas opciones que usa el huevo); el Cósmico figura bloqueado (—) hasta el
     Telescopio. Debajo, las variantes: dorado 1/64 ×5 (sube con Toque de Midas), holo 1/1024 ×50.
+  - **Logros** *(Hito 6)*: §12.
+  - **Estadísticas** *(Hito 9)*: lo que hiciste desde el primer click, contando todos los renaceres: tiempo jugado, clicks,
+    críticos, mejor combo, huevos, dinero, renaceres, fichas y los récords de la Sala VIP. Se actualizan mientras las miras. El
+    tiempo jugado corre con el juego a la vista, también con una tarjeta abierta; con la pestaña oculta, no.
 
 ### 7.2 Lotes → Fichas
 Las **Fichas** (Lucky Chips) son la moneda del renacimiento. Se calculan de tu inventario de gatos:
@@ -649,8 +653,15 @@ sobre el fieltro delante de ella. La vista *cenital* (mesa ovalada vista desde a
 alrededor de Mamá) **queda guardada para usarla después** (p. ej. si la capacidad de huevos no cabe en la
 frontal, o para una mesa o modo especial): fondo en `art/backgrounds/casinoTop.ts` y layout `TOP` en
 `casinoLayout.ts`. No borrarla.
-- Ajustes: idioma, volumen música/SFX, notación (corta / científica), reducir efectos,
-  exportar/importar guardado, borrar partida (doble confirmación).
+- Ajustes *(Hito 9)*: idioma, números (el mismo de muestra en las dos notaciones: `1,23M` o `1,23e6`), volumen y reducir
+  efectos. El volumen de la música llega con la música. Debajo, **Tu partida**:
+  - **Guardar copia**: muestra la partida como texto, ya seleccionado, con un botón Copiar. Si el navegador no deja copiar, dice
+    que uses Ctrl+C.
+  - **Cargar copia**: pegas el texto. Si no sirve, avisa y no toca nada. Si sirve, muestra tu partida y la copia lado a lado
+    (dinero, nivel, gatos, renaceres, tiempo) y recién ahí pide confirmar. La copia trae sus ajustes, pero nunca apaga
+    "Reducir efectos" si aquí está encendido.
+  - **Borrar partida**: pregunta dos veces, y la segunda con los botones al revés, para que un doble click no borre nada. Los
+    ajustes se quedan.
 - Primeros 60 s guiados por el Crupier (§12b). Hasta el Hito 9, solo las pistas "¡Haz click en Mamá!" y "¡Abre el huevo!".
 
 ---
@@ -969,3 +980,7 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-26 | La deuda son **5 pagarés** que no se pierden al renacer y nunca crecen; se gana por pagar, no por apostar | Aprobado por el dueño. El ingreso crece tanto que una sola cifra se pagaría de golpe al final |
 | 2026-12-26 | El **Crupier** guía el tutorial en grande, con el fondo oscurecido, y las pistas de texto se reemplazan | Pedido del dueño, con boceto |
 | 2026-12-26 | **Sin logros nuevos** en el Hito 9 | Los 21 del diseño ya están; los próximos llegan con más gatos y minijuegos |
+| 2026-12-26 | **Copia de la partida** como texto, en un campo HTML sobre el juego; antes de cargarla se ven las dos partidas lado a lado | En el canvas no se puede seleccionar ni pegar. Ver qué se pierde evita cargar la copia equivocada |
+| 2026-12-26 | Una copia trae sus ajustes, pero **no apaga "Reducir efectos"**; borrar la partida conserva los ajustes | Los ajustes son de quien juega. Una copia ajena no puede traer destellos a alguien fotosensible |
+| 2026-12-26 | La segunda confirmación de **Borrar partida** va con los botones al revés | Un doble click cae en "No" |
+| 2026-12-26 | Guardado **v15**: tiempo jugado. En las partidas de antes empieza en 0 | Nunca se había medido, y estimarlo sería inventarlo |

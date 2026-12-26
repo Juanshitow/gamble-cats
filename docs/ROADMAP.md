@@ -134,7 +134,7 @@ el que espera. Es un demo: importan las reglas (que aguanten contenido nuevo), n
 ## Hito 9 — Historia y pulido  `v0.9.0`
 Pedido del dueño (2026-12-26): que haya un propósito final más allá de subir todo al máximo. La historia, la deuda y el
 tutorial están en el GDD §12b; cómo se dibujan, en `ARTE_Y_SONIDO.md` §16. Un PR por parte, en este orden:
-- [ ] **PR 1 · Ajustes y estadísticas**: guardar una copia de la partida como texto y volver a cargarla (el core ya lo hace:
+- [x] **PR 1 · Ajustes y estadísticas**: guardar una copia de la partida como texto y volver a cargarla (el core ya lo hace:
   `exportSave` / `importSave`), borrar la partida con doble confirmación, notación corta o científica, y una pestaña de
   Estadísticas en el Catdex junto a Logros, con tiempo jugado. No depende de la historia.
 - [ ] **PR 2 · Tutorial con el Crupier**: en grande, con diálogos y el foco sobre lo que explica. Reemplaza las pistas de texto.

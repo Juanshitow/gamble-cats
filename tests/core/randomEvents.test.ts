@@ -223,6 +223,7 @@ describe('premios', () => {
           catId: 'rey_poker',
           tapsLeft: 1,
           moneyMult,
+          fat: false,
         });
         game.tapEgg(id);
       }
@@ -255,6 +256,7 @@ describe('premios', () => {
         catId: 'michi_pan',
         tapsLeft: 1,
         moneyMult: 1,
+        fat: false,
       });
     }
     const before = game.state.eggs.length;

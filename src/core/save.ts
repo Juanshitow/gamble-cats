@@ -28,6 +28,7 @@ import {
 import { getUpgrade } from '../data/upgrades.ts';
 import { isVariantId } from '../data/variants.ts';
 import { getVip } from '../data/vip.ts';
+import { FAT_EGG_EVERY } from './economy.ts';
 import { handTotal, isCard } from './minigames/blackjack.ts';
 import { DIE_FACES, throwOutcome, type DicePair } from './minigames/dice.ts';
 import { copyRouletteBet, isRouletteBet, ROULETTE_MAX } from './minigames/roulette.ts';
@@ -51,7 +52,7 @@ import {
   type Volume,
 } from './state.ts';
 
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 export const SAVE_GAME_ID = 'gamble-cats';
 
 export const SAVE_KEY = 'gamble-cats/save';
@@ -140,6 +141,14 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     ...s,
     eggs: Array.isArray(s.eggs)
       ? s.eggs.map((e: unknown) => (isObject(e) ? { ...e, moneyMult: 1 } : e))
+      : s.eggs,
+  }),
+  // v13 (Huevo gordo): cuántos huevos de la barra van desde el último; los del piso son normales.
+  12: (s) => ({
+    ...s,
+    fatProgress: 0,
+    eggs: Array.isArray(s.eggs)
+      ? s.eggs.map((e: unknown) => (isObject(e) ? { ...e, fat: false } : e))
       : s.eggs,
   }),
 };
@@ -302,6 +311,7 @@ function parseEgg(v: unknown, path: string): Egg | null {
     tapsLeft: Math.min(taps, int(e.tapsLeft, `${path}.tapsLeft`, 1)),
     // Uno raro no invalida nada: el huevo vale lo normal.
     moneyMult: typeof mult === 'number' && Number.isFinite(mult) && mult >= 1 ? mult : 1,
+    fat: e.fat === true,
   };
 }
 
@@ -568,6 +578,7 @@ export function parseState(raw: unknown): GameState {
   return {
     money: money(s.money, 'state.money'),
     barProgress: num(s.barProgress, 'state.barProgress'),
+    fatProgress: Math.min(FAT_EGG_EVERY - 1, int(s.fatProgress, 'state.fatProgress')),
     eggs,
     nextEggId: Math.max(int(s.nextEggId, 'state.nextEggId', 1), maxEggId + 1),
     momLevel: int(s.momLevel, 'state.momLevel'),

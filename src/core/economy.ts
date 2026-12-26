@@ -19,15 +19,6 @@ export const MIN_CLICKS_REQUIRED = 1;
 // ---- Críticos y combo (GDD §2.1) -------------------------------------------------------------
 /** Probabilidad base de crítico (sube con "Zarpazo Crítico"). */
 export const BASE_CRIT_CHANCE = 0;
-/**
- * Propina: cada click a Mamá paga esta parte de lo que vale un gato promedio en este momento (con la
- * suerte, las mejoras y los buffs de ahora). Hace que clickear dé dinero siempre, no solo al abrir.
- */
-export const CLICK_TIP_FRACTION = 0.08;
-/** Un crítico deja una propina así de veces más grande. */
-export const CLICK_TIP_CRIT_MULT = 5;
-/** El "gato promedio" de la propina cuenta hasta esta rareza: más arriba son premios, no promedio. */
-export const CLICK_TIP_MAX_RARITY: RarityId = 'epic';
 /** Un crítico suma esto por el progreso normal del click. */
 export const CRIT_MULT = 10;
 /** Los clicks automáticos hacen crítico con esta fracción de la probabilidad (decidido 2026-12-15). */
@@ -123,6 +114,20 @@ export interface CatMoneyInput {
   discoveredSpecies: number;
   /** Multiplicadores que llegan en hitos posteriores (mejoras, VIP, eventos). */
   extraMult?: DecimalSource;
+}
+
+// ---- Premios dentro del huevo (GDD §2.4) -----------------------------------------------------
+// Todo el dinero sale de abrir huevos: clickear a Mamá no paga, pero acerca el próximo huevo gordo.
+/** La primera vez que sale un gato paga así de veces más. */
+export const NEW_CAT_MULT = 3;
+/** Cada cuántos huevos de la barra Mamá pone uno gordo (los de regalo y de eventos no cuentan). */
+export const FAT_EGG_EVERY = 10;
+/** Lo que multiplica el huevo gordo. */
+export const FAT_EGG_MULT = 5;
+
+/** Lo que multiplica este huevo por sí mismo: los buffs que había al caer y si es gordo. */
+export function eggMoneyMult(egg: { moneyMult: number; fat: boolean }): number {
+  return egg.moneyMult * (egg.fat ? FAT_EGG_MULT : 1);
 }
 
 /** dinero = valorBase × multVariante × multMamá × multÁlbum × (mejoras, VIP, eventos). */

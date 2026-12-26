@@ -7,9 +7,6 @@
 import Decimal from 'break_eternity.js';
 import { INCOME_MIN_SPAN_MS, INCOME_WINDOW_MS } from '../data/events.ts';
 
-/** Las propinas llegan varias por segundo: lo ganado en el mismo segundo se anota junto. */
-const BUCKET_MS = 1000;
-
 export interface IncomeMeter {
   /** Anota dinero ganado en el instante `now` (ms del reloj del juego). */
   add(now: number, amount: Decimal): void;
@@ -36,10 +33,7 @@ export function createIncomeMeter(
   return {
     add(now, amount) {
       startedAt ??= now;
-      const last = entries[entries.length - 1];
-      if (last && Math.floor(last.t / BUCKET_MS) === Math.floor(now / BUCKET_MS)) {
-        last.amount = last.amount.add(amount);
-      } else entries.push({ t: now, amount });
+      entries.push({ t: now, amount });
       prune(now);
     },
     estimate(now, minutes) {

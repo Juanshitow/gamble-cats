@@ -33,9 +33,9 @@ import {
 import { VARIANTS } from '../../src/data/variants.ts';
 import {
   AUTO_CLICK_CRIT_FACTOR,
-  CLICK_TIP_CRIT_MULT,
-  CLICK_TIP_FRACTION,
-  CLICK_TIP_MAX_RARITY,
+  FAT_EGG_EVERY,
+  FAT_EGG_MULT,
+  NEW_CAT_MULT,
   CRIT_MULT,
   MAX_TICK_MS,
   albumMult,
@@ -44,12 +44,7 @@ import {
   momMoneyMult,
 } from '../../src/core/economy.ts';
 import { createGame, type GameCore } from '../../src/core/game.ts';
-import {
-  averageBaseValue,
-  rarityChances,
-  variantChance,
-  type RollOptions,
-} from '../../src/core/rarity.ts';
+import { rarityChances, variantChance, type RollOptions } from '../../src/core/rarity.ts';
 import type { RewardOutcome } from '../../src/core/rewards.ts';
 import { chipsFromInventory } from '../../src/core/rebirth.ts';
 import { createRng } from '../../src/core/rng.ts';
@@ -178,13 +173,14 @@ export interface Purchase {
 }
 
 /**
- * De dónde sale el dinero. `tips`, `eggs` y `gifts` son jugar (clickear y abrir); `happyHour` y
- * `eggRain`, habilidades compradas; `frenzy`, `furious`, `loot` y `eventEggs`, eventos.
+ * De dónde sale el dinero. `eggs`, `fat` (lo que suma ser gordo), `newCats` (lo que suma ser gato
+ * nuevo) y `gifts` son jugar (llenar la barra y abrir); `happyHour` y `eggRain`, habilidades compradas; `frenzy`, `furious`, `loot` y `eventEggs`, eventos.
  * Lo que un buff multiplica cuenta para el buff; el huevo sin buff, para el juego.
  */
 export const MONEY_SOURCES = [
-  'tips',
   'eggs',
+  'fat',
+  'newCats',
   'gifts',
   'happyHour',
   'eggRain',
@@ -196,7 +192,7 @@ export const MONEY_SOURCES = [
 ] as const;
 export type MoneySource = (typeof MONEY_SOURCES)[number];
 export const SOURCE_GROUPS = {
-  play: ['tips', 'eggs', 'gifts'],
+  play: ['eggs', 'fat', 'newCats', 'gifts'],
   abilities: ['happyHour', 'eggRain'],
   events: ['frenzy', 'furious', 'loot', 'eventEggs'],
   casino: ['casino'],
@@ -312,15 +308,9 @@ function incomeRate(
   // Mientras abre huevos la Patita sigue sumando; el resto lo pone clickeando.
   const clickSec = Math.max(0, (required - autoPerSec * openSec) / (manualPerSec + autoPerSec));
   const cycleSec = clickSec + openSec;
-  const tip =
-    CLICK_TIP_FRACTION *
-    averageBaseValue(roll, CLICK_TIP_MAX_RARITY) *
-    momMoneyMult(state.momLevel).toNumber() *
-    albumMult(Object.keys(state.catdex).length) *
-    mods.moneyMult.toNumber() *
-    moneyBonus *
-    (1 + (CLICK_TIP_CRIT_MULT - 1) * mods.critChance);
-  return (mods.eggsPerBar * moneyPerEgg + tip * clickSec * opts.cps) / cycleSec;
+  // Uno de cada FAT_EGG_EVERY huevos de la barra es gordo.
+  const fatBonus = 1 + (FAT_EGG_MULT - 1) / FAT_EGG_EVERY;
+  return (mods.eggsPerBar * moneyPerEgg * fatBonus) / cycleSec;
 }
 
 /** Dinero esperado de un huevo con rareza mínima (Todo al Rojo) menos el de uno normal. */
@@ -576,12 +566,6 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
   let incoming: { left: number; from: MoneySource } = { left: 0, from: 'eggs' };
   const hasBuff = (source: string): boolean => game.state.buffs.some((b) => b.source === source);
   const moneyBuff = (): MoneySource => (hasBuff('frenzy') ? 'frenzy' : 'happyHour');
-  /** Reparte: lo que valdría sin buff va a `from`; lo que sumó el buff, al buff. */
-  const addMoney = (from: MoneySource, buff: MoneySource, money: Decimal, mult: number): void => {
-    const plain = money.toNumber() / mult;
-    sources[from] += plain;
-    sources[buff] += money.toNumber() - plain;
-  };
   const addOutcome = (outcome: RewardOutcome): void => {
     if (outcome.kind === 'loot') sources.loot += outcome.money.toNumber();
   };
@@ -616,7 +600,15 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
   game.events.on('cat:revealed', (e) => {
     const origin = eggSource.get(e.egg.id) ?? { from: 'eggs', buff: 'happyHour' };
     eggSource.delete(e.egg.id);
-    addMoney(origin.from, origin.buff, e.money, e.egg.moneyMult);
+    // De un huevo de la barra: lo normal, lo que sumó ser gordo y lo que sumó el gato nuevo.
+    const fatMult = origin.from === 'eggs' && e.egg.fat ? FAT_EGG_MULT : 1;
+    const newMult = origin.from === 'eggs' && e.isNew ? NEW_CAT_MULT : 1;
+    const plain = e.money.toNumber() / e.egg.moneyMult;
+    const base = plain / fatMult / newMult;
+    sources[origin.from] += base;
+    sources.fat += base * (fatMult - 1);
+    sources.newCats += base * fatMult * (newMult - 1);
+    sources[origin.buff] += e.money.toNumber() - plain;
     pendingReveals.push({ rarity: e.rarity, isNew: e.isNew, isNewVariant: e.isNewVariant });
     moneyByRarity.total[e.rarity] = moneyByRarity.total[e.rarity].add(e.money);
     if (t < EARLY_MS) moneyByRarity.early[e.rarity] = moneyByRarity.early[e.rarity].add(e.money);
@@ -626,8 +618,6 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
     if (runs.length === 0 && game.chips().canRebirth) mark('rebirthReady');
   });
   game.events.on('mom:clicked', (e) => {
-    const mult = game.state.buffs.reduce((m, b) => (b.stat === 'money' ? m * b.mult : m), 1);
-    addMoney('tips', moneyBuff(), e.tip, mult);
     comboSamples.push(e.combo);
     if (comboSamples.length > 200) comboSamples.shift();
   });

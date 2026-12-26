@@ -1,8 +1,8 @@
 import { Animations, Math as PMath, Scene, Scenes, TintModes } from 'phaser';
-import { ATLAS, BACKGROUNDS, EGG_AURA_MARGIN, animKey, frameName } from '../../art/assetKeys';
+import { ATLAS, BACKGROUNDS, animKey, frameName } from '../../art/assetKeys';
 import { paletteInt } from '../../art/palette';
 import {
-  EGG_SIZE,
+  FAT_COUNTER,
   FRONT,
   PROGRESS_BAR,
   PROGRESS_FILL,
@@ -15,11 +15,13 @@ import { sfx } from '../audio';
 import { comboPitch } from '../audio/sfx';
 import type { GameEvents } from '../core/events';
 import { createRng, randomSeed, type Rng } from '../core/rng';
+import { FAT_EGG_EVERY, FAT_EGG_MULT, eggMoneyMult } from '../core/economy';
 import type { Egg } from '../core/state';
 import { getRarity } from '../data/rarities';
 import { needsCard, revealTier } from '../data/reveal';
 import { registerSnapPoint, removeSnapPoint, removeSnapPoints } from '../debug/snapHooks';
 import { flash, shake } from '../fx/effects';
+import { eggLook, type EggLook } from '../fx/eggLook';
 import { FloatingTexts } from '../fx/floatingText';
 import { floatStyle } from '../fx/math';
 import { Particles } from '../fx/particles';
@@ -57,8 +59,6 @@ const SHINE_LOOP_MS = 700;
 /** A partir de qué combo (clicks rápidos seguidos) salen estrellas además de corazones. */
 const COMBO_STARS = 5;
 const COMBO_MORE_STARS = 12;
-/** Las propinas de clicks seguidos salen en tres carriles (px desde el click): no se enciman. */
-const TIP_LANES = [0, -34, 34] as const;
 /** Con muchos críticos seguidos, el cartel "¡CRÍTICO!" sale como mucho cada tanto (no se amontona). */
 const CRIT_TEXT_GAP_MS = 350;
 /**
@@ -70,10 +70,14 @@ const SWEEP_PITCH_STEP = 0.05;
 const SWEEP_PITCH_STEPS = 12;
 /** Lluvia de Huevos: cada huevo cae un poco después del anterior. */
 const RAIN_STAGGER_MS = 110;
-/** Huevo que cayó durante un buff de dinero: su cartelito "×5" flota a esta altura sobre el piso. */
-const BOOST_LABEL_Y = 33;
+/** Huevo con multiplicador (gordo o de un buff): su cartelito "×5" flota a esto sobre su punta. */
+const BOOST_LABEL_GAP = 3;
 /** "¡2 huevos de regalo!" sale del fieltro, debajo de la barra (arriba lo taparía el letrero). */
 const GIFT_TEXT_Y = PROGRESS_BAR.y + 74;
+/** "¡HUEVO GORDO! ×5" (al doble) mide unos 200 px: su centro queda a esto o más de los bordes. */
+const FAT_TEXT_MARGIN = 108;
+/** Con muchos huevos por click caen gordos seguidos: el golpe y el cartel, como mucho cada tanto. */
+const FAT_THUMP_GAP_MS = 1200;
 /** Hora Feliz: las luces de las tragamonedas corren más rápido. */
 const HAPPY_LIGHTS_SPEED = 3;
 
@@ -86,9 +90,11 @@ interface EggView {
   sprite: Phaser.GameObjects.Sprite;
   shadow: Phaser.GameObjects.Image;
   crack: Phaser.GameObjects.Image;
-  /** Aura que late detrás de los huevos más raros y de los que cayeron con un buff de dinero. */
+  /** Aura que late detrás de los huevos más raros, los gordos y los que cayeron con un buff. */
   aura: Phaser.GameObjects.Sprite | null;
-  /** "×5": lo que multiplicaba el buff de dinero cuando cayó (null si no había). */
+  look: EggLook;
+  fat: boolean;
+  /** "×5": lo que multiplica este huevo, por gordo o por el buff que había al caer (null si nada). */
   boost: Phaser.GameObjects.BitmapText | null;
 }
 
@@ -109,8 +115,11 @@ export class CasinoScene extends Scene {
   /** Lluvia de Huevos en curso (durante el mismo evento) y cuántos huevos van. */
   private raining = false;
   private lastCritText = -Infinity;
-  /** Carril de la próxima propina (índice en TIP_LANES). */
-  private tipLane = 0;
+  /** Contador del huevo gordo, junto a la barra. */
+  private fatIcon!: Phaser.GameObjects.Image;
+  private fatText!: Phaser.GameObjects.BitmapText;
+  private fatShown = -1;
+  private lastFatThump = -Infinity;
   /** Barrida en curso (Patita Barredora): cuántos huevos seguidos y cuál se está abriendo ahora. */
   private sweep = { streak: 0, last: -Infinity, eggId: -1 };
   private rainIndex = 0;
@@ -161,6 +170,7 @@ export class CasinoScene extends Scene {
     this.raining = false;
     this.rainIndex = 0;
     this.lastCritText = -Infinity;
+    this.lastFatThump = -Infinity;
     this.sweep = { streak: 0, last: -Infinity, eggId: -1 };
     this.barTween = null;
     this.barWrapped = false;
@@ -177,6 +187,7 @@ export class CasinoScene extends Scene {
     this.createSlotLights();
     this.createMom();
     this.createBar();
+    this.createFatCounter();
     this.particles = new Particles(this, this.fxRng, DEPTH.particles);
     this.floats = new FloatingTexts(this, this.fxRng, DEPTH.floating);
     const state = this.session.core.state;
@@ -408,22 +419,12 @@ export class CasinoScene extends Scene {
     });
   }
 
-  private onMomClicked({ gained, crit, combo, tip }: GameEvents['mom:clicked']): void {
+  private onMomClicked({ gained, crit, combo }: GameEvents['mom:clicked']): void {
     sfx().play('click_pop', { pitch: comboPitch(combo) });
     const { x, y } = this.lastClick;
     if (gained > 0) {
       const power = this.session.core.clickPower();
-      // La propina, en grande donde hiciste click; lo que sumó a la barra, chiquito sobre ella.
-      const lane = TIP_LANES[this.tipLane++ % TIP_LANES.length] as number;
-      this.floats.show(`+${this.session.money(tip)}`, x + lane, y - 6, {
-        color: floatStyle(gained, power).color,
-        scale: 2,
-      });
-      this.floats.show(`+${this.session.number(gained)}`, this.barTip(), PROGRESS_BAR.y - 1, {
-        color: 'cream',
-        scale: 1,
-      });
-      this.particles.burst('tip', x, y, crit ? 5 : 1);
+      this.floats.show(`+${this.session.number(gained)}`, x, y - 6, floatStyle(gained, power));
       this.particles.burst('heart', x, y, 2);
       if (combo >= COMBO_STARS)
         this.particles.burst('star', x, y, combo >= COMBO_MORE_STARS ? 2 : 1);
@@ -528,9 +529,47 @@ export class CasinoScene extends Scene {
     this.setBarText(core.state.barProgress, core.clicksRequired(), core.isBarBlocked());
   }
 
-  /** Dónde va la punta del relleno de la barra (x en pantalla). */
-  private barTip(): number {
-    return PROGRESS_BAR.x + PROGRESS_BAR.inset + this.fillWidth();
+  // ---- Contador del huevo gordo -----------------------------------------------------------------
+
+  private createFatCounter(): void {
+    const { x, iconY, textY } = FAT_COUNTER;
+    this.fatIcon = this.add
+      .image(x, iconY, ATLAS.key, frameName('egg_fat_icon', 'default', 0))
+      .setDepth(PROGRESS_BAR.y + 2);
+    this.fatText = pixelText(this, x, textY, '', 'cream')
+      .setOrigin(0.5, 0)
+      .setDepth(PROGRESS_BAR.y + 1);
+    this.fatShown = -1;
+    this.updateFatCounter();
+  }
+
+  /** "7/10": el ícono salta con cada huevo de la barra, y late cuando el próximo es el gordo. */
+  private updateFatCounter(): void {
+    const n = this.session.core.state.fatProgress;
+    if (n === this.fatShown) return;
+    const first = this.fatShown < 0;
+    this.fatShown = n;
+    const next = n === FAT_EGG_EVERY - 1;
+    this.fatText.setText(`${n}/${FAT_EGG_EVERY}`).setTint(paletteInt(next ? 'gold_4' : 'cream'));
+    this.tweens.killTweensOf(this.fatIcon);
+    this.fatIcon.setScale(first ? 1 : 1.4);
+    this.tweens.add({
+      targets: this.fatIcon,
+      scale: 1,
+      duration: 200,
+      ease: 'Back.easeOut',
+      onComplete: () => {
+        if (!next) return;
+        this.tweens.add({
+          targets: this.fatIcon,
+          scale: 1.25,
+          duration: 300,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
+      },
+    });
   }
 
   private fillWidth(): number {
@@ -607,6 +646,7 @@ export class CasinoScene extends Scene {
       this.tweenBar(target, BAR_TWEEN_MS);
     }
     this.setBarText(progress, required, blocked);
+    this.updateFatCounter();
   }
 
   private setBarText(progress: number, required: number, blocked: boolean): void {
@@ -643,26 +683,37 @@ export class CasinoScene extends Scene {
   private addEgg(egg: Egg, animate: boolean): void {
     // Un lugar al azar del fieltro, separado de los otros huevos mientras haya espacio.
     const taken = [...this.eggs.values(), ...this.waiting.values()].map((v) => v.spot);
-    const spot = pickEggSpot(this.fxRng, taken, FRONT.eggFloor);
+    const look = eggLook(egg.rarity, egg.fat);
+    const spot = pickEggSpot(this.fxRng, taken, FRONT.eggFloor, look.size);
     const shadow = this.add
-      .image(spot.x, spot.y - 2, ATLAS.key, frameName('egg_shadow', 'default', 0))
+      .image(spot.x, spot.y - 2, ATLAS.key, frameName(look.shadow, 'default', 0))
       .setOrigin(0.5, 0)
       .setDepth(spot.y - 1);
     const sprite = this.add
       .sprite(spot.x, spot.y, ATLAS.key)
       .setOrigin(0.5, 1)
       .setDepth(spot.y)
-      .play({ key: animKey(`egg_${egg.rarity}`, 'idle'), startFrame: this.fxRng.int(0, 1) });
+      .play({ key: animKey(look.sprite, 'idle'), startFrame: this.fxRng.int(0, 1) });
     const crack = this.add
-      .image(spot.x, spot.y, ATLAS.key, frameName('egg_crack', 'default', 0))
+      .image(spot.x, spot.y, ATLAS.key, frameName(look.crack, 'default', 0))
       .setOrigin(0.5, 1)
       .setDepth(spot.y + 0.5)
       .setVisible(false);
-    const aura = this.createAura(egg, spot);
+    const aura = this.createAura(egg, spot, look);
     // Mientras cae no se ve: aparece al tocar el fieltro.
     aura?.setVisible(!animate);
-    const boost = this.createBoost(egg, spot)?.setVisible(!animate) ?? null;
-    const view: EggView = { id: egg.id, spot, sprite, shadow, crack, aura, boost };
+    const boost = this.createBoost(egg, spot, look)?.setVisible(!animate) ?? null;
+    const view: EggView = {
+      id: egg.id,
+      spot,
+      sprite,
+      shadow,
+      crack,
+      aura,
+      look,
+      fat: egg.fat,
+      boost,
+    };
     this.eggs.set(egg.id, view);
     registerSnapPoint(`egg_${egg.id}`, spot.x, spot.y - 14);
     this.showCrack(view, egg);
@@ -712,24 +763,25 @@ export class CasinoScene extends Scene {
   }
 
   /** El aura va detrás del huevo, con el huevo en el mismo lugar dentro de ella. */
-  private createAura(egg: Egg, spot: Point): Phaser.GameObjects.Sprite | null {
+  private createAura(egg: Egg, spot: Point, look: EggLook): Phaser.GameObjects.Sprite | null {
     const rarity = getRarity(egg.rarity);
-    if (!rarity.aura && egg.moneyMult <= 1) return null;
-    const m = EGG_AURA_MARGIN;
+    if (!rarity.aura && eggMoneyMult(egg) <= 1) return null;
     const aura = this.add
       .sprite(spot.x, spot.y, ATLAS.key)
-      .setOrigin(0.5, (EGG_SIZE.h + m) / (EGG_SIZE.h + 2 * m))
+      .setOrigin(0.5, look.auraOriginY)
       .setDepth(spot.y - 0.75)
       .setTint(paletteInt(rarity.aura ? rarity.color : 'gold_3'))
-      .play({ key: animKey('egg_aura', 'pulse'), startFrame: this.fxRng.int(0, 5) });
+      .play({ key: animKey(look.aura, 'pulse'), startFrame: this.fxRng.int(0, 5) });
     if (rarity.rainbow) this.rainbowAuras.add(aura);
     return aura;
   }
 
-  /** "×5" sobre el huevo que cayó durante un Frenesí o una Hora Feliz. */
-  private createBoost(egg: Egg, spot: Point): Phaser.GameObjects.BitmapText | null {
-    if (egg.moneyMult <= 1) return null;
-    return pixelText(this, spot.x, spot.y - BOOST_LABEL_Y, `×${egg.moneyMult}`, 'gold_4')
+  /** "×5" sobre el huevo gordo y el que cayó durante un Frenesí o una Hora Feliz (juntos, ×25). */
+  private createBoost(egg: Egg, spot: Point, look: EggLook): Phaser.GameObjects.BitmapText | null {
+    const mult = eggMoneyMult(egg);
+    if (mult <= 1) return null;
+    const y = spot.y - look.size.h - BOOST_LABEL_GAP;
+    return pixelText(this, spot.x, y, `×${mult}`, 'gold_4')
       .setOrigin(0.5, 1)
       .setDepth(spot.y + 0.6);
   }
@@ -747,15 +799,34 @@ export class CasinoScene extends Scene {
     view.aura?.setVisible(true);
     view.boost?.setVisible(true);
     sfx().play('egg_bounce');
-    this.particles.burst('dust', view.spot.x, view.spot.y - 3, 4);
-    view.sprite.setScale(1.2, 0.8);
+    this.particles.burst('dust', view.spot.x, view.spot.y - 3, view.fat ? 12 : 4);
+    if (view.fat) this.thumpFatEgg(view);
+    view.sprite.setScale(view.fat ? 1.35 : 1.2, view.fat ? 0.65 : 0.8);
     this.tweens.add({
       targets: view.sprite,
       scaleX: 1,
       scaleY: 1,
-      duration: 180,
+      duration: view.fat ? 320 : 180,
       ease: 'Back.easeOut',
     });
+  }
+
+  /** El huevo gordo cae pesado: golpe en la mesa, temblor, estrellas y su cartel. */
+  private thumpFatEgg(view: EggView): void {
+    const { x, y } = this.eggCenter(view);
+    this.particles.burst('star', x, y, 6);
+    this.particles.burst('sparkle', x, y, 10, {
+      tint: [paletteInt('gold_4'), paletteInt('white')],
+    });
+    if (this.time.now - this.lastFatThump < FAT_THUMP_GAP_MS) return;
+    this.lastFatThump = this.time.now;
+    sfx().play('table_thump');
+    sfx().play('crit', { volume: 0.7 });
+    shake(this, 2, 140);
+    const text = t('fx.fatEgg', { mult: FAT_EGG_MULT });
+    // Cerca de los bordes el cartel se corre para que entre entero.
+    const cx = PMath.Clamp(x, FAT_TEXT_MARGIN, SCREEN.width - FAT_TEXT_MARGIN);
+    this.floats.show(text, cx, view.spot.y - view.look.size.h - 14, { color: 'gold_4', scale: 2 });
   }
 
   private sweepEgg(eggId: number): void {
@@ -777,7 +848,9 @@ export class CasinoScene extends Scene {
   private showCrack(view: EggView, egg: Egg): void {
     const done = getRarity(egg.rarity).taps - egg.tapsLeft;
     if (done <= 0) return;
-    view.crack.setFrame(frameName('egg_crack', 'default', Math.min(done, 2) - 1)).setVisible(true);
+    view.crack
+      .setFrame(frameName(view.look.crack, 'default', Math.min(done, 2) - 1))
+      .setVisible(true);
   }
 
   private onEggDropped({ egg }: GameEvents['egg:dropped']): void {
@@ -805,7 +878,7 @@ export class CasinoScene extends Scene {
 
   /** Centro del huevo (para soltar partículas desde ahí). */
   private eggCenter(view: EggView): Point {
-    return { x: view.spot.x, y: view.spot.y - 14 };
+    return { x: view.spot.x, y: view.spot.y - Math.round(view.look.size.h / 2) + 1 };
   }
 
   private onEggCracked({ egg }: GameEvents['egg:cracked']): void {

@@ -22,10 +22,9 @@ export interface TableResult {
 export interface GameEvents {
   /**
    * Click a Mamá. `gained` = progreso sumado a la barra (0 si la canasta está llena), con el
-   * combo y el crítico ya aplicados. `combo` = combo después del click. `tip` = la propina que dejó
-   * (0 con la canasta llena).
+   * combo y el crítico ya aplicados. `combo` = combo después del click.
    */
-  'mom:clicked': { gained: number; crit: boolean; combo: number; tip: Decimal };
+  'mom:clicked': { gained: number; crit: boolean; combo: number };
   /** Click de la Patita Mecánica (no usa ni mueve el combo). */
   'mom:autoClicked': { gained: number; crit: boolean };
   /** El combo subió, se perdió (`lost`) o cambió su máximo (al comprar Racha Gatuna). */

@@ -132,8 +132,9 @@ const EVENT_SHARE_MAX = 0.25;
 const MAX_GAP_SEC = 60;
 if (rebirths > 0) {
   const SOURCE_NAMES: Record<MoneySource, string> = {
-    tips: 'propinas',
     eggs: 'huevos',
+    fat: 'huevos gordos',
+    newCats: 'gatos nuevos',
     gifts: 'regalos de nivel',
     happyHour: 'Hora Feliz',
     eggRain: 'Lluvia',

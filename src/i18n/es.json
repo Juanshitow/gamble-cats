@@ -19,6 +19,7 @@
   "fx": {
     "crit": "¡CRÍTICO!",
     "levelGift": "¡{n} huevos de regalo!",
+    "fatEgg": "¡HUEVO GORDO! ×{mult}",
     "newAccessory": "¡Mamá estrena accesorio: {name}!"
   },
   "abilities": {
@@ -62,7 +63,7 @@
     "holo": "¡Holográfico! ×{mult}"
   },
   "reveal": {
-    "new": "¡NUEVO!",
+    "new": "¡NUEVO! ×{mult}",
     "close": "click para cobrar"
   },
   "save": {
@@ -290,7 +291,7 @@
   "ability": {
     "happy_hour": {
       "name": "Hora Feliz",
-      "desc": "Huevos y propinas ×{mult} durante {s} s"
+      "desc": "Los huevos que caen valen ×{mult} por {s} s"
     },
     "egg_rain": {
       "name": "Lluvia de Huevos",
@@ -315,7 +316,7 @@
     "legendary_egg": "Huevo Legendario"
   },
   "rewardDetail": {
-    "money": "Huevos y propinas ×{mult} por {s} s",
+    "money": "Huevos que caen: ×{mult} por {s} s",
     "clicks": "Clicks ×{mult} por {s} s",
     "lootPromise": "{min} min de ganancias",
     "rareEgg": "Huevo {rarity} o mejor",

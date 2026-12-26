@@ -13,8 +13,8 @@
  * secuencia no se puede saltar (la "revelación rápida" es una opción del Hito 9).
  */
 import { TintModes, type Scene } from 'phaser';
-import { ATLAS, BACKGROUNDS, EGG_AURA_MARGIN, animKey, frameName } from '../../art/assetKeys';
-import { EGG_SIZE, SCREEN, type Point } from '../../art/backgrounds/casinoLayout';
+import { ATLAS, BACKGROUNDS, animKey, frameName } from '../../art/assetKeys';
+import { SCREEN, type Point } from '../../art/backgrounds/casinoLayout';
 import { paletteInt, type PaletteName } from '../../art/palette';
 import { sfx } from '../audio';
 import type { Rng } from '../core/rng';
@@ -24,6 +24,7 @@ import { t } from '../i18n';
 import { dimLayer, pixelText } from '../ui/pixel';
 import { ditherKeys } from './dither';
 import { effectsReduced, flash, shakeAll } from './effects';
+import { eggLook, type EggLook } from './eggLook';
 import type { Particles } from './particles';
 import { RAINBOW_STEP_MS, rainbowInt, rainbowInts } from './rainbow';
 import { LightRays } from './rays';
@@ -73,6 +74,8 @@ function raysColor(tier: RevealTier, rarity: RarityId): PaletteName | 'rainbow' 
 
 export class RevealSequence {
   private rarity: RarityId = 'common';
+  /** Dibujos del huevo que se está abriendo (normal o gordo). */
+  private look: EggLook = eggLook('common', false);
   /** Capa invisible que se traga los clicks y lo que se ve detrás (velo, negro o galaxia). */
   private blocker: Phaser.GameObjects.Zone | null = null;
   private backdrop: Phaser.GameObjects.Rectangle | null = null;
@@ -103,13 +106,14 @@ export class RevealSequence {
    * Arranca la secuencia del huevo que estaba en `from` (o en el centro si no se sabe).
    * `onCard` se llama cuando toca mostrar la tarjeta.
    */
-  play(rarity: RarityId, from: Point | null, onCard: () => void): void {
+  play(rarity: RarityId, fat: boolean, from: Point | null, onCard: () => void): void {
     this.finish();
     const tier = revealTier(rarity);
     this.rarity = rarity;
 
     if (tier.center) {
       this.showBackdrop(tier);
+      this.look = eggLook(rarity, fat);
       this.flyEgg(rarity, from ?? { x: REVEAL_CENTER.x, y: SCREEN.height - 40 });
       this.buildUp(tier);
       this.after(tier.burstAtMs, () => this.burst(tier));
@@ -206,15 +210,15 @@ export class RevealSequence {
   private flyEgg(rarity: RarityId, from: Point): void {
     const r = getRarity(rarity);
     const s = this.scene;
+    const look = this.look;
     const parts: Phaser.GameObjects.Sprite[] = [];
     if (r.aura) {
-      const m = EGG_AURA_MARGIN;
       const aura = s.add
         .sprite(from.x, from.y, ATLAS.key)
-        .setOrigin(0.5, (EGG_SIZE.h + m) / (EGG_SIZE.h + 2 * m))
+        .setOrigin(0.5, look.auraOriginY)
         .setDepth(this.depth.egg - 0.5)
         .setTint(paletteInt(r.color))
-        .play(animKey('egg_aura', 'pulse'));
+        .play(animKey(look.aura, 'pulse'));
       if (r.rainbow) this.cycle(aura);
       parts.push(aura);
     }
@@ -222,9 +226,9 @@ export class RevealSequence {
       .sprite(from.x, from.y, ATLAS.key)
       .setOrigin(0.5, 1)
       .setDepth(this.depth.egg)
-      .play(animKey(`egg_${rarity}`, 'idle'));
+      .play(animKey(look.sprite, 'idle'));
     const crack = s.add
-      .sprite(from.x, from.y, ATLAS.key, frameName('egg_crack', 'default', 1))
+      .sprite(from.x, from.y, ATLAS.key, frameName(look.crack, 'default', 1))
       .setOrigin(0.5, 1)
       .setDepth(this.depth.egg + 0.5);
     parts.push(egg, crack);
@@ -309,7 +313,7 @@ export class RevealSequence {
     for (const loop of this.loops) loop.remove();
     this.loops = [];
     const { x, y } = REVEAL_CENTER;
-    const cy = CENTER_EGG_BOTTOM - EGG_SIZE.h;
+    const cy = CENTER_EGG_BOTTOM - this.look.size.h;
     const { main, mix } = tintsFor(this.rarity);
 
     // El huevo se aplasta, se estira y desaparece.

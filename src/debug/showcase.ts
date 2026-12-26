@@ -32,6 +32,7 @@ export function showcaseState(lang: Lang): GameState {
     variant,
     tapsLeft: getRarity(rarity).taps,
     moneyMult: 1,
+    fat: false,
   }));
   s.nextEggId = EGGS.length + 1;
   // Catdex a medio llenar: sellos dorado y holo, y un gato descubierto sin copias (como después de

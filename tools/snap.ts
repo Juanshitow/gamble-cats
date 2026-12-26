@@ -590,6 +590,14 @@ async function main(): Promise<void> {
       await clicks(ev, 'mom', 3, 200);
       await ev.waitForTimeout(700);
       await shot(ev, 'game-frenesi-huevos');
+      // El huevo gordo (cada 10 de la barra): el contador en 9/10, el golpe al caer y ya en la mesa.
+      await act(ev, 'fatEgg');
+      await ev.waitForTimeout(500);
+      await clickGamePoint(ev, 'mom');
+      await ev.waitForTimeout(520);
+      await shot(ev, 'game-huevo-gordo-cae');
+      await ev.waitForTimeout(1500);
+      await shot(ev, 'game-huevo-gordo');
       // Abrir un huevo cumple varios logros de golpe: el primero y después el resumen.
       await openAndCollect(ev);
       await ev.waitForTimeout(300);

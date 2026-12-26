@@ -4,7 +4,7 @@
  * Las escenas la piden con `getSession()`.
  */
 import Decimal, { type DecimalSource } from 'break_eternity.js';
-import { XP_PER_EGG, momXpToNext } from './core/economy';
+import { FAT_EGG_EVERY, XP_PER_EGG, momXpToNext } from './core/economy';
 import { formatMoney, formatNumber } from './core/format';
 import { createGame, type GameCore } from './core/game';
 import { randomSeed, createRng } from './core/rng';
@@ -149,6 +149,11 @@ function createSession(storage: SaveStorage): Session {
       core.state.wheelResult = WHEEL_SLICES.findIndex((s) => s.id === id);
       core.claimWheel();
     }
+  });
+  // El próximo huevo de la barra es el gordo, y la barra queda a un click.
+  registerDebugAction('fatEgg', () => {
+    core.state.fatProgress = FAT_EGG_EVERY - 1;
+    core.state.barProgress = Math.max(core.state.barProgress, core.clicksRequired() - 1);
   });
   // Cada click encuentra la barra casi llena: suelta un huevo (sin miles de clicks por huevo).
   registerDebugAction('fillBasket', () => {

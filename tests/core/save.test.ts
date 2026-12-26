@@ -25,8 +25,24 @@ function sampleState(): GameState {
   s.money = new Decimal('1.2345e300');
   s.barProgress = 7;
   s.eggs = [
-    { id: 4, rarity: 'epic', variant: 'golden', catId: 'magnate', tapsLeft: 2, moneyMult: 5 },
-    { id: 5, rarity: 'common', variant: 'normal', catId: 'michi_pan', tapsLeft: 1, moneyMult: 1 },
+    {
+      id: 4,
+      rarity: 'epic',
+      variant: 'golden',
+      catId: 'magnate',
+      tapsLeft: 2,
+      moneyMult: 5,
+      fat: true,
+    },
+    {
+      id: 5,
+      rarity: 'common',
+      variant: 'normal',
+      catId: 'michi_pan',
+      tapsLeft: 1,
+      moneyMult: 1,
+      fat: false,
+    },
   ];
   s.nextEggId = 6;
   s.momLevel = 3;
@@ -355,6 +371,21 @@ describe('migraciones', () => {
     none.version = 9;
     none.state.roulette = null;
     expect(deserializeState(JSON.stringify(none))).toMatchObject({ roulette: null, momLevel: 3 });
+  });
+
+  it('v12 → v13: los huevos del piso son normales y la cuenta del gordo empieza en 0', () => {
+    const v12 = JSON.parse(serializeState(sampleState(), NOW));
+    v12.version = 12;
+    delete v12.state.fatProgress;
+    for (const egg of v12.state.eggs) delete egg.fat;
+    const back = deserializeState(JSON.stringify(v12));
+    expect(back.fatProgress).toBe(0);
+    expect(back.eggs.map((e) => e.fat)).toEqual([false, false]);
+    expect(back.eggs[0]?.moneyMult).toBe(5);
+
+    const odd = JSON.parse(serializeState(sampleState(), NOW));
+    odd.state.fatProgress = 500; // nunca pasa del último antes del gordo
+    expect(deserializeState(JSON.stringify(odd)).fatProgress).toBe(9);
   });
 
   it('v11 → v12: los huevos de antes valen lo normal; un multiplicador raro no invalida nada', () => {

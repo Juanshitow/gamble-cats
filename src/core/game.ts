@@ -27,17 +27,15 @@ import { AUTO_OPEN_MAX_RARITY, AUTO_OPEN_MS, getVip } from '../data/vip.ts';
 import {
   AUTO_CLICK_CRIT_FACTOR,
   BASE_BASKET_CAPACITY,
-  CLICK_TIP_CRIT_MULT,
-  CLICK_TIP_FRACTION,
-  CLICK_TIP_MAX_RARITY,
   CRIT_MULT,
+  FAT_EGG_EVERY,
   LEVEL_GIFT_EGGS,
+  NEW_CAT_MULT,
   XP_PER_EGG,
-  albumMult,
   catMoney,
   clicksRequired,
   comboMult,
-  momMoneyMult,
+  eggMoneyMult,
   momXpToNext,
 } from './economy.ts';
 import { achievementMult, newAchievements } from './achievements.ts';
@@ -68,7 +66,7 @@ import { rollSlots, slotsLine, slotsPrize } from './minigames/slots.ts';
 import { betCap, betWait, quoteBet, tablePayout, type BetQuote } from './minigames/table.ts';
 import { rollWheel } from './minigames/wheel.ts';
 import type { RewardOutcome } from './rewards.ts';
-import { averageBaseValue, rollEgg, type RollOptions } from './rarity.ts';
+import { rollEgg, type RollOptions } from './rarity.ts';
 import { chipsOf, rebirthState, type ChipsSummary } from './rebirth.ts';
 import { createRng, type Rng } from './rng.ts';
 import type {
@@ -383,7 +381,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
   const achMult = (): number => achievementMult(state.achievements.length);
   /** Lo que multiplica el dinero siempre: mejoras, Árbol Cósmico y logros. */
   const steadyMult = (): Decimal => mods().moneyMult.mul(achMult());
-  /** Lo mismo con los buffs de ahora (así valen las propinas y los huevos que caigan ya). */
+  /** Lo mismo con los buffs de ahora (así valen los huevos que caigan ya). */
   const moneyMult = (): Decimal => steadyMult().mul(buffMult('money'));
   const comboInfo = (): ComboInfo => {
     const max = mods().comboMax;
@@ -404,19 +402,28 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     events.emit('money:changed', { money: state.money, delta });
   };
 
-  /** Cae un huevo. Con `forced` (premios de eventos) es como mínimo de esa rareza. */
-  const dropEgg = (forced?: RarityId): void => {
+  /**
+   * Cae un huevo. Con `forced` (premios de eventos) es como mínimo de esa rareza. Los de la barra
+   * (`fromBar`) cuentan para el huevo gordo.
+   */
+  const dropEgg = (forced?: RarityId, fromBar = false): void => {
     let minRarity = forced;
     if (!forced) {
       minRarity = state.nextEggMinRarity ?? undefined;
       state.nextEggMinRarity = null;
     }
     const roll = rollEgg(rng, rollOptions(), minRarity);
+    let fat = false;
+    if (fromBar) {
+      fat = ++state.fatProgress >= FAT_EGG_EVERY;
+      if (fat) state.fatProgress = 0;
+    }
     const egg: Egg = {
       id: state.nextEggId++,
       ...roll,
       tapsLeft: getRarity(roll.rarity).taps,
       moneyMult: buffMult('money'),
+      fat,
     };
     state.eggs.push(egg);
     state.stats.eggsDropped++;
@@ -433,7 +440,7 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
         return;
       }
       const count = Math.min(eggsThisBar(), free);
-      for (let i = 0; i < count; i++) dropEgg();
+      for (let i = 0; i < count; i++) dropEgg(undefined, true);
       state.barProgress -= required();
     }
   };
@@ -457,32 +464,17 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     }
   };
 
-  /** Suma dinero ganado jugando. `buff`: lo que multiplicaron los buffs (no cuenta como ingreso). */
-  const earn = (money: Decimal, buff: number): void => {
-    state.money = state.money.add(money);
-    state.stats.moneyEarned = state.stats.moneyEarned.add(money);
-    income.add(clock, money.div(buff));
-  };
-
-  /** La propina de un click a Mamá: una parte de lo que vale un gato promedio ahora mismo. */
-  const clickTip = (crit: boolean): Decimal =>
-    momMoneyMult(state.momLevel)
-      .mul(albumMult(Object.keys(state.catdex).length))
-      .mul(moneyMult())
-      .mul(averageBaseValue(rollOptions(), CLICK_TIP_MAX_RARITY))
-      .mul(CLICK_TIP_FRACTION * (crit ? CLICK_TIP_CRIT_MULT : 1));
-
   const openEgg = (egg: Egg): void => {
     const discovered = Object.keys(state.catdex).length;
+    const isNew = !state.catdex[egg.catId];
     const money = catMoney({
       rarity: egg.rarity,
       variant: egg.variant,
       momLevel: state.momLevel,
       discoveredSpecies: discovered,
-      extraMult: steadyMult().mul(egg.moneyMult),
+      extraMult: steadyMult().mul(eggMoneyMult(egg) * (isNew ? NEW_CAT_MULT : 1)),
     });
 
-    const isNew = !state.catdex[egg.catId];
     const entry = (state.catdex[egg.catId] ??= { seenGolden: false, seenHolo: false });
     let isNewVariant = false;
     if (egg.variant === 'golden' && !entry.seenGolden) isNewVariant = entry.seenGolden = true;
@@ -490,7 +482,9 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
 
     state.cats[egg.catId] = (state.cats[egg.catId] ?? 0) + 1;
     state.stats.eggsOpened++;
-    earn(money, egg.moneyMult);
+    state.money = state.money.add(money);
+    state.stats.moneyEarned = state.stats.moneyEarned.add(money);
+    income.add(clock, money.div(egg.moneyMult)); // sin los buffs
     state.incomePerMin = income.estimate(clock, 1);
 
     events.emit('cat:revealed', {
@@ -826,17 +820,13 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
       if (state.stats.maxCombo !== maxComboBefore) checkAchievements();
 
       if (blocked()) {
-        events.emit('mom:clicked', { gained: 0, crit: false, combo, tip: new Decimal(0) });
+        events.emit('mom:clicked', { gained: 0, crit: false, combo });
         emitBar();
         return;
       }
       const base = power() * comboInfo().mult;
       const { gained, crit } = pushBar(base, mods().critChance);
-      const tip = clickTip(crit);
-      earn(tip, buffMult('money'));
-      events.emit('mom:clicked', { gained, crit, combo, tip });
-      emitMoney(tip);
-      checkAchievements();
+      events.emit('mom:clicked', { gained, crit, combo });
       dropWhileFull();
       emitBar();
     },

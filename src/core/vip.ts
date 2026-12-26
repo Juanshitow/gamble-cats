@@ -28,7 +28,7 @@ export interface VipQuote {
   affordable: boolean;
   /** Ya está en el nivel máximo. */
   maxed: boolean;
-  /** Falta comprar su nodo padre (o, el cero verde, tener las mesas que pide). */
+  /** Falta su nodo padre, las mesas que pide o el primer renacer. Lo que ya es tuyo nunca lo está. */
   locked: boolean;
 }
 
@@ -39,16 +39,17 @@ export function tablesOwned(levels: Readonly<Record<string, number>>, except?: s
 
 /**
  * ¿Se puede comprar? Las raíces siempre; el resto, si su padre tiene al menos un nivel. El cero
- * verde (`tables`) pide además tener abiertas esas mesas.
+ * verde (`tables`) pide además tener abiertas esas mesas. Un regalo no se compra nunca.
  */
 export function vipUnlocked(levels: Readonly<Record<string, number>>, def: VipDef): boolean {
+  if (def.gift) return false;
   if (def.parent !== undefined && (levels[def.parent] ?? 0) <= 0) return false;
   return def.tables === undefined || tablesOwned(levels, def.id) >= def.tables;
 }
 
 /** Lo que costaría el próximo nivel (el Árbol Cósmico compra de a uno). */
 export function quoteVip(def: VipDef, level: number, chips: number, locked = false): VipQuote {
-  if (level >= def.maxLevel) return { cost: 0, affordable: false, maxed: true, locked };
+  if (level >= def.maxLevel) return { cost: 0, affordable: false, maxed: true, locked: false };
   const cost = vipCost(def, level);
   return { cost, affordable: !locked && chips >= cost, maxed: false, locked };
 }

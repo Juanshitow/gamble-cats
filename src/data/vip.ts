@@ -68,6 +68,8 @@ export interface VipDef {
   parent?: string;
   /** Además, cuántas mesas del casino hay que tener abiertas (el cero verde pide 2). */
   tables?: number;
+  /** No se compra: llega con el primer renacer (REBIRTH_GIFT_TABLE). */
+  gift?: true;
   effect: VipEffect;
   /** Lo que suma o multiplica cada nivel (en seedMoney, autoOpen, cosmic y table no se usa). */
   perLevel: number;
@@ -98,7 +100,8 @@ export const MIN_LOT_COPIES = 1;
 
 /**
  * Por rama, de la raíz hacia afuera. Precios para la escala de ~150+ fichas por renacer (Hito 7);
- * se ajustan con `npm run sim`.
+ * se ajustan con `npm run sim`. El camino entero hasta cada mesa cuesta 150 (MIN_CHIPS_TO_REBIRTH):
+ * yendo directo, cada renacer alcanza para una mesa nueva.
  */
 export const VIP_UPGRADES: readonly VipDef[] = [
   // ♦ Dinero
@@ -157,7 +160,7 @@ export const VIP_UPGRADES: readonly VipDef[] = [
     parent: 'seed_money',
     effect: 'table',
     perLevel: 1,
-    baseCost: 100,
+    baseCost: 70,
     costGrowth: 1,
     maxLevel: 1,
   },
@@ -208,7 +211,7 @@ export const VIP_UPGRADES: readonly VipDef[] = [
     parent: 'sharp_claw',
     effect: 'comboMax',
     perLevel: 10,
-    baseCost: 60,
+    baseCost: 30,
     costGrowth: 2.5,
     maxLevel: 5,
   },
@@ -218,7 +221,7 @@ export const VIP_UPGRADES: readonly VipDef[] = [
     parent: 'eternal_combo',
     effect: 'table',
     perLevel: 1,
-    baseCost: 120,
+    baseCost: 40,
     costGrowth: 1,
     maxLevel: 1,
   },
@@ -266,9 +269,10 @@ export const VIP_UPGRADES: readonly VipDef[] = [
     id: 'scratch_table',
     suit: 'hearts',
     parent: 'golden_glow',
+    gift: true,
     effect: 'table',
     perLevel: 1,
-    baseCost: 60,
+    baseCost: 0,
     costGrowth: 1,
     maxLevel: 1,
   },
@@ -318,7 +322,7 @@ export const VIP_UPGRADES: readonly VipDef[] = [
     parent: 'regular_client',
     effect: 'table',
     perLevel: 1,
-    baseCost: 120,
+    baseCost: 60,
     costGrowth: 1,
     maxLevel: 1,
   },

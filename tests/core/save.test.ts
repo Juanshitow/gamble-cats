@@ -271,7 +271,8 @@ describe('migraciones', () => {
     delete v6.state.stats.jackpots;
     v6.state.freePlays = { scratch: 1 };
     const back = deserializeState(JSON.stringify(v6));
-    expect(back).toMatchObject({ slots: null, freePlays: { scratch: 1 }, chips: 37, momLevel: 3 });
+    // La jugada gratis que tenía, más la del regalo de la v14 (esta partida ya renació).
+    expect(back).toMatchObject({ slots: null, freePlays: { scratch: 2 }, chips: 37, momLevel: 3 });
     expect(back.stats).toMatchObject({ jackpots: 0, momClicks: 321 });
   });
 
@@ -371,6 +372,36 @@ describe('migraciones', () => {
     none.version = 9;
     none.state.roulette = null;
     expect(deserializeState(JSON.stringify(none))).toMatchObject({ roulette: null, momLevel: 3 });
+  });
+
+  it('v13 → v14: quien ya renació recibe el Rasca y Gana; si lo había pagado, vuelven sus fichas', () => {
+    const v13 = (edit: (s: Record<string, unknown>, rebirths: (n: number) => void) => void) => {
+      const file = JSON.parse(serializeState(sampleState(), NOW));
+      file.version = 13;
+      edit(file.state, (n) => (file.state.stats.rebirths = n));
+      return deserializeState(JSON.stringify(file));
+    };
+    const gifted = v13((s, rebirths) => {
+      rebirths(2);
+      Object.assign(s, { vip: { feline_legacy: 1 }, freePlays: { dice: 1 }, chips: 30 });
+    });
+    expect(gifted.vip).toEqual({ feline_legacy: 1, scratch_table: 1 });
+    expect(gifted.freePlays).toEqual({ dice: 1, scratch: 1 });
+    expect(gifted.chips).toBe(30);
+
+    const paid = v13((s, rebirths) => {
+      rebirths(1);
+      Object.assign(s, { vip: { scratch_table: 1 }, freePlays: { scratch: 2 }, chips: 30 });
+    });
+    expect(paid.vip).toEqual({ scratch_table: 1 });
+    expect(paid.freePlays).toEqual({ scratch: 3 });
+    expect(paid.chips).toBe(90);
+
+    const never = v13((s, rebirths) => {
+      rebirths(0);
+      Object.assign(s, { vip: {}, freePlays: {}, chips: 0 });
+    });
+    expect([never.vip, never.freePlays, never.chips]).toEqual([{}, {}, 0]);
   });
 
   it('v12 → v13: los huevos del piso son normales y la cuenta del gordo empieza en 0', () => {

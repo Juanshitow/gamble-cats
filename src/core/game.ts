@@ -9,6 +9,7 @@ import {
   ACTIVE_PLAY_MS,
   CHIP_PRIZES,
   DEALER,
+  DEALER_WHEEL_SHARE,
   GOLDEN_CHIP,
   WHEEL_SLICES,
   type DealerOffer,
@@ -191,8 +192,8 @@ export interface GameCore {
   activeDealer(): ActiveDealer | null;
   /** Aceptar el regalo del crupier (giro o jugada gratis). `false` si ya se fue. */
   acceptDealer(id: number): boolean;
-  /** Hace llegar al crupier ya mismo (depuración y tests). */
-  summonDealer(): void;
+  /** Hace llegar al crupier ya mismo (depuración y tests), con el regalo que se pida o al azar. */
+  summonDealer(gift?: DealerOffer): void;
   /**
    * Con el escenario tapado (dentro de la Sala VIP), la Ficha Dorada y el crupier esperan: ni llegan
    * ni se van, para que el jugador no se los pierda.
@@ -598,12 +599,13 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
   /** Lo que regala el Crupier: una jugada en una de tus mesas o, si no tienes, la Rueda (GDD §6). */
   const rollDealerOffer = (): DealerOffer => {
     const open = TABLES.filter((t) => tableUnlocked(t.id)).map((t) => t.id);
-    return open.length > 0 ? eventRng.pick(open) : 'wheel';
+    if (open.length === 0 || eventRng.next() < DEALER_WHEEL_SHARE) return 'wheel';
+    return eventRng.pick(open);
   };
 
-  const summonDealer = (): void => {
+  const summonDealer = (gift?: DealerOffer): void => {
     if (dealer) events.emit('dealer:left', { id: dealer.id, accepted: false });
-    const offer = rollDealerOffer();
+    const offer = gift ?? rollDealerOffer();
     dealer = { id: nextEventId++, msLeft: DEALER.visitMs, offer };
     dealerWait = rollDealerWait();
     events.emit('dealer:arrived', { id: dealer.id, visitMs: DEALER.visitMs, offer });

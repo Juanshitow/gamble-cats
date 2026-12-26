@@ -127,7 +127,7 @@ el que espera. Es un demo: importan las reglas (que aguanten contenido nuevo), n
   huevo cuando cae. El sim mide de dónde sale el dinero.
 - [x] Pausa del tiempo: durante la revelación, la tarjeta y la Rueda se congela todo el reloj (también la Patita y el
   Abrelatas: si no, trabajarían gratis con el buff).
-- [ ] Sala VIP con el primer renacer: el Rasca y Gana de regalo, una mesa por renacer si vas directo, la jugada gratis más
+- [x] Sala VIP con el primer renacer: el Rasca y Gana de regalo, una mesa por renacer si vas directo, la jugada gratis más
   chica, y el botón de Renacer visible desde el inicio con su progreso y un aviso al activarse.
 **Terminado cuando:** el dueño lo juega y siente que avanza él.
 

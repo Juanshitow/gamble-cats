@@ -24,6 +24,7 @@ import {
 import { PALETTE, paletteInt, type PaletteName } from '../../art/palette';
 import { sfx } from '../audio';
 import Decimal from 'break_eternity.js';
+import { isLoungeOpen } from '../core/minigames/stations';
 import { createRng, randomSeed } from '../core/rng';
 import { registerSnapPoint, removeSnapPoints } from '../debug/snapHooks';
 import {
@@ -204,7 +205,7 @@ export class VipScene extends Scene {
     this.popup = new VipPopup(this, this.session, DEPTH.popup, (id) => this.buy(id));
     this.confirm = new RebirthConfirm(this, DEPTH.confirm, () => this.startRebirth());
     this.exchange = new ExchangePanel(this, this.session, DEPTH.exchange, (summary) =>
-      this.confirm.show(this.session.number(summary.total), core.state.eggs.length),
+      this.askRebirth(summary.total),
     );
 
     this.buildTree();
@@ -340,6 +341,12 @@ export class VipScene extends Scene {
       this.time.delayedCall(at, () => this.dark.setTexture(this.darkKey(i)));
     }
     this.time.delayedCall(after + DARK_LEVELS.length * step, () => this.scene.stop());
+  }
+
+  private askRebirth(chips: number): void {
+    const { core } = this.session;
+    const gift = !isLoungeOpen(core);
+    this.confirm.show(this.session.number(chips), core.state.eggs.length, gift);
   }
 
   /** Confirmado desde el Canje: el oro del renacer tapa el árbol (se cierra al reemplazarse). */
@@ -671,7 +678,7 @@ export class VipScene extends Scene {
       return;
     }
     this.popup.hide();
-    this.confirm.show(this.session.number(s.total), this.session.core.state.eggs.length);
+    this.askRebirth(s.total);
   }
 
   private refreshAll(): void {

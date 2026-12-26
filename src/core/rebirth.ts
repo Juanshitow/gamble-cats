@@ -4,7 +4,8 @@
  */
 import { catsOfRarity } from '../data/cats/index.ts';
 import { RARITY_IDS, type RarityId } from '../data/rarities.ts';
-import { LOTS, MIN_CHIPS_TO_REBIRTH, SET_BONUS } from '../data/rebirth.ts';
+import { getTable } from '../data/minigames.ts';
+import { LOTS, MIN_CHIPS_TO_REBIRTH, REBIRTH_GIFT_TABLE, SET_BONUS } from '../data/rebirth.ts';
 import { MIN_LOT_COPIES } from '../data/vip.ts';
 import { createInitialState, type GameState } from './state.ts';
 import { startingMoney, vipModifiers } from './vip.ts';
@@ -98,11 +99,14 @@ export interface RebirthResult {
  * - Se conserva: fichas, Árbol Cósmico, Catdex, logros, estadísticas, ajustes, las jugadas gratis del
  *   Crupier y los giros gratis de la Rueda sin usar (con el giro en curso, si lo hay).
  * - La partida nueva empieza con el dinero del Capital Inicial.
+ * - El primero abre la Sala VIP: el Rasca y Gana de regalo, con una jugada gratis esperando.
  */
 export function rebirthState(state: GameState): RebirthResult | null {
   const summary = chipsOf(state);
   if (!summary.canRebirth) return null;
   const chips = summary.total;
+  const giftNode = getTable(REBIRTH_GIFT_TABLE).vip;
+  const gifted = (state.vip[giftNode] ?? 0) === 0;
   const fresh = createInitialState(state.settings.lang, state.settings.reduceEffects);
   const next: GameState = {
     ...fresh,
@@ -113,9 +117,11 @@ export function rebirthState(state: GameState): RebirthResult | null {
     achievements: [...state.achievements],
     freeSpins: state.freeSpins,
     wheelResult: state.wheelResult,
-    freePlays: { ...state.freePlays },
+    freePlays: gifted
+      ? { ...state.freePlays, [REBIRTH_GIFT_TABLE]: (state.freePlays[REBIRTH_GIFT_TABLE] ?? 0) + 1 }
+      : { ...state.freePlays },
     chips: state.chips + chips,
-    vip: { ...state.vip },
+    vip: { ...state.vip, [giftNode]: 1 },
     stats: {
       ...state.stats,
       rebirths: state.stats.rebirths + 1,

@@ -146,14 +146,15 @@ export class VipPopup {
             s,
             PAD,
             y + 5,
-            owned ? t('shop.owned') : t('shop.maxed'),
+            def.gift ? t('vip.gift') : owned ? t('shop.owned') : t('shop.maxed'),
             owned ? 'rare_uncommon' : 'gold_3',
           ),
         );
       } else if (quote.locked) {
-        // El cero verde pide mesas; los demás, su nodo padre.
-        const why =
-          def.tables !== undefined
+        // El cero verde pide mesas; el regalo, renacer; los demás, su nodo padre.
+        const why = def.gift
+          ? t('vip.gift')
+          : def.tables !== undefined
             ? t('vip.needsTables', {
                 total: def.tables,
                 n: tablesOwned(core.state.vip, def.id),

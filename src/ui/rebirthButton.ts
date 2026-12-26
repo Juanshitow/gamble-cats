@@ -1,7 +1,8 @@
 /**
- * El botón ♻ del borde derecho, debajo de la Tienda (GDD §10): abre el Árbol Cósmico. Aparece cuando
- * el canje ya daría alguna ficha (o si ya renaciste) y a su izquierda muestra el avance (`52/150`);
- * late y suena "ding" cuando se puede renacer.
+ * El botón ♻ del borde derecho, debajo de la Tienda (GDD §10): abre el Árbol Cósmico. Se ve desde el
+ * principio, apagado y con candado hasta que puedas renacer por primera vez (igual se puede entrar a
+ * mirar); a su izquierda muestra el avance (`52/150`). Cuando se puede renacer, el candado salta, el
+ * botón late y UIScene pone el aviso.
  */
 import { Geom, type Scene } from 'phaser';
 import { ATLAS, frameName } from '../../art/assetKeys';
@@ -22,15 +23,17 @@ const BUTTON_Y = 56;
 /** El avance (52/150) a la izquierda del botón. */
 const PROGRESS = { w: 64, h: 22 } as const;
 
-/** Lo que se recuerda aunque la escena se reconstruya (al renacer o cambiar de idioma). */
-const memory = { shown: false, ready: false };
+/** El candado, en la esquina de abajo a la derecha del botón. */
+const LOCK_AT = DRAWER_BUTTON - 5;
 
 export class RebirthButton {
   private readonly button: Phaser.GameObjects.Container;
   private readonly icon: Phaser.GameObjects.Image;
-  private readonly progress: Phaser.GameObjects.Container;
+  private readonly lock: Phaser.GameObjects.Image;
   private readonly progressText: Phaser.GameObjects.BitmapText;
   private pulse: Phaser.Tweens.Tween | null = null;
+  private ready = false;
+  private dropping = false;
   private summary: ChipsSummary;
 
   constructor(
@@ -38,6 +41,8 @@ export class RebirthButton {
     private readonly session: Session,
     depth: number,
     onPress: () => void,
+    /** Acaba de alcanzar para renacer (no al cargar una partida que ya podía). */
+    private readonly onReady: (chips: number) => void,
   ) {
     this.summary = session.core.chips();
     const size = DRAWER_BUTTON;
@@ -48,8 +53,9 @@ export class RebirthButton {
       ATLAS.key,
       frameName('icon_rebirth', 'default', 0),
     );
+    this.lock = scene.add.image(LOCK_AT, LOCK_AT, ATLAS.key, frameName('vip_lock', 'default', 0));
     this.button = scene.add
-      .container(x, BUTTON_Y, [panel(scene, 0, 0, size, size), this.icon])
+      .container(x, BUTTON_Y, [panel(scene, 0, 0, size, size), this.icon, this.lock])
       .setDepth(depth);
     this.button.setSize(size, size);
     this.button.setInteractive({
@@ -61,7 +67,7 @@ export class RebirthButton {
     registerSnapPoint('rebirth', x + size / 2, BUTTON_Y + size / 2);
 
     this.progressText = pixelText(scene, 20, 7, '', 'cream');
-    this.progress = scene.add
+    scene.add
       .container(x - 4 - PROGRESS.w, BUTTON_Y, [
         panel(scene, 0, 0, PROGRESS.w, PROGRESS.h),
         scene.add.image(11, 11, ATLAS.key, frameName('lucky_chip', 'spin', 0)),
@@ -74,31 +80,21 @@ export class RebirthButton {
   /** Vuelve a calcular el canje (cuando cambian los gatos o las fichas). */
   refresh(initial = false): void {
     this.summary = this.session.core.chips();
-    const s = this.session.core.state;
-    const show = this.summary.total > 0 || s.stats.rebirths > 0 || s.chips > 0;
-    const appeared = show && !memory.shown;
-    memory.shown = show;
-    this.button.setVisible(show);
-    this.progress.setVisible(show);
-    if (!show) return;
-    if (appeared && !initial) {
-      // Aparece con un saltito: hay algo nuevo que mirar.
-      this.button.setScale(0);
-      this.scene.tweens.add({
-        targets: this.button,
-        scale: 1,
-        duration: 320,
-        ease: 'Back.easeOut',
-      });
-      sfx().play('ability_ready', { vary: false });
-    }
-
+    const { rebirths } = this.session.core.state.stats;
     const ready = this.summary.canRebirth;
+    const locked = !ready && rebirths === 0;
+    if (!locked && this.lock.visible && !initial) this.dropLock();
+    else if (!this.dropping) this.lock.setVisible(locked);
+    if (locked) this.icon.setTint(paletteInt('grey_2'));
+    else if (!ready) this.icon.clearTint();
     this.progressText
       .setText(`${this.summary.total}/${MIN_CHIPS_TO_REBIRTH}`)
       .setTint(paletteInt(ready ? 'gold_3' : 'cream'));
-    if (ready && !memory.ready && !initial) sfx().play('ability_ready', { vary: false });
-    memory.ready = ready;
+    if (ready && !this.ready && !initial) {
+      sfx().play('ability_ready', { vary: false });
+      this.onReady(this.summary.total);
+    }
+    this.ready = ready;
 
     if (ready && !this.pulse) {
       this.icon.setScale(1);
@@ -116,5 +112,26 @@ export class RebirthButton {
       this.pulse = null;
       this.icon.setScale(1).clearTint();
     }
+  }
+
+  /** Ya se puede renacer por primera vez: el candado salta del botón y cae. */
+  private dropLock(): void {
+    if (this.dropping) return;
+    if (effectsReduced()) {
+      this.lock.setVisible(false);
+      return;
+    }
+    this.dropping = true;
+    this.scene.tweens.chain({
+      targets: this.lock,
+      tweens: [
+        { y: LOCK_AT - 12, duration: 140, ease: 'Quad.easeOut' },
+        { y: LOCK_AT + 26, alpha: 0, duration: 320, ease: 'Quad.easeIn' },
+      ],
+      onComplete: () => {
+        this.dropping = false;
+        this.lock.setVisible(false);
+      },
+    });
   }
 }

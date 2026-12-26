@@ -89,6 +89,8 @@ export const DEALER = {
 
 /** Lo que regala el Crupier: un giro de la Rueda o, si tienes mesas, una jugada en una de ellas. */
 export type DealerOffer = 'wheel' | TableId;
+/** Con mesas, qué parte de sus visitas sigue trayendo un giro (sin mesas, todas). */
+export const DEALER_WHEEL_SHARE = 0.5;
 
 // ---- Rueda de la Fortuna (GDD §6) --------------------------------------------------------------
 /**

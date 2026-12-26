@@ -93,7 +93,8 @@ function richState(): GameState {
   s.achievements = ['first_egg'];
   s.freeSpins = 2;
   s.chips = 10;
-  s.vip = { feline_legacy: 1, seed_money: 2 };
+  s.vip = { feline_legacy: 1, seed_money: 2, scratch_table: 1 };
+  s.freePlays = { dice: 2 };
   s.stats.eggsOpened = 500;
   s.stats.rebirths = 1;
   s.stats.chipsEarned = 200;
@@ -122,7 +123,8 @@ describe('renacer: qué se pierde y qué se conserva (GDD §7.3)', () => {
     expect(s.nextEggMinRarity).toBeNull();
     // Se conserva (y suma).
     expect(s.chips).toBe(10 + 154);
-    expect(s.vip).toEqual({ feline_legacy: 1, seed_money: 2 });
+    expect(s.vip).toEqual({ feline_legacy: 1, seed_money: 2, scratch_table: 1 });
+    expect(s.freePlays).toEqual({ dice: 2 }); // el regalo del primero no se repite
     expect(s.catdex).toEqual(before.catdex);
     expect(s.achievements).toEqual(['first_egg']);
     expect(s.freeSpins).toBe(2);
@@ -131,6 +133,23 @@ describe('renacer: qué se pierde y qué se conserva (GDD §7.3)', () => {
     expect(s.nextEggId).toBe(8);
     // Capital Inicial Nv. 2: la partida nueva empieza con 0K.
     expect(s.money.eq(10_000)).toBe(true);
+  });
+
+  it('el primero abre la Sala VIP: Rasca y Gana de regalo y una jugada gratis', () => {
+    const before = richState();
+    before.vip = {};
+    before.freePlays = {};
+    before.stats.rebirths = 0;
+    const first = rebirthState(before)!.state;
+    expect(first.vip).toEqual({ scratch_table: 1 });
+    expect(first.freePlays).toEqual({ scratch: 1 });
+    expect(before.vip).toEqual({});
+    // En el segundo sigue siendo tuyo, sin otra jugada.
+    first.cats = { luna: 3 };
+    first.freePlays = {};
+    const second = rebirthState(first)!.state;
+    expect(second.vip).toEqual({ scratch_table: 1 });
+    expect(second.freePlays).toEqual({});
   });
 
   it('no toca el estado viejo', () => {

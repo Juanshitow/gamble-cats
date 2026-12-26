@@ -52,7 +52,9 @@ import {
   type Volume,
 } from './state.ts';
 
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
+/** Lo que costaba el Rasca y Gana antes de ser un regalo (v14 lo devuelve). */
+const OLD_SCRATCH_PRICE = 60;
 export const SAVE_GAME_ID = 'gamble-cats';
 
 export const SAVE_KEY = 'gamble-cats/save';
@@ -151,6 +153,22 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
       ? s.eggs.map((e: unknown) => (isObject(e) ? { ...e, fat: false } : e))
       : s.eggs,
   }),
+  // v14 (Sala VIP con el primer renacer): quien ya renació recibe el Rasca y Gana y su jugada gratis;
+  // si lo había comprado, vuelven sus fichas.
+  13: (s) => {
+    const rebirths = isObject(s.stats) ? s.stats.rebirths : 0;
+    if (typeof rebirths !== 'number' || rebirths < 1) return s;
+    const vip = isObject(s.vip) ? s.vip : {};
+    const freePlays = isObject(s.freePlays) ? s.freePlays : {};
+    const plays = typeof freePlays.scratch === 'number' ? freePlays.scratch : 0;
+    const paid = typeof vip.scratch_table === 'number' && vip.scratch_table > 0;
+    return {
+      ...s,
+      vip: { ...vip, scratch_table: 1 },
+      freePlays: { ...freePlays, scratch: plays + 1 },
+      chips: paid && typeof s.chips === 'number' ? s.chips + OLD_SCRATCH_PRICE : s.chips,
+    };
+  },
 };
 
 export type SaveErrorCode =

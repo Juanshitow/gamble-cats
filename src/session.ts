@@ -142,6 +142,7 @@ function createSession(storage: SaveStorage): Session {
   // Eventos del Hito 6, sin esperar a que salgan solos.
   registerDebugAction('spawnChip', () => core.spawnChip());
   registerDebugAction('summonDealer', () => core.summonDealer());
+  registerDebugAction('dealerTable', () => core.summonDealer('scratch'));
   registerDebugAction('freeSpin', () => core.grantFreeSpin());
   // Frenesí y Clic Furioso ya mismo (cobrados como si hubieran salido en la Rueda).
   registerDebugAction('eventBuffs', () => {
@@ -176,6 +177,13 @@ function createSession(storage: SaveStorage): Session {
     }
     core.replaceState(s);
     save();
+  });
+  // Lo mismo sin rehacer las escenas: el próximo gato que salga avisa que ya se puede renacer.
+  registerDebugAction('almostRebirth', () => {
+    for (const cat of CATS) {
+      if (cat.rarity === 'special' || cat.rarity === 'epic')
+        core.state.cats[cat.id] = (core.state.cats[cat.id] ?? 0) + 24;
+    }
   });
   // Casino (Hito 8): partida con la mesa comprada y lista, una jugada gratis del Crupier, la mesa
   // esperando, y una tarjeta con premio a medio jugar (la ventana la retoma al abrirse).

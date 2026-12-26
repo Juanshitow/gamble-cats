@@ -10,7 +10,7 @@ import { t } from '../i18n';
 import { makeButton } from './button';
 import { dimLayer, panel, pixelText } from './pixel';
 
-const BOX = { w: 300, h: 176 } as const;
+const BOX = { w: 300, h: 190 } as const;
 const TEXT_W = BOX.w - 24;
 const BUTTON = { w: 108, h: 22, y: BOX.h - 32 } as const;
 
@@ -27,8 +27,8 @@ export class RebirthConfirm {
     return this.root !== null;
   }
 
-  /** `chips`: lo que da el canje · `eggs`: huevos sin abrir en el piso. */
-  show(chips: string, eggs: number): void {
+  /** `chips`: lo que da el canje · `eggs`: huevos sin abrir · `gift`: abre la Sala VIP. */
+  show(chips: string, eggs: number, gift: boolean): void {
     this.hide();
     const s = this.scene;
     const x = Math.round((SCREEN.width - BOX.w) / 2);
@@ -45,7 +45,8 @@ export class RebirthConfirm {
     };
     line(10, t('rebirth.confirmTitle'), 'gold_3', 2);
     line(34, t('rebirth.confirmGain', { n: chips }), 'gold_4');
-    const lose = line(52, t('rebirth.confirmLose'), 'velvet_3');
+    if (gift) line(47, t('rebirth.confirmGift'), 'gold_4');
+    const lose = line(gift ? 65 : 52, t('rebirth.confirmLose'), 'velvet_3');
     const keep = line(
       lose.y + Math.ceil(lose.height) + 6,
       t('rebirth.confirmKeep'),

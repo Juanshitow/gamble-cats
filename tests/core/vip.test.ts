@@ -12,6 +12,8 @@ import {
   withVip,
 } from '../../src/core/vip';
 import { upgradeModifiers } from '../../src/core/upgrades';
+import { TABLES, getTable } from '../../src/data/minigames';
+import { MIN_CHIPS_TO_REBIRTH, REBIRTH_GIFT_TABLE } from '../../src/data/rebirth';
 import {
   VIP_COMING_SOON,
   VIP_SUITS,
@@ -49,7 +51,9 @@ describe('Árbol Cósmico: costos (GDD §7.4)', () => {
 
   it('todas tienen costos positivos y textos de efecto conocidos', () => {
     for (const d of VIP_UPGRADES) {
-      expect(d.baseCost).toBeGreaterThan(0);
+      // Un regalo no tiene precio: no se compra.
+      if (d.gift) expect(d.baseCost).toBe(0);
+      else expect(d.baseCost).toBeGreaterThan(0);
       expect(d.costGrowth).toBeGreaterThanOrEqual(1);
       expect(d.maxLevel).toBeGreaterThanOrEqual(1);
     }
@@ -94,6 +98,25 @@ describe('Árbol Cósmico: el árbol', () => {
     }
   });
 
+  it('el camino entero hasta cada mesa cuesta lo que da un renacer (150)', () => {
+    for (const { vip } of TABLES) {
+      let total = 0;
+      for (let id: string | undefined = vip; id !== undefined; id = vipParent(id))
+        total += def(id).baseCost;
+      if (def(vip).gift) continue;
+      expect(total, vip).toBe(MIN_CHIPS_TO_REBIRTH);
+    }
+  });
+
+  it('el Rasca y Gana es un regalo: ni con su padre comprado se puede pagar', () => {
+    const scratch = def('scratch_table');
+    expect(getTable(REBIRTH_GIFT_TABLE).vip).toBe('scratch_table');
+    expect(VIP_UPGRADES.filter((d) => d.gift)).toEqual([scratch]);
+    expect(vipUnlocked({ generous_nest: 1, golden_glow: 1 }, scratch)).toBe(false);
+    // Ya regalado: es tuyo, no está bloqueado (aunque no tengas su padre).
+    expect(quoteVip(scratch, 1, 0, true)).toMatchObject({ maxed: true, locked: false });
+  });
+
   it('se desbloquea con el padre en nivel 1 o más', () => {
     expect(vipUnlocked({}, def('feline_legacy'))).toBe(true);
     expect(vipUnlocked({}, def('high_roller'))).toBe(false);
@@ -107,9 +130,6 @@ describe('Árbol Cósmico: las mesas de la rama ♣', () => {
     expect(vipUnlocked({ born_lucky: 1, regular_client: 1 }, def('dice_table'))).toBe(true);
     expect(vipUnlocked({ regular_client: 1 }, def('friendly_dealer'))).toBe(false);
     expect(vipUnlocked({ dice_table: 1 }, def('friendly_dealer'))).toBe(true);
-    // El camino entero: la mesa del segundo renacer (unas 150 fichas cada uno).
-    const path = ['born_lucky', 'regular_client', 'dice_table'].map((id) => def(id).baseCost);
-    expect(path.reduce((a, b) => a + b, 0)).toBe(210);
   });
 });
 
@@ -118,13 +138,11 @@ describe('Árbol Cósmico: la mesa de la rama ♠', () => {
     expect(def('blackjack_table')).toMatchObject({
       suit: 'spades',
       effect: 'table',
-      baseCost: 120,
+      baseCost: 40,
     });
     expect(vipUnlocked({ sharp_claw: 1 }, def('blackjack_table'))).toBe(false);
     expect(vipUnlocked({ eternal_combo: 1 }, def('blackjack_table'))).toBe(true);
     expect(VIP_COMING_SOON).toEqual([]);
-    const path = ['veteran_mom', 'sharp_claw', 'eternal_combo', 'blackjack_table'];
-    expect(path.map((id) => def(id).baseCost).reduce((a, b) => a + b, 0)).toBe(260);
   });
 });
 

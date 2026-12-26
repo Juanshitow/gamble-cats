@@ -563,3 +563,17 @@ revisión, está en la skill `.claude/skills/estilo-gamble-cats`.
 - **Nodos** (`vipTree.ts`): fichas con volumen, canto y el centro hundido; las bloqueadas, del color de la noche. Comprada:
   aro de neón celeste. Al máximo: aro de oro con brillantes. La cerradura del candado es un gato.
 - **Los 24 íconos** están juntos en `art/sprites/vipIcons.ts`, por rama, con los tonos puestos a mano y `finishIcon`.
+
+## 16. Historia: el Crupier guía, el Barón y la intro (Hito 9, por hacer)
+El diseño está en el GDD §12b. Todo en el estilo vigente (§15).
+- **El Crupier guía**: el boceto del dueño lo muestra de unos 170×180 px, del tamaño del que ya existe en la mesa de Blackjack
+  (`art/sprites/blackjackDealer.ts`, 200×164, dibujado por partes con poses). Partir de ahí: mismas facciones, visera, chaleco y moño;
+  faltan las poses de guía (señalar a los lados y hacia arriba, hablar, preocuparse, festejar). El boceto tiene píxeles más
+  finos que los del juego: se redibuja al tamaño real, nunca se importa.
+- **El foco**: el fondo se oscurece y queda iluminado solo lo que se explica. Con "Reducir efectos", sin destellos.
+- **El Barón Zarpas**: persa enorme y elegante. Se tiene que reconocer por la silueta, hasta como una sombra (página 5 de la
+  intro). Que no se confunda con El Magnate (sombrero de copa y monóculo).
+- **La intro**: páginas de 640×360 casi quietas, con 2 a 4 piezas en movimiento cada una (luces, lluvia, fichas, ojos), en primera
+  persona. La mesa de Blackjack ya está dibujada así y sirve de base para la página 6; el salón, los rodillos y Mamá también
+  existen. Lo nuevo grande: la calle con lluvia, la montaña de fichas, el Barón y el contrato.
+- **Antes de dibujar las 8, una página terminada para que el dueño la apruebe.**

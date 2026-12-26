@@ -11,7 +11,8 @@ Gamble Cats: juego clicker incremental 2D en pixel art, ambientado en un casino.
 una mamá gata en el centro; cada click llena una barra; al llenarse caen huevos; al abrirlos sale un
 gatito con rareza (común → cósmico) que da dinero. Dinero → tienda de mejoras. Colección de gatos →
 fichas → Renacer → Árbol Cósmico (mejoras permanentes). Minijuegos de casino (tragamonedas, dados, ruleta, blackjack,
-rasca y gana). Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, números que crecen.
+rasca y gana). Desde el Hito 9 tiene historia: estás encerrado en el casino hasta pagarle una deuda a su dueño (GDD §12b).
+Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, números que crecen.
 
 ## Sobre el dueño del proyecto
 - Sabe programar pero **nunca ha hecho videojuegos**. Explica brevemente los conceptos de gamedev nuevos

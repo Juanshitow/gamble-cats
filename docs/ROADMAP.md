@@ -131,11 +131,24 @@ el que espera. Es un demo: importan las reglas (que aguanten contenido nuevo), n
   chica, y el botón de Renacer visible desde el inicio con su progreso y un aviso al activarse.
 **Terminado cuando:** el dueño lo juega y siente que avanza él.
 
-## Hito 9 — Pulido  `v0.9.0`
-- [ ] Ajustes completos, tutorial de 60 s, estadísticas, logros completos.
-- [ ] Música (opción A del doc de arte).
-- [ ] Revisión de rendimiento (60 FPS, pools), revisión de textos es/en, pantalla de carga con estilo.
-- [ ] Favicon, título, metadatos para compartir.
+## Hito 9 — Historia y pulido  `v0.9.0`
+Pedido del dueño (2026-12-26): que haya un propósito final más allá de subir todo al máximo. La historia, la deuda y el
+tutorial están en el GDD §12b; cómo se dibujan, en `ARTE_Y_SONIDO.md` §16. Un PR por parte, en este orden:
+- [ ] **PR 1 · Ajustes y estadísticas**: guardar una copia de la partida como texto y volver a cargarla (el core ya lo hace:
+  `exportSave` / `importSave`), borrar la partida con doble confirmación, notación corta o científica, y una pestaña de
+  Estadísticas en el Catdex junto a Logros, con tiempo jugado. No depende de la historia.
+- [ ] **PR 2 · Tutorial con el Crupier**: en grande, con diálogos y el foco sobre lo que explica. Reemplaza las pistas de texto.
+- [ ] **PR 3 · La deuda y el Barón**: los 5 pagarés, los candados de la salida, el abono antes de renacer y el diseño del
+  villano. Con `npm run sim`.
+- [ ] **PR 4 · La intro**: 8 páginas en primera persona. **Primero una sola página terminada, para que el dueño apruebe el
+  estilo**; después las demás. Se puede saltar, y volver a ver desde Ajustes.
+- [ ] **PR 5 · El final**: la última oferta del Barón, la trampa al descubierto y la salida. Después se puede seguir jugando.
+- [ ] **PR 6 · Música y cierre**: música (opción A del doc de arte; **primero una muestra para que el dueño la escuche**) con
+  su propio volumen, pantalla de carga con estilo, favicon, título y metadatos para compartir, rendimiento (60 FPS, pools)
+  y revisión de textos es/en.
+
+Los 21 logros del GDD §12 ya están hechos; no se suman más en este hito.
+**Terminado cuando:** alguien que nunca lo jugó entiende qué hacer y por qué, y puede llegar al final.
 
 ## Hito 10 — Lanzamiento web  `v1.0.0`
 - [ ] Página en itch.io (subida con `butler`), capturas, GIFs, descripción es/en.

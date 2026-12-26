@@ -7,10 +7,12 @@ import {
   SAVE_VERSION,
   SaveError,
   deserializeState,
+  erasedState,
   exportSave,
   importSave,
   migrate,
   readSave,
+  restoredState,
   serializeState,
   writeSave,
   type SaveStorage,
@@ -69,6 +71,7 @@ function sampleState(): GameState {
     diceDoubles: 3,
     rouletteNumbers: 2,
     blackjackNaturals: 4,
+    playedMs: 5_025_500.25,
   };
   s.chips = 37;
   s.vip = { feline_legacy: 3, telescope: 1 };
@@ -374,6 +377,15 @@ describe('migraciones', () => {
     expect(deserializeState(JSON.stringify(none))).toMatchObject({ roulette: null, momLevel: 3 });
   });
 
+  it('v14 → v15: el tiempo jugado empieza en 0 sin perder nada', () => {
+    const v14 = JSON.parse(serializeState(sampleState(), NOW));
+    v14.version = 14;
+    delete v14.state.stats.playedMs;
+    const back = deserializeState(JSON.stringify(v14));
+    expect(back.stats).toMatchObject({ playedMs: 0, blackjackNaturals: 4, momClicks: 321 });
+    expect(back.chips).toBe(37);
+  });
+
   it('v13 → v14: quien ya renació recibe el Rasca y Gana; si lo había pagado, vuelven sus fichas', () => {
     const v13 = (edit: (s: Record<string, unknown>, rebirths: (n: number) => void) => void) => {
       const file = JSON.parse(serializeState(sampleState(), NOW));
@@ -620,7 +632,43 @@ describe('exportar / importar (base64)', () => {
     const code = exportSave(s, NOW);
     expect(code).toMatch(/^[A-Za-z0-9+/=]+$/);
     const pasted = `  ${code.slice(0, 20)}\n${code.slice(20)}  `;
-    expect(plain(importSave(pasted))).toEqual(plain(s));
+    const back = importSave(pasted);
+    expect(plain(back.state)).toEqual(plain(s));
+    expect(back.savedAt).toBe(NOW);
+  });
+
+  it('una fecha imposible no invalida la copia: se lee sin fecha', () => {
+    const odd = JSON.parse(serializeState(sampleState(), NOW));
+    odd.savedAt = 1e300;
+    const back = importSave(btoa(JSON.stringify(odd)));
+    expect(back.savedAt).toBeNull();
+    expect(back.state.stats.momClicks).toBe(321);
+  });
+
+  it('una copia vieja se migra, y sin fecha también se lee', () => {
+    const old = JSON.parse(serializeState(sampleState(), NOW));
+    old.version = 14;
+    delete old.savedAt;
+    delete old.state.stats.playedMs;
+    const back = importSave(btoa(JSON.stringify(old)));
+    expect(back.savedAt).toBeNull();
+    expect(back.state.stats).toMatchObject({ playedMs: 0, momClicks: 321 });
+  });
+
+  it('una copia cortada o de una versión más nueva se rechaza diciendo por qué', () => {
+    const codeOf = (text: string): string => {
+      try {
+        importSave(text);
+      } catch (err) {
+        return err instanceof SaveError ? err.code : 'otra';
+      }
+      return 'ninguno';
+    };
+    const code = exportSave(sampleState(), NOW);
+    expect(['badCode', 'notJson']).toContain(codeOf(code.slice(0, code.length / 2)));
+    const future = JSON.parse(serializeState(sampleState(), NOW));
+    future.version = SAVE_VERSION + 1;
+    expect(codeOf(btoa(JSON.stringify(future)))).toBe('futureVersion');
   });
 
   it('acentos y ñ sobreviven (UTF-8)', () => {
@@ -633,6 +681,29 @@ describe('exportar / importar (base64)', () => {
   it('un código roto da SaveError, no una excepción cualquiera', () => {
     expect(() => importSave('esto no es base64 !!!')).toThrow(SaveError);
     expect(() => importSave(btoa('hola'))).toThrow(SaveError);
+  });
+});
+
+describe('cargar una copia y borrar la partida', () => {
+  it('la copia trae todo lo suyo, pero no apaga "Reducir efectos" si aquí está encendido', () => {
+    const copy = sampleState();
+    copy.settings.reduceEffects = false;
+    const calm = createInitialState('es', true);
+    const restored = restoredState(copy, calm);
+    expect(restored.settings).toEqual({ ...copy.settings, reduceEffects: true });
+    expect(plain({ ...restored, settings: copy.settings })).toEqual(plain(copy));
+    // Encendido en la copia: también queda encendido.
+    copy.settings.reduceEffects = true;
+    expect(restoredState(copy, createInitialState()).settings.reduceEffects).toBe(true);
+  });
+
+  it('borrar deja todo en cero menos los ajustes, que son una copia aparte', () => {
+    const before = sampleState();
+    const fresh = erasedState(before);
+    expect(fresh.settings).toEqual(before.settings);
+    expect(plain(fresh)).toEqual(plain({ ...createInitialState(), settings: before.settings }));
+    fresh.settings.volume.master = 0.1;
+    expect(before.settings.volume.master).toBe(0.5);
   });
 });
 

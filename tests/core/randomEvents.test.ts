@@ -417,9 +417,13 @@ describe('tiempo congelado (revelación, tarjeta o Rueda en pantalla)', () => {
       dealer: game.activeDealer()!.msLeft,
     });
     const before = snapshot();
+    const playedBefore = game.state.stats.playedMs;
     game.freezeTime(true);
     expect([game.isTimeFrozen(), game.visitsPaused()]).toEqual([true, true]);
     advance(game, 10 * 60_000);
+    // Lo único que sigue corriendo es el tiempo jugado: mirar un gato nuevo también es jugar.
+    expect(game.state.stats.playedMs - playedBefore).toBe(10 * 60_000);
+    game.state.stats.playedMs = playedBefore;
     expect(snapshot()).toEqual(before);
 
     game.freezeTime(false);

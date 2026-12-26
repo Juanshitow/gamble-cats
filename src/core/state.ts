@@ -157,6 +157,8 @@ export interface Stats {
   rouletteNumbers: number;
   /** Blackjacks naturales (As y figura de entrada), aunque la casa también tuviera. */
   blackjackNaturals: number;
+  /** Tiempo con el juego abierto y a la vista, en ms (también con una tarjeta en pantalla). */
+  playedMs: number;
 }
 
 /** Volúmenes de 0 a 1. Un efecto suena a `master × sfx`; la música, a `master × music`. */
@@ -288,6 +290,7 @@ export function createInitialState(lang: Lang = 'es', reduceEffects = false): Ga
       diceDoubles: 0,
       rouletteNumbers: 0,
       blackjackNaturals: 0,
+      playedMs: 0,
     },
     settings: { lang, notation: 'short', reduceEffects, volume: { ...DEFAULT_VOLUME } },
   };

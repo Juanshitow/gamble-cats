@@ -35,6 +35,7 @@ import { copyRouletteBet, isRouletteBet, ROULETTE_MAX } from './minigames/roulet
 import {
   DEFAULT_VOLUME,
   LANGS,
+  createInitialState,
   type AbilityState,
   type BlackjackHand,
   type Buff,
@@ -52,7 +53,7 @@ import {
   type Volume,
 } from './state.ts';
 
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 /** Lo que costaba el Rasca y Gana antes de ser un regalo (v14 lo devuelve). */
 const OLD_SCRATCH_PRICE = 60;
 export const SAVE_GAME_ID = 'gamble-cats';
@@ -169,6 +170,8 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
       chips: paid && typeof s.chips === 'number' ? s.chips + OLD_SCRATCH_PRICE : s.chips,
     };
   },
+  // v15 (Hito 9): tiempo jugado. Lo de antes no se midió: empieza en 0.
+  14: (s) => ({ ...s, stats: { ...(isObject(s.stats) ? s.stats : {}), playedMs: 0 } }),
 };
 
 export type SaveErrorCode =
@@ -633,6 +636,7 @@ export function parseState(raw: unknown): GameState {
       diceDoubles: int(stats.diceDoubles, 'state.stats.diceDoubles'),
       rouletteNumbers: int(stats.rouletteNumbers, 'state.stats.rouletteNumbers'),
       blackjackNaturals: int(stats.blackjackNaturals, 'state.stats.blackjackNaturals'),
+      playedMs: num(stats.playedMs, 'state.stats.playedMs'),
     },
     settings: {
       lang,
@@ -643,11 +647,25 @@ export function parseState(raw: unknown): GameState {
   };
 }
 
+/** Una partida leída, con la fecha en que se guardó (`null` si el texto no la trae). */
+export interface SavedGame {
+  state: GameState;
+  savedAt: number | null;
+}
+
 export function deserializeState(
   text: string,
   migrations: Readonly<Record<number, Migration>> = MIGRATIONS,
   currentVersion: number = SAVE_VERSION,
 ): GameState {
+  return deserializeSave(text, migrations, currentVersion).state;
+}
+
+function deserializeSave(
+  text: string,
+  migrations: Readonly<Record<number, Migration>> = MIGRATIONS,
+  currentVersion: number = SAVE_VERSION,
+): SavedGame {
   let file: unknown;
   try {
     file = JSON.parse(text);
@@ -664,7 +682,12 @@ export function deserializeState(
   if (version > currentVersion) {
     throw new SaveError('futureVersion', `Guardado de una versión más nueva (${version})`);
   }
-  return parseState(migrate(obj(file.state, 'state'), version, currentVersion, migrations));
+  const { savedAt } = file;
+  return {
+    state: parseState(migrate(obj(file.state, 'state'), version, currentVersion, migrations)),
+    // Una fecha imposible no invalida la partida: se lee como si no la trajera.
+    savedAt: typeof savedAt === 'number' && !isNaN(new Date(savedAt).getTime()) ? savedAt : null,
+  };
 }
 
 // ---- Exportar / importar ---------------------------------------------------------------------
@@ -691,8 +714,26 @@ export function exportSave(state: GameState, now: number): string {
 }
 
 /** Lee un texto exportado. Lanza SaveError si no es un guardado válido. */
-export function importSave(code: string): GameState {
-  return deserializeState(fromBase64(code.trim()));
+export function importSave(code: string): SavedGame {
+  return deserializeSave(fromBase64(code.trim()));
+}
+
+/**
+ * La partida que queda al cargar una copia: la copia tal cual, con sus ajustes. La excepción es
+ * "Reducir efectos": si está encendido aquí, sigue encendido (una copia no puede traer destellos).
+ */
+export function restoredState(copy: GameState, current: GameState): GameState {
+  const reduceEffects = copy.settings.reduceEffects || current.settings.reduceEffects;
+  return { ...copy, settings: { ...copy.settings, reduceEffects } };
+}
+
+/** Borrar la partida: todo de cero, menos los ajustes (son de quien juega, no de la partida). */
+export function erasedState(current: GameState): GameState {
+  const { settings } = current;
+  return {
+    ...createInitialState(settings.lang),
+    settings: { ...settings, volume: { ...settings.volume } },
+  };
 }
 
 // ---- Guardar y cargar en el almacenamiento (localStorage) -------------------------------------

@@ -757,6 +757,8 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
 
   const tick = (dtMs: number): void => {
     const dt = clampTick(dtMs);
+    // El tiempo jugado cuenta aunque el reloj esté congelado: mirar un gato nuevo también es jugar.
+    state.stats.playedMs += dt;
     if (dt === 0 || frozen) return;
     clock += dt;
 

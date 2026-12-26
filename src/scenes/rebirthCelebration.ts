@@ -4,9 +4,23 @@
  * el contador sin ellas y las ve llegar (FX_EVENTS.rebirthRevealed).
  */
 let pending = 0;
+/**
+ * El primer renacer regala el Rasca y Gana, pero la puerta de la Sala VIP espera cerrada a que veas
+ * el Árbol Cósmico: se abre al volver al escenario. También es solo presentación.
+ */
+let loungePremiere = false;
 
-export function startRebirthCelebration(chips: number): void {
+export function startRebirthCelebration(chips: number, opensLounge: boolean): void {
   pending = chips;
+  loungePremiere = opensLounge;
+}
+
+export function loungePremierePending(): boolean {
+  return loungePremiere;
+}
+
+export function endLoungePremiere(): void {
+  loungePremiere = false;
 }
 
 export function pendingRebirthChips(): number {

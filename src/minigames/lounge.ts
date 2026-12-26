@@ -74,6 +74,8 @@ export interface LoungeDeps {
   onPlay(table: TableId): void;
   /** Click en una mesa que se compra con fichas: al Árbol Cósmico. */
   onShop(): void;
+  /** La mesa que te acaban de regalar: todavía tapada, su tela vuela la primera vez que entras. */
+  newTable: TableId | null;
   /** Hay una ventana encima (una mesa, la Rueda, una tarjeta): la sala no responde. */
   covered(): boolean;
 }
@@ -116,7 +118,9 @@ export class Lounge {
   };
 
   constructor(private readonly deps: LoungeDeps) {
-    for (const { id } of TABLES) if (this.owned(id)) this.unveiled.add(id);
+    for (const { id } of TABLES) {
+      if (this.owned(id) && id !== deps.newTable) this.unveiled.add(id);
+    }
     // Si la escena se reinició con la sala abierta, el escenario vuelve a como estaba.
     this.coverStage(false);
     removeSnapPoints('lounge_ui_');

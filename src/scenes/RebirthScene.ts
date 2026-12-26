@@ -15,6 +15,7 @@ import { ATLAS, animKey } from '../../art/assetKeys';
 import { FRONT, SCREEN } from '../../art/backgrounds/casinoLayout';
 import { PALETTE, paletteInt } from '../../art/palette';
 import { sfx } from '../audio';
+import { isLoungeOpen } from '../core/minigames/stations';
 import { createRng, randomSeed } from '../core/rng';
 import { effectsReduced } from '../fx/effects';
 import { LightRays } from '../fx/rays';
@@ -22,7 +23,11 @@ import { t } from '../i18n';
 import { getSession } from '../session';
 import { outlinedText } from '../ui/pixel';
 import { FX_EVENTS } from './fxEvents';
-import { startRebirthCelebration, endRebirthCelebration } from './rebirthCelebration';
+import {
+  endLoungePremiere,
+  endRebirthCelebration,
+  startRebirthCelebration,
+} from './rebirthCelebration';
 
 /** Matriz de Bayer 4×4: el orden en que se prenden los píxeles del tramado. */
 const BAYER = [
@@ -75,10 +80,11 @@ export class RebirthScene extends Scene {
       setLevel(DITHER_LEVELS.length);
       // 2. Renacer de verdad (las escenas de abajo se reconstruyen tapadas por el oro).
       const expected = session.core.chips().total;
-      startRebirthCelebration(expected);
+      startRebirthCelebration(expected, !isLoungeOpen(session.core));
       const chips = session.rebirth();
       if (chips === null) {
         endRebirthCelebration();
+        endLoungePremiere();
         this.fadeOut(step, setLevel, 0);
         return;
       }

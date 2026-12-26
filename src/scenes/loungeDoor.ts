@@ -1,8 +1,8 @@
 /**
  * La puerta de la Sala VIP en el escenario (docs/GDD.md §8): adentro están las mesas del casino.
  *
- * - Cerrada, con el cartel apagado, hasta que compras tu primera mesa en el Árbol Cósmico. Al cerrar
- *   el árbol se prende el cartel y se corren las cortinas.
+ * - Cerrada, con el cartel apagado, hasta tu primer renacer, que regala el Rasca y Gana. Al cerrar el
+ *   Árbol Cósmico se prende el cartel y se corren las cortinas.
  * - Las cinco luces del arco son las cinco mesas: prendida = lista, reloj = esperando, apagada =
  *   todavía no es tuya. Si te regalaron una jugada, su luz titila y salta el cartel "¡GRATIS!".
  */
@@ -21,6 +21,11 @@ import { t } from '../i18n';
 import type { Session } from '../session';
 import { curvedText, panel, pixelText } from '../ui/pixel';
 import { FX_EVENTS } from './fxEvents';
+import {
+  endLoungePremiere,
+  loungePremierePending,
+  pendingRebirthChips,
+} from './rebirthCelebration';
 
 /** Delante de las tragamonedas y sus luces; detrás del Crupier, de Mamá y de los huevos. */
 const DEPTH = 2;
@@ -48,6 +53,8 @@ export class LoungeDoor {
     { sprite: Phaser.GameObjects.Sprite; anim: LampAnim | null }
   >();
   private state: 'closed' | 'opening' | 'open';
+  /** Recién renacido por primera vez: ya es tuya, pero se abre después de ver el Árbol. */
+  private waitForTree = loungePremierePending();
   private free: Phaser.GameObjects.Container | null = null;
   private hint: Phaser.GameObjects.Container | null = null;
 
@@ -57,7 +64,7 @@ export class LoungeDoor {
     private readonly particles: Particles,
   ) {
     const s = scene;
-    this.state = isLoungeOpen(session.core) ? 'open' : 'closed';
+    this.state = isLoungeOpen(session.core) && !this.waitForTree ? 'open' : 'closed';
     this.sign = s.add.sprite(DOOR_SIGN.x, DOOR_SIGN.y, ATLAS.key).setOrigin(0, 0).setDepth(DEPTH);
     this.letters = curvedText(
       s,
@@ -84,10 +91,16 @@ export class LoungeDoor {
     registerSnapPoint('lounge_door', CENTER_X, DOOR.y + 84);
   }
 
-  /** Cada frame: las luces de las mesas y, si acabas de comprar la primera, el estreno. */
+  /** Cada frame: las luces de las mesas y, si acabas de recibir la primera, el estreno. */
   update(): void {
     const { core } = this.session;
-    if (this.state === 'closed' && isLoungeOpen(core) && !this.scene.scene.isActive('Vip')) {
+    const inTree = this.scene.scene.isActive('Vip');
+    // Se renace desde el Árbol mismo: el que cuenta es el que se abre después de volar las fichas.
+    if (this.waitForTree && inTree && pendingRebirthChips() === 0) {
+      this.waitForTree = false;
+      endLoungePremiere();
+    }
+    if (this.state === 'closed' && isLoungeOpen(core) && !inTree && !this.waitForTree) {
       this.premiere();
     }
     let free = false;
@@ -114,7 +127,7 @@ export class LoungeDoor {
       this.scene.game.events.emit(FX_EVENTS.openLounge);
       return;
     }
-    if (this.state === 'closed') this.rattle();
+    if (this.state === 'closed' && !this.waitForTree) this.rattle();
   }
 
   private light(on: boolean): void {
@@ -128,7 +141,7 @@ export class LoungeDoor {
     for (const letter of this.letters.list as Phaser.GameObjects.BitmapText[]) letter.setTint(tint);
   }
 
-  /** Primera mesa comprada: parpadea el cartel, se corren las cortinas y llueve confeti. */
+  /** La primera mesa ya es tuya: parpadea el cartel, se corren las cortinas y llueve confeti. */
   private premiere(): void {
     const s = this.scene;
     this.state = 'opening';
@@ -158,6 +171,7 @@ export class LoungeDoor {
         this.particles.burst('sparkle', CENTER_X, DOOR_SIGN.y + 20, 10, {
           tint: paletteInt('gold_4'),
         });
+        s.game.events.emit(FX_EVENTS.loungeOpened);
       });
     });
   }

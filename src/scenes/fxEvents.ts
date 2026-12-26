@@ -17,4 +17,6 @@ export const FX_EVENTS = {
   rebirthRevealed: 'fx:rebirthRevealed',
   /** Click en la puerta de la Sala VIP: UIScene corre las cortinas y la muestra. */
   openLounge: 'fx:openLounge',
+  /** La puerta terminó de abrirse por primera vez: UIScene avisa del regalo. */
+  loungeOpened: 'fx:loungeOpened',
 } as const;

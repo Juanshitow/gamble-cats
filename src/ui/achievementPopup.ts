@@ -2,6 +2,8 @@
  * Avisos de logros y de hitos (GDD §9.3 y §12): un cartel con trofeo que baja desde arriba al
  * centro, se queda un rato y vuelve a subir. Si llegan varios, salen de a uno. Si se juntan
  * muchos (un guardado viejo que de golpe cumple 8 logros), sale un solo cartel con el resumen.
+ * Los avisos con `first` (ya puedes renacer, el regalo de la Sala VIP) pasan adelante y nunca se
+ * juntan con los logros.
  */
 import type { Scene } from 'phaser';
 import { ATLAS, frameName } from '../../art/assetKeys';
@@ -25,6 +27,8 @@ export interface Notice {
   name: string;
   detail: string;
   color?: PaletteName;
+  /** Se muestra antes que los logros que estén esperando. */
+  first?: boolean;
 }
 
 interface Queued {
@@ -35,6 +39,7 @@ interface Queued {
 
 export class AchievementPopups {
   private queue: Queued[] = [];
+  private urgent: Notice[] = [];
   private showing = false;
 
   constructor(
@@ -46,6 +51,11 @@ export class AchievementPopups {
   ) {}
 
   push(notice: Notice): void {
+    if (notice.first) {
+      this.urgent.push(notice);
+      if (!this.showing) this.next();
+      return;
+    }
     const merging = this.queue.length >= MAX_QUEUED || (this.queue[0]?.count ?? 0) > 1;
     if (merging) {
       // Demasiados esperando: todos (y los que lleguen) se juntan en un solo cartel de resumen.
@@ -58,7 +68,7 @@ export class AchievementPopups {
   }
 
   private next(): void {
-    const notice = this.queue.shift()?.notice;
+    const notice = this.urgent.shift() ?? this.queue.shift()?.notice;
     if (!notice) {
       this.showing = false;
       return;

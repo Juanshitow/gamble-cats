@@ -47,6 +47,7 @@ import type { TableModal, TableModalDeps } from '../minigames/tableModal';
 import { WheelModal, type WheelClaim } from '../minigames/wheelModal';
 import type { TableId } from '../data/minigames';
 import { CHIP_PRIZES, WHEEL_SLICES } from '../data/events';
+import { REBIRTH_GIFT_TABLE } from '../data/rebirth';
 import type { RewardOutcome } from '../core/rewards';
 import { CatFeed } from '../ui/catFeed';
 import { ShopDrawer } from '../ui/shopDrawer';
@@ -56,7 +57,11 @@ import { Tooltip } from '../ui/tooltip';
 import { showToast } from '../ui/toast';
 import { accessoryForLevel } from '../data/momAccessories';
 import { FX_EVENTS } from './fxEvents';
-import { endRebirthCelebration, pendingRebirthChips } from './rebirthCelebration';
+import {
+  endRebirthCelebration,
+  loungePremierePending,
+  pendingRebirthChips,
+} from './rebirthCelebration';
 import { listen, restartOnLangChange } from './listen';
 
 /**
@@ -224,7 +229,13 @@ export class UIScene extends Scene {
     });
     this.chipHud = new ChipHud(this, this.session, DEPTH.hud, pendingRebirthChips());
     this.chipFlight = new CoinFlight(this, this.fxRng, DEPTH.coins, animKey('lucky_chip', 'spin'));
-    this.rebirth = new RebirthButton(this, this.session, DEPTH.drawer, () => this.openSalon());
+    this.rebirth = new RebirthButton(
+      this,
+      this.session,
+      DEPTH.drawer,
+      () => this.openSalon(),
+      (chips) => this.onRebirthReady(chips),
+    );
     this.sequence = new RevealSequence(this, this.particles, this.fxRng, DEPTH);
     this.feed = new CatFeed(this, this.session, DEPTH.hud, this.particles);
     this.abilities = new AbilityBar(
@@ -273,6 +284,7 @@ export class UIScene extends Scene {
       onToggle: () => this.raiseMoney(),
       onPlay: (id) => this.openTable(id),
       onShop: () => this.openSalon(),
+      newTable: loungePremierePending() ? REBIRTH_GIFT_TABLE : null,
       covered: () => this.tableOpen || this.wheel.isOpen || this.busy,
     });
     this.notices = new AchievementPopups(this, DEPTH.notice, this.particles, (count) => ({
@@ -289,12 +301,15 @@ export class UIScene extends Scene {
     const onOpenLounge = (): void => {
       if (!this.tableOpen && !this.wheel.isOpen && !this.busy) this.lounge.enter();
     };
+    const onLoungeOpened = (): void => this.onLoungeOpened();
     this.game.events.on(FX_EVENTS.openLounge, onOpenLounge);
+    this.game.events.on(FX_EVENTS.loungeOpened, onLoungeOpened);
     this.game.events.on(FX_EVENTS.eggOpened, onEggOpened);
     this.game.events.on(FX_EVENTS.rebirthRevealed, onRebirthRevealed);
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       this.session.core.freezeTime(false);
       this.game.events.off(FX_EVENTS.openLounge, onOpenLounge);
+      this.game.events.off(FX_EVENTS.loungeOpened, onLoungeOpened);
       this.game.events.off(FX_EVENTS.eggOpened, onEggOpened);
       this.game.events.off(FX_EVENTS.rebirthRevealed, onRebirthRevealed);
     });
@@ -313,7 +328,8 @@ export class UIScene extends Scene {
     listen(this, bus, 'cat:revealed', (e) => {
       this.onCatRevealed(e);
       this.catdex.refresh();
-      this.rebirth.refresh();
+      // Con una tarjeta por delante, el avance (y el aviso de renacer) espera a que la cierres.
+      if (!this.busy) this.rebirth.refresh();
     });
     listen(this, bus, 'vip:bought', () => {
       this.rebirth.refresh();
@@ -394,6 +410,30 @@ export class UIScene extends Scene {
     if (this.scene.isActive('Vip')) return;
     sfx().play('click_pop', { pitch: 1.4, vary: false });
     this.scene.launch('Vip');
+  }
+
+  /** El canje llegó al mínimo: un cartel lo cuenta (el botón ya soltó su candado y late). */
+  private onRebirthReady(chips: number): void {
+    const first = this.session.core.state.stats.rebirths === 0;
+    this.notices.push({
+      icon: 'icon_rebirth',
+      title: t('rebirth.ready'),
+      name: t('rebirth.readyChips', { n: this.session.number(chips) }),
+      detail: first ? t('rebirth.readyFirst') : t('rebirth.readyAgain'),
+      first: true,
+    });
+  }
+
+  /** La puerta de la Sala VIP se abrió por primera vez: qué hay adentro. */
+  private onLoungeOpened(): void {
+    if (this.session.core.tableStatus(REBIRTH_GIFT_TABLE).freePlays <= 0) return;
+    this.notices.push({
+      icon: 'vip_scratch_table',
+      title: t('lounge.gift'),
+      name: t('vip.scratch_table.name'),
+      detail: t('lounge.giftDetail'),
+      first: true,
+    });
   }
 
   /**
@@ -598,6 +638,7 @@ export class UIScene extends Scene {
     const item = this.queue.shift();
     if (!item) {
       this.busy = false;
+      this.rebirth.refresh();
       // Si se ganó un giro mientras había tarjetas, la Rueda se abre ahora.
       this.openWheelSoon(300);
       return;

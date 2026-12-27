@@ -9,6 +9,12 @@
   "bar": {
     "full": "Open your eggs!"
   },
+  "intro": {
+    "street": {
+      "1": "One rainy night, a neon sign promises you luck.",
+      "2": "You push the door. You don't notice it only opens inward."
+    }
+  },
   "guide": {
     "name": "DEALER",
     "baron": "BARON ZARPAS",

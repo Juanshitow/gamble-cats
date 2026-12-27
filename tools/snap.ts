@@ -318,6 +318,7 @@ async function saveStrip(frames: Buffer[], cols: number, name: string): Promise<
  */
 const SECTIONS = [
   'base',
+  'intro',
   'tutorial',
   'deuda',
   'tienda',
@@ -854,6 +855,30 @@ async function main(): Promise<void> {
       await pa.waitForTimeout(1600);
       await checkPause('la Rueda', 'game-pausa-rueda');
       await pa.close();
+    }
+
+    if (wants('intro')) {
+      // ---- La intro (Hito 9) ------------------------------------------------------------------
+      // En los dos idiomas: la página en movimiento, el texto entero, la vuelta de carta y la vuelta al juego.
+      const tell = async (lang: 'es' | 'en'): Promise<void> => {
+        const pi = await open(1, { locale: lang === 'es' ? 'es-ES' : 'en-US' });
+        const name = (id: string): string => (lang === 'es' ? `intro-${id}` : `en-intro-${id}`);
+        const now = (): Promise<number> =>
+          pi.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
+        await act(pi, 'intro');
+        await waitForPoint(pi, 'intro');
+        const moving = await framesAt(pi, await now(), [500, 1600, 2000, 2900]);
+        await saveStrip(moving, 2, name('calle-tira'));
+        await waitForPoint(pi, 'intro_ready');
+        await shot(pi, name('calle'));
+        await clickGamePoint(pi, 'intro');
+        await saveStrip(await framesAt(pi, await now(), [120, 460, 520]), 3, name('calle-pasa'));
+        await waitForPoint(pi, 'intro', false);
+        await pi.waitForTimeout(300);
+        await shot(pi, name('vuelve'));
+        await pi.close();
+      };
+      await Promise.all([tell('es'), tell('en')]);
     }
 
     if (wants('deuda')) {

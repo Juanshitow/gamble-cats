@@ -19,7 +19,12 @@ import { FAT_EGG_EVERY, FAT_EGG_MULT, eggMoneyMult } from '../core/economy';
 import type { Egg } from '../core/state';
 import { getRarity } from '../data/rarities';
 import { needsCard, revealTier } from '../data/reveal';
-import { registerSnapPoint, removeSnapPoint, removeSnapPoints } from '../debug/snapHooks';
+import {
+  registerSnapPoint,
+  removeSnapPoint,
+  removeSnapPoints,
+  registerDebugAction,
+} from '../debug/snapHooks';
 import { flash, shake } from '../fx/effects';
 import { eggLook, type EggLook } from '../fx/eggLook';
 import { FloatingTexts } from '../fx/floatingText';
@@ -275,6 +280,9 @@ export class CasinoScene extends Scene {
     if (!this.scene.isActive('UI')) this.scene.launch('UI');
     // Y el Crupier del tutorial, encima de todo.
     if (!this.scene.isActive('Guide')) this.scene.launch('Guide');
+    registerDebugAction('intro', () => {
+      if (!this.scene.isActive('Intro')) this.scene.launch('Intro');
+    });
   }
 
   // ---- Escenario ------------------------------------------------------------------------------

@@ -9,6 +9,12 @@
   "bar": {
     "full": "¡Abre tus huevos!"
   },
+  "intro": {
+    "street": {
+      "1": "Una noche de lluvia, un neón te promete suerte.",
+      "2": "Empujas la puerta. No ves que solo abre hacia adentro."
+    }
+  },
   "guide": {
     "name": "CRUPIER",
     "baron": "BARÓN ZARPAS",

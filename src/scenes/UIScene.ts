@@ -405,7 +405,8 @@ export class UIScene extends Scene {
       );
       if (pending) this.time.delayedCall(600, () => this.openTable(pending));
     }
-    setSnapClock(() => this.time.now);
+    // El reloj del juego entero, no el de esta escena: durante la intro ella duerme.
+    setSnapClock(() => this.game.loop.now);
     markSceneReady(this.scene.key);
   }
 

@@ -155,7 +155,7 @@ El dueño añadirá gatos cada vez más locos después (comando `/nuevo-gato`).
 | Especial | gatasma | Gatasma | Purrgeist | Fantasma de sábana con orejas y cola, destellos cian (boceto del dueño). "Se apostó las siete vidas. Sigue jugando." (EN: "nine lives") |
 | Épico | as_de_gatos | As de Gatos | Ace of Cats | Gato dentro de una carta de póker. "Siempre gana la mano. Tiene cuatro." |
 | Épico | tragamonedas | Tragamonedas | Slot Cat | Su cuerpo es una máquina; ojos son rodillos. "Tira de su cola para jugar." |
-| Épico | magnate | El Magnate | The Tycoon | Sombrero de copa y monóculo. "Compró el casino. Dos veces." |
+| Épico | magnate | El Magnate | The Tycoon | Sombrero de copa y monóculo. "Compró el casino. Dos veces. El Barón se lo ganó las dos." |
 | Épico | dj_miau | DJ Miau | DJ Meow | Audífonos, luces de neón. "Pone la música del casino a las 3 a.m." |
 | Legendario | rey_poker | Rey del Póker | Poker King | Corona, capa de terciopelo, cetro-ficha. "Nunca ha perdido. Nadie se atreve a ganarle." |
 | Legendario | ruleta | Gata Ruleta | Roulette Cat | Gira como ruleta; ojos rojo/negro. "Si la acaricias, gira." |
@@ -763,17 +763,17 @@ muestran juntos en un solo cartel ("¡10 logros nuevos!"). Mamá también avisa 
 ---
 
 ## 12b. Historia, deuda y tutorial (Hito 9)
-Pedido del dueño (2026-12-26). Ya está programado el tutorial; del resto, esto es lo acordado y los números salen en su PR.
+Pedido del dueño (2026-12-26). Ya están programados el tutorial y la deuda; del resto, esto es lo acordado.
 
 ### La historia
 Una noche entras al casino, apuestas, ganas muchísimo y lo pierdes todo en una mano de Blackjack trucada. El dueño del casino
 te encierra hasta que le pagues una deuda enorme.
 - **Tú**: un gato que nunca se ve. Todo se muestra en primera persona; a lo sumo, tus patitas.
-- **El Barón Zarpas** (nombre provisional): el villano y dueño del casino. Un persa enorme y elegante.
+- **El Barón Zarpas**: el villano y dueño del casino. Un persa enorme y elegante.
 - **El Crupier** (el de la mesa de Blackjack): repartió la mano trucada porque el Barón lo obligó. Se siente culpable, y por
   eso te guía.
 - **Mamá y los gatitos** también están atrapados: pagas para liberarlos a todos, no solo a ti.
-- Ojo con *El Magnate* (Épico): su descripción dice "Compró el casino. Dos veces." Hay que ajustarla o convertirla en un guiño.
+- *El Magnate* (Épico) le hace un guiño: "Compró el casino. Dos veces. El Barón se lo ganó las dos."
 - Propuesta: el que hace trampa es el Barón. Las mesas de la Sala VIP son limpias y muestran sus probabilidades reales (ver
   "Diseño responsable" en `CLAUDE.md`); el Crupier lo dice.
 
@@ -782,11 +782,28 @@ te encierra hasta que le pagues una deuda enorme.
   130 min con 12 renaceres) se ganan $2,3 M por minuto al minuto 10 y $558 mil M al minuto 90, así que la barra estaría en 0% casi
   todo el juego y se llenaría de golpe. Ojo: entre renaceres seguidos el ingreso casi no sube ($12–30 M por minuto del 20 al
   60), porque las partidas se acortan de 13,5 a 3,2 min; lo que lo dispara es quedarse en una partida larga.
-- Cada pagaré completo **rompe un candado de la salida**, trae una escena corta del Barón y da un premio (por definir).
+- Cada pagaré completo **rompe un candado de la salida**, trae una escena corta del Barón y da fichas (`src/data/debt.ts`):
+
+| Pagaré | Monto | Fichas | Se paga a los (mediana del sim) | El Barón |
+|---|---|---|---|---|
+| 1 | $10 M | 20 | 12 min | Tranquilo: cree que fue suerte |
+| 2 | $200 M | 50 | 36 min | Se ríe |
+| 3 | $10 B | 120 | 55 min | Se enoja |
+| 4 | $5 T | 250 | 1,6 h | Está nervioso y ofrece un trato |
+| 5 | $30 T | — (trae el final) | 2,8 h | No lo puede creer, y propone "una última mano" |
+
+- **La salida** está a la izquierda de Mamá, enfrente de la Sala VIP. Tocarla abre la ventana de la deuda: el pagaré en curso, cuánto
+  falta, qué da, y tres botones para abonar el 10%, el 50% o todo tu dinero (nunca más de lo que falta). Si te alcanza para
+  terminarlo, el botón dice "¡Pagarlo!", y lo mismo salta sobre la puerta.
+- Desde el tercer candado roto se ve luz por la rendija; con los cinco, la puerta queda entreabierta.
+- **Al renacer**, la confirmación trae una casilla marcada: "Pagar antes $X de la deuda". Abona todo el dinero, aunque termine varios
+  pagarés. El candado se rompe a la vista: espera a que vuelvas del Árbol y a que termine el estreno de la Sala VIP.
 - Lo pagado **no se pierde al renacer**. Se puede abonar de a partes, y antes de renacer se ofrece abonar el dinero que sobra,
   que si no se borra.
 - La deuda **nunca crece**: sin intereses ni plazos. Presiona la historia, no el juego.
-- Final a las **2–3 horas** de juego, calibrado con `npm run sim` (el sim tiene que aprender a pagar).
+- Final a las **2–3 horas** de juego, calibrado con `npm run sim` (`-- --minutes=200 --rebirths=5 --seeds=12`). El simulado ahorra para
+  un pagaré cuando le faltan 5 minutos de ingresos o menos, y abona lo que le sobra antes de renacer. Pagar no lo frena: el primer
+  renacer llega a los 13,4 min (antes 13,2).
 
 ### El final
 Pagas el último pagaré y el Barón ofrece "una última mano, doble o nada". El Crupier destapa la trampa delante de todos y salen
@@ -809,19 +826,21 @@ Sobre el boceto del dueño (`bocetos/tutorial-crupier.webp`, solo en su compu): 
 de diálogo con su nombre, SALTAR y una flechita. El fondo se oscurece y solo queda iluminado lo que explica; al terminar, todo
 vuelve a la normalidad. Diálogos entretenidos, con animaciones.
 
-Son 7 lecciones (`src/data/tutorial.ts`), y cada una se ve una sola vez:
+Son 8 lecciones y 5 escenas del Barón (`src/data/tutorial.ts`), y cada una se ve una sola vez:
 
 | Lección | Cuándo llega | Qué ilumina | Cuándo termina |
 |---|---|---|---|
 | Mamá | Al empezar | Mamá y su barra | Cae el primer huevo |
 | El huevo | Se queda quieto en el fieltro | El huevo; después, tu dinero | Lo abres y cobras la tarjeta |
 | La primera mejora | Te alcanza para Patitas Fuertes ($8) | El botón de la Tienda; después, la fila | La compras |
+| La deuda | 10 huevos abiertos, con la primera mejora comprada | La salida | Tres frases (la segunda la dice el Barón) |
 | Habilidades | Te alcanza para la más barata | El botón de la Tienda | Dos frases |
 | Renacer | Ya puedes renacer | El botón de Renacer | Dos frases |
 | Árbol Cósmico | La primera vez que entras | El Árbol | Dos frases |
 | Sala VIP | Se abre la puerta | La puerta | Dos frases |
+| Pagarés 1 a 5 | Cae su candado | La salida | Dos o tres frases: el Barón y el Crupier |
 
-La deuda se suma al inicio en el PR 3.
+- **El Barón** habla en el mismo cuadro, con su nombre. Entra por la derecha con un pisotón y el Crupier se va mientras tanto.
 - **Tú haces cada acción de verdad.** Mientras tanto, los clicks pasan solo por lo iluminado; si tocas lo oscuro, la luz late.
   Entre el huevo y la mejora el Crupier se va y te deja jugar; si el primer gatito ya te dio los $8, se va igual un momento.
 - El reloj se congela mientras habla (`freezeTime`, §6). Los carteles de logros en fila le ceden el turno: termina de pasar el que está
@@ -845,7 +864,6 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 
 ## 14. Decisiones abiertas (preguntar al dueño cuando se llegue ahí)
 - Nombre propio de la Mamá gata (propuesta: "Mamá Lucky").
-- Nombre del villano (provisional: "Barón Zarpas") y premio de cada pagaré (§12b).
 - ¿Música original procedural o licenciada? (ver ARTE_Y_SONIDO.md). Se decide escuchando una muestra, en el PR 6 del Hito 9.
 - ¿Segundo nivel de prestigio (p. ej. "Dueño del Casino") más adelante?
 
@@ -1006,3 +1024,8 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-26 | Tutorial en **7 lecciones** que se guardan una por una (guardado **v16**). SALTAR cierra solo la que se está explicando | Aprobado por el dueño. Quien se salta el saludo igual necesita que le expliquen Renacer una hora después |
 | 2026-12-26 | Una partida ya empezada da por vistas las lecciones de lo que ya hizo, y recibe las demás | Que nadie que lleva horas tenga que oír cómo se clickea a Mamá |
 | 2026-12-26 | Mientras el Crupier habla, solo se puede tocar lo iluminado | Así el paso siempre termina con la acción de verdad, sin quedarse a medias en otro menú |
+| 2026-12-26 | El villano es el **Barón Zarpas**, y cada pagaré da **fichas**: 20, 50, 120 y 250; el quinto trae el final | Aprobado por el dueño. Las fichas sirven en cualquier momento de la partida y no inflan el dinero |
+| 2026-12-26 | Pagarés de $10 M, $200 M, $10 B, $5 T y $30 T | Salen del simulador, para que el último caiga a las 2–3 horas |
+| 2026-12-26 | La **salida** ocupa el lugar de dos tragamonedas de adorno y del pez de neón, enfrente de la Sala VIP | Una puerta para entrar más hondo y otra para irse. Está siempre a la vista: es la meta |
+| 2026-12-26 | Al renacer, abonar lo que sobra viene **marcado** | Ese dinero se borra igual: lo raro sería no querer abonarlo |
+| 2026-12-26 | Guardado **v17**: pagarés terminados y lo abonado al que sigue | Las partidas de antes empiezan debiendo todo |

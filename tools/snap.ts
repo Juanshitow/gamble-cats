@@ -361,6 +361,8 @@ async function main(): Promise<void> {
   await server.listen();
   const url = server.resolvedUrls?.local[0];
   if (!url) throw new Error('Vite no devolvió una URL local');
+  /** El juego con la intro ya vista. */
+  const gameUrl = new URL('?nointro', url).href;
 
   // SwiftShader: WebGL por software, para que funcione sin GPU (CI, máquinas virtuales).
   const browser = await chromium.launch({
@@ -375,14 +377,20 @@ async function main(): Promise<void> {
     // El tutorial del Crupier se da por visto, salvo en su propia sección (`guide`).
     const open = async (
       scale: 1 | 2,
-      { guide = false, locale = 'es-ES' }: { guide?: boolean; locale?: string } = {},
+      {
+        guide = false,
+        intro = false,
+        locale = 'es-ES',
+      }: { guide?: boolean; intro?: boolean; locale?: string } = {},
     ): Promise<Page> => {
       const p = await browser.newPage({
         viewport: { width: GAME.width * scale, height: GAME.height * scale },
         locale,
       });
       watchErrors(p);
-      await p.goto(url);
+      // Una partida nueva empieza por la intro: solo la ve su sección.
+      await p.goto(intro ? url : gameUrl);
+      if (intro) return p;
       await waitForScene(p);
       if (!guide) {
         await act(p, 'skipGuide');
@@ -532,7 +540,7 @@ async function main(): Promise<void> {
         localStorage.setItem('gamble-cats/save', '{"game":"gamble-cats","version":1,"sta');
         if (backup) localStorage.setItem('gamble-cats/save-backup', backup);
       }, saved);
-      await damaged.goto(url);
+      await damaged.goto(gameUrl);
       await waitForScene(damaged);
       await damaged.waitForTimeout(1200);
       await shot(damaged, 'game-respaldo');
@@ -564,12 +572,17 @@ async function main(): Promise<void> {
             };
             return saved.state.lessons.join(' ');
           });
-        /** Espera a que termine la frase (la apura con un click) y le saca una foto. */
+        /**
+         * Espera a que termine la frase y le saca una foto. Solo apura con un click la primera, que es larga: en una
+         * corta, el texto puede terminar justo antes del click, que entonces pasaría a la frase siguiente.
+         */
+        let hurried = false;
         let frames: Buffer[] = [];
         const hear = async (): Promise<void> => {
           await waitForPoint(tu, 'guide');
           await tu.waitForTimeout(700);
-          if (!(await has('guide_ready'))) await clickGamePoint(tu, 'guide');
+          if (!hurried && !(await has('guide_ready'))) await clickGamePoint(tu, 'guide');
+          hurried = true;
           await waitForPoint(tu, 'guide_ready');
           await tu.waitForTimeout(320);
           frames.push(await tu.screenshot());
@@ -900,7 +913,32 @@ async function main(): Promise<void> {
         await saveStrip(moving, 2, name('calle-tira'));
         await saveStrip(hand, 3, name('blackjack-tira'));
       };
+      // Sale sola en una partida nueva, y una sola vez.
+      const firstTime = async (): Promise<void> => {
+        const nu = await open(1, { intro: true });
+        const seen = (): Promise<boolean> =>
+          nu.evaluate(() => {
+            const { state } = JSON.parse(
+              localStorage.getItem('gamble-cats/save') ?? '{"state":{}}',
+            ) as {
+              state: { introSeen?: boolean };
+            };
+            return state.introSeen === true;
+          });
+        await waitForPoint(nu, 'intro');
+        if (await seen()) errors.push('[intro] se dio por vista antes de mostrarla');
+        await nu.waitForTimeout(600);
+        await clickGamePoint(nu, 'intro_skip');
+        await waitForScene(nu);
+        if (!(await seen())) errors.push('[intro] saltarla no quedó guardado');
+        await nu.waitForTimeout(1200);
+        await shot(nu, 'intro-partida-nueva');
+        await nu.reload();
+        await waitForScene(nu);
+        await nu.close();
+      };
       await Promise.all([tell('es'), tell('en')]);
+      await firstTime();
     }
 
     if (wants('deuda')) {
@@ -1978,6 +2016,15 @@ async function main(): Promise<void> {
       await aj.waitForTimeout(400);
       await press('settings');
       await shot(aj, 'game-ajustes');
+      // Ver la intro: se abre encima, y al saltarla vuelves adonde estabas.
+      const { momClicks } = (await stored()).state.stats;
+      await press('settings_intro', 100);
+      await waitForPoint(aj, 'intro');
+      await press('intro_skip', 100);
+      await waitForPoint(aj, 'intro_skip', false);
+      check((await stored()).state.stats.momClicks === momClicks, 'ver la intro tocó la partida');
+      await aj.waitForTimeout(500);
+      await press('settings');
       await press('settings_numbers_scientific', 600);
       await shot(aj, 'game-ajustes-cientifica');
       check((await stored()).state.settings.notation === 'scientific', 'la notación no se guardó');
@@ -2074,6 +2121,10 @@ async function main(): Promise<void> {
       await press('erase_yes');
       await shot(aj, 'game-borrar-seguro');
       await press('erase_sure_yes', 100);
+      // Partida nueva: la historia empieza de nuevo.
+      await waitForPoint(aj, 'intro_skip');
+      await press('intro_skip', 100);
+      await waitForPoint(aj, 'intro_skip', false);
       await waitForScene(aj);
       await aj.waitForTimeout(1200);
       await shot(aj, 'game-borrada');

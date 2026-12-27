@@ -4,8 +4,8 @@ import type { IntroPageId } from '../../data/intro';
 import type { Stage } from './stage';
 
 export interface IntroPage {
-  /** `now`: ms desde que se abrió la página. `line`: el renglón que se está escribiendo (2 = ya se leyó todo). */
-  update(now: number, delta: number, line: number): void;
+  /** `now`: ms desde que se abrió la página; `since`: ms desde que empezó el paso `step` (el primero es 0). */
+  update(now: number, delta: number, step: number, since: number): void;
   /** Un último gesto antes de darse vuelta; devuelve cuánto dura (ms). */
   leave(): number;
 }
@@ -13,6 +13,8 @@ export interface IntroPage {
 export interface IntroPageDef<Id extends IntroPageId = IntroPageId> {
   /** Cuánto se recorta de arriba de la ilustración, que es más alta que su lugar. */
   cropTop: number;
+  /** Cuánto dura lo que se mueve en cada paso (ms). Hasta entonces no se puede seguir: así nadie se pierde nada. */
+  settle: readonly number[];
   build(stage: Stage<Id>, rng: Rng): IntroPage;
 }
 

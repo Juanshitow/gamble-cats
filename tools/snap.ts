@@ -875,10 +875,21 @@ async function main(): Promise<void> {
         await clickGamePoint(pi, 'intro');
         moving.push(...(await framesAt(pi, await now(), [500, 1300])));
         await waitForPoint(pi, 'intro_ready', false);
-        // La mano trucada: el Crupier baja la mirada, el Barón da vuelta sus cartas y sonríe.
-        const hand = await framesAt(pi, await now(), [900, 2400]);
-        await waitForPoint(pi, 'intro_ready');
-        hand.push(...(await framesAt(pi, await now(), [300, 1800])));
+        // La mano trucada, de a un click: tienes veinte, el Crupier baja la mirada, el Barón da vuelta sus cartas, 21.
+        const hand: Buffer[] = [];
+        for (const during of [[600], [], [1100], []]) {
+          hand.push(...(await framesAt(pi, await now(), during)));
+          // Apurarse termina el texto, pero no saltea lo que se está moviendo.
+          await clickGamePoint(pi, 'intro');
+          await clickGamePoint(pi, 'intro');
+          await waitForPoint(pi, 'intro_ready');
+          hand.push(...(await framesAt(pi, await now(), [0])));
+          if (hand.length < 6) {
+            await clickGamePoint(pi, 'intro');
+            await waitForPoint(pi, 'intro_ready', false);
+          }
+        }
+        if (hand.length !== 6) errors.push(`[intro ${lang}] la mano trucada no tuvo cuatro pasos`);
         await shot(pi, name('blackjack'));
         await clickGamePoint(pi, 'intro');
         await waitForPoint(pi, 'intro', false);
@@ -887,7 +898,7 @@ async function main(): Promise<void> {
         await pi.close();
         // Las tiras se arman al final: tardan, y mientras tanto la intro seguiría.
         await saveStrip(moving, 2, name('calle-tira'));
-        await saveStrip(hand, 2, name('blackjack-tira'));
+        await saveStrip(hand, 3, name('blackjack-tira'));
       };
       await Promise.all([tell('es'), tell('en')]);
     }

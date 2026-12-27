@@ -72,6 +72,7 @@ function pushAt(ms: number): number {
 
 export const street: IntroPageDef<'street'> = {
   cropTop: 27,
+  settle: [0],
   build(stage, rng) {
     // De atrás para adelante: el salón, las hojas, la calle (con el hueco de la puerta), las luces, tus patitas y la lluvia.
     const way = stage.box('overflow:hidden;perspective:620px;perspective-origin:50% 44%', DOOR);

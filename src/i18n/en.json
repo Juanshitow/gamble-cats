@@ -15,8 +15,10 @@
       "2": "You push the door. You don't notice it only opens inward."
     },
     "blackjack": {
-      "1": "You have twenty. The Dealer won't look you in the eye.",
-      "2": "The Baron turns over his cards: twenty-one."
+      "1": "You have twenty.",
+      "2": "The Dealer won't look you in the eye.",
+      "3": "The Baron turns over his cards.",
+      "4": "Twenty-one."
     }
   },
   "guide": {

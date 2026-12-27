@@ -1,6 +1,6 @@
 /**
- * La intro (docs/GDD.md §12b): páginas ilustradas que se dan vuelta como cartas. Un click termina de escribir el texto y
- * otro pasa de página; SALTAR la cierra. Mientras corre, las otras escenas duermen: el juego no avanza por detrás.
+ * La intro (docs/GDD.md §12b): páginas ilustradas que se dan vuelta como cartas. Cada una avanza por pasos: un click
+ * termina de escribir el texto y otro sigue; SALTAR la cierra. Mientras corre, las otras escenas duermen: el juego no avanza por detrás.
  */
 import { Scene, Scenes } from 'phaser';
 import { ATLAS, GENERATED_DIR, INTRO_FRAME_SHEET, animKey } from '../../art/assetKeys';
@@ -9,7 +9,7 @@ import { INTRO_FRAME } from '../../art/backgrounds/introLayout';
 import { paletteInt } from '../../art/palette';
 import { sfx } from '../audio';
 import { createRng, randomSeed, type Rng } from '../core/rng';
-import { INTRO_LINES, INTRO_PAGES, type IntroPageId } from '../data/intro';
+import { INTRO_PAGES, type IntroPageId } from '../data/intro';
 import { registerSnapPoint, removeSnapPoint, removeSnapPoints } from '../debug/snapHooks';
 import { effectsReduced } from '../fx/effects';
 import { t, tKey } from '../i18n';
@@ -24,7 +24,7 @@ const PAGES: { readonly [Id in IntroPageId]: IntroPageDef<Id> } = { street, blac
 
 /** Media vuelta de carta: hasta quedar de canto, y lo mismo para abrirse. */
 const FLIP_MS = 170;
-/** Recién dada vuelta, un click no cuenta: si vienes clickeando rápido, no te saltas la página. */
+/** Recién empezado un paso, un click no cuenta: si vienes clickeando rápido, no te lo saltas. */
 const GUARD_MS = 350;
 const LINE_H = 15;
 /** El narrador: el "mip" del Crupier, grave y bajito. */
@@ -34,12 +34,15 @@ export class IntroScene extends Scene {
   private rng!: Rng;
   /** La hoja: todo lo que se da vuelta junto. Su origen está en el medio, para angostarse hacia ahí. */
   private card!: Phaser.GameObjects.Container;
+  private sheet!: Phaser.GameObjects.Container;
   private page: IntroPage | null = null;
   private stage: Stage | null = null;
   /** Sus dibujos ya están: puede empezar a moverse y a escribirse. */
   private ready = false;
   private index = 0;
   private openedAt = 0;
+  private step = 0;
+  private stepAt = 0;
   private typing = new Typewriter('');
   /** Un texto por renglón: así cada uno queda centrado y no se mueve al escribirse. */
   private caption: Phaser.GameObjects.BitmapText[] = [];
@@ -82,7 +85,7 @@ export class IntroScene extends Scene {
     this.skip = this.addSkip();
     this.openPage();
     // Mientras miras la primera, se van bajando las que siguen.
-    for (const id of INTRO_PAGES) void loadLayers(id);
+    for (const { id } of INTRO_PAGES) void loadLayers(id);
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       removeSnapPoints('intro');
       this.stage?.destroy();
@@ -94,39 +97,55 @@ export class IntroScene extends Scene {
   override update(_time: number, delta: number): void {
     this.stage?.place();
     if (!this.ready) return;
-    const line = this.typing.done ? INTRO_LINES.length : this.typing.visible.split('\n').length - 1;
-    this.page?.update(this.time.now - this.openedAt, delta, line);
-    if (this.typing.done || this.turning) return;
-    if (this.typing.advance(delta) > 0) sfx().play('guide_talk', VOICE);
-    this.write(this.typing.visible);
-    if (this.typing.done) this.onSpoken();
+    const { now } = this.time;
+    this.page?.update(now - this.openedAt, delta, this.step, now - this.stepAt);
+    if (this.turning) return;
+    if (!this.typing.done) {
+      if (this.typing.advance(delta) > 0) sfx().play('guide_talk', VOICE);
+      this.write(this.typing.visible);
+    } else if (!this.next.visible && now - this.stepAt >= this.settle) {
+      this.next.setVisible(true);
+      registerSnapPoint('intro_ready', SCREEN.width / 2, SCREEN.height - 20);
+    }
   }
 
   // ---- La página --------------------------------------------------------------------------------
 
   private openPage(): void {
-    const id = INTRO_PAGES[this.index];
-    if (!id) return this.close();
+    const page = INTRO_PAGES[this.index];
+    if (!page) return this.close();
     this.card.removeAll(true);
+    this.caption = [];
     // Adentro de la hoja se dibuja en coordenadas de pantalla; ella corre todo para girar por el medio.
-    const sheet = this.add.container(-SCREEN.width / 2, 0);
-    this.card.add(sheet);
-    sheet.add(this.add.image(0, 0, INTRO_FRAME_SHEET.key).setOrigin(0, 0));
-    this.showPicture(id);
-
+    this.sheet = this.add.container(-SCREEN.width / 2, 0);
+    this.card.add(this.sheet);
     const { x, y, w, h } = INTRO_FRAME.caption;
-    const lines = INTRO_LINES.map((n) => tKey(`intro.${id}.${n}`));
+    this.next = this.add.sprite(x + w - 14, y + h - 10, ATLAS.key);
+    this.next.play(animKey('ui_guide_next', 'default'));
+    this.sheet.add([this.add.image(0, 0, INTRO_FRAME_SHEET.key).setOrigin(0, 0), this.next]);
+    this.showPicture(page.id);
+    this.openStep(0);
+    registerSnapPoint('intro', SCREEN.width / 2, SCREEN.height - 20);
+  }
+
+  /** Un paso de la página: su texto, y desde cuándo corre lo que se mueve. */
+  private openStep(step: number): void {
+    const page = INTRO_PAGES[this.index];
+    if (!page) return;
+    this.step = step;
+    this.stepAt = this.time.now;
+    this.next.setVisible(false);
+    removeSnapPoint('intro_ready');
+    const { x, y, w, h } = INTRO_FRAME.caption;
+    const lines = (page.steps[step] ?? []).map((n) => tKey(`intro.${page.id}.${n}`));
     const top = y + Math.round((h - lines.length * LINE_H) / 2);
+    for (const old of this.caption) old.destroy();
     this.caption = lines.map((line, i) => {
       const text = pixelText(this, 0, top + i * LINE_H, line, 'cream');
       return text.setX(Math.round(x + (w - text.width) / 2)).setText('');
     });
-    this.next = this.add.sprite(x + w - 14, y + h - 10, ATLAS.key).setVisible(false);
-    this.next.play(animKey('ui_guide_next', 'default'));
-    sheet.add([...this.caption, this.next]);
+    this.sheet.add(this.caption);
     this.typing = new Typewriter(lines.join('\n'));
-    removeSnapPoint('intro_ready');
-    registerSnapPoint('intro', SCREEN.width / 2, SCREEN.height - 20);
   }
 
   /** La ilustración va sobre el canvas, en su lugar del marco. No arranca hasta que bajaron todas sus piezas. */
@@ -136,11 +155,11 @@ export class IntroScene extends Scene {
     const stage = new Stage<Id>(this, this.card, id, this.skip, cropTop);
     this.stage = stage;
     this.page = build(stage, this.rng);
-    this.page.update(0, 0, 0);
+    this.page.update(0, 0, 0, 0);
     this.ready = false;
     void loadLayers(id).then(() => {
       if (this.stage !== stage) return;
-      this.openedAt = this.time.now;
+      this.openedAt = this.stepAt = this.time.now;
       this.ready = true;
     });
   }
@@ -150,17 +169,22 @@ export class IntroScene extends Scene {
     this.caption.forEach((line, i) => line.setText(lines[i] ?? ''));
   }
 
-  private onSpoken(): void {
-    this.write(this.typing.text);
-    this.next.setVisible(true);
-    registerSnapPoint('intro_ready', SCREEN.width / 2, SCREEN.height - 20);
+  /** Lo que dura el movimiento de este paso: la flechita sale recién cuando termina. */
+  private get settle(): number {
+    const page = INTRO_PAGES[this.index];
+    return (page && PAGES[page.id].settle[this.step]) ?? 0;
   }
 
   private onPress(): void {
-    if (!this.ready || this.turning || this.time.now - this.openedAt < GUARD_MS) return;
+    if (!this.ready || this.turning || this.time.now - this.stepAt < GUARD_MS) return;
     if (!this.typing.done) {
       this.typing.finish();
-      this.onSpoken();
+      this.write(this.typing.text);
+      return;
+    }
+    if (!this.next.visible) return;
+    if (this.step + 1 < (INTRO_PAGES[this.index]?.steps.length ?? 0)) {
+      this.openStep(this.step + 1);
       return;
     }
     this.turning = true;

@@ -15,8 +15,10 @@
       "2": "Empujas la puerta. No ves que solo abre hacia adentro."
     },
     "blackjack": {
-      "1": "Tienes veinte. El Crupier no te mira a los ojos.",
-      "2": "El Barón da vuelta sus cartas: veintiuno."
+      "1": "Tienes veinte.",
+      "2": "El Crupier no te mira a los ojos.",
+      "3": "El Barón da vuelta sus cartas.",
+      "4": "Veintiuno."
     }
   },
   "guide": {

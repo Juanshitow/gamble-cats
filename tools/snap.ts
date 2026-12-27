@@ -18,6 +18,7 @@ import { chromium, type Browser, type Page } from 'playwright';
 import { createServer } from 'vite';
 import { SFX_IDS } from '../art/assetKeys.ts';
 import { ACHIEVEMENTS } from '../src/data/achievements.ts';
+import { INTRO_PAGES } from '../src/data/intro.ts';
 import { CARD_POP_MS, revealTier } from '../src/data/reveal.ts';
 import { blit, createImage, cropImage } from './lib/image.ts';
 import { decodePng, encodePng } from './lib/png.ts';
@@ -381,11 +382,14 @@ async function main(): Promise<void> {
         guide = false,
         intro = false,
         locale = 'es-ES',
-      }: { guide?: boolean; intro?: boolean; locale?: string } = {},
+        calm = false,
+      }: { guide?: boolean; intro?: boolean; locale?: string; calm?: boolean } = {},
     ): Promise<Page> => {
       const p = await browser.newPage({
         viewport: { width: GAME.width * scale, height: GAME.height * scale },
         locale,
+        // Con esto prendido en el sistema, el juego arranca en "Reducir efectos".
+        reducedMotion: calm ? 'reduce' : 'no-preference',
       });
       watchErrors(p);
       // Una partida nueva empieza por la intro: solo la ve su sección.
@@ -873,45 +877,70 @@ async function main(): Promise<void> {
 
     if (wants('intro')) {
       // ---- La intro (Hito 9) ------------------------------------------------------------------
-      // En los dos idiomas: la página en movimiento, el texto entero, la vuelta de carta y la vuelta al juego.
-      const tell = async (lang: 'es' | 'en'): Promise<void> => {
-        const pi = await open(1, { locale: lang === 'es' ? 'es-ES' : 'en-US' });
-        const name = (id: string): string => (lang === 'es' ? `intro-${id}` : `en-intro-${id}`);
+      // Las ocho páginas jugadas de verdad, click a click, hasta que el dibujo se convierte en el juego: en los dos
+      // idiomas y con "Reducir efectos". Cada lámina junta cómo termina cada paso.
+      /** En qué momentos de cada paso (ms) se saca una foto de lo que se mueve. */
+      const MOVES: Partial<Record<string, readonly number[]>> = {
+        street1: [500, 2300],
+        hall1: [1200],
+        lever1: [1500, 2400],
+        lever4: [1300],
+        chips1: [1700],
+        chips3: [1500],
+        shadow1: [1500, 2600],
+        shadow3: [450],
+        blackjack1: [600],
+        blackjack3: [1100],
+        contract2: [1500, 2700],
+        locked1: [1300],
+        locked2: [700],
+      };
+      const tell = async (kind: 'es' | 'en' | 'reducido'): Promise<void> => {
+        const pi = await open(1, {
+          locale: kind === 'en' ? 'en-US' : 'es-ES',
+          calm: kind === 'reducido',
+        });
         const now = (): Promise<number> =>
           pi.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
         await act(pi, 'intro');
-        await waitForPoint(pi, 'intro');
-        // La calle: llegan las patitas, empujan, y con el click la puerta se abre y la cámara entra.
-        const moving = await framesAt(pi, await now(), [500, 2300]);
-        await waitForPoint(pi, 'intro_ready');
-        await shot(pi, name('calle'));
-        await clickGamePoint(pi, 'intro');
-        moving.push(...(await framesAt(pi, await now(), [500, 1300])));
-        await waitForPoint(pi, 'intro_ready', false);
-        // La mano trucada, de a un click: tienes veinte, el Crupier baja la mirada, el Barón da vuelta sus cartas, 21.
-        const hand: Buffer[] = [];
-        for (const during of [[600], [], [1100], []]) {
-          hand.push(...(await framesAt(pi, await now(), during)));
-          // Apurarse termina el texto, pero no saltea lo que se está moviendo.
-          await clickGamePoint(pi, 'intro');
-          await clickGamePoint(pi, 'intro');
-          await waitForPoint(pi, 'intro_ready');
-          hand.push(...(await framesAt(pi, await now(), [0])));
-          if (hand.length < 6) {
+        const [settled, moving]: [Buffer[], Buffer[]] = [[], []];
+        for (const { id, steps } of INTRO_PAGES) {
+          for (const step of steps.keys()) {
+            if (step > 0) await waitForPoint(pi, 'intro_ready', false);
+            const moves = kind === 'es' ? MOVES[`${id}${step + 1}`] : undefined;
+            if (moves) moving.push(...(await framesAt(pi, await now(), moves)));
+            else {
+              // Apurarse termina el texto, pero no saltea lo que se está moviendo.
+              await pi.waitForTimeout(400);
+              await clickGamePoint(pi, 'intro');
+              if (id === 'lever' && step === 0) await clickGamePoint(pi, 'intro');
+            }
+            await waitForPoint(pi, 'intro_ready');
+            settled.push(await pi.screenshot());
             await clickGamePoint(pi, 'intro');
-            await waitForPoint(pi, 'intro_ready', false);
           }
+          // La página termina de irse y se da vuelta.
+          if (id !== 'locked') await waitForPoint(pi, 'intro_ready', false);
         }
-        if (hand.length !== 6) errors.push(`[intro ${lang}] la mano trucada no tuvo cuatro pasos`);
-        await shot(pi, name('blackjack'));
-        await clickGamePoint(pi, 'intro');
+        const ending: Buffer[] = [];
+        if (kind === 'es')
+          ending.push(...(await framesAt(pi, await now(), [500, 1100, 1800, 2350])));
         await waitForPoint(pi, 'intro', false);
-        await pi.waitForTimeout(300);
-        await shot(pi, name('vuelve'));
+        await pi.waitForTimeout(500);
+        ending.push(await pi.screenshot());
+        const layers = await pi.evaluate(
+          () => document.querySelectorAll('[class^=gc-intro]').length,
+        );
+        if (layers > 0) errors.push(`[intro ${kind}] quedaron dibujos sobre el juego`);
+        await clickGamePoint(pi, 'mom');
+        await pi.waitForTimeout(250);
+        ending.push(await pi.screenshot());
         await pi.close();
-        // Las tiras se arman al final: tardan, y mientras tanto la intro seguiría.
-        await saveStrip(moving, 2, name('calle-tira'));
-        await saveStrip(hand, 3, name('blackjack-tira'));
+        // Las láminas se arman al final: tardan, y mientras tanto la intro seguiría.
+        const name = kind === 'es' ? 'intro' : kind === 'en' ? 'en-intro' : 'intro-reducido';
+        await saveStrip(settled, 4, `${name}-paginas`);
+        await saveStrip(ending, kind === 'es' ? 3 : 2, `${name}-final`);
+        if (moving.length > 0) await saveStrip(moving, 4, `${name}-tira`);
       };
       // Sale sola en una partida nueva, y una sola vez.
       const firstTime = async (): Promise<void> => {
@@ -937,8 +966,7 @@ async function main(): Promise<void> {
         await waitForScene(nu);
         await nu.close();
       };
-      await Promise.all([tell('es'), tell('en')]);
-      await firstTime();
+      await Promise.all([tell('es'), tell('en'), tell('reducido'), firstTime()]);
     }
 
     if (wants('deuda')) {

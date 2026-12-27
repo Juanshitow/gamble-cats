@@ -61,6 +61,12 @@ export class ChipHud {
     this.counter.setValue(new Decimal(this.shown()));
   }
 
+  /** `amount` fichas ganadas que van a llegar volando: por ahora no se cuentan. */
+  expect(amount: number): void {
+    this.pending += amount;
+    this.refresh();
+  }
+
   /** Llegaron `amount` fichas volando: el contador sube y el ícono salta. */
   land(amount: number): void {
     this.pending = Math.max(0, this.pending - amount);

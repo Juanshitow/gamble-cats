@@ -48,11 +48,14 @@ import type { TableModal, TableModalDeps } from '../minigames/tableModal';
 import { WheelModal, type WheelClaim } from '../minigames/wheelModal';
 import type { TableId } from '../data/minigames';
 import { CHIP_PRIZES, WHEEL_SLICES } from '../data/events';
+import type { Payment } from '../core/debt';
+import { NOTES } from '../data/debt';
 import { REBIRTH_GIFT_TABLE } from '../data/rebirth';
 import { FIRST_UPGRADE, type Lesson, type LessonId } from '../data/tutorial';
 import type { RewardOutcome } from '../core/rewards';
 import { CatFeed } from '../ui/catFeed';
 import { ShopDrawer } from '../ui/shopDrawer';
+import { DebtDialog } from '../ui/debtDialog';
 import { isDialogOpen } from '../ui/dialog';
 import { isDrawerOpen } from '../ui/drawer';
 import { ChipHud } from '../ui/chipHud';
@@ -89,6 +92,7 @@ const DEPTH = {
   // gato nuevo se ve igual.
   lounge: 1800,
   table: 1900,
+  debt: 1950,
   // La revelación: fondo, rayos y el huevo que sube; encima la tarjeta y el banner.
   backdrop: 1990,
   rays: 1994,
@@ -154,6 +158,9 @@ interface CardItem {
 
 /** Monedas que vuelan de un Botín al contador. */
 const LOOT_COINS = 12;
+/** Monedas que vuelan a la deuda: al abonar una parte y al terminar un pagaré. */
+const DEBT_COINS = { part: 6, done: 14 } as const;
+const DEBT_CHIPS_MAX = 16;
 /** Monedas de una apuesta, y cuántas vuelven según lo que paga la jugada. */
 const BET_COINS = 5;
 const TABLE_COINS = { base: 5, perMult: 1.5, max: 30 } as const;
@@ -197,6 +204,7 @@ export class UIScene extends Scene {
   private guideWaitsNotice = false;
   private tables!: Record<TableId, TableModal>;
   private lounge!: Lounge;
+  private debt!: DebtDialog;
   private moneyPanel!: ReturnType<typeof panel>;
   private wheelTimer: Phaser.Time.TimerEvent | null = null;
   private rebirth!: RebirthButton;
@@ -300,6 +308,13 @@ export class UIScene extends Scene {
       newTable: loungePremierePending() ? REBIRTH_GIFT_TABLE : null,
       covered: () => this.tableOpen || this.wheel.isOpen || this.busy,
     });
+    this.debt = new DebtDialog(
+      this,
+      this.session,
+      DEPTH.debt,
+      (payment, at) => this.onDebtPaid(payment, at),
+      () => this.raiseMoney(),
+    );
     this.notices = new AchievementPopups(this, DEPTH.notice, this.particles, (count) => ({
       icon: 'icon_trophy',
       title: t('achievements.unlocked'),
@@ -315,12 +330,20 @@ export class UIScene extends Scene {
       if (!this.tableOpen && !this.wheel.isOpen && !this.busy) this.lounge.enter();
     };
     const onLoungeOpened = (): void => this.onLoungeOpened();
+    const onOpenDebt = (): void => {
+      if (!this.tableOpen && !this.wheel.isOpen && !this.busy && !isDialogOpen()) this.debt.show();
+    };
+    const onLockBroken = (e: { note: number; x: number; y: number }): void => this.onLockBroken(e);
+    this.game.events.on(FX_EVENTS.openDebt, onOpenDebt);
+    this.game.events.on(FX_EVENTS.lockBroken, onLockBroken);
     this.game.events.on(FX_EVENTS.openLounge, onOpenLounge);
     this.game.events.on(FX_EVENTS.loungeOpened, onLoungeOpened);
     this.game.events.on(FX_EVENTS.eggOpened, onEggOpened);
     this.game.events.on(FX_EVENTS.rebirthRevealed, onRebirthRevealed);
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       this.session.core.freezeTime(false);
+      this.game.events.off(FX_EVENTS.openDebt, onOpenDebt);
+      this.game.events.off(FX_EVENTS.lockBroken, onLockBroken);
       this.game.events.off(FX_EVENTS.openLounge, onOpenLounge);
       this.game.events.off(FX_EVENTS.loungeOpened, onLoungeOpened);
       this.game.events.off(FX_EVENTS.eggOpened, onEggOpened);
@@ -331,6 +354,7 @@ export class UIScene extends Scene {
     listen(this, bus, 'money:changed', (e) => {
       this.onMoneyChanged(e);
       this.shop.refresh();
+      this.debt.refresh();
     });
     for (const name of ['upgrade:bought', 'ability:bought', 'ability:ready'] as const) {
       listen(this, bus, name, () => this.shop.refresh());
@@ -464,6 +488,35 @@ export class UIScene extends Scene {
     this.coins.fly(COIN_TARGET, at, SHOP_COINS, (_i, last) => {
       if (!last) return;
       this.particles.burst('sparkle', at.x, at.y, 6, { tint: paletteInt('gold_4') });
+    });
+  }
+
+  // ---- La deuda --------------------------------------------------------------------------------
+
+  /** Se abonó: las monedas van del contador a la barra. Las fichas del premio llegan al caer el candado. */
+  private onDebtPaid({ completed }: Payment, at: { x: number; y: number }): void {
+    const n = completed.length > 0 ? DEBT_COINS.done : DEBT_COINS.part;
+    this.coins.fly(COIN_TARGET, at, n, (i) => {
+      sfx().play('coin', { pitch: 0.8 + i * COIN_PITCH_STEP, volume: 0.7, vary: false });
+    });
+    this.chipHud.expect(completed.reduce((sum, c) => sum + c.chips, 0));
+  }
+
+  /** Cayó un candado de la salida: de ahí salen volando las fichas de su pagaré. */
+  private onLockBroken({ note, x, y }: { note: number; x: number; y: number }): void {
+    const chips = NOTES[note - 1]?.chips ?? 0;
+    if (chips === 0) return;
+    const count = Math.min(
+      DEBT_CHIPS_MAX,
+      Math.max(1, Math.round(chips / REBIRTH_CHIPS.perSprite)),
+    );
+    let landed = 0;
+    this.chipFlight.fly({ x, y }, this.chipHud.target, count, (_i, last) => {
+      landed++;
+      sfx().play('chip_drop', { pitch: 1 + landed * COIN_PITCH_STEP, vary: false });
+      const per = chips / count;
+      if (last) this.chipHud.settle();
+      else this.chipHud.land(Math.floor(per * landed) - Math.floor(per * (landed - 1)));
     });
   }
 
@@ -954,7 +1007,8 @@ export class UIScene extends Scene {
 
   /** En la Sala VIP o con una mesa abierta, el contador de dinero queda a la vista, encima de todo. */
   private raiseMoney(): void {
-    const depth = this.tableOpen || this.lounge.isOpen ? DEPTH.table + 5 : DEPTH.hud;
+    const front = this.tableOpen || this.lounge.isOpen || this.debt.isOpen;
+    const depth = front ? DEPTH.debt + 5 : DEPTH.hud;
     for (const obj of [this.moneyPanel, this.coinIcon, this.moneyText]) obj.setDepth(depth);
   }
 

@@ -1,5 +1,5 @@
 /**
- * El cuadro de diálogo del Crupier (docs/GDD.md §12b): marco con gemas, la placa con su nombre, SALTAR y la
+ * El cuadro de diálogo del Crupier y del Barón (docs/GDD.md §12b): marco con gemas, la placa con su nombre, SALTAR y la
  * flechita. El texto se escribe solo; la escena dice cuándo avanza.
  */
 import type { Scene } from 'phaser';
@@ -32,6 +32,7 @@ export class GuideBubble {
   private frame: Phaser.GameObjects.Container | null = null;
   private place: GuideBoxPlace | null = null;
   private side: GuideSide = 'left';
+  private name = '';
   private typing = new Typewriter('');
   /** Al terminar de escribir, la flechita (solo si el paso avanza con un click). */
   private waitsClick = false;
@@ -62,10 +63,17 @@ export class GuideBubble {
     return { x: this.side === 'right' ? SCREEN.width - x - w : x, y, w, h };
   }
 
-  /** Empieza a decir `text`. Devuelve si el cuadro cambió de lugar. */
-  say(text: string, place: GuideBoxPlace, side: GuideSide, waitsClick: boolean): boolean {
-    const moved = place !== this.place || side !== this.side;
+  /** `name` empieza a decir `text`. Devuelve si el cuadro cambió de lugar o de dueño. */
+  say(
+    name: string,
+    text: string,
+    place: GuideBoxPlace,
+    side: GuideSide,
+    waitsClick: boolean,
+  ): boolean {
+    const moved = place !== this.place || side !== this.side || name !== this.name;
     if (moved) {
+      this.name = name;
       this.place = place;
       this.side = side;
       this.buildFrame();
@@ -124,13 +132,7 @@ export class GuideBubble {
     const box = s.add
       .nineslice(x, y, ATLAS.key, frameName('ui_guide_box', 'default', 0), w, h, c, c, c, c)
       .setOrigin(0, 0);
-    const name = pixelText(
-      s,
-      left + GUIDE_PLATE.corner,
-      y + PLATE_Y + 3,
-      t('guide.name'),
-      'gold_4',
-    );
+    const name = pixelText(s, left + GUIDE_PLATE.corner, y + PLATE_Y + 3, this.name, 'gold_4');
     const { corner: end, h: plateH } = GUIDE_PLATE;
     const plateW = Math.ceil(name.width) + end * 2;
     const plateFrame = frameName('ui_guide_plate', 'default', 0);

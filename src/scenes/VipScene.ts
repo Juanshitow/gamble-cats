@@ -216,7 +216,7 @@ export class VipScene extends Scene {
 
     this.chipFlight = new CoinFlight(this, rng, DEPTH.coins, animKey('lucky_chip', 'spin'));
     this.popup = new VipPopup(this, this.session, DEPTH.popup, (id) => this.buy(id));
-    this.confirm = new RebirthConfirm(this, DEPTH.confirm, () => this.startRebirth());
+    this.confirm = new RebirthConfirm(this, DEPTH.confirm, (pay) => this.startRebirth(pay));
     this.exchange = new ExchangePanel(this, this.session, DEPTH.exchange, (summary) =>
       this.askRebirth(summary.total),
     );
@@ -361,14 +361,20 @@ export class VipScene extends Scene {
   private askRebirth(chips: number): void {
     const { core } = this.session;
     const gift = !isLoungeOpen(core);
-    this.confirm.show(this.session.number(chips), core.state.eggs.length, gift);
+    const debt = core.quoteSettle();
+    this.confirm.show(
+      this.session.number(chips),
+      core.state.eggs.length,
+      gift,
+      debt.gte(1) ? this.session.money(debt) : null,
+    );
   }
 
   /** Confirmado desde el Canje: el oro del renacer tapa el árbol (se cierra al reemplazarse). */
-  private startRebirth(): void {
+  private startRebirth(payDebt: boolean): void {
     this.closing = true;
     this.popup.hide();
-    this.scene.launch('Rebirth');
+    this.scene.launch('Rebirth', { payDebt });
   }
 
   // ---- Árbol ----------------------------------------------------------------------------------

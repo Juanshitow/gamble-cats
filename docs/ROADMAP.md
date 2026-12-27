@@ -137,7 +137,8 @@ tutorial están en el GDD §12b; cómo se dibujan, en `ARTE_Y_SONIDO.md` §16. U
 - [x] **PR 1 · Ajustes y estadísticas**: guardar una copia de la partida como texto y volver a cargarla (el core ya lo hace:
   `exportSave` / `importSave`), borrar la partida con doble confirmación, notación corta o científica, y una pestaña de
   Estadísticas en el Catdex junto a Logros, con tiempo jugado. No depende de la historia.
-- [ ] **PR 2 · Tutorial con el Crupier**: en grande, con diálogos y el foco sobre lo que explica. Reemplaza las pistas de texto.
+- [x] **PR 2 · Tutorial con el Crupier**: en grande, con diálogos y el foco sobre lo que explica. Reemplaza las pistas de texto.
+  Cuatro momentos al inicio y una visita cuando aparece cada cosa nueva; se guarda qué ya explicó.
 - [ ] **PR 3 · La deuda y el Barón**: los 5 pagarés, los candados de la salida, el abono antes de renacer y el diseño del
   villano. Con `npm run sim`.
 - [ ] **PR 4 · La intro**: 8 páginas en primera persona. **Primero una sola página terminada, para que el dueño apruebe el

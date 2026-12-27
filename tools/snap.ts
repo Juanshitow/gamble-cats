@@ -14,7 +14,7 @@
  */
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { chromium, type Page } from 'playwright';
+import { chromium, type Browser, type Page } from 'playwright';
 import { createServer } from 'vite';
 import { SFX_IDS } from '../art/assetKeys.ts';
 import { ACHIEVEMENTS } from '../src/data/achievements.ts';
@@ -30,6 +30,7 @@ interface SnapHooks {
   ready: boolean;
   scene: string;
   points: Record<string, { x: number; y: number }>;
+  actions: Record<string, () => void>;
   audio: string[];
   clock: () => number;
   reveals: { count: number; card: boolean };
@@ -118,7 +119,39 @@ async function catchDealer(page: Page, summon = 'summonDealer'): Promise<void> {
   throw new Error('No se pudo clickear al Crupier');
 }
 
-/** Pasa el mouse por encima (para los tooltips). */
+/** Guarda el único fotograma de `framesAt`: otra foto tardaría, y lo que se mira ya habría pasado. */
+async function saveFrame([frame]: Buffer[], name: string): Promise<void> {
+  if (!frame) return;
+  const file = path.join(OUT_DIR, `${name}.png`);
+  await writeFile(file, frame);
+  console.log(`  ✓ ${file}`);
+}
+
+/** Algo falló: una foto de cada página abierta (`error-N.png`) y en qué estaba su partida. */
+async function dumpPages(browser: Browser): Promise<void> {
+  const pages = browser.contexts().flatMap((c) => c.pages());
+  for (const [i, page] of pages.entries()) {
+    try {
+      await page.screenshot({ path: path.join(OUT_DIR, `error-${i + 1}.png`), timeout: 5000 });
+      const info = await page.evaluate(() => {
+        const gc = (window as unknown as { __gc?: SnapHooks }).__gc;
+        gc?.actions.save?.();
+        const { state } = JSON.parse(
+          localStorage.getItem('gamble-cats/save') ?? '{"state":{}}',
+        ) as {
+          state: Record<string, unknown>;
+        };
+        const { money, lessons, eggs, chip, dealer, freeSpins, upgrades } = state;
+        const points = Object.keys(gc?.points ?? {});
+        return JSON.stringify({ points, money, lessons, eggs, chip, dealer, freeSpins, upgrades });
+      });
+      console.error(`  error-${i + 1}.png · ${info}`);
+    } catch (err) {
+      console.error(`  (no se pudo mirar la página ${i + 1}: ${String(err).split('\n')[0]})`);
+    }
+  }
+}
+
 /** Espera a que un punto exista (terminó una transición) o a que deje de existir. */
 async function waitForPoint(page: Page, name: string, exists = true): Promise<void> {
   await page.waitForFunction(
@@ -575,12 +608,14 @@ async function main(): Promise<void> {
         check((await seen()) === 'mom egg', `tras el huevo: ${await seen()}`);
         // Se va y te deja jugar hasta que alcance para la primera mejora.
         for (let i = 0; i < 16 && !(await has('guide')); i++) {
-          await clicks(tu, 'mom', 12, 60);
           // Puede volver a mitad de la ronda, cuando llegan las monedas o termina un cartel de logro.
-          await tu.waitForFunction(() => {
-            const points = (window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {};
-            return 'egg' in points || 'guide' in points;
-          });
+          // Con la máquina lenta se pierde algún click: sigue de a poco hasta que caiga el huevo.
+          await clicks(tu, 'mom', 12, 60);
+          for (let more = 0; more < 10; more++) {
+            await tu.waitForTimeout(700);
+            if ((await has('egg')) || (await has('guide'))) break;
+            await clicks(tu, 'mom', 2, 60);
+          }
           await tu.waitForTimeout(1200);
           if (await has('guide')) break;
           await openAndCollect(tu).catch(async (err: unknown) => {
@@ -1541,8 +1576,7 @@ async function main(): Promise<void> {
       // Tiradas a medias que la ventana retoma: el pleno (con su logro) y una docena que se lleva el 0.
       await act(ru, 'rouletteNumber');
       await openRoulette();
-      await framesAt(ru, await clock(), [3300]);
-      await shot(ru, 'game-ruleta-cerca');
+      await saveFrame(await framesAt(ru, await clock(), [3300]), 'game-ruleta-cerca');
       if (!(await points()).includes('table_ui_zoomed'))
         errors.push('[ruleta] la cámara no se acercó');
       await waitForWheel(ru);
@@ -1748,8 +1782,7 @@ async function main(): Promise<void> {
       // La casa pide con 16 (latidos) y se pasa; un click apura (el resultado no cambia).
       await act(bj, 'blackjackHouseBust');
       await openBlackjack();
-      await framesAt(bj, await clock(), [1100]);
-      await shot(bj, 'game-blackjack-suspenso');
+      await saveFrame(await framesAt(bj, await clock(), [1100]), 'game-blackjack-suspenso');
       const hurried0 = await clock();
       await clickGamePoint(bj, 'table_ui_hurry');
       await waitForPoint(bj, 'table_ui_hurry', false);
@@ -2065,6 +2098,9 @@ async function main(): Promise<void> {
         console.log(`  ✓ ${file}`);
       }
     }
+  } catch (err) {
+    await dumpPages(browser);
+    throw err;
   } finally {
     await browser.close();
     await server.close();

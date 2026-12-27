@@ -81,7 +81,8 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
   ajustes y las estadísticas (sección ajustes: `game-ajustes*`: cajón, notación científica; `game-copia*`: guardar una copia, con otra
   ventana, cargada; `game-cargar*`: vacía, inválida, confirmar; `game-borrar*` y `game-borrada`; `game-catdex-estadisticas`; `game-en-ajustes`,
   `game-en-copia`, `game-en-cargar*`, `game-en-borrar*`; comprueba que la copia llega al portapapeles, que un texto roto no toca nada y
-  que un doble click no borra) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
+  que un doble click no borra) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido;
+  si se traba, deja `error-N.png` con cada página abierta y escribe en qué estaba su partida.
   Las escenas publican puntos clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`,
   `skipGuide()` (tutorial visto), `abilitiesVisit()`, `rebirthVisit()` o `debtVisit()` (al Crupier le toca explicar las habilidades, Renacer o la deuda),
   `debtDemo()` (segundo pagaré por la mitad), `fundNote()` (dinero justo para terminar el pagaré), `payNote()` (lo paga),

@@ -169,6 +169,17 @@ export function createDevCommands(api: DevApi): DevCommand[] {
       },
     },
     {
+      name: 'tutorial',
+      usage: 'tutorial',
+      help: 'el Crupier vuelve a explicar lo que esta partida todavía no hizo',
+      run: () => {
+        api.edit((s) => {
+          s.lessons = [];
+        });
+        return 'El Crupier vuelve. Para ver el del inicio, usa "reiniciar"';
+      },
+    },
+    {
       name: 'guardar',
       usage: 'guardar',
       help: 'guarda la partida ya',

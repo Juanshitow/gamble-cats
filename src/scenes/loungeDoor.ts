@@ -21,6 +21,7 @@ import { t } from '../i18n';
 import type { Session } from '../session';
 import { curvedText, panel, pixelText } from '../ui/pixel';
 import { FX_EVENTS } from './fxEvents';
+import type { Spot } from './guideLink';
 import {
   endLoungePremiere,
   loungePremierePending,
@@ -81,7 +82,7 @@ export class LoungeDoor {
       const sprite = s.add.sprite(DOOR.x + at.x + 0.5, DOOR.y + at.y + 0.5, ATLAS.key);
       this.lamps.set(id, { sprite: sprite.setDepth(DEPTH + 1), anim: null });
     });
-    this.light(this.state === 'open');
+    this.lightSign(this.state === 'open');
     this.door.play(animKey('lounge_door', this.state === 'open' ? 'open' : 'closed'));
     for (const obj of [this.door, this.sign]) {
       obj.setInteractive({ useHandCursor: true });
@@ -89,6 +90,13 @@ export class LoungeDoor {
     }
     this.update();
     registerSnapPoint('lounge_door', CENTER_X, DOOR.y + 84);
+  }
+
+  /** Lo que ilumina el Crupier al presentar la sala: el cartel y la puerta, cuando ya está abierta. */
+  light(): Spot | null {
+    if (this.state !== 'open') return null;
+    const { x, y, w } = DOOR_SIGN;
+    return { x: x - 6, y: y - 8, w: w + 12, h: DOOR.y + DOOR.h - y + 14, shape: 'round' };
   }
 
   /** Cada frame: las luces de las mesas y, si acabas de recibir la primera, el estreno. */
@@ -130,7 +138,7 @@ export class LoungeDoor {
     if (this.state === 'closed' && !this.waitForTree) this.rattle();
   }
 
-  private light(on: boolean): void {
+  private lightSign(on: boolean): void {
     this.sign.off('animationupdate');
     this.sign.play(animKey('lounge_sign', on ? 'on' : 'off'));
     this.tintLetters(on);
@@ -158,7 +166,7 @@ export class LoungeDoor {
       sfx().play('wheel_tick', { vary: false });
     });
     s.time.delayedCall(PREMIERE.delayMs + (reduced ? 0 : PREMIERE.flickerMs), () => {
-      this.light(true);
+      this.lightSign(true);
       sfx().play('achievement', { vary: false, volume: 0.8 });
       sfx().play('curtain', { vary: false });
       this.door.play(animKey('lounge_door', 'opening'));

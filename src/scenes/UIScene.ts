@@ -49,9 +49,12 @@ import { WheelModal, type WheelClaim } from '../minigames/wheelModal';
 import type { TableId } from '../data/minigames';
 import { CHIP_PRIZES, WHEEL_SLICES } from '../data/events';
 import { REBIRTH_GIFT_TABLE } from '../data/rebirth';
+import { FIRST_UPGRADE, type Lesson, type LessonId } from '../data/tutorial';
 import type { RewardOutcome } from '../core/rewards';
 import { CatFeed } from '../ui/catFeed';
 import { ShopDrawer } from '../ui/shopDrawer';
+import { isDialogOpen } from '../ui/dialog';
+import { isDrawerOpen } from '../ui/drawer';
 import { ChipHud } from '../ui/chipHud';
 import { RebirthButton } from '../ui/rebirthButton';
 import { Tooltip } from '../ui/tooltip';
@@ -63,6 +66,7 @@ import {
   loungePremierePending,
   pendingRebirthChips,
 } from './rebirthCelebration';
+import { isGuideTalking, provideStage, provideTarget, type Spot } from './guideLink';
 import { listen, restartOnTextsChange } from './listen';
 
 /**
@@ -189,6 +193,8 @@ export class UIScene extends Scene {
   private chip!: GoldenChipView;
   private wheel!: WheelModal;
   private notices!: AchievementPopups;
+  /** El Crupier tiene algo que explicar y solo falta que pase el cartel de ahora. */
+  private guideWaitsNotice = false;
   private tables!: Record<TableId, TableModal>;
   private lounge!: Lounge;
   private moneyPanel!: ReturnType<typeof panel>;
@@ -204,7 +210,10 @@ export class UIScene extends Scene {
   /** Cada frame: la pausa, la espera de las habilidades, la cuenta de los buffs y la Sala VIP. */
   override update(): void {
     // El reloj se congela desde que empieza una revelación hasta cobrar la tarjeta, y con la Rueda.
-    this.session.core.freezeTime(this.busy || this.wheel.isOpen);
+    // Mientras habla el Crupier del tutorial también, y los carteles esperan.
+    this.session.core.freezeTime(this.busy || this.wheel.isOpen || isGuideTalking());
+    this.notices.hold(isGuideTalking() || this.guideWaitsNotice);
+    this.guideWaitsNotice = false;
     this.abilities.update();
     this.buffBanner.update(this.card.length > 0 || this.wheel.isOpen);
     this.chip.update();
@@ -359,6 +368,7 @@ export class UIScene extends Scene {
     listen(this, bus, 'state:replaced', () => this.scene.restart());
     restartOnTextsChange(this);
 
+    this.provideGuide();
     this.showStartupWarnings();
     // Un giro sin usar de antes de recargar: la Rueda vuelve a abrirse (no en medio del renacer).
     if (pendingRebirthChips() === 0) {
@@ -372,6 +382,56 @@ export class UIScene extends Scene {
     }
     setSnapClock(() => this.time.now);
     markSceneReady(this.scene.key);
+  }
+
+  // ---- El Crupier del tutorial ------------------------------------------------------------------
+
+  /** Le dice al tutorial dónde está cada cosa y cuándo la pantalla está libre (guideLink.ts). */
+  private provideGuide(): void {
+    const around = (r: Omit<Spot, 'shape'>, m = 4): Spot => ({
+      x: r.x - m,
+      y: r.y - m,
+      w: r.w + m * 2,
+      h: r.h + m * 2,
+      shape: 'box',
+    });
+    // Con monedas en el aire, el contador todavía no muestra lo que ganaste.
+    const settled = (): boolean => this.pending.lte(0);
+    provideTarget(this, 'money', () => (settled() ? around(MONEY_PANEL) : null));
+    provideTarget(this, 'shop', () => (settled() ? around(this.shop.buttonRect()) : null));
+    provideTarget(this, 'firstUpgrade', () => {
+      const row = this.shop.rowRect(FIRST_UPGRADE);
+      return row && around(row);
+    });
+    provideTarget(this, 'rebirth', () => around(this.rebirth.rect()));
+    provideStage(this, (lesson) => this.isStageFree(lesson));
+  }
+
+  /** ¿El Crupier puede aparecer? Nada encima del escenario ni nadie de visita. */
+  private isStageFree(lesson: Lesson): boolean {
+    const { core } = this.session;
+    const { freeSpins, wheelResult } = core.state;
+    const drawer = lesson.overShop
+      ? isDrawerOpen('catdex') || isDrawerOpen('settings')
+      : isDrawerOpen();
+    const covered = this.busy || this.wheel.isOpen || this.tableOpen || this.lounge.isOpen;
+    const wheelComing = freeSpins > 0 || wheelResult !== null;
+    const visitor = core.activeChip() !== null || core.activeDealer() !== null;
+    const clear =
+      !covered &&
+      !drawer &&
+      !wheelComing &&
+      !visitor &&
+      !isDialogOpen() &&
+      pendingRebirthChips() === 0;
+    // Espera a que pase el cartel que está en pantalla, pero no toda la fila: esa va después de él.
+    this.guideWaitsNotice = clear;
+    return clear && !this.notices.isShowing;
+  }
+
+  /** ¿Lo va a explicar el Crupier? Entonces sobra el cartel. */
+  private guideWillTell(id: LessonId): boolean {
+    return !this.session.core.state.lessons.includes(id);
   }
 
   // ---- Dinero y nivel -------------------------------------------------------------------------
@@ -419,6 +479,7 @@ export class UIScene extends Scene {
   /** El canje llegó al mínimo: un cartel lo cuenta (el botón ya soltó su candado y late). */
   private onRebirthReady(chips: number): void {
     const first = this.session.core.state.stats.rebirths === 0;
+    if (first && this.guideWillTell('rebirth')) return;
     this.notices.push({
       icon: 'icon_rebirth',
       title: t('rebirth.ready'),
@@ -431,6 +492,7 @@ export class UIScene extends Scene {
   /** La puerta de la Sala VIP se abrió por primera vez: qué hay adentro. */
   private onLoungeOpened(): void {
     if (this.session.core.tableStatus(REBIRTH_GIFT_TABLE).freePlays <= 0) return;
+    if (this.guideWillTell('lounge')) return;
     this.notices.push({
       icon: 'vip_scratch_table',
       title: t('lounge.gift'),

@@ -126,6 +126,22 @@ export class ShopDrawer {
     this.refresh();
   }
 
+  /** El botón 💰, en pantalla. */
+  buttonRect(): { x: number; y: number; w: number; h: number } {
+    const { x, y, size } = this.drawer.buttonRect();
+    return { x, y, w: size, h: size };
+  }
+
+  /** La fila de una mejora, si está a la vista (la Tienda abierta en Mejoras, y sin tapar por el scroll). */
+  rowRect(id: string): { x: number; y: number; w: number; h: number } | null {
+    if (!this.drawer.isOpen || memory.tab !== 0) return null;
+    const row = this.list?.lines.find((r) => r.id === id);
+    if (!row?.container.visible) return null;
+    // Mientras el cajón entra deslizándose, la luz va con él.
+    const y = this.box.y + VIEW.y + row.container.y;
+    return { x: this.box.x + VIEW.x, y, w: ROW_W, h: row.height - ROW.gap };
+  }
+
   /** Vuelve a pintar con el dinero y los niveles de ahora (lo llama la escena en cada cambio). */
   refresh(): void {
     for (const row of this.list?.lines ?? []) row.paint();

@@ -41,6 +41,7 @@ export class AchievementPopups {
   private queue: Queued[] = [];
   private urgent: Notice[] = [];
   private showing = false;
+  private held = false;
 
   constructor(
     private readonly scene: Scene,
@@ -49,6 +50,18 @@ export class AchievementPopups {
     /** Arma el cartel de resumen cuando se juntan muchos. */
     private readonly summary: (count: number) => Notice,
   ) {}
+
+  /** Hay un cartel en pantalla. */
+  get isShowing(): boolean {
+    return this.showing;
+  }
+
+  /** Mientras habla el Crupier los carteles esperan; al soltarlos, salen los que quedaron. */
+  hold(held: boolean): void {
+    if (held === this.held) return;
+    this.held = held;
+    if (!held && !this.showing) this.next();
+  }
 
   push(notice: Notice): void {
     if (notice.first) {
@@ -68,6 +81,10 @@ export class AchievementPopups {
   }
 
   private next(): void {
+    if (this.held) {
+      this.showing = false;
+      return;
+    }
     const notice = this.urgent.shift() ?? this.queue.shift()?.notice;
     if (!notice) {
       this.showing = false;

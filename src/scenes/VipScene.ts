@@ -47,6 +47,7 @@ import { ExchangePanel } from '../ui/exchangePanel';
 import { panel, pixelText } from '../ui/pixel';
 import { RebirthConfirm } from '../ui/rebirthConfirm';
 import { SUIT_TEXT, VipPopup } from '../ui/vipPopup';
+import { provideTarget } from './guideLink';
 import { listen } from './listen';
 import { MomAccessoryView } from './momAccessory';
 
@@ -96,6 +97,15 @@ const BAR_BUTTON = { w: 106, h: 24 } as const;
 /** Fichas que vuelan del contador al nodo al comprar. */
 const BUY_CHIPS = 5;
 
+/** Lo que ilumina el Crupier: la ruleta y los primeros nodos de cada rama. */
+const TREE_SPOT = {
+  x: VIP_CENTER.x - 180,
+  y: VIP_CENTER.y - 138,
+  w: 360,
+  h: 276,
+  shape: 'round',
+} as const;
+
 interface NodeView {
   id: string;
   suit: VipGroup;
@@ -127,6 +137,8 @@ export class VipScene extends Scene {
   private session!: Session;
   private reduced = false;
   private closing = false;
+  /** Las ramas ya se desplegaron: el Crupier puede explicarlas. */
+  private unfolded = false;
   private nodes = new Map<string, NodeView>();
   private ribbons: Ribbon[] = [];
   private ribbonGfx!: Phaser.GameObjects.Graphics;
@@ -156,6 +168,7 @@ export class VipScene extends Scene {
     this.session = getSession();
     this.reduced = effectsReduced();
     this.closing = false;
+    this.unfolded = false;
     this.nodes = new Map();
     this.ribbons = [];
     this.grow = { value: 0 };
@@ -211,6 +224,7 @@ export class VipScene extends Scene {
     this.buildTree();
     this.buildUi();
     this.listenToCore();
+    provideTarget(this, 'tree', () => (this.unfolded && !this.closing ? TREE_SPOT : null));
     this.input.keyboard?.on('keydown-ESC', () => this.close());
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       removeSnapPoints('vip_');
@@ -296,6 +310,7 @@ export class VipScene extends Scene {
         this.grow.value = tiers;
         this.drawRibbons();
         for (const node of this.nodes.values()) if (!node.shown) this.popIn(node);
+        this.unfolded = true;
         this.registerPoints();
       },
     });

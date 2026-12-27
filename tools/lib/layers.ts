@@ -170,13 +170,19 @@ function spread(mask: Uint8Array, w: number, r: number, want: 0 | 1): Uint8Array
 /**
  * Lo que está en `withIt` y no en `without` (p. ej. tus patitas), con el fondo transparente. Se queda con los pedazos de
  * más de `minSize` píxeles y les tapa los huecos. `sure` es la diferencia que seguro es la pieza; entre `threshold` y
- * `sure` (el contorno) solo cuenta lo que está pegado a ella, para no llevarse pedacitos del fondo.
+ * `sure` (el contorno) solo cuenta lo que está pegado a ella, para no llevarse pedacitos del fondo. Donde la pieza y el
+ * fondo se parecen (un traje negro en lo oscuro) hace falta ayuda: `shape` es su silueta marcada a mano.
  */
 export function difference(
   withIt: Picture,
   without: Picture,
   r: Rect,
-  { threshold = 60, sure = 140, minSize = 4000 } = {},
+  {
+    threshold = 60,
+    sure = 140,
+    minSize = 4000,
+    shape,
+  }: { threshold?: number; sure?: number; minSize?: number; shape?: Shape } = {},
 ): Layer {
   const n = r.w * r.h;
   const maybe = new Uint8Array(n);
@@ -189,6 +195,10 @@ export function difference(
         d += Math.abs((withIt.data[i + c] ?? 0) - (without.data[i + c] ?? 0));
       if (d > threshold) maybe[y * r.w + x] = 1;
       if (d > sure) mask[y * r.w + x] = 1;
+      if (!shape) continue;
+      const inside = shape(r.x + x, r.y + y);
+      if (inside < -4) maybe[y * r.w + x] = mask[y * r.w + x] = 0;
+      if (inside > 0) mask[y * r.w + x] = 1;
     }
   mask = spread(spread(mask, r.w, 3, 1), r.w, 3, 0);
   // Cada mancha se recorre entera: las chicas se borran, y los huecos que no tocan el borde se rellenan.
@@ -235,6 +245,25 @@ export function difference(
     return sum / 9;
   };
   return cut(withIt, r, soft);
+}
+
+/** Cuánto está un punto adentro de una silueta, en píxeles (negativo = afuera). */
+export type Shape = (x: number, y: number) => number;
+
+/** Una silueta a partir de su contorno. */
+export function silhouette(points: readonly Point[]): Shape {
+  return (x, y) => {
+    let inside = false;
+    let near = Infinity;
+    points.forEach(([ax, ay], i) => {
+      const [bx, by] = points[(i + 1) % points.length] as Point;
+      if (ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax)) inside = !inside;
+      const [dx, dy] = [bx - ax, by - ay];
+      const t = clamp(((x - ax) * dx + (y - ay) * dy) / Math.max(1, dx * dx + dy * dy), 0, 1);
+      near = Math.min(near, Math.hypot(x - ax - dx * t, y - ay - dy * t));
+    });
+    return inside ? near : -near;
+  };
 }
 
 /** Cuánto está un punto adentro de una forma de cuatro lados (en píxeles; negativo = afuera). */
@@ -364,4 +393,96 @@ export function withShadow(layer: Layer, down: number, blur: number, strength: n
       image.data[i + 3] = Math.round(alpha * 255);
     }
   return { x: layer.x - pad, y: layer.y - pad, w, h, image };
+}
+
+/**
+ * Las lamparitas de un cartel, apagadas: dos capas con una de cada dos, para que se prendan por turnos. Las encuentra
+ * solas: son las manchas casi blancas de entre `size` píxeles dentro de cada zona, ordenadas alrededor de su centro.
+ */
+export function bulbs(
+  from: Picture,
+  zones: readonly Rect[],
+  size: readonly [min: number, max: number],
+): [Layer, Layer] {
+  const off = [blank(from.width, from.height), blank(from.width, from.height)] as const;
+  for (const r of zones) {
+    const lit = (x: number, y: number): boolean => {
+      const i = (y * from.width + x) * 4;
+      const [red = 0, green = 0, blue = 0] = from.data.subarray(i, i + 3);
+      return red > 238 && green > 214 && blue > 120;
+    };
+    const seen = new Set<number>();
+    const found: { x: number; y: number; r: number }[] = [];
+    for (let y = r.y; y < r.y + r.h; y++)
+      for (let x = r.x; x < r.x + r.w; x++) {
+        if (seen.has(y * from.width + x) || !lit(x, y)) continue;
+        const blob: Point[] = [[x, y]];
+        seen.add(y * from.width + x);
+        for (let k = 0; k < blob.length; k++) {
+          const [bx, by] = blob[k] as Point;
+          for (const [nx, ny] of [
+            [bx - 1, by],
+            [bx + 1, by],
+            [bx, by - 1],
+            [bx, by + 1],
+          ] as const) {
+            const key = ny * from.width + nx;
+            const inside = nx >= r.x && ny >= r.y && nx < r.x + r.w && ny < r.y + r.h;
+            if (!inside || seen.has(key) || !lit(nx, ny)) continue;
+            seen.add(key);
+            blob.push([nx, ny]);
+          }
+        }
+        if (blob.length < size[0] || blob.length > size[1]) continue;
+        // Redondas: un reflejo en el metal es más largo que alto.
+        const long = (axis: 0 | 1): number => {
+          const at = blob.map((p) => p[axis]);
+          return Math.max(...at) - Math.min(...at) + 1;
+        };
+        if (Math.max(long(0), long(1)) > Math.min(long(0), long(1)) * 1.6) continue;
+        const mean = (axis: 0 | 1): number => blob.reduce((s, p) => s + p[axis], 0) / blob.length;
+        found.push({ x: mean(0), y: mean(1), r: Math.sqrt(blob.length / Math.PI) });
+      }
+    const [cx, cy] = [r.x + r.w / 2, r.y + r.h / 2];
+    const around = (b: { x: number; y: number }): number => Math.atan2(b.y - cy, b.x - cx);
+    found.sort((a, b) => around(a) - around(b));
+    console.log(`    lamparitas: ${found.length}`);
+    found.forEach((b, k) => {
+      const reach = b.r * 1.35 + 1.5;
+      const { data } = off[k % 2 === 0 ? 0 : 1];
+      for (let y = Math.floor(b.y - reach); y <= b.y + reach; y++)
+        for (let x = Math.floor(b.x - reach); x <= b.x + reach; x++) {
+          const a = clamp(reach - Math.hypot(x - b.x, y - b.y), 0, 1);
+          const i = (y * from.width + x) * 4;
+          if (a * 255 <= (data[i + 3] ?? 0)) continue;
+          [0.66, 0.42, 0.34].forEach((dim, c) => {
+            data[i + c] = Math.round((from.data[i + c] ?? 0) * dim);
+          });
+          data[i + 3] = Math.round(a * 255);
+        }
+    });
+  }
+  const whole = { x: 0, y: 0, w: from.width, h: from.height };
+  return [trim(cut(off[0], whole)), trim(cut(off[1], whole))];
+}
+
+/** La imagen corrida para arriba y para abajo `reach` píxeles y promediada: se ve pasar a toda velocidad. */
+export function smear(from: Picture, reach: number): Picture {
+  const out = blank(from.width, from.height);
+  for (let x = 0; x < from.width; x++)
+    for (let y = 0; y < from.height; y++) {
+      const sum = [0, 0, 0, 0];
+      for (let d = -reach; d <= reach; d += 2) {
+        const i = (clamp(y + d, 0, from.height - 1) * from.width + x) * 4;
+        const a = from.data[i + 3] ?? 0;
+        for (let c = 0; c < 3; c++) sum[c] = (sum[c] ?? 0) + (from.data[i + c] ?? 0) * a;
+        sum[3] = (sum[3] ?? 0) + a;
+      }
+      const alpha = sum[3] ?? 0;
+      const j = (y * from.width + x) * 4;
+      if (alpha === 0) continue;
+      for (let c = 0; c < 3; c++) out.data[j + c] = Math.round((sum[c] ?? 0) / alpha);
+      out.data[j + 3] = Math.round(alpha / (reach + 1));
+    }
+  return out;
 }

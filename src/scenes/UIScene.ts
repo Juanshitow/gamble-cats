@@ -22,6 +22,7 @@ import {
 import { CoinFlight } from '../fx/coinFlight';
 import { effectsReduced, flash, shake } from '../fx/effects';
 import { coinsForReveal } from '../fx/math';
+import { MoneyInFlight } from '../fx/moneyInFlight';
 import { Particles } from '../fx/particles';
 import { RAINBOW_STEP_MS, rainbowInt, rainbowInts } from '../fx/rainbow';
 import { RevealSequence } from '../fx/revealSequence';
@@ -186,7 +187,7 @@ export class UIScene extends Scene {
   private current: CardItem | null = null;
   private card: Phaser.GameObjects.GameObject[] = [];
   /** Dinero de gatos ya revelados cuyas monedas todavía no llegaron al contador. */
-  private pending = new Decimal(0);
+  private readonly pending = new MoneyInFlight();
   private sequence!: RevealSequence;
   /** Hay una revelación en curso (secuencia o tarjeta abierta): las demás esperan en la cola. */
   private busy = false;
@@ -235,7 +236,7 @@ export class UIScene extends Scene {
     this.queue = [];
     this.current = null;
     this.card = [];
-    this.pending = new Decimal(0);
+    this.pending.reset();
     this.busy = false;
     this.eggSpots = new Map();
     this.wheelTimer = null;
@@ -383,7 +384,7 @@ export class UIScene extends Scene {
     );
     // El core avisa del pago antes de sumarlo: el contador lo muestra cuando llegan las monedas.
     listen(this, bus, 'table:paid', (e) => {
-      this.pending = this.pending.add(e.payout);
+      this.pending.add(e.payout);
     });
     listen(this, bus, 'buff:started', (e) => {
       if (e.refreshed) this.buffBanner.bump(e.buff.source);
@@ -420,7 +421,7 @@ export class UIScene extends Scene {
       shape: 'box',
     });
     // Con monedas en el aire, el contador todavía no muestra lo que ganaste.
-    const settled = (): boolean => this.pending.lte(0);
+    const settled = (): boolean => this.pending.settled;
     provideTarget(this, 'money', () => (settled() ? around(MONEY_PANEL) : null));
     provideTarget(this, 'shop', () => (settled() ? around(this.shop.buttonRect()) : null));
     provideTarget(this, 'firstUpgrade', () => {
@@ -590,7 +591,7 @@ export class UIScene extends Scene {
 
   /** Lo que muestra el contador: el dinero menos lo que todavía viene volando. */
   private shownMoney(): Decimal {
-    return this.session.core.state.money.sub(this.pending);
+    return this.session.core.state.money.sub(this.pending.amount);
   }
 
   private onMoneyChanged(_: GameEvents['money:changed']): void {
@@ -679,7 +680,7 @@ export class UIScene extends Scene {
     this.coins.fly(from, COIN_TARGET, n, (i, last) => {
       const part = last ? money.sub(released) : share;
       released = released.add(part);
-      this.pending = Decimal.max(0, this.pending.sub(part));
+      this.pending.land(part);
       this.counter.setValue(this.shownMoney());
       sfx().play('coin', {
         pitch: 1 + Math.min(i, COIN_PITCH_STEPS) * COIN_PITCH_STEP,
@@ -726,7 +727,7 @@ export class UIScene extends Scene {
   // ---- Revelación y tarjeta -------------------------------------------------------------------
 
   private onCatRevealed(reveal: Reveal): void {
-    this.pending = this.pending.add(reveal.money);
+    this.pending.add(reveal.money);
     noteReveal(needsCard(reveal));
     if (!needsCard(reveal)) {
       // Repetido: sin tarjeta, a la columna de últimos gatos (al próximo frame, cuando CasinoScene
@@ -988,7 +989,7 @@ export class UIScene extends Scene {
     showPrize(this, at, icon, rewardName(prize), rewardResult(outcome, this.session), DEPTH.prize);
     if (outcome.kind === 'loot') {
       // El core ya sumó el dinero: el contador lo muestra a medida que llegan las monedas.
-      this.pending = this.pending.add(outcome.money);
+      this.pending.add(outcome.money);
       this.counter.setValue(this.shownMoney());
       this.payOut(outcome.money, at, LOOT_COINS);
     }

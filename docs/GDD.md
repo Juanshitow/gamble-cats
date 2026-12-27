@@ -833,7 +833,7 @@ Son 8 lecciones y 5 escenas del Barón (`src/data/tutorial.ts`), y cada una se v
 | Mamá | Al empezar | Mamá y su barra | Cae el primer huevo |
 | El huevo | Se queda quieto en el fieltro | El huevo; después, tu dinero | Lo abres y cobras la tarjeta |
 | La primera mejora | Te alcanza para Patitas Fuertes ($8) | El botón de la Tienda; después, la fila | La compras |
-| La deuda | 10 huevos abiertos, con la primera mejora comprada | La salida | Tres frases (la segunda la dice el Barón) |
+| La deuda | A los 10 huevos abiertos, después de la primera mejora | La salida | Tres frases (la segunda la dice el Barón) |
 | Habilidades | Te alcanza para la más barata | El botón de la Tienda | Dos frases |
 | Renacer | Ya puedes renacer | El botón de Renacer | Dos frases |
 | Árbol Cósmico | La primera vez que entras | El Árbol | Dos frases |

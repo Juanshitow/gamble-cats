@@ -5,12 +5,16 @@
  * En desarrollo también hay acciones de depuración (p. ej. cargar una partida de muestra).
  * No afectan al juego: es solo un objeto en `window.__gc`.
  */
+
+/** Algunas aceptan un número: `intro 5` abre la quinta página. */
+export type DebugAction = (arg?: number) => void;
+
 export interface SnapHooks {
   ready: boolean;
   scene: string;
   points: Record<string, { x: number; y: number }>;
   /** Solo en `npm run dev`/`snap` (import.meta.env.DEV); vacío en producción. */
-  actions: Record<string, () => void>;
+  actions: Record<string, DebugAction>;
   /** Sonidos que quedaron cargados (para que `npm run snap` avise si falta alguno). */
   audio: string[];
   /**
@@ -87,11 +91,11 @@ export function setSnapClock(clock: () => number): void {
 }
 
 /** Las acciones de depuración registradas (vacío en producción). Las usa la barra de desarrollo. */
-export function debugActions(): Readonly<Record<string, () => void>> {
+export function debugActions(): Readonly<Record<string, DebugAction>> {
   return hooks().actions;
 }
 
 /** Acción de depuración. Solo se registra en desarrollo: en producción no hace nada. */
-export function registerDebugAction(name: string, fn: () => void): void {
+export function registerDebugAction(name: string, fn: DebugAction): void {
   if (import.meta.env.DEV) hooks().actions[name] = fn;
 }

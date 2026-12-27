@@ -83,7 +83,7 @@ export interface DevApi {
   /** Guarda y recarga la página. */
   reload(): void;
   /** Las acciones de depuración registradas (`registerDebugAction`). */
-  actions(): Readonly<Record<string, () => void>>;
+  actions(): Readonly<Record<string, (arg?: number) => void>>;
   money(value: Decimal): string;
   /** Pide confirmación antes de algo que no se deshace. */
   confirm(question: string): boolean;
@@ -247,7 +247,8 @@ export function runLine(line: string, commands: readonly DevCommand[], api: DevA
   const actions = api.actions();
   const action = Object.keys(actions).find((key) => key.toLowerCase() === name);
   if (action) {
-    actions[action]?.();
+    const n = Number(arg);
+    actions[action]?.(arg && Number.isFinite(n) ? n : undefined);
     return `Hecho: ${action}`;
   }
   return `No conozco "${name}". Escribe ayuda.`;

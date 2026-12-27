@@ -11043,6 +11043,143 @@
       "repeat": 0
     },
     {
+      "key": "exit_door/shut",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "exit_door/shut/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "exit_door/thin",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "exit_door/thin/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "exit_door/ajar",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "exit_door/ajar/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "exit_sign/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "exit_sign/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "exit_chain/whole",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "exit_chain/whole/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "exit_chain/left",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "exit_chain/left/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "exit_chain/right",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "exit_chain/right/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "exit_lock/dull",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "exit_lock/dull/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "exit_lock/next",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "exit_lock/next/0",
+          "duration": 26
+        },
+        {
+          "key": "sprites",
+          "frame": "exit_lock/next/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "exit_lock/next/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "exit_lock/next/3"
+        },
+        {
+          "key": "sprites",
+          "frame": "exit_lock/next/4"
+        }
+      ],
+      "frameRate": 14,
+      "repeat": -1
+    },
+    {
+      "key": "exit_lock/open",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "exit_lock/open/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
       "key": "station_scratch_back/open",
       "type": "frame",
       "frames": [

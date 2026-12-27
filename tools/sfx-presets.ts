@@ -1331,6 +1331,51 @@ export const SFX_PRESETS: Readonly<Record<SfxId, SfxPreset>> = {
       },
     ],
   },
+  lock_break: {
+    description: 'Se rompe un candado de la salida: el "¡crac!" del metal y la cadena que cae.',
+    peak: 0.75,
+    layers: [
+      note(0, 210, 14, 110, { p_duty: 0.4, p_freq_ramp: -0.25, p_env_punch: 0.8 }),
+      {
+        at: 0,
+        gain: 0.7,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.55,
+          p_env_sustain: ms(8),
+          p_env_decay: ms(80),
+          p_hpf_freq: 0.2,
+        },
+      },
+      ...[240, 300, 350, 420, 510, 560].map((at, i) => ({
+        ...note(at, 1500 + ((i * 370) % 900), 4, 45, { p_duty: 0.25, p_hpf_freq: 0.2 }),
+        gain: 0.4 - i * 0.05,
+      })),
+    ],
+  },
+
+  baron_enter: {
+    description: 'Aparece el Barón Zarpas: dos notas graves de órgano y un pisotón.',
+    peak: 0.75,
+    layers: [
+      note(0, 98, 130, 160, { p_duty: 0.5, p_lpf_freq: 0.35 }),
+      { ...note(0, 147, 130, 160, { p_duty: 0.5, p_lpf_freq: 0.35 }), gain: 0.6 },
+      note(210, 78, 240, 420, { p_duty: 0.5, p_lpf_freq: 0.32 }),
+      { ...note(210, 93, 240, 420, { p_duty: 0.5, p_lpf_freq: 0.32 }), gain: 0.7 },
+      {
+        at: 210,
+        gain: 0.6,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.14,
+          p_env_sustain: ms(14),
+          p_env_decay: ms(140),
+          p_lpf_freq: 0.25,
+        },
+      },
+    ],
+  },
+
   dealer_arrive: {
     description: 'Llega el crupier: silbidito simpático de dos notas.',
     peak: 0.6,

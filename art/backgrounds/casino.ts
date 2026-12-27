@@ -30,13 +30,11 @@ import {
   GREEN_LIGHT,
   NEON_CYAN,
   NEON_GOLD,
-  NEON_PINK,
   PINK_LIGHT,
   darkenFelt,
   neon,
   neonWord,
   relight,
-  type Path,
 } from './light.ts';
 import { mod } from './pieces.ts';
 
@@ -159,62 +157,6 @@ function drawSign(c: PixelCanvas): void {
   });
 }
 
-/** Centro del pez: a la derecha de la columna de últimos gatos (CAT_FEED), que no lo tape. */
-const FISH_X = 160;
-
-/** Pez de neón en la pared de la izquierda, colgado de dos cadenitas. */
-function drawFishSign(c: PixelCanvas): void {
-  const at = (pts: Path): Path => pts.map(([px, py]) => [FISH_X + px, 84 + py] as const);
-  const curve = (sign: number): Path =>
-    Array.from({ length: 17 }, (_, i) => {
-      const t = i / 16;
-      return [-30 + t * 50, sign * 13 * Math.sin(Math.PI * Math.pow(t, 0.8))] as const;
-    });
-  for (const px of [-14, 6])
-    for (let y = 30; y < 73; y += 3) {
-      c.vline(FISH_X + px, y, 2, 'gold_1');
-    }
-  neon(
-    c,
-    [
-      at(curve(-1)),
-      at(curve(1)),
-      at([
-        [20, 0],
-        [32, -10],
-        [29, 0],
-        [32, 10],
-        [20, 0],
-      ]),
-      at([
-        [-15, -7],
-        [-12, 0],
-        [-15, 7],
-      ]),
-    ],
-    NEON_CYAN,
-    { reach: 24, power: 2.4, radius: 1.5 },
-  );
-  neon(
-    c,
-    [
-      at([
-        [-4, -5],
-        [-1, 0],
-        [-4, 5],
-      ]),
-      at([
-        [4, -5],
-        [7, 0],
-        [4, 5],
-      ]),
-    ],
-    NEON_PINK,
-    { reach: 5, power: 1, radius: 1.2 },
-  );
-  c.rect(FISH_X - 22, 81, 2, 3, 'white');
-}
-
 // ---- Mesa: baranda dorada y fieltro -------------------------------------------------------------
 function drawTable(c: PixelCanvas): void {
   const ry = RAIL_Y;
@@ -326,7 +268,6 @@ export const casinoBackground = defineBackground({
   size: [W, H],
   draw(c) {
     drawWall(c);
-    drawFishSign(c);
     drawNiche(c);
     drawSign(c);
     const reels = [

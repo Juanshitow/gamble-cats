@@ -53,6 +53,8 @@ export const BACKGROUNDS = {
   loungeCurtain: { key: 'bg_lounge_curtain', image: 'bg_lounge_curtain.png' },
   /** El Crupier que da el tutorial: una hoja con sus poses y sus caras (art/backgrounds/guideLayout.ts). */
   crupierGuide: { key: 'bg_crupier_guide', image: 'bg_crupier_guide.png' },
+  /** El Barón Zarpas, igual (art/backgrounds/baronLayout.ts). */
+  baron: { key: 'bg_baron', image: 'bg_baron.png' },
 } as const;
 
 /**
@@ -117,6 +119,8 @@ export const SFX_IDS = [
   'dealer_angry',
   'table_thump',
   'guide_talk',
+  'lock_break',
+  'baron_enter',
 ] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 

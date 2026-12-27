@@ -564,13 +564,17 @@ revisión, está en la skill `.claude/skills/estilo-gamble-cats`.
   aro de neón celeste. Al máximo: aro de oro con brillantes. La cerradura del candado es un gato.
 - **Los 24 íconos** están juntos en `art/sprites/vipIcons.ts`, por rama, con los tonos puestos a mano y `finishIcon`.
 
-## 16. Historia: el Crupier guía, el Barón y la intro (Hito 9, por hacer)
+## 16. Historia: el Crupier guía, el Barón y la intro (Hito 9)
 El diseño está en el GDD §12b. Todo en el estilo vigente (§15).
-- **El Crupier guía**: el boceto del dueño lo muestra de unos 170×180 px, del tamaño del que ya existe en la mesa de Blackjack
-  (`art/sprites/blackjackDealer.ts`, 200×164, dibujado por partes con poses). Partir de ahí: mismas facciones, visera, chaleco y moño;
-  faltan las poses de guía (señalar a los lados y hacia arriba, hablar, preocuparse, festejar). El boceto tiene píxeles más
-  finos que los del juego: se redibuja al tamaño real, nunca se importa.
-- **El foco**: el fondo se oscurece y queda iluminado solo lo que se explica. Con "Reducir efectos", sin destellos.
+- **El Crupier guía** *(hecho)*: es el mismo gato de la mesa de Blackjack. Las partes que comparten (cabeza, moño, chaleco, brazos)
+  están en `art/sprites/crupier.ts`; las poses de guía, en `crupierGuide.ts`: 7 cuerpos (hablar, señalar a la derecha, a la
+  izquierda y arriba, preocuparse, festejar, tocarse la visera) × 4 caras (quieta, dos bocas y parpadeo), de 200×162. De cuerpo
+  entero el torso va más angosto que la cabeza (72 px contra 83), como en el boceto; en la mesa es más ancho porque se apoya. Van en su
+  propia hoja (`bg_crupier_guide`) porque el atlas ya mide 3504 px de alto y muchas placas de video no pasan de 4096.
+- **El cuadro** *(hecho)*: `art/sprites/guideUi.ts`, marco de oro con una gema roja en cada esquina, placa con el nombre y flechita.
+- **El foco** *(hecho)*: `src/ui/spotlight.ts`. Un velo de `ink` al 60% con un borde de 5 px a media luz, como un reflector: elipse
+  para Mamá, los huevos y la puerta; rectángulo de puntas redondeadas para los botones. Con "Reducir efectos" no viaja ni late.
+- **Su voz** *(hecho)*: `guide_talk`, un "mip" suave cada 3 letras, con pausas en los signos. La boca sigue al texto.
 - **El Barón Zarpas**: persa enorme y elegante. Se tiene que reconocer por la silueta, hasta como una sombra (página 5 de la
   intro). Que no se confunda con El Magnate (sombrero de copa y monóculo).
 - **La intro**: páginas de 640×360 casi quietas, con 2 a 4 piezas en movimiento cada una (luces, lluvia, fichas, ojos), en primera

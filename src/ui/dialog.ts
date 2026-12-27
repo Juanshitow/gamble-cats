@@ -2,7 +2,7 @@
  * Ventana en el centro de la pantalla, sobre un velo que atrapa los clicks: textos centrados y una
  * fila de botones abajo. La usan la confirmación del renacer y las de guardar, cargar y borrar.
  */
-import type { Scene } from 'phaser';
+import { Scenes, type Scene } from 'phaser';
 import { SCREEN } from '../../art/backgrounds/casinoLayout';
 import type { PaletteName } from '../../art/palette';
 import { registerSnapPoint, removeSnapPoints } from '../debug/snapHooks';
@@ -11,6 +11,13 @@ import { dimLayer, panel, pixelText } from './pixel';
 
 const PAD = 12;
 const BUTTON = { w: 108, h: 22, gap: 12, bottom: 10 } as const;
+
+/** Las ventanas en pantalla (el tutorial espera a que las cierres). */
+const openDialogs = new Set<Dialog>();
+
+export function isDialogOpen(): boolean {
+  return openDialogs.size > 0;
+}
 
 export interface DialogOptions {
   /** Los puntos de `npm run snap` de sus botones empiezan con `<id>_`. */
@@ -42,6 +49,8 @@ export class Dialog {
     private readonly opts: DialogOptions,
   ) {
     const { w, h, depth, onEsc } = opts;
+    openDialogs.add(this);
+    scene.events.once(Scenes.Events.SHUTDOWN, () => openDialogs.delete(this));
     this.x = Math.round((SCREEN.width - w) / 2);
     this.y = Math.round((SCREEN.height - h) / 2);
     this.box = scene.add.container(this.x, this.y, [panel(scene, 0, 0, w, h)]);
@@ -80,6 +89,7 @@ export class Dialog {
   }
 
   destroy(): void {
+    openDialogs.delete(this);
     const { id, onEsc } = this.opts;
     if (onEsc) this.scene.input.keyboard?.off('keydown-ESC', onEsc);
     removeSnapPoints(`${id}_`);

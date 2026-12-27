@@ -28,6 +28,7 @@ import {
 } from './core/state';
 import { CATS } from './data/cats';
 import { WHEEL_SLICES } from './data/events';
+import { LESSON_IDS } from './data/tutorial';
 import { debugActions, provideBuffMs, registerDebugAction } from './debug/snapHooks';
 import { diceMult, diceWon, type DiceThrow } from './core/minigames/dice';
 import { roulettePayout } from './core/minigames/roulette';
@@ -36,6 +37,8 @@ import { tablePayout } from './core/minigames/table';
 import type { RouletteBet } from './data/minigames';
 import { slotsLine, slotsPrize } from './core/minigames/slots';
 import {
+  abilitiesVisitState,
+  rebirthVisitState,
   casinoDemoState,
   diceDemoState,
   rouletteDemoState,
@@ -147,6 +150,18 @@ function createSession(storage: SaveStorage): Session {
   registerDebugAction('shopDemo', () => replace(shopDemoState(core.state.settings.lang)));
   registerDebugAction('reset', () => replace(newState(core.state.settings.lang)));
   registerDebugAction('save', () => void save());
+  // El tutorial: darlo por visto, o partidas donde al Crupier le toca una de sus visitas.
+  registerDebugAction('skipGuide', () => {
+    core.state.lessons = [...LESSON_IDS];
+    core.replaceState(core.state);
+    save();
+  });
+  const visit = (state: typeof core.state): void => {
+    state.settings = core.state.settings;
+    replace(state);
+  };
+  registerDebugAction('abilitiesVisit', () => visit(abilitiesVisitState(core.state.settings.lang)));
+  registerDebugAction('rebirthVisit', () => visit(rebirthVisitState(core.state.settings.lang)));
   // El próximo huevo que abras sube de nivel a Mamá (para probar la celebración).
   registerDebugAction('almostLevelUp', () => {
     core.state.momXp = momXpToNext(core.state.momLevel) - XP_PER_EGG;

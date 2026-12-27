@@ -9,9 +9,39 @@
   "bar": {
     "full": "¡Abre tus huevos!"
   },
-  "hint": {
-    "clickMom": "¡Haz click en Mamá!",
-    "openEgg": "¡Abre el huevo!"
+  "guide": {
+    "name": "CRUPIER",
+    "skip": "SALTAR",
+    "mom": {
+      "1": "¡Bienvenido a Gamble Cats! Soy el Crupier: reparto cartas, guardo secretos y hoy te muestro la casa.",
+      "2": "Ella es Mamá, la estrella del lugar. Tócala para que suelte huevos. Con cariño, ¿eh?"
+    },
+    "egg": {
+      "1": "¡Un huevo, recién caído! Tócalo hasta que se abra. A ver quién sale...",
+      "2": "¿Viste esa carita? Cada gatito que sale te deja dinero, y los más raros pagan muchísimo más.",
+      "3": "Sigue con Mamá, que vas bien. Yo vuelvo cuando te alcance para algo bueno."
+    },
+    "upgrade": {
+      "1": "¿Oyes eso? Es tu dinero, pidiendo que lo gastes. Abre la Tienda.",
+      "2": "Patitas Fuertes: cada click llena más la barra. Yo empezaría por ahí.",
+      "3": "¡Eso! Más fuerza, más huevos, más gatitos. La Tienda siempre está ahí arriba, y yo ando cerca."
+    },
+    "abilities": {
+      "1": "Psst... ya te alcanza para una habilidad. Están en la Tienda, en la otra pestaña.",
+      "2": "La compras una vez y la usas con un botón, abajo a la izquierda. Después se recarga: guárdala para el momento justo."
+    },
+    "rebirth": {
+      "1": "Ejem... esto suena peor de lo que es. Ya puedes RENACER.",
+      "2": "Empiezas de cero, pero te llevas fichas. Con ellas compras mejoras que no se pierden nunca, y tu Catdex se queda contigo."
+    },
+    "tree": {
+      "1": "El Árbol Cósmico. Dicen que lo plantó un gato que nunca perdió una apuesta.",
+      "2": "Cada rama es un palo: diamantes, dinero; picas, clicks; corazones, huevos; tréboles, suerte. Toca un nodo y gasta tus fichas."
+    },
+    "lounge": {
+      "1": "¡Se abrió la Sala VIP! Ahí trabajo yo. La casa te regala tu primera jugada: un Rasca y Gana.",
+      "2": "Mis mesas son limpias y muestran sus probabilidades. Míralas antes de apostar: ese es mi mejor consejo."
+    }
   },
   "combo": {
     "label": "COMBO"

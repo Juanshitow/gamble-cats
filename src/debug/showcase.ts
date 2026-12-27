@@ -6,7 +6,9 @@
 import Decimal from 'break_eternity.js';
 import { clicksRequired } from '../core/economy';
 import { createInitialState, type Egg, type GameState, type Lang } from '../core/state';
-import { catsOfRarity } from '../data/cats';
+import { ABILITIES } from '../data/abilities';
+import { LESSON_IDS } from '../data/tutorial';
+import { CATS, catsOfRarity } from '../data/cats';
 import { getRarity, type RarityId } from '../data/rarities';
 import type { VariantId } from '../data/variants';
 
@@ -21,6 +23,8 @@ const EGGS: readonly [RarityId, string, VariantId][] = [
 
 export function showcaseState(lang: Lang): GameState {
   const s = createInitialState(lang);
+  // Las partidas de muestra no son para el tutorial: el Crupier no interrumpe.
+  s.lessons = [...LESSON_IDS];
   s.money = new Decimal('1.234e15');
   s.momLevel = 12;
   s.momXp = 40;
@@ -160,5 +164,36 @@ export function blackjackDemoState(lang: Lang): GameState {
 export function slotsDemoState(lang: Lang): GameState {
   const s = casinoDemoState(lang);
   s.vip = { ...s.vip, feline_legacy: 1, seed_money: 1, slots_table: 1 };
+  return s;
+}
+
+/** Para el tutorial: una partida corta con lo justo para la primera habilidad. */
+export function abilitiesVisitState(lang: Lang): GameState {
+  const s = createInitialState(lang);
+  s.lessons = ['mom', 'egg', 'upgrade'];
+  s.money = new Decimal(Math.min(...ABILITIES.map((a) => a.price)));
+  s.upgrades = { strong_paws: 6, express_bar: 2 };
+  s.stats.momClicks = 300;
+  s.stats.eggsDropped = 40;
+  s.stats.eggsOpened = 40;
+  return s;
+}
+
+/** Para el tutorial: ya puede renacer por primera vez, y nunca entró al Árbol ni a la Sala VIP. */
+export function rebirthVisitState(lang: Lang): GameState {
+  const s = abilitiesVisitState(lang);
+  s.lessons.push('abilities');
+  const copies: Partial<Record<string, number>> = {
+    common: 24,
+    uncommon: 17,
+    special: 13,
+    epic: 10,
+  };
+  for (const cat of CATS) {
+    const n = copies[cat.rarity] ?? 0;
+    if (n <= 0) continue;
+    s.cats[cat.id] = n;
+    s.catdex[cat.id] = { seenGolden: false, seenHolo: false };
+  }
   return s;
 }

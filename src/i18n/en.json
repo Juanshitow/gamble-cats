@@ -9,9 +9,39 @@
   "bar": {
     "full": "Open your eggs!"
   },
-  "hint": {
-    "clickMom": "Click on Mom!",
-    "openEgg": "Open the egg!"
+  "guide": {
+    "name": "DEALER",
+    "skip": "SKIP",
+    "mom": {
+      "1": "Welcome to Gamble Cats! I'm the Dealer: I deal cards, I keep secrets, and today I'm showing you around.",
+      "2": "This is Mom, the star of the place. Tap her and she'll drop eggs. Gently, okay?"
+    },
+    "egg": {
+      "1": "An egg, fresh out of the nest! Tap it until it opens. Let's see who's inside...",
+      "2": "Did you see that little face? Every kitten leaves you money, and the rare ones pay a whole lot more.",
+      "3": "Keep going with Mom, you're doing great. I'll be back when you can afford something good."
+    },
+    "upgrade": {
+      "1": "Hear that? It's your money, begging to be spent. Open the Shop.",
+      "2": "Strong Paws: every click fills more of the bar. That's where I'd start.",
+      "3": "That's it! More power, more eggs, more kittens. The Shop is always up there, and I'm never far."
+    },
+    "abilities": {
+      "1": "Psst... you can afford an ability now. They're in the Shop, on the other tab.",
+      "2": "You buy it once and use it with a button at the bottom left. Then it recharges, so save it for the right moment."
+    },
+    "rebirth": {
+      "1": "Ahem... this sounds worse than it is. You're ready for a REBIRTH.",
+      "2": "You start over, but you take chips with you. They buy upgrades you never lose, and your Catdex stays with you."
+    },
+    "tree": {
+      "1": "The Cosmic Tree. They say it was planted by a cat who never lost a bet.",
+      "2": "Each branch is a suit: diamonds, money; spades, clicks; hearts, eggs; clubs, luck. Tap a node and spend your chips."
+    },
+    "lounge": {
+      "1": "The VIP Room is open! That's where I work. Your first play is on the house: a Scratch Card.",
+      "2": "My tables are clean and they show their odds. Check them before you bet: that's my best advice."
+    }
   },
   "combo": {
     "label": "COMBO"

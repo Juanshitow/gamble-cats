@@ -36,6 +36,7 @@ import { MomAccessoryView } from './momAccessory';
 import { RoboPawView } from './roboPaw';
 import { LoungeDoor } from './loungeDoor';
 import { FX_EVENTS } from './fxEvents';
+import { provideTarget, type Spot } from './guideLink';
 import { listen, restartOnTextsChange } from './listen';
 
 /**
@@ -82,7 +83,10 @@ const FAT_THUMP_GAP_MS = 1200;
 const HAPPY_LIGHTS_SPEED = 3;
 
 /** Capas: el escenario se ordena por su "y"; esto va por encima de todo. */
-const DEPTH = { particles: 850, floating: 900, hint: 950 } as const;
+const DEPTH = { particles: 850, floating: 900 } as const;
+/** Lo que ilumina el Crupier: Mamá con su barra, y el huevo con un poco de aire alrededor. */
+const MOM_SPOT = { x: STAGE_X - 94, y: 128, w: 188, h: 166, shape: 'round' } as const;
+const EGG_SPOT_MARGIN = 14;
 
 interface EggView {
   id: number;
@@ -134,7 +138,6 @@ export class CasinoScene extends Scene {
   private shineLoop: Phaser.Time.TimerEvent | null = null;
   private eggs = new Map<number, EggView>();
   private lastClick = { x: STAGE_X, y: FRONT.mom.y - 60 };
-  private hint: Phaser.GameObjects.BitmapText | null = null;
   /** Auras de huevos cósmicos: cambian de color todas juntas. */
   private rainbowAuras = new Set<Phaser.GameObjects.Sprite>();
   /**
@@ -176,7 +179,6 @@ export class CasinoScene extends Scene {
     this.barWrapped = false;
     this.blink = null;
     this.shineLoop = null;
-    this.hint = null;
     this.rainbowAuras = new Set();
     this.waiting = new Map();
     this.gifts = [];
@@ -217,7 +219,9 @@ export class CasinoScene extends Scene {
       },
     });
     this.updateEggSnapPoint();
-    this.updateHint();
+    provideTarget(this, 'mom', () => MOM_SPOT);
+    provideTarget(this, 'egg', () => this.eggLight());
+    provideTarget(this, 'loungeDoor', () => this.door.light());
 
     const bus = this.session.core.events;
     listen(this, bus, 'mom:clicked', (e) => this.onMomClicked(e));
@@ -258,6 +262,8 @@ export class CasinoScene extends Scene {
 
     // El HUD corre encima, en paralelo. Si ya está corriendo (p. ej. al reiniciar), no se relanza.
     if (!this.scene.isActive('UI')) this.scene.launch('UI');
+    // Y el Crupier del tutorial, encima de todo.
+    if (!this.scene.isActive('Guide')) this.scene.launch('Guide');
   }
 
   // ---- Escenario ------------------------------------------------------------------------------
@@ -433,7 +439,6 @@ export class CasinoScene extends Scene {
       // Canasta llena: Mamá reacciona igual, pero sin "+1".
       this.particles.burst('heart', x, y, 1);
     }
-    this.updateHint();
   }
 
   /** Crítico (×10): "¡CRÍTICO!", chispazo y un temblor cortito. */
@@ -873,7 +878,6 @@ export class CasinoScene extends Scene {
     if (!this.session.core.state.eggs.some((e) => e.id === egg.id)) return;
     this.addEgg(egg, true);
     this.updateEggSnapPoint();
-    this.updateHint();
   }
 
   /** Centro del huevo (para soltar partículas desde ahí). */
@@ -916,7 +920,6 @@ export class CasinoScene extends Scene {
     view.sprite.disableInteractive();
     this.game.events.emit(FX_EVENTS.eggOpened, { eggId: egg.id, x: view.spot.x, y: view.spot.y });
     this.updateEggSnapPoint();
-    this.updateHint();
 
     const tier = revealTier(egg.rarity);
     if (tier.center && needsCard(reveal)) {
@@ -985,7 +988,17 @@ export class CasinoScene extends Scene {
     });
   }
 
-  /** El huevo más viejo del piso (al que apuntan la pista y `npm run snap`). */
+  /** El huevo del tutorial: recién cuando se quedó quieto y ya se puede tocar. */
+  private eggLight(): Spot | null {
+    const egg = this.firstEgg();
+    if (!egg?.sprite.input) return null;
+    const { w, h } = egg.look.size;
+    const m = EGG_SPOT_MARGIN;
+    const { x, y } = egg.spot;
+    return { x: x - w / 2 - m, y: y - h - m, w: w + m * 2, h: h + m * 2, shape: 'round' };
+  }
+
+  /** El huevo más viejo del piso (al que apuntan el Crupier y `npm run snap`). */
   private firstEgg(): EggView | undefined {
     let first: EggView | undefined;
     for (const v of this.eggs.values()) if (!first || v.id < first.id) first = v;
@@ -996,46 +1009,5 @@ export class CasinoScene extends Scene {
     const first = this.firstEgg();
     if (first) registerSnapPoint('egg', first.spot.x, first.spot.y - 14);
     else removeSnapPoint('egg');
-  }
-
-  // ---- Pistas para empezar --------------------------------------------------------------------
-
-  private updateHint(): void {
-    const { stats } = this.session.core.state;
-    // Sobre Mamá la pista se mece arriba-abajo; junto al huevo, de lado (apuntándolo con "<").
-    let wanted: { text: string; x: number; y: number; originX: number; dx: number; dy: number };
-    if (stats.momClicks === 0) {
-      const text = t('hint.clickMom');
-      wanted = { text, x: STAGE_X, y: FRONT.mom.y - 112, originX: 0.5, dx: 0, dy: -3 };
-    } else if (stats.eggsOpened === 0 && this.eggs.size > 0) {
-      // A la derecha del huevo apuntándolo con "<", o a la izquierda con ">" si no cabe.
-      const first = this.firstEgg() as EggView;
-      const right = first.spot.x < SCREEN.width - 140;
-      wanted = right
-        ? { text: `< ${t('hint.openEgg')}`, x: first.spot.x + 15, originX: 0, dx: 3, dy: 0, y: 0 }
-        : { text: `${t('hint.openEgg')} >`, x: first.spot.x - 15, originX: 1, dx: -3, dy: 0, y: 0 };
-      wanted.y = first.spot.y - 19;
-    } else {
-      wanted = { text: '', x: 0, y: 0, originX: 0, dx: 0, dy: 0 };
-    }
-
-    if (this.hint && this.hint.text !== wanted.text) {
-      this.tweens.killTweensOf(this.hint);
-      this.hint.destroy();
-      this.hint = null;
-    }
-    if (!wanted.text || this.hint) return;
-    this.hint = pixelText(this, wanted.x, wanted.y, wanted.text, 'gold_3')
-      .setOrigin(wanted.originX, 0)
-      .setDepth(DEPTH.hint);
-    this.tweens.add({
-      targets: this.hint,
-      x: wanted.x + wanted.dx,
-      y: wanted.y + wanted.dy,
-      duration: 500,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
   }
 }

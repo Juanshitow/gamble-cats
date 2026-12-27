@@ -14462,6 +14462,79 @@
       "silhouette": null
     },
     {
+      "id": "ui_guide_box",
+      "group": "interfaz",
+      "size": [
+        40,
+        40
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "ui_guide_box/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "ui_guide_box/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "ui_guide_plate",
+      "group": "interfaz",
+      "size": [
+        40,
+        20
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "ui_guide_plate/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "ui_guide_plate/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "ui_guide_next",
+      "group": "interfaz",
+      "size": [
+        11,
+        11
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "ui_guide_next/default",
+          "fps": 3,
+          "loop": true,
+          "frames": [
+            {
+              "name": "ui_guide_next/default/0",
+              "ms": 320
+            },
+            {
+              "name": "ui_guide_next/default/1",
+              "ms": 320
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "fx_heart",
       "group": "efectos",
       "size": [
@@ -15002,6 +15075,14 @@
       "size": [
         332,
         360
+      ]
+    },
+    {
+      "id": "bg_crupier_guide",
+      "image": "bg_crupier_guide.png",
+      "size": [
+        800,
+        1134
       ]
     }
   ],

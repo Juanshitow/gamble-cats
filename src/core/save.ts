@@ -25,6 +25,7 @@ import {
   type RouletteBet,
   type TableId,
 } from '../data/minigames.ts';
+import { isLessonId, type LessonId } from '../data/tutorial.ts';
 import { getUpgrade } from '../data/upgrades.ts';
 import { isVariantId } from '../data/variants.ts';
 import { getVip } from '../data/vip.ts';
@@ -53,7 +54,7 @@ import {
   type Volume,
 } from './state.ts';
 
-export const SAVE_VERSION = 15;
+export const SAVE_VERSION = 16;
 /** Lo que costaba el Rasca y Gana antes de ser un regalo (v14 lo devuelve). */
 const OLD_SCRATCH_PRICE = 60;
 export const SAVE_GAME_ID = 'gamble-cats';
@@ -67,6 +68,21 @@ type Json = Record<string, unknown>;
 
 /** Convierte el estado de la versión `n` (la clave) a la versión `n + 1`. */
 export type Migration = (state: Json) => Json;
+
+/** Lo que una partida de antes del tutorial ya sabe hacer (migración a v16). */
+function lessonsAlreadyKnown(s: Json): LessonId[] {
+  const has = (group: unknown): boolean => isObject(group) && Object.keys(group).length > 0;
+  const stats = isObject(s.stats) ? s.stats : {};
+  const count = (key: string): number => (typeof stats[key] === 'number' ? stats[key] : 0);
+  const reborn = count('rebirths') > 0;
+  const started = reborn || count('momClicks') > 0 || count('eggsDropped') > 0;
+  const known: LessonId[] = [];
+  if (started) known.push('mom', 'egg', 'upgrade');
+  if (reborn || has(s.abilities)) known.push('abilities');
+  // Quien ya renació pasó por el Árbol Cósmico y recibió el Rasca y Gana.
+  if (reborn) known.push('rebirth', 'tree', 'lounge');
+  return known;
+}
 
 /**
  * Migraciones registradas. Cuando cambie la forma del estado: subir SAVE_VERSION y añadir aquí
@@ -172,6 +188,9 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   },
   // v15 (Hito 9): tiempo jugado. Lo de antes no se midió: empieza en 0.
   14: (s) => ({ ...s, stats: { ...(isObject(s.stats) ? s.stats : {}), playedMs: 0 } }),
+  // v16 (Hito 9): el tutorial del Crupier. Una partida ya empezada no ve el del inicio, ni las
+  // visitas de lo que ya descubrió.
+  15: (s) => ({ ...s, lessons: lessonsAlreadyKnown(s) }),
 };
 
 export type SaveErrorCode =
@@ -382,6 +401,12 @@ function parseAchievements(v: unknown): string[] {
   if (!Array.isArray(v)) fail('state.achievements', 'lista esperada');
   const ids = v.filter((id): id is string => typeof id === 'string' && !!getAchievement(id));
   return [...new Set(ids)];
+}
+
+/** Lecciones: las que ya no existen y las repetidas se ignoran, como los logros. */
+function parseLessons(v: unknown): LessonId[] {
+  if (!Array.isArray(v)) fail('state.lessons', 'lista esperada');
+  return [...new Set(v.filter(isLessonId))];
 }
 
 /** Niveles VIP: las mejoras que ya no existen se ignoran; un nivel de más se recorta al máximo. */
@@ -611,6 +636,7 @@ export function parseState(raw: unknown): GameState {
     buffs: parseBuffs(s.buffs),
     nextEggMinRarity: isRarityId(s.nextEggMinRarity) ? s.nextEggMinRarity : null,
     achievements: parseAchievements(s.achievements),
+    lessons: parseLessons(s.lessons),
     freeSpins: int(s.freeSpins, 'state.freeSpins'),
     wheelResult: parseWheelResult(s.wheelResult),
     incomePerMin: money(s.incomePerMin, 'state.incomePerMin'),

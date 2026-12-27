@@ -1313,6 +1313,24 @@ export const SFX_PRESETS: Readonly<Record<SfxId, SfxPreset>> = {
     ],
   },
 
+  guide_talk: {
+    description: 'El Crupier habla en el tutorial: un "mip" suave por cada pocas letras.',
+    peak: 0.28,
+    layers: [
+      {
+        at: 0,
+        params: {
+          wave_type: WAVE.sine,
+          p_base_freq: hz(470),
+          p_freq_ramp: 0.2,
+          p_env_attack: ms(4),
+          p_env_sustain: ms(14),
+          p_env_decay: ms(42),
+          p_lpf_freq: 0.6,
+        },
+      },
+    ],
+  },
   dealer_arrive: {
     description: 'Llega el crupier: silbidito simpático de dos notas.',
     peak: 0.6,

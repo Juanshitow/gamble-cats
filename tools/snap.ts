@@ -285,6 +285,7 @@ async function saveStrip(frames: Buffer[], cols: number, name: string): Promise<
  */
 const SECTIONS = [
   'base',
+  'tutorial',
   'tienda',
   'eventos',
   'renacer',
@@ -335,14 +336,22 @@ async function main(): Promise<void> {
     console.log(`Capturando ${url}`);
 
     // Cada página nueva es un navegador "limpio" (sin guardado). Locale español para los textos.
-    const open = async (scale: 1 | 2): Promise<Page> => {
+    // El tutorial del Crupier se da por visto, salvo en su propia sección (`guide`).
+    const open = async (
+      scale: 1 | 2,
+      { guide = false, locale = 'es-ES' }: { guide?: boolean; locale?: string } = {},
+    ): Promise<Page> => {
       const p = await browser.newPage({
         viewport: { width: GAME.width * scale, height: GAME.height * scale },
-        locale: 'es-ES',
+        locale,
       });
       watchErrors(p);
       await p.goto(url);
       await waitForScene(p);
+      if (!guide) {
+        await act(p, 'skipGuide');
+        await waitForScene(p);
+      }
       return p;
     };
     const clicks = async (p: Page, point: string, n: number, gapMs = 90): Promise<void> => {
@@ -492,6 +501,169 @@ async function main(): Promise<void> {
       await damaged.waitForTimeout(1200);
       await shot(damaged, 'game-respaldo');
       await damaged.close();
+    }
+
+    if (wants('tutorial')) {
+      // ---- El tutorial del Crupier (Hito 9) ---------------------------------------------------
+      // Se juega de verdad, en los dos idiomas: el inicio completo y después cada visita.
+      const tour = async (lang: 'es' | 'en'): Promise<void> => {
+        const tu = await open(1, { guide: true, locale: lang === 'es' ? 'es-ES' : 'en-US' });
+        const prefix = lang === 'es' ? 'guia' : 'en-guia';
+        const check = (ok: boolean, what: string): void => {
+          if (!ok) errors.push(`[tutorial ${lang}] ${what}`);
+        };
+        const has = (point: string): Promise<boolean> =>
+          tu.evaluate(
+            (n) => n in ((window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {}),
+            point,
+          );
+        const buffMs = (): Promise<number> =>
+          tu.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.buffMs());
+        const seen = (): Promise<string> =>
+          tu.evaluate(() => {
+            const gc = window as unknown as { __gc: { actions: Record<string, () => void> } };
+            gc.__gc.actions.save?.();
+            const saved = JSON.parse(localStorage.getItem('gamble-cats/save') ?? '{}') as {
+              state: { lessons: string[] };
+            };
+            return saved.state.lessons.join(' ');
+          });
+        /** Espera a que termine la frase (la apura con un click) y le saca una foto. */
+        let frames: Buffer[] = [];
+        const hear = async (): Promise<void> => {
+          await waitForPoint(tu, 'guide');
+          await tu.waitForTimeout(700);
+          if (!(await has('guide_ready'))) await clickGamePoint(tu, 'guide');
+          await waitForPoint(tu, 'guide_ready');
+          await tu.waitForTimeout(320);
+          frames.push(await tu.screenshot());
+        };
+        const reply = (): Promise<void> => clickGamePoint(tu, 'guide');
+        const gone = (): Promise<void> => waitForPoint(tu, 'guide', false);
+
+        if (lang === 'es') {
+          // La entrada: sube el Crupier, se oscurece el casino y empieza a hablar.
+          await act(tu, 'reset');
+          const g0 = await tu.evaluate(() =>
+            (window as unknown as { __gc: SnapHooks }).__gc.clock(),
+          );
+          await saveStrip(await framesAt(tu, g0, [120, 220, 320, 440, 900, 1700]), 3, 'guia-tira');
+        }
+
+        // Saludo → Mamá: lo oscuro no se puede tocar, lo iluminado sí.
+        await hear();
+        await reply();
+        await hear();
+        await clickGamePoint(tu, 'shop');
+        await tu.waitForTimeout(400);
+        check(!(await has('shop_close')), 'se abrió la Tienda desde lo oscuro');
+        await clicks(tu, 'mom', 11);
+        // → Huevo → el dinero del gatito.
+        await waitForPoint(tu, 'egg');
+        await tu.waitForTimeout(500);
+        await hear();
+        await openFirstEgg(tu);
+        await waitForCard(tu);
+        check(!(await has('guide')), 'el Crupier tapa la tarjeta');
+        await clickGamePoint(tu, 'card');
+        await hear();
+        await reply();
+        await hear();
+        await reply();
+        await gone();
+        check((await seen()) === 'mom egg', `tras el huevo: ${await seen()}`);
+        // Se va y te deja jugar hasta que alcance para la primera mejora.
+        for (let i = 0; i < 16 && !(await has('guide')); i++) {
+          await clicks(tu, 'mom', 12, 60);
+          // Puede volver a mitad de la ronda, cuando llegan las monedas o termina un cartel de logro.
+          await tu.waitForFunction(() => {
+            const points = (window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {};
+            return 'egg' in points || 'guide' in points;
+          });
+          await tu.waitForTimeout(1200);
+          if (await has('guide')) break;
+          await openAndCollect(tu).catch(async (err: unknown) => {
+            if (!(await has('guide'))) throw err;
+          });
+          await tu.waitForTimeout(2200);
+        }
+        await hear();
+        await clickGamePoint(tu, 'shop');
+        await tu.waitForTimeout(500);
+        await hear();
+        await clickGamePoint(tu, 'shop_row_strong_paws');
+        await tu.waitForTimeout(200);
+        await hear();
+        await reply();
+        await gone();
+        check((await seen()) === 'mom egg upgrade', `tras comprar: ${await seen()}`);
+        await clickGamePoint(tu, 'shop_close');
+        await saveStrip(frames, 2, `${prefix}-inicio`);
+
+        // Las visitas. Habilidades: el reloj se congela mientras habla, y SALTAR cierra solo esta.
+        frames = [];
+        await act(tu, 'abilitiesVisit');
+        await waitForScene(tu);
+        await act(tu, 'eventBuffs');
+        await hear();
+        const before = await buffMs();
+        await tu.waitForTimeout(900);
+        check(before > 0 && (await buffMs()) === before, 'los buffs corren mientras habla');
+        await reply();
+        await hear();
+        await clickGamePoint(tu, 'guide_skip');
+        await gone();
+        check((await seen()) === 'mom egg upgrade abilities', `tras SALTAR: ${await seen()}`);
+        // Renacer, el Árbol (adentro) y, al salir por primera vez, la Sala VIP.
+        await act(tu, 'rebirthVisit');
+        await waitForScene(tu);
+        await hear();
+        await reply();
+        await hear();
+        await reply();
+        await gone();
+        await clickGamePoint(tu, 'rebirth');
+        await hear();
+        await reply();
+        await hear();
+        await reply();
+        await gone();
+        await clickGamePoint(tu, 'vip_exchange');
+        await tu.waitForTimeout(300);
+        await clickGamePoint(tu, 'exchange_action');
+        await tu.waitForTimeout(300);
+        await clickGamePoint(tu, 'rebirth_confirm_yes');
+        await tu.waitForTimeout(3800);
+        await waitForPoint(tu, 'vip_node_scratch_table');
+        await tu.waitForTimeout(1500);
+        check(!(await has('guide')), 'el Árbol se explica dos veces');
+        await clickGamePoint(tu, 'vip_close');
+        await hear();
+        await reply();
+        await hear();
+        await reply();
+        await gone();
+        check((await seen()).endsWith('rebirth tree lounge'), `al final: ${await seen()}`);
+        await saveStrip(frames, 2, `${prefix}-visitas`);
+        if (lang === 'es') {
+          // Con "Reducir efectos": aparece de una vez, sin deslizarse ni latir.
+          await clickGamePoint(tu, 'settings');
+          await tu.waitForTimeout(400);
+          await clickGamePoint(tu, 'settings_reduce');
+          await clickGamePoint(tu, 'settings_close');
+          await tu.waitForTimeout(400);
+          await act(tu, 'abilitiesVisit');
+          await waitForScene(tu);
+          await hear();
+          await shot(tu, 'guia-reducido');
+          await reply();
+          await hear();
+          await reply();
+          await gone();
+        }
+        await tu.close();
+      };
+      await Promise.all([tour('es'), tour('en')]);
     }
 
     if (wants('tienda')) {
@@ -665,6 +837,7 @@ async function main(): Promise<void> {
       await rb.waitForTimeout(3300);
       await shot(rb, 'game-renacer-aviso');
       await act(rb, 'reset');
+      await act(rb, 'skipGuide');
       await waitForScene(rb);
       await act(rb, 'readyRebirth');
       // Un huevo sin abrir en el piso: la confirmación avisa que no cuenta para el canje.

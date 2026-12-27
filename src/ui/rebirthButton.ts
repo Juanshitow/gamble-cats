@@ -77,6 +77,12 @@ export class RebirthButton {
     this.refresh(true);
   }
 
+  /** El botón con su avance, en pantalla (lo que ilumina el Crupier). */
+  rect(): { x: number; y: number; w: number; h: number } {
+    const w = DRAWER_BUTTON + 4 + PROGRESS.w;
+    return { x: SCREEN.width - EDGE - w, y: BUTTON_Y, w, h: DRAWER_BUTTON };
+  }
+
   /** Vuelve a calcular el canje (cuando cambian los gatos o las fichas). */
   refresh(initial = false): void {
     this.summary = this.session.core.chips();

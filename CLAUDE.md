@@ -43,14 +43,16 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
 - Primera vez: `npm install` y `npx playwright install --only-shell chromium` (Chromium sin ventana para `snap`).
 - `npm run dev` — servidor local con recarga en caliente (http://localhost:8080).
   **Barra de desarrollo** (tecla º o la pestañita DEV): comandos como `dinero +1M`, `fichas 500`, `nivel 30`,
-  `mesas`, `gratis`, `reiniciar`, y botones para cada acción de depuración (`src/debug/devBar.ts` y
+  `mesas`, `tutorial`, `gratis`, `reiniciar`, y botones para cada acción de depuración (`src/debug/devBar.ts` y
   `devCommands.ts`). Solo existe en desarrollo: el build no la trae, y Playwright no la ve salvo con `?devbar`.
 - `npm run build` — build de producción en `dist/` · `npm run preview` — sirve ese build.
 - `npm run typecheck` · `npm run lint` · `npm run test` — deben pasar antes de cada commit.
   `lint` = ESLint + `prettier --check`; `npm run format` arregla el formato.
 - `npm run snap` — (`-- --only=casino,juice` corre solo esas secciones; son independientes y se pueden correr
-  varias a la vez en procesos separados, de a dos: base, tienda, eventos, renacer, casino, rasca, tragamonedas, dados, ruleta, blackjack, juice, ajustes, secuencias, galeria)
-  capturas con Playwright en `screenshots/`: el bucle completo a 1× y 2× (clicks,
+  varias a la vez en procesos separados, de a dos: base, tutorial, tienda, eventos, renacer, casino, rasca, tragamonedas, dados, ruleta, blackjack, juice, ajustes, secuencias, galeria)
+  capturas con Playwright en `screenshots/`: el tutorial del Crupier jugado de verdad en los dos idiomas (sección tutorial: láminas
+  `guia-inicio`, `guia-visitas`, `en-guia-*` y `guia-tira`; comprueba que lo oscuro no se toca, que el reloj se congela y que SALTAR
+  cierra solo una lección; en las demás secciones se da por visto con `skipGuide()`), el bucle completo a 1× y 2× (clicks,
   huevo, tarjeta; comprueba que la tarjeta espera el click), recarga (y comprueba que se guardó), partida
   de muestra con huevos de cada rareza, canasta llena (100 huevos), inglés, guardado corrupto, el juice
   (`juice-tira.png` y `juice-huevo.png`: tiras de fotogramas; monedas, subida de nivel, Reducir
@@ -79,6 +81,7 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
   `game-en-copia`, `game-en-cargar*`, `game-en-borrar*`; comprueba que la copia llega al portapapeles, que un texto roto no toca nada y
   que un doble click no borra) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
   Las escenas publican puntos clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`,
+  `skipGuide()` (tutorial visto), `abilitiesVisit()` o `rebirthVisit()` (al Crupier le toca explicar las habilidades, o Renacer),
   `shopDemo()` (Tienda comprada), `readyAbilities()`, `spawnChip()`, `summonDealer()`, `dealerTable()` (el Crupier con una jugada gratis), `freeSpin()`, `eventBuffs()`, `fatEgg()` (el próximo huevo es el gordo),
   `readyRebirth()` (inventario para ~160 fichas), `almostRebirth()` (lo mismo sin rehacer las escenas: el próximo gato avisa), `richChips()` (+5000 fichas), `casinoDemo()` (Rasca y Gana comprado),
   `freePlay()`, `tableWaiting()` o `luckyCard()` (tarjeta con tres 7), `slotsDemo()` (las dos mesas compradas), `slotsFree()`,
@@ -121,11 +124,13 @@ src/
     events.ts             # bus de eventos tipado (core → presentación)
     format.ts             # formato de números (1.23K, 4.5M, 7.8aa..., científica)
     tick.ts               # avance del tiempo (auto-clicks, combos, buffs, cooldowns)
+    tutorial.ts           # qué lección del Crupier toca y cuándo termina cada paso
     game.ts               # acciones del jugador (click a Mamá, tocar huevo): cambian el estado y emiten eventos
   data/                   # CONTENIDO como datos: rarezas, gatos, mejoras, VIP, eventos, logros
     cats/                 # un archivo por gato (datos), índice en cats/index.ts
   session.ts              # une core y navegador: carga el guardado, crea el GameCore, autosave, idioma
-  scenes/                 # Boot, Preload, CasinoScene (el escenario), UIScene (HUD + tarjeta, superpuesta)
+  scenes/                 # Boot, Preload, CasinoScene (el escenario), UIScene (HUD + tarjeta, superpuesta), GuideScene (el
+                          #   tutorial, encima de todas; guideLink.ts: qué puede iluminar y cuándo puede hablar)
   debug/                  # snapHooks (window.__gc para `npm run snap`), showcase (partida de muestra)
   ui/                     # componentes reutilizables: Button, Panel(9-slice), Dialog, ScrollList, Tooltip, Toast, Tabs
                           #   y textField.ts: el único HTML del juego (en el canvas no se puede pegar texto)

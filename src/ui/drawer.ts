@@ -44,6 +44,11 @@ export function closeDrawers(): void {
   for (const drawer of liveDrawers) if (drawer.isOpen) drawer.close();
 }
 
+/** ¿Está abierto el cajón `id` (o cualquiera, si no se dice cuál)? */
+export function isDrawerOpen(id?: string): boolean {
+  return id === undefined ? openDrawers.size > 0 : openDrawers.has(id);
+}
+
 export class Drawer {
   readonly box: Phaser.GameObjects.Container;
   readonly button: Phaser.GameObjects.Container;

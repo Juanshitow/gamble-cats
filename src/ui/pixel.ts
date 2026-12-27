@@ -8,7 +8,7 @@ import { SCREEN } from '../../art/backgrounds/casinoLayout';
 import { paletteInt, type PaletteName } from '../../art/palette';
 
 /** Cuánto oscurece el velo que va detrás de las ventanas (elegido por el dueño: 60 %). */
-const DIM_ALPHA = 0.6;
+export const DIM_ALPHA = 0.6;
 
 /** Texto con la fuente pixel, teñido con un color de la paleta y sombra de 1 px en tinta. */
 export function pixelText(

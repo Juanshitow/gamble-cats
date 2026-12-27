@@ -662,7 +662,7 @@ frontal, o para una mesa o modo especial): fondo en `art/backgrounds/casinoTop.t
     "Reducir efectos" si aquí está encendido.
   - **Borrar partida**: pregunta dos veces, y la segunda con los botones al revés, para que un doble click no borre nada. Los
     ajustes se quedan.
-- Primeros 60 s guiados por el Crupier (§12b). Hasta el Hito 9, solo las pistas "¡Haz click en Mamá!" y "¡Abre el huevo!".
+- Primeros 60 s guiados por el Crupier (§12b), que reemplaza las viejas pistas "¡Haz click en Mamá!" y "¡Abre el huevo!".
 
 ---
 
@@ -763,7 +763,7 @@ muestran juntos en un solo cartel ("¡10 logros nuevos!"). Mamá también avisa 
 ---
 
 ## 12b. Historia, deuda y tutorial (Hito 9)
-Pedido del dueño (2026-12-26). Todavía no está programado: esto es lo acordado; los números salen en su PR.
+Pedido del dueño (2026-12-26). Ya está programado el tutorial; del resto, esto es lo acordado y los números salen en su PR.
 
 ### La historia
 Una noche entras al casino, apuestas, ganas muchísimo y lo pierdes todo en una mano de Blackjack trucada. El dueño del casino
@@ -808,14 +808,33 @@ de Cuphead (referencia del dueño), y cada página **se da vuelta como una carta
 Sobre el boceto del dueño (`bocetos/tutorial-crupier.webp`, solo en su compu): el Crupier en grande abajo a la izquierda, un cuadro
 de diálogo con su nombre, SALTAR y una flechita. El fondo se oscurece y solo queda iluminado lo que explica; al terminar, todo
 vuelve a la normalidad. Diálogos entretenidos, con animaciones.
-- **Al inicio, solo cuatro cosas**: Mamá, el huevo, la primera mejora y la deuda (esta, desde el PR 3). El Crupier vuelve con una
-  o dos frases cuando aparece algo nuevo: las habilidades, Renacer, el Árbol Cósmico, la Sala VIP.
-- **Tú haces cada acción de verdad**: el paso termina cuando clickeas a Mamá, abres el huevo o compras. El reloj se congela
-  mientras habla (`freezeTime`, §6).
-- **Siempre se puede saltar.**
-- El dinero lo dan los huevos, no los clicks: el texto del boceto pasa a ser "Toca a Mamá para que suelte huevos".
-- El cuadro del boceto tapa el lugar donde caen los huevos: en ese paso se muda arriba.
-- Propuesta: las partidas ya empezadas no ven el tutorial del inicio.
+
+Son 7 lecciones (`src/data/tutorial.ts`), y cada una se ve una sola vez:
+
+| Lección | Cuándo llega | Qué ilumina | Cuándo termina |
+|---|---|---|---|
+| Mamá | Al empezar | Mamá y su barra | Cae el primer huevo |
+| El huevo | Se queda quieto en el fieltro | El huevo; después, tu dinero | Lo abres y cobras la tarjeta |
+| La primera mejora | Te alcanza para Patitas Fuertes ($8) | El botón de la Tienda; después, la fila | La compras |
+| Habilidades | Te alcanza para la más barata | El botón de la Tienda | Dos frases |
+| Renacer | Ya puedes renacer | El botón de Renacer | Dos frases |
+| Árbol Cósmico | La primera vez que entras | El Árbol | Dos frases |
+| Sala VIP | Se abre la puerta | La puerta | Dos frases |
+
+La deuda se suma al inicio en el PR 3.
+- **Tú haces cada acción de verdad.** Mientras tanto, los clicks pasan solo por lo iluminado; si tocas lo oscuro, la luz late.
+  Entre el huevo y la mejora el Crupier se va y te deja jugar; si el primer gatito ya te dio los $8, se va igual un momento.
+- El reloj se congela mientras habla (`freezeTime`, §6). Los carteles de logros en fila le ceden el turno: termina de pasar el que está
+  en pantalla, habla él y después salen los demás.
+- **Espera su turno**: no aparece encima de una tarjeta, la Rueda, una mesa, un cajón ni una ventana, ni si hay un Crupier de visita o
+  una Ficha Dorada en pantalla. Si algo lo interrumpe, vuelve después donde había quedado.
+- **SALTAR** cierra solo lo que está explicando. Las visitas siguientes llegan igual, y cada una se puede saltar.
+- El texto se escribe letra por letra. Un click lo completa y otro sigue; recién llegado no cuenta clicks por 0,6 s, para que no
+  lo saltes sin querer si venías clickeando a Mamá.
+- El dinero lo dan los huevos, no los clicks: por eso dice "Tócala para que suelte huevos".
+- El cuadro va arriba en el paso del huevo, para no tapar el fieltro. Si el huevo cae a la izquierda, el Crupier se para a la derecha.
+- **Partidas ya empezadas**: no ven el inicio, pero sí la visita de cada cosa que todavía no descubrieron.
+- Con el Crupier sobran dos carteles: el primer "¡Ya puedes renacer!" y el del regalo de la Sala VIP. Si ya lo oíste, salen como siempre.
 
 ---
 
@@ -984,3 +1003,6 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-26 | Una copia trae sus ajustes, pero **no apaga "Reducir efectos"**; borrar la partida conserva los ajustes | Los ajustes son de quien juega. Una copia ajena no puede traer destellos a alguien fotosensible |
 | 2026-12-26 | La segunda confirmación de **Borrar partida** va con los botones al revés | Un doble click cae en "No" |
 | 2026-12-26 | Guardado **v15**: tiempo jugado. En las partidas de antes empieza en 0 | Nunca se había medido, y estimarlo sería inventarlo |
+| 2026-12-26 | Tutorial en **7 lecciones** que se guardan una por una (guardado **v16**). SALTAR cierra solo la que se está explicando | Aprobado por el dueño. Quien se salta el saludo igual necesita que le expliquen Renacer una hora después |
+| 2026-12-26 | Una partida ya empezada da por vistas las lecciones de lo que ya hizo, y recibe las demás | Que nadie que lleva horas tenga que oír cómo se clickea a Mamá |
+| 2026-12-26 | Mientras el Crupier habla, solo se puede tocar lo iluminado | Así el paso siempre termina con la acción de verdad, sin quedarse a medias en otro menú |

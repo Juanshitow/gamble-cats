@@ -1029,3 +1029,4 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-26 | La **salida** ocupa el lugar de dos tragamonedas de adorno y del pez de neón, enfrente de la Sala VIP | Una puerta para entrar más hondo y otra para irse. Está siempre a la vista: es la meta |
 | 2026-12-26 | Al renacer, abonar lo que sobra viene **marcado** | Ese dinero se borra igual: lo raro sería no querer abonarlo |
 | 2026-12-26 | Guardado **v17**: pagarés terminados y lo abonado al que sigue | Las partidas de antes empiezan debiendo todo |
+| 2026-12-26 | El Barón, **redibujado** con los ojos, los bigotes, el pelo y el filo de neón de los demás gatos | El dueño notó que parecía de otro estilo de arte. Se quedan el cuello alto, el bigote enroscado, el traje morado y las garras de oro |

@@ -161,7 +161,8 @@ export class IntroScene extends Scene {
     removeSnapPoint('intro_ready');
     const { x, y, w, h } = INTRO_FRAME.caption;
     const lines = (page.steps[step] ?? []).map((n) => tKey(`intro.${page.id}.${n}`));
-    const top = y + Math.round((h - lines.length * LINE_H) / 2);
+    // Con dos renglones, el de arriba queda pegado al medallón: bajan un poquito.
+    const top = y + Math.round((h - lines.length * LINE_H) / 2) + (lines.length > 1 ? 2 : 0);
     for (const old of this.caption) old.destroy();
     this.caption = lines.map((line, i) => {
       const text = pixelText(this, 0, top + i * LINE_H, line, 'cream');

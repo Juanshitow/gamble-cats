@@ -440,7 +440,13 @@ export class UIScene extends Scene {
     const drawer = lesson.overShop
       ? isDrawerOpen('catdex') || isDrawerOpen('settings')
       : isDrawerOpen();
-    const covered = this.busy || this.wheel.isOpen || this.tableOpen || this.lounge.isOpen;
+    // La intro cuenta aunque ya se esté esfumando: el Crupier espera a que se vea el casino.
+    const covered =
+      this.busy ||
+      this.wheel.isOpen ||
+      this.tableOpen ||
+      this.lounge.isOpen ||
+      this.scene.isActive('Intro');
     const wheelComing = freeSpins > 0 || wheelResult !== null;
     const visitor = core.activeChip() !== null || core.activeDealer() !== null;
     const clear =

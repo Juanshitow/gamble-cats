@@ -87,9 +87,8 @@ export const shadow: IntroPageDef<'shadow'> = {
         eyes.style.clipPath = lid;
         show(eyes, open > 0);
         show(wide, third >= WIDEN_AT);
-        // La sonrisa crece del medio hacia los costados.
         const smile = easeOut(progress(third, SMILE.at, SMILE.ms));
-        // Se estira desde el medio, como quien no la puede aguantar.
+        // La sonrisa se estira desde el medio, como quien no la puede aguantar.
         grin.style.transform = `scale(${0.35 + smile * 0.65}, ${0.5 + smile * 0.5})`;
         fade(grin, Math.min(1, smile * 2.5));
         fade(glow, open * (effectsReduced() ? 0.7 : 0.55 + 0.45 * pulse(now, 2400)));

@@ -260,7 +260,11 @@ export class CasinoScene extends Scene {
     listen(this, bus, 'table:ready', (e) => this.door.onReady(e.table));
     listen(this, bus, 'egg:cracked', (e) => this.onEggCracked(e));
     listen(this, bus, 'cat:revealed', (e) => this.onCatRevealed(e));
-    listen(this, bus, 'state:replaced', () => this.scene.restart());
+    listen(this, bus, 'state:replaced', () => {
+      // Al borrar la partida se empieza de nuevo: también la historia.
+      if (!this.session.core.state.introSeen) this.openIntro();
+      this.scene.restart();
+    });
     restartOnTextsChange(this);
     // La subida de nivel la anuncia UIScene cuando cierras la tarjeta: entonces Mamá festeja.
     const celebrate = ({ level }: { level: number }): void => this.celebrateMom(level);
@@ -280,9 +284,11 @@ export class CasinoScene extends Scene {
     if (!this.scene.isActive('UI')) this.scene.launch('UI');
     // Y el Crupier del tutorial, encima de todo.
     if (!this.scene.isActive('Guide')) this.scene.launch('Guide');
-    registerDebugAction('intro', () => {
-      if (!this.scene.isActive('Intro')) this.scene.launch('Intro');
-    });
+    registerDebugAction('intro', () => this.openIntro());
+  }
+
+  private openIntro(): void {
+    if (!this.scene.isActive('Intro')) this.scene.launch('Intro');
   }
 
   // ---- Escenario ------------------------------------------------------------------------------

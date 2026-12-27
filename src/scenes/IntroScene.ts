@@ -1,6 +1,7 @@
 /**
  * La intro (docs/GDD.md §12b): páginas ilustradas que se dan vuelta como cartas. Cada una avanza por pasos: un click
- * termina de escribir el texto y otro sigue; SALTAR la cierra. Mientras corre, las otras escenas duermen: el juego no avanza por detrás.
+ * termina de escribir el texto y otro sigue; SALTAR la cierra. En una partida nueva sale sola, antes del casino; desde Ajustes se abre
+ * encima, y las otras escenas duermen: el juego no avanza por detrás.
  */
 import { Scene, Scenes } from 'phaser';
 import { ATLAS, GENERATED_DIR, INTRO_FRAME_SHEET, animKey } from '../../art/assetKeys';
@@ -13,6 +14,7 @@ import { INTRO_PAGES, type IntroPageId } from '../data/intro';
 import { registerSnapPoint, removeSnapPoint, removeSnapPoints } from '../debug/snapHooks';
 import { effectsReduced } from '../fx/effects';
 import { t, tKey } from '../i18n';
+import { getSession } from '../session';
 import { pixelText } from '../ui/pixel';
 import { Typewriter } from '../ui/typewriter';
 import { blackjack } from './intro/blackjack';
@@ -242,6 +244,13 @@ export class IntroScene extends Scene {
 
   private close(): void {
     this.page = null;
+    const session = getSession();
+    session.core.finishIntro();
+    session.save();
+    if (this.asleep.length === 0) {
+      this.scene.start('Casino');
+      return;
+    }
     for (const key of this.asleep) this.scene.wake(key);
     this.asleep = [];
     this.scene.stop();

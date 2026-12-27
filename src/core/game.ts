@@ -332,6 +332,8 @@ export interface GameCore {
   settleDebt(): Payment | null;
   /** Anota una lección del Crupier como vista (o saltada): no vuelve a salir. */
   finishLesson(id: LessonId): void;
+  /** Anota que la intro ya se vio (o se saltó): no vuelve a salir sola. */
+  finishIntro(): void;
 }
 
 export function createGame(initial: GameState, rng: Rng, options: GameOptions = {}): GameCore {
@@ -1274,6 +1276,9 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     settleDebt: () => pay(state.money),
     finishLesson(id) {
       if (!state.lessons.includes(id)) state.lessons.push(id);
+    },
+    finishIntro() {
+      state.introSeen = true;
     },
   };
 }

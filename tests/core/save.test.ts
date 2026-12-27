@@ -387,6 +387,20 @@ describe('migraciones', () => {
     expect(back.chips).toBe(37);
   });
 
+  it('v17 → v18: la intro no interrumpe una partida empezada; una sin tocar sí la ve', () => {
+    const introSeen = (edit: (s: GameState) => void): boolean => {
+      const s = createInitialState('es');
+      edit(s);
+      const v17 = JSON.parse(serializeState(s, NOW));
+      v17.version = 17;
+      delete v17.state.introSeen;
+      return deserializeState(JSON.stringify(v17)).introSeen;
+    };
+    expect(introSeen(() => {})).toBe(false);
+    expect(introSeen((s) => (s.stats.momClicks = 1))).toBe(true);
+    expect(introSeen((s) => (s.stats.rebirths = 1))).toBe(true);
+  });
+
   it('v15 → v16: una partida empezada no ve el tutorial de lo que ya descubrió', () => {
     const lessons = (edit: (s: GameState) => void): string[] => {
       const fresh = createInitialState('es');

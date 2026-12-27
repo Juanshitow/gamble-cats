@@ -19,6 +19,7 @@ import {
 import { BARON_FRAME, baronFrames } from '../../art/backgrounds/baronLayout';
 import { GUIDE_FRAME, guideFrames } from '../../art/backgrounds/guideLayout';
 import { addDitheredCopies } from '../fx/dither';
+import { getSession } from '../session';
 
 /**
  * Carga todo lo que genera `npm run art`: el atlas de sprites, sus animaciones, la fuente bitmap,
@@ -61,6 +62,7 @@ export class PreloadScene extends Scene {
     for (const f of baronFrames()) baron.add(f.name, 0, f.x, f.y, BARON_FRAME.w, BARON_FRAME.h);
     initAudio(this.sound);
     reportLoadedAudio(SFX_IDS.filter((id) => this.cache.audio.exists(id)));
-    this.scene.start('Casino');
+    // Una partida nueva empieza por la intro, que después abre el casino.
+    this.scene.start(getSession().core.state.introSeen ? 'Casino' : 'Intro');
   }
 }

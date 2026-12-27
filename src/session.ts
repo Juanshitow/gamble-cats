@@ -106,9 +106,18 @@ function prefersReducedMotion(): boolean {
   }
 }
 
+/** Solo en desarrollo: con `?nointro` en la dirección, la intro se da por vista (para las capturas). */
+function skipsIntro(): boolean {
+  return import.meta.env.DEV && new URLSearchParams(window.location.search).has('nointro');
+}
+
 function createSession(storage: SaveStorage): Session {
-  const newState = (lang: Lang) => createInitialState(lang, prefersReducedMotion());
+  const newState = (lang: Lang) => ({
+    ...createInitialState(lang, prefersReducedMotion()),
+    introSeen: skipsIntro(),
+  });
   const loaded = readSave(storage, () => newState(detectLang(navigator.languages)));
+  loaded.state.introSeen ||= skipsIntro();
   const core = createGame(loaded.state, createRng(randomSeed()), {
     eventRng: createRng(randomSeed()),
   });
@@ -155,6 +164,7 @@ function createSession(storage: SaveStorage): Session {
   // El tutorial: darlo por visto, o partidas donde al Crupier le toca una de sus visitas.
   registerDebugAction('skipGuide', () => {
     core.state.lessons = [...LESSON_IDS];
+    core.finishIntro();
     core.replaceState(core.state);
     save();
   });

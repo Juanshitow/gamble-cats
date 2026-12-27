@@ -810,8 +810,15 @@ Pagas el último pagaré y el Barón ofrece "una última mano, doble o nada". El
 todos. **Se gana por pagar, no por apostar**. Después se puede seguir jugando. Propuesta: el Barón queda como gato secreto del Catdex.
 
 ### La intro
-Corta, se puede saltar y volver a ver desde Ajustes. Ilustraciones casi quietas con pocas cosas en movimiento, como el libro
-de Cuphead (referencia del dueño), y cada página **se da vuelta como una carta**:
+Corta, se puede saltar y volver a ver desde Ajustes. Ilustraciones de **dibujo animado** (no pixel art: decisión del dueño) con
+piezas en movimiento, y cada página **se da vuelta como una carta**. Los personajes y los lugares son los del juego.
+- **Avanza por momentos**: un texto corto, lo que se mueve, y espera un click. La flechita de seguir sale recién cuando termina el
+  movimiento; antes, un click solo completa el texto. El texto no adelanta lo que todavía no se vio (el "veintiuno" llega después
+  de las cartas), y la cámara se acerca a lo que hay que mirar.
+- **Sale sola** en una partida nueva (y al borrar la partida), antes del casino, y una sola vez. A una partida ya empezada no se la
+  interrumpe: tiene el botón "Ver la intro" en Ajustes, y mientras la mira el juego queda en pausa.
+
+Las ocho páginas *(hechas: 1 y 6)*:
 1. Noche de lluvia y el neón del casino. Empujas la puerta.
 2. El salón dorado, lleno de luces.
 3. Bajas la palanca de una tragamonedas: 777.
@@ -1030,3 +1037,6 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-26 | Al renacer, abonar lo que sobra viene **marcado** | Ese dinero se borra igual: lo raro sería no querer abonarlo |
 | 2026-12-26 | Guardado **v17**: pagarés terminados y lo abonado al que sigue | Las partidas de antes empiezan debiendo todo |
 | 2026-12-26 | El Barón, **redibujado** con los ojos, los bigotes, el pelo y el filo de neón de los demás gatos | El dueño notó que parecía de otro estilo de arte. Se quedan el cuello alto, el bigote enroscado, el traje morado y las garras de oro |
+| 2026-12-27 | La intro va en **dibujos animados**, no en pixel art: imágenes fijas hechas con Gemini, separadas en capas y animadas en el juego | Pedido del dueño. El video entero le gustaba pero no se podía corregir ni repetir el estilo; con imágenes, cada escena pesa 0,3 MB contra 5,6 MB |
+| 2026-12-27 | La intro avanza **por momentos, con un click entre cada uno** | El dueño sintió que la del Blackjack iba muy rápido: da tiempo de mirar y de leer |
+| 2026-12-27 | Guardado **v18**: si ya se vio la intro. Las partidas empezadas la dan por vista | Interrumpir con el principio de la historia a quien lleva horas no tiene sentido |

@@ -49,7 +49,7 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
 - `npm run typecheck` · `npm run lint` · `npm run test` — deben pasar antes de cada commit.
   `lint` = ESLint + `prettier --check`; `npm run format` arregla el formato.
 - `npm run snap` — (`-- --only=casino,juice` corre solo esas secciones; son independientes y se pueden correr
-  varias a la vez en procesos separados, de a dos: base, tutorial, deuda, tienda, eventos, renacer, casino, rasca, tragamonedas, dados, ruleta, blackjack, juice, ajustes, secuencias, galeria)
+  varias a la vez en procesos separados, de a dos: base, tutorial, intro, deuda, tienda, eventos, renacer, casino, rasca, tragamonedas, dados, ruleta, blackjack, juice, ajustes, secuencias, galeria)
   capturas con Playwright en `screenshots/`: el tutorial del Crupier jugado de verdad en los dos idiomas (sección tutorial: láminas
   `guia-inicio`, `guia-visitas`, `en-guia-*` y `guia-tira`; comprueba que lo oscuro no se toca, que el reloj se congela y que SALTAR
   cierra solo una lección; en las demás secciones se da por visto con `skipGuide()`), el bucle completo a 1× y 2× (clicks,
@@ -60,6 +60,8 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
   grilla, desplazada, fichas, probabilidades, inglés), la Tienda (`game-tienda*.png`: cajón, tooltip, x10,
   habilidades, inglés) y su juice (`game-regalo`, `game-accesorio`, `game-combo`, `game-hora-feliz`, `game-lluvia`,
   `game-habilidades`), la Patita Barredora y la columna de últimos gatos (`game-barrido`, `game-columna`),
+  la intro (sección intro, en los dos idiomas: `intro-*`: calle, blackjack, sus tiras, vuelve; `intro-partida-nueva`: sale sola una sola
+  vez; las demás secciones abren el juego con `?nointro`, que la da por vista),
   la deuda (sección deuda, en los dos idiomas: `game-deuda*`: presentación, puerta, ventana, abono, alcanza, rendija, pagada, renacer (la
   casilla), puerta-lista, tras-renacer, reducido; `game-candado-tira`; `game-baron`: las escenas de los pagarés 2 a 5; `game-en-*`; comprueba
   lo abonado, las fichas y que renacer no pierde nada), los eventos (`game-crupier`, `game-rueda*`, `game-ficha*`, `game-frenesi*`, `game-huevo-gordo*`, `game-pausa-*` (comprueba que la tarjeta y la Rueda congelan los buffs), `game-logro*`,
@@ -103,6 +105,9 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
 - `npm run art` — valida el arte de `art/` y regenera atlas, animaciones, siluetas, fondos y fuentes en
   `public/assets/generated/`. Si hay errores no escribe nada. Galería: http://localhost:8080/tools/gallery.html
   (con `npm run dev` corriendo). Arriba de todo, los sonidos con botón ▶ para escucharlos.
+- `npm run intro` (`-- street` para una sola página) — separa en capas las ilustraciones de la intro (`bocetos/gemini/`, fuera de git) y las
+  escribe en `public/assets/intro/` y `src/scenes/intro/layers.json`. Solo hace falta si cambia una ilustración. Para verla: `intro` en la
+  barra de desarrollo.
 - `npm run peek -- <escala> <id[:anim[:frame]]>…` — vista previa rápida de sprites ampliados en `screenshots/peek.png`, sin
   regenerar el atlas (`anim:*` = todos sus frames; `bg:<fondo> x y w h` recorta un fondo). Para mirar mientras se dibuja.
 - `npm run sfx` — regenera los efectos de sonido (`.wav`) desde `tools/sfx-presets.ts`. Se escuchan en la galería.
@@ -136,10 +141,11 @@ src/
     cats/                 # un archivo por gato (datos), índice en cats/index.ts
   session.ts              # une core y navegador: carga el guardado, crea el GameCore, autosave, idioma
   scenes/                 # Boot, Preload, CasinoScene (el escenario), UIScene (HUD + tarjeta, superpuesta), GuideScene (el
-                          #   tutorial, encima de todas; guideLink.ts: qué puede iluminar y cuándo puede hablar)
+                          #   tutorial, encima de todas; guideLink.ts: qué puede iluminar y cuándo puede hablar), IntroScene (la intro: el marco y el texto) con intro/
+                          #   (una página por archivo; stage.ts pone las ilustraciones como HTML sobre el canvas)
   debug/                  # snapHooks (window.__gc para `npm run snap`), showcase (partida de muestra)
   ui/                     # componentes reutilizables: Button, Panel(9-slice), Dialog, ScrollList, Tooltip, Toast, Tabs
-                          #   y textField.ts: el único HTML del juego (en el canvas no se puede pegar texto)
+                          #   y textField.ts: HTML, porque en el canvas no se puede pegar texto
   fx/                     # juice: floatingText, particles, screenShake, rollingCounter, revealSequence, flash
   minigames/              # presentación: la Sala VIP (lounge.ts) y la ventana de cada minijuego
   audio/                  # gestor de sonido (variación de tono, límites de voces, volumen)
@@ -158,7 +164,7 @@ art/
                           #   (telas, columnas, papel tapiz, máquinas) y sky.ts (cielo del Árbol y la galaxia)
   fonts/                  # fuente bitmap propia gc_small (DSL de letras)
   png/                    # PNG dibujados a mano (Aseprite/LibreSprite) que se incluyen en el atlas
-tools/                    # build-sprites.ts, peek.ts, build-sfx.ts, sim.ts, snap.ts, gallery.html (+ lib/)
+tools/                    # build-sprites.ts, build-intro.ts, peek.ts, build-sfx.ts, sim.ts, snap.ts, gallery.html (+ lib/)
 tests/                    # tests de Vitest (espejo de src/core)
 public/assets/generated/  # salida de `npm run art` y `npm run sfx` (SÍ se commitea)
 ```

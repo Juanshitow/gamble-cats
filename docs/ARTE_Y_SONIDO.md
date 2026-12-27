@@ -588,7 +588,14 @@ El diseño está en el GDD §12b. Todo en el estilo vigente (§15).
 - **La salida** *(hecho)*: `art/sprites/exitDoor.ts` y sus medidas en `exitLayout.ts`. Portón de hierro violeta con remaches, frío al
   lado del oro y el terciopelo de la Sala VIP, y el cartel verde de salida de emergencia. Cinco cadenas con un candado con cara de
   gato: el que sigue brilla, los demás están apagados. Se rompen de arriba hacia abajo (`lock_break`).
-- **La intro**: páginas de 640×360 casi quietas, con 2 a 4 piezas en movimiento cada una (luces, lluvia, fichas, ojos), en primera
-  persona. La mesa de Blackjack ya está dibujada así y sirve de base para la página 6; el salón, los rodillos y Mamá también
-  existen. Lo nuevo grande: la calle con lluvia, la montaña de fichas y el contrato.
-- **Antes de dibujar las 8, una página terminada para que el dueño la apruebe.**
+- **La intro** *(páginas 1 y 6 hechas)*: es la única parte del juego que no es pixel art. Dibujo animado con contorno de tinta y sombras
+  pintadas, en primera persona; el marco, el texto y el botón SALTAR siguen en pixel art.
+  - **Las ilustraciones las hace Gemini** a partir de los personajes del juego (los prompts y los originales están en `bocetos/`, solo en
+    la compu del dueño). De cada escena hay una principal y variantes con **un solo cambio** (sin tus brazos, ojos cerrados, puerta
+    abierta). Las cartas, los rodillos y el contrato se piden en blanco: los números y las letras los pone el juego.
+  - **`npm run intro`** (`tools/build-intro.ts`) alinea las variantes, recorta la diferencia y guarda cada pieza en
+    `public/assets/intro/*.webp`, con su lugar en `src/scenes/intro/layers.json`. Las sombras van pintadas en la pieza: si las calcula el
+    navegador, una placa integrada baja de 60 a 43 cuadros por segundo.
+  - Se muestran como HTML sobre el canvas (`src/scenes/intro/stage.ts`): adentro del juego se verían a 640×360 y perderían el detalle.
+  - Los originales miden 2688×1512; las piezas, 1792×1008. Lo importante va lejos de los bordes, y la esquina de arriba a la
+    derecha, vacía para SALTAR.

@@ -40,54 +40,58 @@ interface GuidePose extends Omit<CrupierPose, 'left' | 'right'> {
   tilt?: number;
 }
 
+/** De cuerpo entero va más angosto que la cabeza, como en el boceto; de ahí salen los hombros. */
+const BODY = { half: 36, pocket: 13 } as const;
+const SHOULDER = 27;
+
 /** El brazo que no hace nada: cuelga, con la pata abajo de todo. */
 const HANG = {
-  left: { elbow: [45, 126], paw: [54, 151] },
-  right: { elbow: [155, 126], paw: [146, 151] },
+  left: { elbow: [56, 126], paw: [62, 151] },
+  right: { elbow: [144, 126], paw: [138, 151] },
 } as const satisfies Record<string, GuideArm>;
 
 const POSES: Record<GuideBody, GuidePose> = {
   talk: {
     left: HANG.left,
-    right: { elbow: [156, 119], paw: [160, 97], palm: true },
+    right: { elbow: [146, 120], paw: [152, 98], palm: true },
     tilt: 0.05,
   },
   right: {
     left: HANG.left,
-    right: { elbow: [153, 121], paw: [171, 105], finger: [1, -0.32] },
+    right: { elbow: [143, 121], paw: [162, 106], finger: [1, -0.32] },
     tilt: 0.07,
     look: [2, 0],
   },
   up: {
     left: HANG.left,
-    right: { elbow: [158, 111], paw: [168, 84], finger: [0.55, -0.85] },
+    right: { elbow: [148, 113], paw: [159, 87], finger: [0.55, -0.85] },
     tilt: -0.07,
     look: [2, -2],
   },
   left: {
-    left: { elbow: [47, 121], paw: [29, 105], finger: [-1, -0.32] },
+    left: { elbow: [57, 121], paw: [38, 106], finger: [-1, -0.32] },
     right: HANG.right,
     tilt: -0.07,
     look: [-2, 0],
   },
   worry: {
-    left: { elbow: [52, 123], paw: [89, 131] },
-    right: { elbow: [148, 123], paw: [111, 131] },
+    left: { elbow: [61, 124], paw: [90, 131] },
+    right: { elbow: [139, 124], paw: [110, 131] },
     eyes: 'worry',
     look: [-2, -1],
     twitch: true,
     tilt: 0.05,
   },
   cheer: {
-    left: { elbow: [43, 108], paw: [36, 84], palm: true },
-    right: { elbow: [157, 108], paw: [164, 84], palm: true },
+    left: { elbow: [52, 111], paw: [43, 87], palm: true },
+    right: { elbow: [148, 111], paw: [157, 87], palm: true },
     eyes: 'happy',
     blush: 'pink',
     hop: 2,
   },
   tip: {
     left: HANG.left,
-    right: { elbow: [158, 86], paw: [146, 46] },
+    right: { elbow: [153, 90], paw: [146, 47] },
     eyes: 'wink',
     tilt: 0.06,
   },
@@ -161,12 +165,12 @@ function drawPose(c: PixelCanvas, body: GuideBody, face: GuideFace): void {
     mouth: worried && (face === 'rest' || face === 'blink') ? 'wobble' : MOUTHS[face],
   };
   const dy = 4 - (pose.hop ?? 0);
-  torso(c, dy, H);
+  torso(c, dy, H, BODY);
   collar(c, dy);
   bowTie(c, CX, 91 + dy, SATIN, 14);
   tiltedHead(c, pose, dy);
-  sleeve(c, [CX - 37, 102 + dy], base.left);
-  sleeve(c, [CX + 37, 102 + dy], base.right);
+  sleeve(c, [CX - SHOULDER, 103 + dy], base.left);
+  sleeve(c, [CX + SHOULDER, 103 + dy], base.right);
   hand(c, base.left);
   hand(c, base.right);
 }

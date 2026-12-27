@@ -568,7 +568,8 @@ revisión, está en la skill `.claude/skills/estilo-gamble-cats`.
 El diseño está en el GDD §12b. Todo en el estilo vigente (§15).
 - **El Crupier guía** *(hecho)*: es el mismo gato de la mesa de Blackjack. Las partes que comparten (cabeza, moño, chaleco, brazos)
   están en `art/sprites/crupier.ts`; las poses de guía, en `crupierGuide.ts`: 7 cuerpos (hablar, señalar a la derecha, a la
-  izquierda y arriba, preocuparse, festejar, tocarse la visera) × 4 caras (quieta, dos bocas y parpadeo), de 200×162. Van en su
+  izquierda y arriba, preocuparse, festejar, tocarse la visera) × 4 caras (quieta, dos bocas y parpadeo), de 200×162. De cuerpo
+  entero el torso va más angosto que la cabeza (72 px contra 83), como en el boceto; en la mesa es más ancho porque se apoya. Van en su
   propia hoja (`bg_crupier_guide`) porque el atlas ya mide 3504 px de alto y muchas placas de video no pasan de 4096.
 - **El cuadro** *(hecho)*: `art/sprites/guideUi.ts`, marco de oro con una gema roja en cada esquina, placa con el nombre y flechita.
 - **El foco** *(hecho)*: `src/ui/spotlight.ts`. Un velo de `ink` al 60% con un borde de 5 px a media luz, como un reflector: elipse

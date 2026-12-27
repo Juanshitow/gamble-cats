@@ -46,7 +46,7 @@ export function guideFrames(): {
 
 /** El cuadro de abajo pasa por detrás del Crupier: de ese lado el texto empieza más adentro. */
 export const GUIDE_BOX_AT = {
-  bottom: { x: 138, y: 297, w: 446, h: 59, behindCat: 74 },
+  bottom: { x: 116, y: 297, w: 468, h: 59, behindCat: 96 },
   top: { x: 138, y: 34, w: 364, h: 59, behindCat: 0 },
 } as const;
 export type GuideBoxPlace = keyof typeof GUIDE_BOX_AT;

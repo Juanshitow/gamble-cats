@@ -126,14 +126,27 @@ export function paw(c: PixelCanvas, { paw: at, palm }: Arm): void {
 
 // ---- El cuerpo ---------------------------------------------------------------------------------
 
+/** Qué tan ancho es: la mitad del torso, y a cuánto del centro va el bolsillo (px). */
+export interface TorsoShape {
+  half: number;
+  pocket: number;
+}
+/** Detrás de la mesa de Blackjack: ancho, con los brazos apoyados. */
+const TABLE_TORSO: TorsoShape = { half: 50, pocket: 20 };
+
 /** El torso: camisa blanca, chaleco de terciopelo con vivo dorado y botones, hasta la fila `bottom`. */
-export function torso(c: PixelCanvas, dy: number, bottom: number): void {
+export function torso(
+  c: PixelCanvas,
+  dy: number,
+  bottom: number,
+  { half: halfW, pocket }: TorsoShape = TABLE_TORSO,
+): void {
   const open = (y: number): number => (117 + dy - y) * 0.62;
   part(c, (p) => {
-    const chest = dome(CX, 126 + dy, 50, 42, 2.4);
+    const chest = dome(CX, 126 + dy, halfW, 42, 2.4);
     const ramp = (x: number, y: number): Ramp => {
       const d = Math.abs(x - CX);
-      const armhole = y < 106 + dy && d > 33 + (y - 86 - dy) * 0.25;
+      const armhole = y < 106 + dy && d > halfW - 17 + (y - 86 - dy) * 0.25;
       return armhole || d < open(y) ? WHITE : VEST;
     };
     // La cabeza le hace sombra a los hombros y al cuello.
@@ -166,7 +179,7 @@ export function torso(c: PixelCanvas, dy: number, bottom: number): void {
     c.rect(CX + 2, y, 2, 2, 'gold_4');
   }
   // El bolsillo con una carta, y la cadenita del reloj que cuelga hasta el botón.
-  const [px, py] = [CX + 20, 112 + dy];
+  const [px, py] = [CX + pocket, 112 + dy];
   c.rect(px - 1, py - 6, 9, 7, 'ink');
   c.rect(px, py - 5, 7, 6, 'white');
   for (const [hx, hy] of [

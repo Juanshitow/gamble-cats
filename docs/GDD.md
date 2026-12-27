@@ -818,15 +818,22 @@ piezas en movimiento, y cada página **se da vuelta como una carta**. Los person
 - **Sale sola** en una partida nueva (y al borrar la partida), antes del casino, y una sola vez. A una partida ya empezada no se la
   interrumpe: tiene el botón "Ver la intro" en Ajustes, y mientras la mira el juego queda en pausa.
 
-Las ocho páginas *(hechas: 1 y 6)*:
-1. Noche de lluvia y el neón del casino. Empujas la puerta.
-2. El salón dorado, lleno de luces.
-3. Bajas la palanca de una tragamonedas: 777.
-4. Una montaña de fichas; todos te aplauden.
-5. Una sombra cubre la mesa: "¿Doble o nada?".
-6. Blackjack: tienes 20. El Crupier baja la mirada y el Barón saca 21.
-7. Tu patita firma el contrato de la deuda.
-8. Se cierran los candados. Se enciende una luz: Mamá te mira y empieza el juego, sin corte.
+Las ocho páginas (los momentos en `src/data/intro.ts`, los textos en `intro.*` y el movimiento en `src/scenes/intro/`):
+
+| Página | Momentos (un click entre cada uno) |
+|---|---|
+| 1. La calle | Noche de lluvia y el neón del casino. Empujas la puerta y la cámara entra |
+| 2. El salón | Todo brilla y los invitados caminan · la cámara va hacia dos de ellos: nadie te pregunta quién eres, solo cuánto traes |
+| 3. La palanca | La bajas y los rodillos giran · **cada click frena uno**: siete · siete · ¡siete! La máquina abre los ojos y salen las monedas |
+| 4. Las fichas | Te llueven y las abrazas · todos te aplauden · todo se apaga menos la puerta, que nadie mira |
+| 5. La sombra | La lámpara falla y una sombra cubre la mesa · abre los ojos · sonríe: "¿Doble o nada?" |
+| 6. La mano | Tienes veinte · el Crupier no te mira a los ojos · el Barón da vuelta sus cartas · veintiuno |
+| 7. El contrato | Lo pierdes todo, y también lo que no tenías · tu patita firma. La vela se apaga |
+| 8. Encerrado | Cinco candados se cierran · dos ojos te miran en la oscuridad · se prende una luz: es Mamá, triste hasta que te ve |
+
+- **Al final no hay corte**: se encienden los neones, la cámara se aleja hasta mostrar todo el casino, el dibujo se sale del marco y se
+  esfuma sobre el juego de verdad, que está en el mismo lugar.
+- **Con "Reducir efectos"** no hay fallas de luz, temblores ni vueltas de carta, y la cámara no viaja: salta al lugar.
 
 ### El tutorial
 Sobre el boceto del dueño (`bocetos/tutorial-crupier.webp`, solo en su compu): el Crupier en grande abajo a la izquierda, un cuadro
@@ -1040,3 +1047,5 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-27 | La intro va en **dibujos animados**, no en pixel art: imágenes fijas hechas con Gemini, separadas en capas y animadas en el juego | Pedido del dueño. El video entero le gustaba pero no se podía corregir ni repetir el estilo; con imágenes, cada escena pesa 0,3 MB contra 5,6 MB |
 | 2026-12-27 | La intro avanza **por momentos, con un click entre cada uno** | El dueño sintió que la del Blackjack iba muy rápido: da tiempo de mirar y de leer |
 | 2026-12-27 | Guardado **v18**: si ya se vio la intro. Las partidas empezadas la dan por vista | Interrumpir con el principio de la historia a quien lleva horas no tiene sentido |
+| 2026-12-27 | En la página de la palanca, **cada click frena un rodillo** | El ritmo por clicks deja de ser solo "seguir leyendo": sientes que los tres sietes los sacas tú, que es lo que te engancha antes de perderlo todo |
+| 2026-12-27 | La última página **se convierte en el juego** en vez de cortar: el dibujo del casino calza sobre el escenario | Une los dos estilos de arte, y Mamá es lo último que miras en la historia y lo primero que clickeas |

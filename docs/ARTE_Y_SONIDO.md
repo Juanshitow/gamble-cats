@@ -588,14 +588,21 @@ El diseño está en el GDD §12b. Todo en el estilo vigente (§15).
 - **La salida** *(hecho)*: `art/sprites/exitDoor.ts` y sus medidas en `exitLayout.ts`. Portón de hierro violeta con remaches, frío al
   lado del oro y el terciopelo de la Sala VIP, y el cartel verde de salida de emergencia. Cinco cadenas con un candado con cara de
   gato: el que sigue brilla, los demás están apagados. Se rompen de arriba hacia abajo (`lock_break`).
-- **La intro** *(páginas 1 y 6 hechas)*: es la única parte del juego que no es pixel art. Dibujo animado con contorno de tinta y sombras
+- **La intro** *(hecha)*: es la única parte del juego que no es pixel art. Dibujo animado con contorno de tinta y sombras
   pintadas, en primera persona; el marco, el texto y el botón SALTAR siguen en pixel art.
   - **Las ilustraciones las hace Gemini** a partir de los personajes del juego (los prompts y los originales están en `bocetos/`, solo en
     la compu del dueño). De cada escena hay una principal y variantes con **un solo cambio** (sin tus brazos, ojos cerrados, puerta
     abierta). Las cartas, los rodillos y el contrato se piden en blanco: los números y las letras los pone el juego.
-  - **`npm run intro`** (`tools/build-intro.ts`) alinea las variantes, recorta la diferencia y guarda cada pieza en
-    `public/assets/intro/*.webp`, con su lugar en `src/scenes/intro/layers.json`. Las sombras van pintadas en la pieza: si las calcula el
-    navegador, una placa integrada baja de 60 a 43 cuadros por segundo.
+  - **`npm run intro`** (`tools/build-intro.ts`, una receta por página en `tools/intro/`) alinea las variantes, recorta la diferencia y
+    guarda cada pieza en `public/assets/intro/*.webp`, con su lugar en `src/scenes/intro/layers.json`. Donde la diferencia no alcanza
+    (un traje negro sobre un fondo negro), la silueta va marcada a mano en `tools/intro/outlines.ts`.
   - Se muestran como HTML sobre el canvas (`src/scenes/intro/stage.ts`): adentro del juego se verían a 640×360 y perderían el detalle.
+  - **Para que vaya a 60 cuadros por segundo** a pantalla completa en una placa integrada (medido página por página):
+    - las sombras van pintadas en la pieza, y las luces grandes (`Stage.light`) se pintan ocho veces más chicas y se agrandan;
+    - un solo lienzo por página para todo lo que flota (`Air`), con monedas y fichas ya dibujadas que solo se estampan;
+    - nada de recortar la ilustración con una forma: los adornos del marco y SALTAR se copian encima;
+    - lo que está tapado o transparente se esconde (`fade`), y lo que aparece de golpe ya está dibujado de antes.
+  - **Sus sonidos**: `purr` (el salón), `applause`, `baron_chuckle`, `quill` (la firma), `candle_out`, `lock_close` y `light_on`; los
+    demás son los del juego.
   - Los originales miden 2688×1512; las piezas, 1792×1008. Lo importante va lejos de los bordes, y la esquina de arriba a la
     derecha, vacía para SALTAR.

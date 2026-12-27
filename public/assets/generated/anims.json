@@ -14135,6 +14135,54 @@
       "repeat": -1
     },
     {
+      "key": "intro_rain/near",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "intro_rain/near/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "intro_rain/far",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "intro_rain/far/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "intro_splash/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "intro_splash/default/0"
+        },
+        {
+          "key": "sprites",
+          "frame": "intro_splash/default/1"
+        },
+        {
+          "key": "sprites",
+          "frame": "intro_splash/default/2"
+        },
+        {
+          "key": "sprites",
+          "frame": "intro_splash/default/3"
+        }
+      ],
+      "frameRate": 14,
+      "repeat": 0
+    },
+    {
       "key": "fx_heart/default",
       "type": "frame",
       "frames": [

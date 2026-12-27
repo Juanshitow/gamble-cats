@@ -293,5 +293,15 @@
     "id": "baron_enter",
     "description": "Aparece el Barón Zarpas: dos notas graves de órgano y un pisotón.",
     "ms": 870
+  },
+  {
+    "id": "rain",
+    "description": "Lluvia de la intro: \"shhh\" parejo que entra y se va, para encimarlo consigo mismo.",
+    "ms": 1940
+  },
+  {
+    "id": "neon_buzz",
+    "description": "Al neón le falla el contacto: \"bzt\" eléctrico cortito.",
+    "ms": 210
   }
 ]

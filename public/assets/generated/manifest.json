@@ -14715,6 +14715,76 @@
       "silhouette": null
     },
     {
+      "id": "intro_rain",
+      "group": "intro",
+      "size": [
+        4,
+        12
+      ],
+      "animations": [
+        {
+          "name": "near",
+          "key": "intro_rain/near",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "intro_rain/near/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "far",
+          "key": "intro_rain/far",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "intro_rain/far/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "intro_splash",
+      "group": "intro",
+      "size": [
+        11,
+        6
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "intro_splash/default",
+          "fps": 14,
+          "loop": false,
+          "frames": [
+            {
+              "name": "intro_splash/default/0",
+              "ms": 71
+            },
+            {
+              "name": "intro_splash/default/1",
+              "ms": 71
+            },
+            {
+              "name": "intro_splash/default/2",
+              "ms": 71
+            },
+            {
+              "name": "intro_splash/default/3",
+              "ms": 71
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "fx_heart",
       "group": "efectos",
       "size": [
@@ -15271,6 +15341,22 @@
       "size": [
         944,
         960
+      ]
+    },
+    {
+      "id": "bg_intro_frame",
+      "image": "bg_intro_frame.png",
+      "size": [
+        640,
+        360
+      ]
+    },
+    {
+      "id": "bg_intro_street",
+      "image": "bg_intro_street.png",
+      "size": [
+        640,
+        548
       ]
     }
   ],

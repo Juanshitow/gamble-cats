@@ -1376,6 +1376,56 @@ export const SFX_PRESETS: Readonly<Record<SfxId, SfxPreset>> = {
     ],
   },
 
+  rain: {
+    description:
+      'Lluvia de la intro: "shhh" parejo que entra y se va, para encimarlo consigo mismo.',
+    peak: 0.16,
+    layers: [
+      {
+        at: 0,
+        params: {
+          wave_type: WAVE.noise,
+          p_base_freq: 0.82,
+          p_env_attack: ms(560),
+          p_env_sustain: ms(700),
+          p_env_decay: ms(680),
+          p_lpf_freq: 0.5,
+          p_hpf_freq: 0.12,
+        },
+      },
+    ],
+  },
+
+  neon_buzz: {
+    description: 'Al neón le falla el contacto: "bzt" eléctrico cortito.',
+    peak: 0.2,
+    layers: [
+      {
+        at: 0,
+        params: {
+          wave_type: WAVE.saw,
+          p_base_freq: hz(118),
+          p_env_sustain: ms(45),
+          p_env_decay: ms(30),
+          p_hpf_freq: 0.08,
+          p_lpf_freq: 0.5,
+        },
+      },
+      {
+        at: 110,
+        gain: 0.7,
+        params: {
+          wave_type: WAVE.saw,
+          p_base_freq: hz(124),
+          p_env_sustain: ms(70),
+          p_env_decay: ms(30),
+          p_hpf_freq: 0.08,
+          p_lpf_freq: 0.5,
+        },
+      },
+    ],
+  },
+
   dealer_arrive: {
     description: 'Llega el crupier: silbidito simpático de dos notas.',
     peak: 0.6,

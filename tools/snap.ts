@@ -286,6 +286,7 @@ async function saveStrip(frames: Buffer[], cols: number, name: string): Promise<
 const SECTIONS = [
   'base',
   'tutorial',
+  'deuda',
   'tienda',
   'eventos',
   'renacer',
@@ -613,7 +614,7 @@ async function main(): Promise<void> {
         await hear();
         await clickGamePoint(tu, 'guide_skip');
         await gone();
-        check((await seen()) === 'mom egg upgrade abilities', `tras SALTAR: ${await seen()}`);
+        check((await seen()) === 'mom egg upgrade debt abilities', `tras SALTAR: ${await seen()}`);
         // Renacer, el Árbol (adentro) y, al salir por primera vez, la Sala VIP.
         await act(tu, 'rebirthVisit');
         await waitForScene(tu);
@@ -818,6 +819,153 @@ async function main(): Promise<void> {
       await pa.waitForTimeout(1600);
       await checkPause('la Rueda', 'game-pausa-rueda');
       await pa.close();
+    }
+
+    if (wants('deuda')) {
+      // ---- La deuda y el Barón Zarpas (Hito 9) ------------------------------------------------
+      // En los dos idiomas: la presentación, la ventana, romper los candados y abonar al renacer.
+      const story = async (lang: 'es' | 'en'): Promise<void> => {
+        const de = await open(1, { locale: lang === 'es' ? 'es-ES' : 'en-US' });
+        const name = (id: string): string => (lang === 'es' ? `game-${id}` : `game-en-${id}`);
+        const check = (ok: boolean, what: string): void => {
+          if (!ok) errors.push(`[deuda ${lang}] ${what}`);
+        };
+        const has = (point: string): Promise<boolean> =>
+          de.evaluate(
+            (n) => n in ((window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {}),
+            point,
+          );
+        const saved = (): Promise<{ notes: number; paid: number; money: number; chips: number }> =>
+          de.evaluate(() => {
+            const gc = window as unknown as { __gc: { actions: Record<string, () => void> } };
+            gc.__gc.actions.save?.();
+            const { state } = JSON.parse(localStorage.getItem('gamble-cats/save') ?? '{}') as {
+              state: { debt: { notes: number; paid: string }; money: string; chips: number };
+            };
+            const { notes, paid } = state.debt;
+            return { notes, paid: Number(paid), money: Number(state.money), chips: state.chips };
+          });
+        const now = (): Promise<number> =>
+          de.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
+        let frames: Buffer[] = [];
+        /** Deja que termine la frase, le saca una foto y sigue. */
+        const hear = async (times: number): Promise<void> => {
+          for (let i = 0; i < times; i++) {
+            await waitForPoint(de, 'guide');
+            await de.waitForTimeout(700);
+            if (!(await has('guide_ready'))) await clickGamePoint(de, 'guide');
+            await waitForPoint(de, 'guide_ready');
+            await de.waitForTimeout(320);
+            frames.push(await de.screenshot());
+            await clickGamePoint(de, 'guide');
+          }
+          await waitForPoint(de, 'guide', false);
+        };
+
+        // El Crupier cuenta lo de la deuda, y el Barón se presenta.
+        await act(de, 'debtVisit');
+        await waitForScene(de);
+        await hear(3);
+        await saveStrip(frames, 2, name('deuda-presentacion'));
+
+        // La ventana: abonar una parte nunca pierde nada.
+        await act(de, 'debtDemo');
+        await waitForScene(de);
+        await de.waitForTimeout(400);
+        await shot(de, name('deuda-puerta'));
+        await clickGamePoint(de, 'exit_door');
+        await de.waitForTimeout(400);
+        await shot(de, name('deuda'));
+        const before = await saved();
+        await clickGamePoint(de, 'debt_pay_50');
+        await de.waitForTimeout(1100);
+        await shot(de, name('deuda-abono'));
+        const after = await saved();
+        check(after.paid > before.paid && after.money < before.money, 'el abono no se anotó');
+        check(after.notes === 1, 'abonar una parte terminó el pagaré');
+        // Con dinero de sobra: el pagaré se termina, cae el candado y viene el Barón.
+        await act(de, 'fundNote');
+        await de.waitForTimeout(300);
+        await shot(de, name('deuda-alcanza'));
+        await clickGamePoint(de, 'debt_pay_100');
+        const t0 = await now();
+        await saveStrip(
+          await framesAt(de, t0, [120, 420, 1000, 1330, 1520, 1700, 1900, 2300, 2700]),
+          3,
+          name('candado-tira'),
+        );
+        check((await saved()).chips === before.chips + 50, 'faltan las fichas del pagaré');
+        frames = [];
+        await hear(2);
+        await act(de, 'payNote');
+        await hear(2);
+        await shot(de, name('deuda-rendija'));
+        await act(de, 'payNote');
+        await hear(2);
+        await act(de, 'payNote');
+        await hear(3);
+        await saveStrip(frames, 3, name('baron'));
+        await clickGamePoint(de, 'exit_door');
+        await de.waitForTimeout(400);
+        await shot(de, name('deuda-pagada'));
+        check((await saved()).notes === 5, 'la deuda no quedó pagada');
+        await clickGamePoint(de, 'debt_close');
+
+        // Antes de renacer se ofrece abonar lo que sobra. En español alcanza para terminar el pagaré; en
+        // inglés, se destilda.
+        await act(de, 'debtDemo');
+        await waitForScene(de);
+        await act(de, 'readyRebirth');
+        await waitForScene(de);
+        if (lang === 'es') {
+          await act(de, 'fundNote');
+          await de.waitForTimeout(300);
+          await shot(de, 'game-deuda-puerta-lista');
+        }
+        const owed = await saved();
+        await clickGamePoint(de, 'rebirth');
+        await waitForPoint(de, 'vip_exchange');
+        await de.waitForTimeout(1900);
+        await clickGamePoint(de, 'vip_exchange');
+        await de.waitForTimeout(300);
+        await clickGamePoint(de, 'exchange_action');
+        await de.waitForTimeout(300);
+        await shot(de, name('deuda-renacer'));
+        if (lang === 'en') await clickGamePoint(de, 'rebirth_confirm_debt');
+        await clickGamePoint(de, 'rebirth_confirm_yes');
+        await waitForPoint(de, 'vip_exchange', false);
+        await waitForPoint(de, 'vip_close');
+        await de.waitForTimeout(1500);
+        const reborn = await saved();
+        const notes = owed.notes + (lang === 'es' ? 1 : 0);
+        check(reborn.notes === notes, `pagarés al renacer: ${owed.notes} → ${reborn.notes}`);
+        check(lang === 'es' || reborn.paid === owed.paid, 'destildado, igual abonó');
+        if (lang === 'es') {
+          // El candado se rompe recién al volver del Árbol, después del estreno de la Sala VIP.
+          check(!(await has('guide')), 'el Barón habla encima del Árbol');
+          await clickGamePoint(de, 'vip_close');
+          frames = [];
+          await hear(2);
+          await saveStrip(frames, 2, 'game-deuda-tras-renacer');
+        }
+
+        if (lang === 'es') {
+          // Con "Reducir efectos": el candado desaparece, sin temblores ni deslizamientos.
+          await act(de, 'debtDemo');
+          await waitForScene(de);
+          await clickGamePoint(de, 'settings');
+          await de.waitForTimeout(400);
+          await clickGamePoint(de, 'settings_reduce');
+          await clickGamePoint(de, 'settings_close');
+          await de.waitForTimeout(400);
+          await act(de, 'payNote');
+          await waitForPoint(de, 'guide_ready');
+          await shot(de, 'game-deuda-reducido');
+          await hear(2);
+        }
+        await de.close();
+      };
+      await Promise.all([story('es'), story('en')]);
     }
 
     if (wants('renacer')) {

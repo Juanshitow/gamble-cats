@@ -48,6 +48,15 @@ const GROUPS: readonly { title: string; buttons: readonly [label: string, line: 
     ],
   },
   {
+    title: 'Deuda',
+    buttons: [
+      ['Pagar un pagaré', 'payNote'],
+      ['Dinero para uno', 'fundNote'],
+      ['Desde cero', 'deuda 0'],
+      ['Falta el último', 'deuda 4'],
+    ],
+  },
+  {
     title: 'Casino',
     buttons: [
       ['Todas las mesas', 'mesas'],

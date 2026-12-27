@@ -1,7 +1,8 @@
 /**
- * El Barón Zarpas (`bg_baron`), dueño del casino: un persa plateado enorme, de cara chata y cachetes largos. Lo que lo
- * hace inconfundible, de lejos y en silueta: el cuello altísimo de la capa, los bigotes enroscados de aristócrata y las
- * garras de oro. Cada fila de la hoja es una pose y cada columna, una cara (`baronLayout.ts`).
+ * El Barón Zarpas (`bg_baron`), dueño del casino: un persa plateado enorme, de melena esponjosa y párpado caído. Lo que
+ * lo hace inconfundible, de lejos y en silueta: el cuello altísimo de la capa, los bigotes enroscados de aristócrata y
+ * las garras de oro. En lo demás es un gato como los otros (ojos redondos, hocico chico, bigotes finos y filo de neón).
+ * Cada fila de la hoja es una pose y cada columna, una cara (`baronLayout.ts`).
  */
 import {
   BARON_FRAME,
@@ -14,14 +15,28 @@ import type { PaletteName } from '../palette.ts';
 import { PixelCanvas, defineBackground } from './canvas.ts';
 import { STD_LEGEND } from './dsl.ts';
 import { catMark } from './objectKit.ts';
-import { dome, line, paint, part, triangle, tube, type Disc, type P, type Ramp } from './sculpt.ts';
+import {
+  dome,
+  furEdge,
+  line,
+  neonEdge,
+  paint,
+  part,
+  triangle,
+  tube,
+  type Disc,
+  type P,
+  type Ramp,
+} from './sculpt.ts';
 
 const { w: W, h: H } = BARON_FRAME;
 const CX = 122;
 
 const FUR: Ramp = ['white', 'rare_common', 'grey_2', 'grey_1'];
+/** El pelo de la cara: sin el brillo blanco, que en algo tan grande parece plástico. */
+const FACE: Ramp = ['rare_common', 'rare_common', 'grey_2', 'grey_1'];
 const PALE: Ramp = ['white', 'white', 'rare_common', 'grey_2'];
-const COAT: Ramp = ['plum_3', 'plum_2', 'plum_1', 'night_1'];
+const COAT: Ramp = ['plum_2', 'plum_1', 'plum_1', 'night_1'];
 /** El saco y las mangas: sin el tono más claro, que en formas tan grandes queda como una mancha. */
 const VELVET: Ramp = ['plum_2', 'plum_2', 'plum_1', 'night_1'];
 const LINING: Ramp = ['velvet_3', 'velvet_2', 'velvet_1', 'velvet_0'];
@@ -102,32 +117,58 @@ const POSES: Record<BaronBody, Pose> = {
 
 // ---- La capa y el cuerpo ---------------------------------------------------------------------------
 
-/** El cuello de la capa: dos alas altísimas detrás de la cabeza, forradas de rojo y con vivo de oro. */
+/** El cuello de la capa: dos pétalos altísimos detrás de la cabeza, forrados de rojo y con vivo de oro. */
 function cape(c: PixelCanvas): void {
   // La capa, que cae por los costados.
-  part(c, (p) => paint(p, dome(CX, 268, 112, 112, 2.6), { ramp: COAT, cuts: [0.5, 0.02] }));
+  part(c, (p) => {
+    paint(p, dome(CX, 268, 112, 112, 2.6), { ramp: COAT, cuts: [0.5, 0.02] });
+    neonEdge(p, CX);
+  });
   for (const side of [-1, 1] as const) {
-    const at = (x: number, y: number): P => [CX + side * x, y];
-    const wing = (grow: number): readonly [P, P, P] => [
-      at(98 + grow, 34 - grow * 1.6),
-      at(20, 172 + grow),
-      at(60 + grow, 178 + grow),
-    ];
-    part(c, (p) => paint(p, triangle(...wing(4)), { ramp: GOLD }));
-    part(c, (p) => {
-      paint(p, triangle(...wing(0)), { ramp: LINING, cuts: [0.55, 0.1] });
-      // Pliegues del forro, desde la punta.
-      p.forEach((x, y, color) => {
-        if (color === null) return;
-        const slope = (side * (x - CX) - 98) / (y - 20);
-        const k = Math.abs(slope * 9) % 1;
-        if (k < 0.14) p.set(x, y, 'velvet_0');
-      });
-    });
+    const petal = (grow: number): readonly Disc[] =>
+      (
+        [
+          [46, 186, 22],
+          [66, 140, 27],
+          [80, 96, 22],
+          [93, 58, 11],
+          [101, 32, 2.5],
+        ] as const
+      ).map(([x, y, r]) => [CX + side * x, y, r + grow]);
+    part(c, (p) => paint(p, tube(petal(3)), { ramp: GOLD, cuts: [0.1, -0.4] }));
+    part(
+      c,
+      (p) => {
+        paint(p, tube(petal(0)), { ramp: LINING, cuts: [0.45, 0] });
+        // Pliegues del forro, que nacen en el cuello y se abren hacia la punta.
+        for (const [x0, x1] of [
+          [50, 84],
+          [62, 94],
+          [76, 99],
+        ] as const)
+          for (let i = 0; i <= 90; i++) {
+            const t = i / 90;
+            const x = Math.round(CX + side * (x0 + (x1 - x0) * t ** 0.8));
+            const y = Math.round(172 - 124 * t);
+            if (p.get(x, y) !== null) p.set(x, y, t < 0.75 ? 'velvet_0' : 'velvet_1');
+          }
+      },
+      { fold: 'gold_1' },
+    );
   }
 }
 
-/** El saco de terciopelo cruzado, con solapas de satén, la pechera con volados y el medallón. */
+/** Rombos déco bordados en el terciopelo, tono sobre tono. */
+function brocade(p: PixelCanvas, on: PaletteName, thread: PaletteName): void {
+  p.forEach((x, y, color) => {
+    if (color !== on) return;
+    const row = Math.floor(y / 14);
+    const [u, v] = [(((x + (row % 2) * 9) % 18) + 18) % 18, y % 14];
+    if (Math.abs(u - 9) + Math.abs(v - 7) === 3) p.set(x, y, thread);
+  });
+}
+
+/** El saco de terciopelo cruzado, con solapas de satén, la pechera con volados y los botones. */
 function body(c: PixelCanvas): void {
   part(c, (p) => {
     const belly = dome(CX, 222, 84, 74, 2.5);
@@ -136,6 +177,7 @@ function body(c: PixelCanvas): void {
       cuts: [0.42, -0.02],
       drop: (x, y) => (((x - CX) / 66) ** 2 + ((y - 118) / 48) ** 2 < 1 ? 1 : 0),
     });
+    brocade(p, 'plum_2', 'plum_1');
   });
   // La pechera.
   part(c, (p) => paint(p, triangle([CX - 30, 138], [CX + 30, 138], [CX, 216]), { ramp: SHIRT }));
@@ -163,7 +205,7 @@ function body(c: PixelCanvas): void {
 
 /** El medallón de la casa: una moneda de oro con cabeza de gato, prendida al cuello. */
 function medal(c: PixelCanvas, dy: number): void {
-  const y = 152 + dy;
+  const y = 157 + dy;
   part(c, (p) => paint(p, dome(CX, y, 11, 11), { ramp: GOLD }));
   c.ellipse(CX, y, 7.6, 7.6, 'velvet_1');
   c.ellipse(CX, y, 6.6, 6.6, 'velvet_2');
@@ -192,55 +234,80 @@ function caneHead(c: PixelCanvas): void {
 
 function arm(c: PixelCanvas, side: -1 | 1, { elbow, paw, claws }: Arm): void {
   const wrist: P = [paw[0] + (elbow[0] - paw[0]) * 0.36, paw[1] + (elbow[1] - paw[1]) * 0.36];
-  part(c, (p) =>
+  part(c, (p) => {
     paint(
       p,
       tube([
-        [CX + side * 68, 168, 20],
-        [...elbow, 18],
-        [...wrist, 14],
+        [CX + side * 66, 170, 19],
+        [...elbow, 17],
+        [...wrist, 13],
       ]),
-      { ramp: VELVET, cuts: [0.35, -0.12] },
-    ),
-  );
-  // El brillo del terciopelo en el hombro.
-  c.ellipse(CX + side * 68 - 6, 156, 5, 2.5, 'plum_3');
-  // Puño de encaje y gemelo.
-  part(c, (p) => paint(p, dome(wrist[0], wrist[1], 14.5, 12.5, 2.4), { ramp: SHIRT }), {
+      { ramp: VELVET, cuts: [0.3, -0.16] },
+    );
+    brocade(p, 'plum_2', 'plum_1');
+    // Las arrugas del codo.
+    for (const [k, len] of [
+      [-5, 7],
+      [0, 10],
+      [5, 6],
+    ] as const)
+      for (let i = 0; i < len; i++) {
+        const [x, y] = [
+          Math.round(elbow[0] - side * (4 + i)),
+          Math.round(elbow[1] - 8 + k + i * 0.5),
+        ];
+        if (p.get(x, y) !== null) p.set(x, y, 'night_1');
+      }
+    neonEdge(p, CX);
+  });
+  // Puño de encaje y gemelo con cara de gato.
+  part(c, (p) => paint(p, dome(wrist[0], wrist[1], 13, 11.5, 2.4), { ramp: SHIRT }), {
     fold: 'grey_2',
   });
-  c.ellipse(wrist[0], wrist[1], 2.6, 2.6, 'gold_2');
-  c.rect(Math.round(wrist[0]) - 1, Math.round(wrist[1]) - 2, 2, 2, 'gold_4');
+  c.stamp(catMark(5, 'y'), STD_LEGEND, Math.round(wrist[0]) - 2, Math.round(wrist[1]) - 3);
   hand(c, paw, claws);
 }
 
-/** Una pata enorme con cuatro garras de oro. */
-function hand(c: PixelCanvas, [x, y]: P, claws: Arm['claws']): void {
+/** Una pata gordita, de deditos blancos, con las uñas bañadas en oro. */
+function hand(c: PixelCanvas, [px, py]: P, claws: Arm['claws']): void {
+  const [x, y] = [Math.round(px), Math.round(py)];
   const up = claws === 'up';
-  const dir = up ? -1 : 1;
-  const len = claws === 'in' ? 6 : 11;
-  const toes = [-12, -4, 4, 12] as const;
+  const toes = [-11, -4, 4, 11] as const;
   const claw = (dx: number): void => {
-    const [bx, by] = [x + dx, y + dir * (9 - Math.abs(dx) * 0.22)];
+    const by = up ? y - 12 + Math.abs(dx) * 0.35 : y + 10 - Math.abs(dx) * 0.2;
+    const len = claws === 'in' ? 3 : 6;
     part(c, (p) =>
-      paint(p, triangle([bx - 3, by], [bx + 3, by], [bx + dx * 0.16, by + dir * len]), {
-        ramp: GOLD,
-      }),
+      paint(
+        p,
+        tube([
+          [x + dx, by, 2.7],
+          [x + dx * 1.04, by + (up ? -len : len), 0.8],
+        ]),
+        { ramp: GOLD, cuts: [0, -0.5] },
+      ),
     );
   };
-  if (up) toes.forEach(claw);
-  part(c, (p) => paint(p, dome(x, y, 18, 13, 2.4), { ramp: FUR }));
-  for (const dx of toes) {
-    const cy = y + dir * (6 - Math.abs(dx) * 0.2);
-    part(c, (p) => paint(p, dome(x + dx, cy, 5.4, 6), { ramp: PALE }), { fold: 'grey_2' });
-  }
+  toes.forEach(claw);
+  part(c, (p) => {
+    const white = (tx: number, ty: number): boolean =>
+      up || ty > y - 0.5 + (Math.floor(tx) % 4 < 2 ? 0 : 1.5);
+    paint(p, dome(x, y, 16.5, up ? 13.5 : 11.5, 2.4), {
+      ramp: (tx, ty) => (white(tx, ty) ? PALE : FACE),
+    });
+  });
   if (up) {
-    c.ellipse(x, y + 4, 7, 5, 'plum_3');
-    c.ellipse(x - 0.5, y + 3.2, 6, 4, 'pink');
-    for (const dx of toes) c.ellipse(x + dx, y - 4 + Math.abs(dx) * 0.2, 2.2, 2.4, 'pink');
+    c.ellipse(x, y + 5, 6.4, 4.4, 'plum_3');
+    c.ellipse(x - 0.5, y + 4.2, 5.8, 3.8, 'pink');
+    for (const [dx, dy] of [
+      [-10, -1],
+      [-4, -6],
+      [4, -6],
+      [10, -1],
+    ] as const)
+      c.ellipse(x + dx, y + dy, 2.2, 2.5, 'pink');
     return;
   }
-  toes.forEach(claw);
+  for (const dx of [-8, 0, 8]) c.vline(x + dx, y + 4, 6, 'grey_1');
 }
 
 // ---- La cabeza --------------------------------------------------------------------------------------------
@@ -248,196 +315,302 @@ function hand(c: PixelCanvas, [x, y]: P, claws: Arm['claws']): void {
 function ears(c: PixelCanvas, dy: number, flat: boolean): void {
   for (const side of [-1, 1] as const) {
     const at = (x: number, y: number): P => [CX + side * x, y + dy];
-    const tip = flat ? at(66, 50) : at(47, 39);
-    part(c, (p) => paint(p, triangle(tip, at(24, 56), at(54, 74)), { ramp: FUR }));
-    const inner = triangle(flat ? at(60, 53) : at(45, 46), at(33, 57), at(50, 68));
-    c.forEach((x, y) => {
-      if (inner(x + 0.5, y + 0.5)) c.set(x, y, 'plum_3');
+    const tip = flat ? at(80, 43) : at(50, 28);
+    part(c, (p) => {
+      paint(p, triangle(tip, at(18, flat ? 50 : 58), at(57, 80)), {
+        ramp: FACE,
+        cuts: [0.1, -0.3],
+      });
+      neonEdge(p, CX);
     });
+    const inner = flat
+      ? triangle(at(70, 49), at(38, 54), at(52, 70))
+      : triangle(at(48, 38), at(28, 59), at(51, 74));
+    const deep = dy + (flat ? 54 : 50);
+    c.forEach((x, y) => {
+      if (inner(x + 0.5, y + 0.5)) c.set(x, y, y < deep ? 'plum_3' : 'pink');
+    });
+    if (flat) continue;
+    // El mechoncito que sale de la oreja.
+    for (const [x0, x1, y1] of [
+      [30, 37, 52],
+      [33, 42, 55],
+      [36, 46, 60],
+    ] as const)
+      line(c, at(x0, 68), at(x1, y1), 'white');
   }
 }
 
-/** Mechones de pelo largo: van de atrás para adelante, cada uno con su luz. */
+/** Una corona de mechones alrededor de la cara: ángulos (0 = al costado, 90 = abajo), largo y grosor. */
+interface Tufts {
+  from: number;
+  to: number;
+  count: number;
+  /** Desde dónde nacen y hasta dónde llegan, en proporción al óvalo de la melena. */
+  root: number;
+  tip: number;
+  r: number;
+}
+const RUFF = { rx: 72, ry: 47, y: 109 } as const;
+const OUTER: Tufts = { from: -34, to: 82, count: 7, root: 0.84, tip: 1.27, r: 10 };
+const INNER: Tufts = { from: -12, to: 74, count: 6, root: 0.74, tip: 1.03, r: 9 };
+
+/** La melena de persa: una bola de pelo con dos capas de mechones curvos, que terminan en punta. */
 function mane(c: PixelCanvas, dy: number, ruffled: boolean): void {
-  const tufts: readonly [from: P, to: P, half: number][] = [
-    [[40, 74], [79, 84], 13],
-    [[42, 92], [84, 108], 14],
-    [[38, 108], [78, 132], 15],
-    [[28, 120], [58, 152], 15],
-    [[12, 126], [30, 160], 14],
-  ];
-  for (const side of [-1, 1] as const)
-    for (const [from, to, half] of tufts) {
-      const [fx, fy] = [CX + side * from[0], from[1] + dy];
-      const lift = ruffled ? -13 : 0;
-      const [tx, ty] = [CX + side * (to[0] + (ruffled ? 5 : 0)), to[1] + dy + lift];
-      const len = Math.hypot(tx - fx, ty - fy);
-      const [nx, ny] = [(-(ty - fy) / len) * half, ((tx - fx) / len) * half];
-      part(
-        c,
-        (p) => paint(p, triangle([fx + nx, fy + ny], [fx - nx, fy - ny], [tx, ty]), { ramp: FUR }),
-        {
-          fold: 'grey_1',
-        },
-      );
-    }
+  const layer = ({ from, to, count, root, tip, r }: Tufts, outer: boolean): void => {
+    // De abajo para arriba: cada mechón tapa al de abajo.
+    for (let i = count - 1; i >= 0; i--)
+      for (const side of [-1, 1] as const) {
+        const deg = from + ((to - from) * i) / (count - 1);
+        // Uno largo y uno corto; erizado, todos más largos y para arriba.
+        const reach = tip - (i % 2 === 0 ? 0 : 0.07) + (ruffled ? 0.06 : 0);
+        const at = (k: number, turn: number, radius: number): Disc => {
+          const a = ((deg + turn) * Math.PI) / 180;
+          const [x, y] = [Math.cos(a) * RUFF.rx * k, Math.sin(a) * RUFF.ry * k];
+          return [CX + side * x, RUFF.y + dy + y, radius];
+        };
+        const bend = ruffled ? -13 : 9;
+        const mid = (root + reach) / 2;
+        part(
+          c,
+          (p) => {
+            paint(p, tube([at(root, 0, r), at(mid, 1, r * 0.72), at(reach, bend, 1)]), {
+              ramp: outer ? FACE : FUR,
+              cuts: [0.12, -0.3],
+            });
+            furEdge(p, outer ? FACE : FUR);
+            if (outer) neonEdge(p, CX);
+          },
+          { fold: outer ? 'grey_1' : 'grey_2' },
+        );
+      }
+  };
+  layer(OUTER, true);
+  part(
+    c,
+    (p) => {
+      paint(p, dome(CX, RUFF.y + dy, RUFF.rx - 4, RUFF.ry - 1, 2.1), {
+        ramp: FACE,
+        cuts: [0.05, -0.35],
+      });
+      furEdge(p, FACE);
+    },
+    { skip: () => true },
+  );
+  layer(INNER, false);
 }
 
 function skull(c: PixelCanvas, dy: number): void {
   part(
     c,
-    (p) =>
-      paint(p, dome(CX, 94 + dy, 59, 45, 2.3), {
-        ramp: FUR,
-        cuts: [0.24, -0.16],
-      }),
+    (p) => {
+      // El hocico y el mentón, blancos, con el borde de pelo.
+      const ramp = (x: number, y: number): Ramp => {
+        const d = Math.abs(x - CX);
+        const zig = Math.floor(d) % 4 < 2 ? 0 : 1.5;
+        return (d / 29) ** 2 + ((y - 119 - dy + zig) / 16) ** 2 < 1 ? PALE : FACE;
+      };
+      paint(p, dome(CX, 95 + dy, 56, 42, 2.4), { ramp, cuts: [0.02, -0.52] });
+      furEdge(p, FACE);
+    },
     // Por los costados se funde con los mechones.
-    { fold: 'grey_2', skip: (_x, y) => y > 78 + dy },
+    { fold: 'grey_2', skip: (_x, y) => y > 76 + dy },
   );
-  // El copete: tres rayas de humo en la frente.
-  for (const [x, top, len] of [
-    [-9, 55, 14],
-    [0, 52, 19],
-    [9, 55, 14],
-  ] as const)
-    for (let i = 0; i < len; i++) {
-      const half = i < len * 0.6 ? 2 : 1;
-      c.rect(CX + x - half, top + dy + i, half * 2, 1, 'grey_1');
-    }
+  // Las rayas de humo de la frente, que terminan en punta, y dos en cada cachete.
+  const stripe = (discs: readonly Disc[]): void => {
+    const inside = tube(discs.map(([x, y, r]): Disc => [CX + x, y + dy, r]));
+    c.forEach((x, y) => {
+      if (inside(x + 0.5, y + 0.5)) c.set(x, y, 'grey_1');
+    });
+  };
+  stripe([
+    [0, 55, 2.6],
+    [0, 64, 2.2],
+    [0, 74, 0.8],
+  ]);
+  for (const side of [-1, 1]) {
+    stripe([
+      [side * 9, 56, 2.2],
+      [side * 12, 63, 1.8],
+      [side * 11, 70, 0.7],
+    ]);
+    stripe([
+      [side * 19, 59, 1.7],
+      [side * 22, 64, 1.4],
+      [side * 22, 69, 0.6],
+    ]);
+    stripe([
+      [side * 55, 103, 1.6],
+      [side * 47, 105, 0.7],
+    ]);
+    stripe([
+      [side * 53, 111, 1.6],
+      [side * 45, 111, 0.7],
+    ]);
+  }
 }
 
+/** Ojos redondos y enormes, como los de todos. El párpado pesado es lo que le da cara de malo. */
 function eye(c: PixelCanvas, side: -1 | 1, dy: number, eyes: Eyes, brow: number): void {
-  const [cx, cy] = [CX + side * 27, 92 + dy];
+  const [cx, cy] = [CX + side * 25, 93 + dy];
   if (eyes === 'shut' || eyes === 'joy') {
-    for (let dx = -12; dx <= 12; dx++) {
-      const bend = Math.round((dx / 12) ** 2 * 7);
+    for (let dx = -13; dx <= 13; dx++) {
+      const bend = Math.round((dx / 13) ** 2 * 8);
       const y = cy + (eyes === 'joy' ? bend - 4 : 4 - bend);
       c.rect(cx + dx, y - 1, 1, 3, 'ink');
     }
   } else {
     const wide = eyes === 'scared';
-    const [rx, ry] = wide ? [14, 14] : [14, 12];
+    const [rx, ry] = [15.4, 15.6];
+    /** Dónde corta el párpado: cae hacia la nariz. */
     const lid = (x: number): number => {
       const inward = -(x - cx) * side;
-      if (wide) return -99;
-      return cy + (eyes === 'lazy' ? -3 : -4) + Math.round(inward * brow * 0.8);
+      return wide ? -99 : cy - (eyes === 'lazy' ? 4 : 5) + Math.round(inward * brow * 0.7);
     };
-    const pupil: P = wide ? [2.4, 3.2] : eyes === 'rage' ? [2, 5] : [3.4, 8];
-    for (let y = cy - 15; y <= cy + 15; y++)
-      for (let x = cx - 15; x <= cx + 15; x++) {
-        const [px, py] = [x - cx, y + 0.5 - cy];
-        const d = Math.hypot(px / rx, py / ry);
+    const inside = (dx: number, py: number, ax: number, ay: number): boolean =>
+      (dx / ax) ** 2 + (py / ay) ** 2 <= 1;
+    const pupil: P = wide ? [3, 3.6] : eyes === 'rage' ? [3, 6.5] : [5.6, 9.5];
+    for (let y = cy - 16; y <= cy + 16; y++)
+      for (let x = cx - 16; x <= cx + 16; x++) {
+        const [dx, py] = [x - cx, y + 0.5 - cy];
+        if (!inside(dx, py, rx, ry)) continue;
         const top = lid(x);
-        if (d > 1 || y < top - 1) continue;
         let color: PaletteName = 'ink';
-        if (y > top && d < 0.87) {
+        if (y < top - 1) {
+          // El párpado, del color del pelo en sombra.
+          color = inside(dx, py, rx - 1.4, ry - 1.4) ? 'grey_2' : 'grey_1';
+        } else if (y > top && inside(dx, py, rx - 1.7, ry - 1.7)) {
           const t = py / ry;
-          if (wide) color = t < -0.45 ? 'rare_common' : 'white';
-          else if (eyes === 'rage') color = t < 0 ? 'velvet_3' : t < 0.5 ? 'neon_orange' : 'gold_3';
-          else color = t < 0.1 ? 'velvet_3' : t < 0.55 ? 'neon_orange' : 'gold_3';
-          if (wide && Math.hypot(px / 6.6, py / 7) <= 1) color = 'neon_orange';
-          if (Math.hypot(px / pupil[0], (py - (wide ? 0 : 1)) / pupil[1]) <= 1) color = 'ink';
-          if (Math.hypot((px + 5) / 2.6, (py - (wide ? -5 : 1)) / 2.4) <= 1) color = 'white';
+          color = t < -0.1 ? 'neon_orange' : t < 0.52 ? 'gold_3' : 'gold_4';
+          if (eyes === 'rage') color = t < 0.05 ? 'velvet_3' : t < 0.5 ? 'neon_orange' : 'gold_3';
+          if (wide) color = t < -0.55 ? 'rare_common' : 'white';
+          if (wide && inside(dx, py, 7.4, 7.8)) color = 'neon_orange';
+          const low = wide ? 0 : 2;
+          if (inside(dx, py - low, ...pupil)) color = 'ink';
+          if (inside(dx + (wide ? 7 : 4), py + (wide ? 6 : 0.5), 3.2, 2.8)) color = 'white';
+          if (!wide && inside(dx - 4, py - 7, 1.7, 1.7)) color = 'white';
         }
         c.set(x, y, color);
       }
   }
-  // La ceja: un mechón espeso.
-  const h = eyes === 'joy' ? 15 : eyes === 'scared' ? 19 : 11;
-  /** `inward`: 1 = la punta que da a la nariz. */
-  const at = (inward: number): number => cy - h + inward * 14 * brow;
+  // La ceja: un mechoncito fino, no una ceja de persona.
+  const h = eyes === 'joy' ? 15 : wide(eyes) ? 21 : 17;
+  const at = (inward: number): number => cy - h + inward * 11 * brow;
   part(
     c,
     (p) =>
       paint(
         p,
         tube([
-          [cx - 14, at(side), 2.4],
-          [cx, cy - h - 2, 4.4],
-          [cx + 14, at(-side), 2.4],
+          [cx - side * 8, at(1), 1.3],
+          [cx + side * 2, cy - h - 1, 1.7],
+          [cx + side * 13, at(-1) - 2, 0.6],
         ]),
         { ramp: PALE },
       ),
-    { fold: 'grey_1' },
+    { fold: 'grey_2' },
   );
+}
+const wide = (eyes: Eyes): boolean => eyes === 'scared';
+
+/** Una sonrisa llena de dientes, con los colmillos más largos. `bend`: 1 = comisuras para arriba, -1 = para abajo. */
+function teeth(c: PixelCanvas, y: number, half: number, tall: number, bend: 1 | -1): void {
+  part(c, (p) => {
+    for (let dx = -half; dx <= half; dx++) {
+      const u = (dx / half) ** 2;
+      const top = Math.round(y - bend * u * 6);
+      const h = Math.max(1, Math.round(tall * Math.sqrt(1 - u * 0.96)));
+      for (let i = 0; i < h; i++) {
+        const gap = Math.abs(dx) % 6 === 3 || i === Math.floor(h / 2);
+        p.set(CX + dx, top + i, gap ? 'grey_2' : 'white');
+      }
+    }
+  });
+  for (const side of [-1, 1] as const) {
+    const [fx, fy] = [CX + side * Math.round(half * 0.55), Math.round(y - bend * 2)];
+    part(
+      c,
+      (p) => paint(p, triangle([fx - 3, fy], [fx + 3, fy], [fx, fy + tall]), { ramp: PALE }),
+      {
+        fold: 'grey_1',
+      },
+    );
+  }
 }
 
 function mouth(c: PixelCanvas, dy: number, kind: Mouth): void {
   const y = 121 + dy;
   if (kind === 'frown' || kind === 'wobble') {
-    for (let dx = -15; dx <= 15; dx++) {
+    // La boquita de gato, con las comisuras caídas (o temblando).
+    for (let dx = -10; dx <= 10; dx++) {
+      const d = Math.abs(dx);
       const bend =
-        kind === 'frown' ? Math.round((dx / 15) ** 2 * 5) : Math.round(Math.sin(dx * 0.75) * 1.6);
-      c.rect(CX + dx, y + 2 + bend, 1, 2, 'ink');
+        kind === 'wobble'
+          ? Math.round(Math.sin(dx * 0.9) * 1.4)
+          : d < 5
+            ? 1
+            : Math.round((d - 4) * 0.5);
+      c.rect(CX + dx, y + 1 + bend, 1, 2, 'line_warm');
     }
     return;
   }
-  const [rx, ry, cy] =
-    kind === 'say' ? [10, 6, y + 4] : kind === 'shout' ? [17, 12, y + 8] : [19, 7, y + 4];
-  part(c, (p) => p.ellipse(CX, cy, rx, ry, 'velvet_0'));
-  for (let yy = cy - ry; yy < cy + ry; yy++)
-    for (let xx = CX - rx; xx < CX + rx; xx++) {
-      if (c.get(Math.round(xx), Math.round(yy)) !== 'velvet_0') continue;
-      if (((xx - CX) / (rx * 0.7)) ** 2 + ((yy - cy - ry * 0.75) / (ry * 0.7)) ** 2 < 1)
-        c.set(Math.round(xx), Math.round(yy), 'velvet_3');
+  if (kind === 'teeth') return teeth(c, y, 19, 10, -1);
+  if (kind === 'grin') return teeth(c, y + 4, 20, 10, 1);
+  // Hablando: los colmillitos arriba y la lengua abajo.
+  const [half, tall] = kind === 'say' ? [9, 7] : [15, 15];
+  part(c, (p) => {
+    for (let i = 0; i < tall; i++) {
+      const w = i < 2 ? half : Math.round(half * Math.sqrt(1 - ((i - 1) / tall) ** 2));
+      p.hline(CX - w, y + i, w * 2, 'velvet_0');
+      if (i > tall * 0.5) p.hline(CX - w + 2, y + i, Math.max(0, w * 2 - 4), 'pink');
     }
-  if (kind === 'teeth' || kind === 'grin') {
-    c.forEach((px, py, color) => {
-      if (Math.abs(px - CX) > rx || Math.abs(py - cy) > ry) return;
-      if (color === 'velvet_0' || color === 'velvet_3')
-        c.set(
-          px,
-          py,
-          (px - CX) % 6 === 0 || Math.round(py) === Math.round(cy) ? 'grey_1' : 'white',
-        );
-    });
-    return;
-  }
+  });
   for (const side of [-1, 1] as const) {
-    const x = CX + side * Math.round(rx * 0.55);
-    for (let i = 0; i < (kind === 'shout' ? 6 : 4); i++)
-      c.rect(
-        x - 1 + Math.floor(i / 3),
-        cy - ry + 2 + i,
-        Math.max(1, 3 - Math.floor(i / 2)),
-        1,
-        'white',
-      );
+    const fx = CX + side * Math.round(half * 0.6) - (side < 0 ? 1 : 0);
+    c.rect(fx - 1, y, 3, 2, 'white');
+    c.rect(fx, y + 2, 1, kind === 'say' ? 1 : 3, 'white');
   }
 }
 
-/** La trompa chata, con la nariz bien arriba, y los bigotes enroscados. */
+/** El hocico chico, con la nariz rosa, los bigotes enroscados de aristócrata y los finos de gato. */
 function muzzle(c: PixelCanvas, dy: number, curl: 1 | -1): void {
-  const y = 110 + dy;
+  const y = 106 + dy;
   for (const side of [-1, 1] as const)
-    part(c, (p) => paint(p, dome(CX + side * 11, y + 2, 14, 10.5), { ramp: PALE }), {
-      fold: 'grey_2',
-    });
-  // Bigotes: gruesos en la trompa y finitos en la punta, que se enrosca.
+    part(c, (p) => paint(p, dome(CX + side * 9, y + 9, 11, 8), { ramp: PALE }), { fold: 'grey_2' });
+  // Los de gato: finos y largos, por encima de la melena.
+  for (const side of [-1, 1] as const)
+    for (const [y0, x1, y1] of [
+      [4, 104, -8],
+      [8, 110, 4],
+      [12, 104, 17],
+    ] as const)
+      line(c, [CX + side * 34, y + y0], [CX + side * x1, y + y1], 'white');
+  // El mostacho: nace en el hocico, se afina y se enrosca.
   for (const side of [-1, 1] as const) {
     const at = (x: number, yy: number, r: number): Disc => [CX + side * x, y + yy, r];
     const path: readonly Disc[] =
       curl > 0
         ? [
-            at(8, 7, 5),
-            at(28, 11, 5),
-            at(50, 6, 4),
-            at(63, -8, 3),
-            at(58, -20, 2.4),
-            at(49, -16, 1.8),
-            at(52, -10, 1.4),
+            at(4, 10, 2.4),
+            at(20, 15, 3),
+            at(39, 13, 2.6),
+            at(53, 3, 2.1),
+            at(53, -7, 1.7),
+            at(45, -8, 1.4),
+            at(46, -2, 1.1),
           ]
-        : [at(8, 7, 5), at(26, 12, 4.6), at(42, 22, 3.6), at(50, 38, 2.8), at(56, 50, 1.6)];
-    part(c, (p) => paint(p, tube(path), { ramp: PALE, cuts: [0.3, -0.1] }), { fold: 'night_3' });
+        : [at(4, 10, 2.4), at(20, 15, 3), at(33, 24, 2.5), at(39, 35, 1.9), at(45, 45, 1)];
+    part(c, (p) => paint(p, tube(path), { ramp: PALE, cuts: [0.2, -0.25] }), { fold: 'grey_1' });
   }
-  // Nariz.
-  part(c, (p) =>
-    paint(p, triangle([CX - 7, y - 9], [CX + 7, y - 9], [CX, y - 1]), {
-      ramp: ['pink', 'plum_3', 'plum_2', 'plum_1'],
-    }),
-  );
-  c.hline(CX - 4, y - 8, 4, 'pink');
-  c.vline(CX, y - 1, 9, 'grey_1');
+  // La nariz, como la del Crupier.
+  c.hline(CX - 7, y - 1, 14, 'line_warm');
+  c.hline(CX - 6, y, 12, 'pink');
+  c.hline(CX - 5, y + 1, 10, 'pink');
+  c.hline(CX - 4, y + 2, 8, 'pink');
+  c.hline(CX - 3, y + 3, 6, 'plum_3');
+  c.hline(CX - 1, y + 4, 2, 'plum_3');
+  c.hline(CX - 5, y, 3, 'white');
+  c.rect(CX - 1, y + 5, 2, 5, 'line_warm');
 }
 
 function drops(c: PixelCanvas, dy: number): void {
@@ -454,16 +627,29 @@ function drops(c: PixelCanvas, dy: number): void {
   }
 }
 
-function drawPose(c: PixelCanvas, bodyId: BaronBody, face: GuideFace): void {
+/** Lo que no cambia con la cara: capa, cuerpo y pelo. Es lo que más tarda, así que se dibuja una vez por humor. */
+function drawBase(c: PixelCanvas, bodyId: BaronBody): void {
   const pose = POSES[bodyId];
   const dy = pose.headDy;
-  const eyes: Eyes = face === 'blink' && pose.eyes !== 'joy' ? 'shut' : pose.eyes;
-  const kind: Mouth = face === 'say' ? 'say' : face === 'shout' ? 'shout' : pose.rest;
   cape(c);
   ears(c, dy, bodyId === 'angry' || bodyId === 'nervous');
   body(c);
   mane(c, dy, pose.ruffled === true);
   skull(c, dy);
+}
+
+export function drawBaron(
+  c: PixelCanvas,
+  bodyId: BaronBody,
+  face: GuideFace,
+  base?: PixelCanvas,
+): void {
+  const pose = POSES[bodyId];
+  const dy = pose.headDy;
+  if (base) base.forEach((x, y, color) => c.set(x, y, color));
+  else drawBase(c, bodyId);
+  const eyes: Eyes = face === 'blink' && pose.eyes !== 'joy' ? 'shut' : pose.eyes;
+  const kind: Mouth = face === 'say' ? 'say' : face === 'shout' ? 'shout' : pose.rest;
   mouth(c, dy, kind);
   muzzle(c, dy, pose.curl);
   for (const side of [-1, 1] as const) eye(c, side, dy, eyes, pose.brow);
@@ -480,9 +666,16 @@ export const baronSheet = defineBackground({
   size: [BARON_SHEET.w, BARON_SHEET.h],
   transparent: true,
   draw: (c) => {
+    const bases = new Map<BaronBody, PixelCanvas>();
     for (const { body: id, face, x, y } of baronFrames()) {
+      let base = bases.get(id);
+      if (!base) {
+        base = new PixelCanvas(W, H);
+        drawBase(base, id);
+        bases.set(id, base);
+      }
       const p = new PixelCanvas(W, H);
-      drawPose(p, id, face);
+      drawBaron(p, id, face, base);
       p.forEach((px, py, color) => {
         if (color !== null) c.set(x + px, y + py, color);
       });

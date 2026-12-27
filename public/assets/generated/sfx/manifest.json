@@ -155,6 +155,41 @@
     "ms": 910
   },
   {
+    "id": "purr",
+    "description": "Las máquinas del salón ronronean: \"prrr\" grave que entra y se va, para encimarlo.",
+    "ms": 1258
+  },
+  {
+    "id": "applause",
+    "description": "Aplausos con patitas: muchas palmadas blandas a destiempo, para encimarlo.",
+    "ms": 1307
+  },
+  {
+    "id": "baron_chuckle",
+    "description": "El Barón se ríe por lo bajo: \"jo, jo, jo\" grave y sin apuro.",
+    "ms": 586
+  },
+  {
+    "id": "quill",
+    "description": "La pluma raspa el papel: \"sk, skrr\" seco y cortito.",
+    "ms": 212
+  },
+  {
+    "id": "candle_out",
+    "description": "Se apaga la vela: un soplido y el \"fss\" de la mecha.",
+    "ms": 540
+  },
+  {
+    "id": "lock_close",
+    "description": "Se cierra un candado de la salida: la cadena se tensa y \"¡clac!\".",
+    "ms": 248
+  },
+  {
+    "id": "light_on",
+    "description": "Se prende un reflector: \"¡clonc!\" de llave grande y un zumbido que se asienta.",
+    "ms": 610
+  },
+  {
     "id": "dealer_arrive",
     "description": "Llega el crupier: silbidito simpático de dos notas.",
     "ms": 450

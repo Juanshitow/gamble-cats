@@ -220,6 +220,28 @@ function bell(at: number, freq: number, gain = 1): SfxLayer[] {
   ];
 }
 
+/** Un soplo de ruido: entra, se sostiene y se va. */
+function hiss(
+  at: number,
+  freq: number,
+  [attack, hold, decay]: readonly [number, number, number],
+  gain = 1,
+  extra: Partial<SfxrParams> = {},
+): SfxLayer {
+  return {
+    at,
+    gain,
+    params: {
+      wave_type: WAVE.noise,
+      p_base_freq: freq,
+      p_env_attack: ms(attack),
+      p_env_sustain: ms(hold),
+      p_env_decay: ms(decay),
+      ...extra,
+    },
+  };
+}
+
 /** Un "bonk" grave que baja de tono. */
 function bonk(at: number, freq: number, gain = 1): SfxLayer {
   return {
@@ -1423,6 +1445,85 @@ export const SFX_PRESETS: Readonly<Record<SfxId, SfxPreset>> = {
           p_lpf_freq: 0.5,
         },
       },
+    ],
+  },
+
+  purr: {
+    description:
+      'Las máquinas del salón ronronean: "prrr" grave que entra y se va, para encimarlo.',
+    peak: 0.3,
+    layers: Array.from({ length: 30 }, (_, i) => {
+      // Un ronroneo son unos 24 golpecitos por segundo; en el medio suenan más fuerte.
+      const swell = Math.sin((Math.PI * (i + 1)) / 31);
+      return hiss(i * 42, 0.1, [6, 8, 26], swell * (i % 2 === 0 ? 1 : 0.7), {
+        p_lpf_freq: 0.2,
+        p_lpf_resonance: 0.4,
+      });
+    }),
+  },
+
+  applause: {
+    description: 'Aplausos con patitas: muchas palmadas blandas a destiempo, para encimarlo.',
+    peak: 0.42,
+    layers: Array.from({ length: 34 }, (_, i) => {
+      const at = i * 38 + ((i * 53) % 29);
+      const swell = Math.min(1, (i + 2) / 8, (35 - i) / 8);
+      return hiss(at, 0.3 + ((i * 7) % 5) * 0.05, [1, 5, 38], swell * (0.5 + ((i * 11) % 6) / 12), {
+        p_env_punch: 0.4,
+        p_lpf_freq: 0.4,
+        p_hpf_freq: 0.06,
+      });
+    }),
+  },
+
+  baron_chuckle: {
+    description: 'El Barón se ríe por lo bajo: "jo, jo, jo" grave y sin apuro.',
+    peak: 0.6,
+    layers: [0, 210, 420].flatMap((at, i) => [
+      note(at, 104 - i * 7, 46, 120, { p_duty: 0.35, p_freq_ramp: -0.12, p_lpf_freq: 0.24 }),
+      hiss(at, 0.16, [10, 20, 80], 0.35, { p_lpf_freq: 0.18 }),
+    ]),
+  },
+
+  quill: {
+    description: 'La pluma raspa el papel: "sk, skrr" seco y cortito.',
+    peak: 0.24,
+    layers: [
+      hiss(0, 0.62, [12, 26, 40], 1, { p_hpf_freq: 0.34, p_freq_ramp: 0.12 }),
+      hiss(96, 0.7, [18, 44, 54], 0.8, { p_hpf_freq: 0.36, p_freq_ramp: -0.1 }),
+    ],
+  },
+
+  candle_out: {
+    description: 'Se apaga la vela: un soplido y el "fss" de la mecha.',
+    peak: 0.4,
+    layers: [
+      hiss(0, 0.3, [70, 60, 170], 1, { p_lpf_freq: 0.3 }),
+      hiss(230, 0.8, [10, 40, 260], 0.3, { p_hpf_freq: 0.4 }),
+    ],
+  },
+
+  lock_close: {
+    description: 'Se cierra un candado de la salida: la cadena se tensa y "¡clac!".',
+    peak: 0.7,
+    layers: [
+      ...[0, 32, 62].map((at, i) => ({
+        ...note(at, 1700 - i * 190, 4, 34, { p_duty: 0.25, p_hpf_freq: 0.2 }),
+        gain: 0.3,
+      })),
+      note(96, 150, 22, 130, { p_duty: 0.45, p_freq_ramp: -0.2, p_env_punch: 0.8 }),
+      { ...note(100, 640, 6, 90, { p_duty: 0.3 }), gain: 0.4 },
+      hiss(96, 0.42, [0, 8, 70], 0.6, { p_hpf_freq: 0.1 }),
+    ],
+  },
+
+  light_on: {
+    description: 'Se prende un reflector: "¡clonc!" de llave grande y un zumbido que se asienta.',
+    peak: 0.6,
+    layers: [
+      note(0, 96, 26, 170, { p_duty: 0.5, p_freq_ramp: -0.12, p_env_punch: 0.8, p_lpf_freq: 0.4 }),
+      hiss(0, 0.34, [0, 10, 90], 0.6),
+      { ...note(30, 118, 160, 420, { wave_type: WAVE.saw, p_lpf_freq: 0.2 }), gain: 0.35 },
     ],
   },
 

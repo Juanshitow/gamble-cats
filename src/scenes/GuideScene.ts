@@ -39,6 +39,8 @@ const LEAVE_MS = 200;
  * Mamá, te saltarías lo que dice sin haberlo visto.
  */
 const GUARD_MS = { enter: 600, read: 250 } as const;
+/** Entre una lección y la siguiente se va un momento, aunque ya le toque: deja jugar. */
+const REST_MS = 1500;
 const BREATH_MS = 1100;
 const BLINK = { every: [2200, 5000], ms: 130 } as const;
 /** Se cambia de lado si lo que señala está abajo a la izquierda, donde se para él. */
@@ -63,6 +65,8 @@ export class GuideScene extends Scene {
   private shown: LessonStep | null = null;
   private body: GuideBody = 'talk';
   private side: GuideSide = 'left';
+  /** Hasta cuándo descansa entre lecciones. */
+  private restUntil = 0;
   /** Hasta cuándo no cuentan los clicks. */
   private guardUntil = 0;
   private nextBlink = 0;
@@ -78,6 +82,7 @@ export class GuideScene extends Scene {
     this.current = null;
     this.shown = null;
     this.side = 'left';
+    this.restUntil = 0;
     setGuideTalking(false);
 
     this.light = new Spotlight(this, DEPTH.light);
@@ -135,7 +140,7 @@ export class GuideScene extends Scene {
     // Hasta que aparece, la lección se vuelve a elegir: puede haber dejado de hacer falta.
     const started = this.shown !== null || (this.current?.step ?? 0) > 0;
     if (!started || this.current?.lesson.place !== place) this.current = null;
-    if (!this.current && place) {
+    if (!this.current && place && this.time.now >= this.restUntil) {
       const lesson = nextLesson(core.state, place);
       if (lesson) this.current = { lesson, step: 0 };
     }
@@ -149,13 +154,14 @@ export class GuideScene extends Scene {
     }
     if (!step) return this.finish(cur.lesson);
 
-    const free = place === 'tree' || isStageFree(cur.lesson);
     const spot = step.focus ? findTarget(step.focus) : null;
-    if (!free || (step.focus && !spot)) {
+    if (step.focus && !spot) {
       // Cerró la Tienda a mitad de la explicación: otra vez desde "ábrela".
-      if (free && cur.lesson.steps[0]?.until === 'shopOpen' && !isDrawerOpen('shop')) cur.step = 0;
+      if (cur.lesson.steps[0]?.until === 'shopOpen' && !isDrawerOpen('shop')) cur.step = 0;
       return this.leave();
     }
+    // Recién con todo a la vista pide turno: mientras lo espera, UIScene retiene los otros carteles.
+    if (place === 'stage' && !isStageFree(cur.lesson)) return this.leave();
     if (this.shown !== step) this.present(cur, step, spot);
     else if (spot) this.light.follow(spot);
   }
@@ -169,12 +175,9 @@ export class GuideScene extends Scene {
     this.session.core.finishLesson(lesson.id);
     this.session.save();
     this.current = null;
-    // Si la próxima ya está lista, sigue hablando sin irse.
-    const place = this.place();
-    const next = place ? nextLesson(this.session.core.state, place) : null;
-    const first = next?.steps[0];
-    if (next && first && isStageFree(next) && (!first.focus || findTarget(first.focus))) return;
     this.leave();
+    // Tras el primer huevo no hace falta: la pausa es lo que tarda en caer.
+    if (lesson.id !== 'mom') this.restUntil = this.time.now + REST_MS;
   }
 
   /** SALTAR: da por vista la lección que está explicando. Las siguientes llegan igual. */

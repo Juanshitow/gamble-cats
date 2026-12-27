@@ -25,6 +25,8 @@ import { ROULETTE_SPRITES } from './sprites/roulette.ts';
 import { CARD_SPRITES } from './sprites/cards.ts';
 import { CARD_BIG_SPRITES } from './sprites/cardsBig.ts';
 import { blackjackDealer } from './sprites/blackjackDealer.ts';
+import { crupierGuideSheet } from './sprites/crupierGuide.ts';
+import { GUIDE_UI_SPRITES } from './sprites/guideUi.ts';
 import { SLOTS_SPRITES } from './sprites/slots.ts';
 import { STATION_SPRITES } from './sprites/stations.ts';
 import { loungeBackground, loungeCurtain } from './backgrounds/lounge.ts';
@@ -65,6 +67,7 @@ export const ALL_SPRITES: readonly SpriteDef[] = [
   ...CARD_SPRITES,
   ...CARD_BIG_SPRITES,
   blackjackDealer,
+  ...GUIDE_UI_SPRITES,
   ...FX_SPRITES,
   ...BACKGROUND_SPRITES,
 ];
@@ -87,6 +90,7 @@ export const ALL_BACKGROUNDS: readonly BackgroundDef[] = [
   blackjackTableBackground,
   loungeBackground,
   loungeCurtain,
+  crupierGuideSheet,
 ];
 
 export const ALL_FONTS: readonly FontDef[] = [gcSmall];

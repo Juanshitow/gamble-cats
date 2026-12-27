@@ -51,6 +51,8 @@ export const BACKGROUNDS = {
   /** La Sala VIP y media cortina del cambio de pantalla (art/backgrounds/lounge.ts). */
   lounge: { key: 'bg_lounge', image: 'bg_lounge.png' },
   loungeCurtain: { key: 'bg_lounge_curtain', image: 'bg_lounge_curtain.png' },
+  /** El Crupier que da el tutorial: una hoja con sus poses y sus caras (art/backgrounds/guideLayout.ts). */
+  crupierGuide: { key: 'bg_crupier_guide', image: 'bg_crupier_guide.png' },
 } as const;
 
 /**
@@ -114,6 +116,7 @@ export const SFX_IDS = [
   'dealer_party',
   'dealer_angry',
   'table_thump',
+  'guide_talk',
 ] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 

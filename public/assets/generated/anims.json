@@ -13956,6 +13956,48 @@
       "repeat": 0
     },
     {
+      "key": "ui_guide_box/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "ui_guide_box/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "ui_guide_plate/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "ui_guide_plate/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "ui_guide_next/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "ui_guide_next/default/0",
+          "duration": 320
+        },
+        {
+          "key": "sprites",
+          "frame": "ui_guide_next/default/1",
+          "duration": 320
+        }
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
       "key": "fx_heart/default",
       "type": "frame",
       "frames": [

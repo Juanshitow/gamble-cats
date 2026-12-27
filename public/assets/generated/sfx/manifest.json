@@ -278,5 +278,10 @@
     "id": "table_thump",
     "description": "El Crupier golpea la mesa: \"¡pum!\" de madera, y las fichas tintinean.",
     "ms": 153
+  },
+  {
+    "id": "guide_talk",
+    "description": "El Crupier habla en el tutorial: un \"mip\" suave por cada pocas letras.",
+    "ms": 60
   }
 ]

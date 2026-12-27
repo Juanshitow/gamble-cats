@@ -23,6 +23,7 @@ import {
   type TableId,
 } from '../data/minigames.ts';
 import { getRarity, rarityIndex, type RarityId } from '../data/rarities.ts';
+import type { LessonId } from '../data/tutorial.ts';
 import { getUpgrade } from '../data/upgrades.ts';
 import { AUTO_OPEN_MAX_RARITY, AUTO_OPEN_MS, getVip } from '../data/vip.ts';
 import {
@@ -311,6 +312,8 @@ export interface GameCore {
    * su nodo padre.
    */
   buyVip(id: string): boolean;
+  /** Anota una lección del Crupier como vista (o saltada): no vuelve a salir. */
+  finishLesson(id: LessonId): void;
 }
 
 export function createGame(initial: GameState, rng: Rng, options: GameOptions = {}): GameCore {
@@ -1229,6 +1232,9 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
       dropWhileFull();
       emitBar();
       return true;
+    },
+    finishLesson(id) {
+      if (!state.lessons.includes(id)) state.lessons.push(id);
     },
   };
 }

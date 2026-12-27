@@ -6,6 +6,7 @@ import Decimal from 'break_eternity.js';
 import type { BuffStat } from '../data/abilities.ts';
 import type { CasinoSymbol, RouletteBet, TableId } from '../data/minigames.ts';
 import type { RarityId } from '../data/rarities.ts';
+import type { LessonId } from '../data/tutorial.ts';
 import type { VariantId } from '../data/variants.ts';
 import type { DiceThrow } from './minigames/dice.ts';
 
@@ -201,6 +202,8 @@ export interface GameState {
   nextEggMinRarity: RarityId | null;
   /** Logros conseguidos (ids, en el orden en que salieron). Sobreviven al renacer. */
   achievements: string[];
+  /** Lecciones del Crupier que ya se vieron o se saltaron. Sobreviven al renacer. */
+  lessons: LessonId[];
   /** Giros gratis de la Rueda de la Fortuna sin usar. */
   freeSpins: number;
   /**
@@ -265,6 +268,7 @@ export function createInitialState(lang: Lang = 'es', reduceEffects = false): Ga
     buffs: [],
     nextEggMinRarity: null,
     achievements: [],
+    lessons: [],
     freeSpins: 0,
     wheelResult: null,
     incomePerMin: new Decimal(0),

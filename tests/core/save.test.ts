@@ -19,6 +19,7 @@ import {
 } from '../../src/core/save';
 import type { DiceThrow } from '../../src/core/minigames/dice';
 import { DEFAULT_VOLUME, createInitialState, type GameState } from '../../src/core/state';
+import { LESSON_IDS } from '../../src/data/tutorial';
 
 const NOW = 1_764_700_000_000;
 
@@ -73,6 +74,7 @@ function sampleState(): GameState {
     blackjackNaturals: 4,
     playedMs: 5_025_500.25,
   };
+  s.lessons = ['mom', 'upgrade'];
   s.chips = 37;
   s.vip = { feline_legacy: 3, telescope: 1 };
   s.settings = {
@@ -384,6 +386,33 @@ describe('migraciones', () => {
     const back = deserializeState(JSON.stringify(v14));
     expect(back.stats).toMatchObject({ playedMs: 0, blackjackNaturals: 4, momClicks: 321 });
     expect(back.chips).toBe(37);
+  });
+
+  it('v15 → v16: una partida empezada no ve el tutorial de lo que ya descubrió', () => {
+    const lessons = (edit: (s: GameState) => void): string[] => {
+      const fresh = createInitialState('es');
+      edit(fresh);
+      const v15 = JSON.parse(serializeState(fresh, NOW));
+      v15.version = 15;
+      delete v15.state.lessons;
+      return deserializeState(JSON.stringify(v15)).lessons;
+    };
+    // Sin un solo click todavía: el Crupier la recibe como a una partida nueva.
+    expect(lessons(() => {})).toEqual([]);
+    expect(lessons((s) => (s.stats.momClicks = 3))).toEqual(['mom', 'egg', 'upgrade']);
+    expect(
+      lessons((s) => {
+        s.stats.momClicks = 900;
+        s.abilities = { happy_hour: { cooldownMs: 0 } };
+      }),
+    ).toEqual(['mom', 'egg', 'upgrade', 'abilities']);
+    expect(lessons((s) => (s.stats.rebirths = 1))).toEqual([...LESSON_IDS]);
+  });
+
+  it('lecciones que no existen o repetidas se ignoran', () => {
+    const file = JSON.parse(serializeState(sampleState(), NOW));
+    file.state.lessons = ['mom', 'mom', 'volar', 7];
+    expect(deserializeState(JSON.stringify(file)).lessons).toEqual(['mom']);
   });
 
   it('v13 → v14: quien ya renació recibe el Rasca y Gana; si lo había pagado, vuelven sus fichas', () => {

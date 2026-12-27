@@ -18,16 +18,34 @@ import { getSession } from '../session';
 import { pixelText } from '../ui/pixel';
 import { Typewriter } from '../ui/typewriter';
 import { blackjack } from './intro/blackjack';
+import { chips } from './intro/chips';
+import { contract } from './intro/contract';
+import { hall } from './intro/hall';
+import { lever } from './intro/lever';
+import { locked } from './intro/locked';
 import type { IntroPage, IntroPageDef } from './intro/page';
-import { forgetLayers, loadLayers, Stage, type Rect } from './intro/stage';
+import { shadow } from './intro/shadow';
+import { forgetLayers, FrontCopy, loadLayers, Stage } from './intro/stage';
 import { street } from './intro/street';
 
-const PAGES: { readonly [Id in IntroPageId]: IntroPageDef<Id> } = { street, blackjack };
+const PAGES: { readonly [Id in IntroPageId]: IntroPageDef<Id> } = {
+  street,
+  hall,
+  lever,
+  chips,
+  shadow,
+  blackjack,
+  contract,
+  locked,
+};
 
 /** Media vuelta de carta: hasta quedar de canto, y lo mismo para abrirse. */
 const FLIP_MS = 170;
 /** Recién empezado un paso, un click no cuenta: si vienes clickeando rápido, no te lo saltas. */
 const GUARD_MS = 350;
+/** El final: el dibujo crece hasta tapar la pantalla y se esfuma sobre el juego, que ya está atrás. */
+const GROW_MS = 700;
+const DISSOLVE_MS = 1100;
 const LINE_H = 15;
 /** El narrador: el "mip" del Crupier, grave y bajito. */
 const VOICE = { pitch: 0.62, volume: 0.35 } as const;
@@ -49,8 +67,8 @@ export class IntroScene extends Scene {
   /** Un texto por renglón: así cada uno queda centrado y no se mueve al escribirse. */
   private caption: Phaser.GameObjects.BitmapText[] = [];
   private next!: Phaser.GameObjects.Sprite;
-  /** Dónde está el botón SALTAR: la ilustración le deja un hueco. */
-  private skip: Rect = { x: 0, y: 0, w: 0, h: 0 };
+  /** El botón SALTAR, copiado encima de la ilustración. */
+  private skip!: FrontCopy;
   /** Dando vuelta la hoja: nada responde. */
   private turning = false;
   /** Las escenas que dormimos, para despertarlas al terminar. */
@@ -67,9 +85,9 @@ export class IntroScene extends Scene {
     if (!this.textures.exists(key)) this.load.image(key, image);
   }
 
-  create(): void {
+  create({ page = 1 }: { page?: number } = {}): void {
     this.rng = createRng(randomSeed());
-    this.index = 0;
+    this.index = Math.min(INTRO_PAGES.length, Math.max(1, page)) - 1;
     this.turning = false;
     this.asleep = this.game.scene
       .getScenes(true)
@@ -84,20 +102,20 @@ export class IntroScene extends Scene {
       .setOrigin(0, 0)
       .setInteractive()
       .on('pointerdown', () => this.onPress());
-    this.skip = this.addSkip();
+    this.addSkip();
     this.openPage();
-    // Mientras miras la primera, se van bajando las que siguen.
-    for (const { id } of INTRO_PAGES) void loadLayers(id);
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       removeSnapPoints('intro');
       this.stage?.destroy();
       this.stage = null;
+      this.skip.destroy();
       forgetLayers();
     });
   }
 
   override update(_time: number, delta: number): void {
     this.stage?.place();
+    this.skip.place();
     if (!this.ready) return;
     const { now } = this.time;
     this.page?.update(now - this.openedAt, delta, this.step, now - this.stepAt);
@@ -115,7 +133,10 @@ export class IntroScene extends Scene {
 
   private openPage(): void {
     const page = INTRO_PAGES[this.index];
-    if (!page) return this.close();
+    if (!page) return;
+    // Mientras miras una, se va bajando la que sigue.
+    const following = INTRO_PAGES[this.index + 1];
+    if (following) void loadLayers(following.id);
     this.card.removeAll(true);
     this.caption = [];
     // Adentro de la hoja se dibuja en coordenadas de pantalla; ella corre todo para girar por el medio.
@@ -154,7 +175,8 @@ export class IntroScene extends Scene {
   private showPicture<Id extends IntroPageId>(id: Id): void {
     const { cropTop, build } = PAGES[id];
     this.stage?.destroy();
-    const stage = new Stage<Id>(this, this.card, id, this.skip, cropTop);
+    const frame = this.textures.get(INTRO_FRAME_SHEET.key).getSourceImage() as HTMLImageElement;
+    const stage = new Stage<Id>(this, this.card, id, frame, cropTop);
     this.stage = stage;
     this.page = build(stage, this.rng);
     this.page.update(0, 0, 0, 0);
@@ -174,7 +196,9 @@ export class IntroScene extends Scene {
   /** Lo que dura el movimiento de este paso: la flechita sale recién cuando termina. */
   private get settle(): number {
     const page = INTRO_PAGES[this.index];
-    return (page && PAGES[page.id].settle[this.step]) ?? 0;
+    if (!page) return 0;
+    const settle: readonly number[] = PAGES[page.id].settle;
+    return settle[this.step] ?? 0;
   }
 
   private onPress(): void {
@@ -191,13 +215,13 @@ export class IntroScene extends Scene {
     }
     this.turning = true;
     this.next.setVisible(false);
-    this.time.delayedCall(this.page?.leave() ?? 0, () => this.turn());
+    const last = this.index === INTRO_PAGES.length - 1;
+    this.time.delayedCall(this.page?.leave() ?? 0, () => (last ? this.dissolve() : this.turn()));
   }
 
   /** La vuelta de carta: se angosta hasta quedar de canto, ahí cambia de cara y se abre de nuevo. */
   private turn(): void {
     this.index++;
-    const last = this.index >= INTRO_PAGES.length;
     sfx().play('card_flip', { pitch: 0.7, vary: false });
     if (effectsReduced()) {
       this.turning = false;
@@ -211,7 +235,6 @@ export class IntroScene extends Scene {
       ease: 'Quad.easeIn',
       onComplete: () => {
         this.openPage();
-        if (last) return;
         this.tweens.add({
           targets: this.card,
           scaleX: 1,
@@ -225,7 +248,7 @@ export class IntroScene extends Scene {
 
   // ---- Salir -------------------------------------------------------------------------------------
 
-  private addSkip(): { x: number; y: number; w: number; h: number } {
+  private addSkip(): void {
     const label = pixelText(this, 4, 1, t('guide.skip'), 'grey_2');
     const w = Math.ceil(label.width) + 8;
     const ground = this.add
@@ -233,26 +256,61 @@ export class IntroScene extends Scene {
       .setOrigin(0, 0)
       .setStrokeStyle(1, paletteInt('night_3'))
       .setInteractive({ useHandCursor: true });
-    ground.on('pointerover', () => label.setTint(paletteInt('gold_3')));
-    ground.on('pointerout', () => label.setTint(paletteInt('grey_2')));
+    const paint = (color: 'gold_3' | 'grey_2'): void => {
+      label.setTint(paletteInt(color));
+      this.skip.refresh();
+    };
+    ground.on('pointerover', () => paint('gold_3'));
+    ground.on('pointerout', () => paint('grey_2'));
     ground.on('pointerdown', () => this.close());
     const x = SCREEN.width - 30 - w;
     this.add.container(x, 12, [ground, label]);
     registerSnapPoint('intro_skip', x + w / 2, 19);
-    return { x: x - 1, y: 11, w: w + 2, h: 16 };
+    this.skip = new FrontCopy(this, { x: x - 1, y: 11, w: w + 2, h: 16 });
   }
 
+  /** SALTAR: directo al juego. */
   private close(): void {
     this.page = null;
+    this.wakeGame();
+    this.scene.stop();
+  }
+
+  /** La última página: el dibujo del casino se convierte en el casino. */
+  private dissolve(): void {
+    const { stage } = this;
+    if (!stage) return this.close();
+    this.skip.destroy();
+    this.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: effectsReduced() ? 0 : GROW_MS,
+      ease: 'Cubic.easeInOut',
+      onUpdate: (tween) => stage.grow(tween.getValue() ?? 1),
+      onComplete: () => {
+        stage.grow(1);
+        // El dibujo ya tapa todo: atrás, el marco se va y el juego arranca.
+        this.children.removeAll(true);
+        this.wakeGame();
+        this.tweens.addCounter({
+          from: 1,
+          to: 0,
+          delay: 200,
+          duration: DISSOLVE_MS,
+          onUpdate: (tween) => stage.fade(tween.getValue() ?? 0),
+          onComplete: () => this.scene.stop(),
+        });
+      },
+    });
+  }
+
+  private wakeGame(): void {
     const session = getSession();
     session.core.finishIntro();
     session.save();
-    if (this.asleep.length === 0) {
-      this.scene.start('Casino');
-      return;
-    }
+    // En una partida nueva el casino todavía no existe.
+    if (this.asleep.length === 0) this.scene.launch('Casino');
     for (const key of this.asleep) this.scene.wake(key);
     this.asleep = [];
-    this.scene.stop();
   }
 }

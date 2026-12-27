@@ -1,6 +1,6 @@
 /** Lo que toda página de la intro sabe hacer. La escena (IntroScene) las pasa; cada una mueve lo suyo. */
 import type { Rng } from '../../core/rng';
-import type { IntroPageId } from '../../data/intro';
+import type { IntroPageId, PerStep } from '../../data/intro';
 import type { Stage } from './stage';
 
 export interface IntroPage {
@@ -11,10 +11,10 @@ export interface IntroPage {
 }
 
 export interface IntroPageDef<Id extends IntroPageId = IntroPageId> {
-  /** Cuánto se recorta de arriba de la ilustración, que es más alta que su lugar. */
-  cropTop: number;
+  /** Cuánto se recorta de arriba de la ilustración, que es más alta que su lugar. Con `Stage.look` no hace falta. */
+  cropTop?: number;
   /** Cuánto dura lo que se mueve en cada paso (ms). Hasta entonces no se puede seguir: así nadie se pierde nada. */
-  settle: readonly number[];
+  settle: PerStep<Id>;
   build(stage: Stage<Id>, rng: Rng): IntroPage;
 }
 
@@ -33,8 +33,27 @@ export function easeInOut(t: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/** Adónde mira la cámara, y cuánto se acerca. */
+export type View = Readonly<Record<'x' | 'y' | 'zoom', number>>;
+
+export function between(a: View, b: View, t: number): View {
+  const mix = (k: keyof View): number => a[k] + (b[k] - a[k]) * t;
+  return { x: mix('x'), y: mix('y'), zoom: mix('zoom') };
+}
+
+/** Un número de 0 a 1 para un efecto que late solo: `period` ms por vuelta. */
+export function pulse(now: number, period: number): number {
+  return 0.5 + 0.5 * Math.sin((now / period) * Math.PI * 2);
+}
+
 export function show(el: HTMLElement, on: boolean): void {
   el.style.visibility = on ? 'visible' : 'hidden';
+}
+
+/** Cuánto se ve algo; del todo transparente, se esconde: así el navegador no lo mezcla para nada. */
+export function fade(el: HTMLElement, opacity: number): void {
+  el.style.opacity = String(opacity);
+  show(el, opacity > 0);
 }
 
 /** Una seguidilla corta de cuadros: `[cuadro, ms]`, uno detrás del otro. */

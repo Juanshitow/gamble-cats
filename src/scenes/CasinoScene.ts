@@ -284,11 +284,12 @@ export class CasinoScene extends Scene {
     if (!this.scene.isActive('UI')) this.scene.launch('UI');
     // Y el Crupier del tutorial, encima de todo.
     if (!this.scene.isActive('Guide')) this.scene.launch('Guide');
-    registerDebugAction('intro', () => this.openIntro());
+    registerDebugAction('intro', (page) => this.openIntro(page));
   }
 
-  private openIntro(): void {
-    if (!this.scene.isActive('Intro')) this.scene.launch('Intro');
+  /** `page`: desde cuál (la primera es 1). */
+  private openIntro(page = 1): void {
+    if (!this.scene.isActive('Intro')) this.scene.launch('Intro', { page });
   }
 
   // ---- Escenario ------------------------------------------------------------------------------

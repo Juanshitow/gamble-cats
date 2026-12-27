@@ -13,7 +13,7 @@ import {
   type Beat,
   type IntroPageDef,
 } from './page';
-import { Rain } from './weather';
+import { Air, Rain } from './weather';
 
 /** Lo que se mueve va en su propia capa de la placa de video: moverla no obliga a pintarla de nuevo. */
 const MOVES = 'will-change:transform,opacity;transform-origin:50% 60%';
@@ -89,7 +89,7 @@ export const street: IntroPageDef<'street'> = {
       `${MOVES};background:radial-gradient(ellipse 620px 480px at ${CENTER.x}px ${CENTER.y + 20}px, rgba(255,170,70,.3), rgba(255,140,40,.12) 60%, transparent)`,
     );
     const paws = [stage.layer('paw_left', MOVES), stage.layer('paw_right', MOVES)];
-    const rain = new Rain(rng, PUDDLES);
+    const rain = new Air(new Rain(rng, PUDDLES));
     stage.add(rain.el);
 
     // De a uno: el parpadeo y la falla del neón no se pisan.

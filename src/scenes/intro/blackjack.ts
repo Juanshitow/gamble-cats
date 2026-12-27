@@ -4,8 +4,17 @@
  */
 import { sfx } from '../../audio';
 import { effectsReduced } from '../../fx/effects';
-import { easeInOut, easeOut, NowAndThen, progress, show, type IntroPageDef } from './page';
-import { Motes } from './weather';
+import {
+  between,
+  easeInOut,
+  easeOut,
+  NowAndThen,
+  progress,
+  show,
+  type IntroPageDef,
+  type View,
+} from './page';
+import { Air, Motes } from './weather';
 
 // ---- Paso 1: suben tus cartas (ms desde que empieza el paso, igual que los de abajo)
 const HANDS = { at: 250, ms: 1300 } as const;
@@ -27,14 +36,8 @@ const WIDE = { x: 365, y: 470, zoom: 1 } as const;
 const DEALER = { x: 365, y: 470, zoom: 1.13 } as const;
 const CARDS = { x: 1010, y: 730, zoom: 1.4 } as const;
 const GRIN = { x: 897, y: 410, zoom: 1.15 } as const;
-type View = Readonly<Record<'x' | 'y' | 'zoom', number>>;
 
 const LAMP = { x: 640, y: 150, w: 520, h: 560 } as const;
-
-function between(a: View, b: View, t: number): View {
-  const mix = (k: keyof View): number => a[k] + (b[k] - a[k]) * t;
-  return { x: mix('x'), y: mix('y'), zoom: mix('zoom') };
-}
 
 function viewAt(step: number, since: number): View {
   if (step === 0) return WIDE;
@@ -60,7 +63,7 @@ export const blackjack: IntroPageDef<'blackjack'> = {
     const lamp = stage.box(
       'will-change:opacity;background:radial-gradient(ellipse 520px 640px at 897px 130px, rgba(255,214,130,.26), rgba(255,190,90,.1) 55%, transparent)',
     );
-    const motes = new Motes(rng, LAMP);
+    const motes = new Air(new Motes(rng, LAMP));
     stage.add(motes.el);
     const hands = stage.layer('hands', 'transform-origin:50% 100%;will-change:transform');
     const blinks = new NowAndThen({ dealer: [[1, 140]], baron: [[1, 170]] }, [1300, 2800], rng);

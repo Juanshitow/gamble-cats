@@ -11,6 +11,7 @@
   },
   "guide": {
     "name": "CRUPIER",
+    "baron": "BARÓN ZARPAS",
     "skip": "SALTAR",
     "mom": {
       "1": "¡Bienvenido a Gamble Cats! Soy el Crupier: reparto cartas, guardo secretos y hoy te muestro la casa.",
@@ -25,6 +26,32 @@
       "1": "¿Oyes eso? Es tu dinero, pidiendo que lo gastes. Abre la Tienda.",
       "2": "Patitas Fuertes: cada click llena más la barra. Yo empezaría por ahí.",
       "3": "¡Eso! Más fuerza, más huevos, más gatitos. La Tienda siempre está ahí arriba, y yo ando cerca."
+    },
+    "debt": {
+      "1": "Ahora, lo que no quería contarte. ¿Ves esa puerta con candados? Es la salida... y no se abre gratis.",
+      "2": "Barón Zarpas, dueño de la casa. Me debes cinco pagarés, gatito. De aquí no sale nadie hasta que yo cobre.",
+      "3": "Toca la puerta para ir pagando, de a poco o de golpe. Lo que pagas no se pierde nunca, y la deuda no crece."
+    },
+    "note1": {
+      "1": "Un candado menos. Qué tierno. Guarda el recibo, gatito: te faltan cuatro, y esos ya no son de juguete.",
+      "2": "¡Rompiste el primero! Casi nadie llega hasta aquí. Las fichas son tuyas: gástalas en el Árbol Cósmico."
+    },
+    "note2": {
+      "1": "¡JO, JO, JO! ¿Dos? Tiene que ser un error de mis contadores. Voy a despedir a alguno, por si acaso.",
+      "2": "Se ríe, pero ya contó dos veces lo que falta. Yo lo conozco: está empezando a preocuparse."
+    },
+    "note3": {
+      "1": "¡¿TRES?! Esos gatitos son MÍOS. Mamá es MÍA. ¡Esta casa nunca pierde!",
+      "2": "Nunca lo había visto despeinado. Y ya no pagas solo por ti: Mamá y los gatitos también quieren salir."
+    },
+    "note4": {
+      "1": "Gatito... amigo... ¿y si lo dejamos así? Te ofrezco una suite. Con vista. Y atún, todo el que quieras.",
+      "2": "Ni se te ocurra. Queda uno solo, el más grande de todos. Y yo te debo una, desde aquella mano..."
+    },
+    "note5": {
+      "1": "Está... pagado. Todo. No puede ser. Nadie paga. ¡NADIE!",
+      "2": "Pero la llave de esa puerta la tengo yo. Te propongo una última mano, gatito: doble o nada. Ya te llamaré.",
+      "3": "No le contestes todavía. Conozco esas cartas mejor que nadie. Déjame pensar cómo ayudarte."
     },
     "abilities": {
       "1": "Psst... ya te alcanza para una habilidad. Están en la Tienda, en la otra pestaña.",
@@ -256,7 +283,7 @@
     },
     "magnate": {
       "name": "El Magnate",
-      "desc": "Compró el casino. Dos veces."
+      "desc": "Compró el casino. Dos veces. El Barón se lo ganó las dos."
     },
     "dj_miau": {
       "name": "DJ Miau",
@@ -680,7 +707,7 @@
     "confirmTitle": "¿Renacer?",
     "confirmGain": "Ganarás {n} fichas para el Árbol Cósmico.",
     "confirmLose": "Pierdes: dinero, mejoras, habilidades, nivel de Mamá y los gatos del inventario.",
-    "confirmKeep": "Conservas: fichas, Árbol Cósmico, Catdex, logros y estadísticas.",
+    "confirmKeep": "Conservas: fichas, Árbol Cósmico, Catdex, logros, estadísticas y lo pagado de la deuda.",
     "confirmEggsOne": "¡Tienes un huevo sin abrir! No cuenta para el canje: ábrelo antes.",
     "confirmEggs": "¡Tienes {n} huevos sin abrir! No cuentan para el canje: ábrelos antes.",
     "confirmGift": "Y se abre la Sala VIP, ¡con el Rasca y Gana de regalo!",
@@ -692,7 +719,8 @@
     "confirmNo": "Todavía no",
     "celebrate": "¡RENACISTE!",
     "gained": "+{n} fichas",
-    "exchangeTitle": "Mesa de Canje"
+    "exchangeTitle": "Mesa de Canje",
+    "confirmDebt": "Pagar antes {amount} de la deuda"
   },
   "vip": {
     "feline_legacy": {
@@ -909,5 +937,25 @@
     "top_hat": "sombrero de copa",
     "tiara": "tiara de gemas",
     "crown": "corona del casino"
+  },
+  "debt": {
+    "sign": "SALIDA",
+    "title": "La Deuda",
+    "note": "Pagaré {n} de {total}",
+    "paid": "{paid} de {amount}",
+    "left": "Falta {amount}",
+    "prize": "Al terminarlo: {n} fichas",
+    "prizeLast": "Al terminarlo: la salida",
+    "share": "{p}%",
+    "all": "Todo",
+    "finish": "¡Pagarlo!",
+    "pay": "Pagar con tu dinero",
+    "money": "Tienes {amount}",
+    "promise": "Lo que pagas no se pierde al renacer, y la deuda nunca crece.",
+    "clear": "¡DEUDA PAGADA!",
+    "clearHint": "El Barón prepara una última mano. Disfruta la casa.",
+    "broken": "¡CANDADO ROTO!",
+    "chips": "+{n} fichas",
+    "owed": "Le debes al Barón Zarpas"
   }
 }

@@ -136,6 +136,14 @@ export interface BlackjackHand {
   payout: Decimal;
 }
 
+/** Lo que va pagado de la deuda con el Barón (core/debt.ts). No se pierde al renacer. */
+export interface Debt {
+  /** Pagarés terminados (0–5). */
+  notes: number;
+  /** Lo abonado del pagaré en curso. */
+  paid: Decimal;
+}
+
 export interface Stats {
   momClicks: number;
   /** Clicks a Mamá que fueron crítico (manuales y automáticos). */
@@ -148,7 +156,7 @@ export interface Stats {
   moneyEarned: Decimal;
   /** Veces que se renació. */
   rebirths: number;
-  /** Fichas ganadas en todos los renaceres (gastadas o no). */
+  /** Fichas ganadas en todos los renaceres y por pagar pagarés (gastadas o no). */
   chipsEarned: number;
   /** Jackpots en la Tragamonedas. */
   jackpots: number;
@@ -204,6 +212,7 @@ export interface GameState {
   achievements: string[];
   /** Lecciones del Crupier que ya se vieron o se saltaron. Sobreviven al renacer. */
   lessons: LessonId[];
+  debt: Debt;
   /** Giros gratis de la Rueda de la Fortuna sin usar. */
   freeSpins: number;
   /**
@@ -269,6 +278,7 @@ export function createInitialState(lang: Lang = 'es', reduceEffects = false): Ga
     nextEggMinRarity: null,
     achievements: [],
     lessons: [],
+    debt: { notes: 0, paid: new Decimal(0) },
     freeSpins: 0,
     wheelResult: null,
     incomePerMin: new Decimal(0),

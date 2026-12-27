@@ -41,6 +41,14 @@ import {
   momXpToNext,
 } from './economy.ts';
 import { achievementMult, newAchievements } from './achievements.ts';
+import {
+  applyPayment,
+  debtStatus,
+  quotePayment,
+  quoteSettle,
+  type DebtStatus,
+  type Payment,
+} from './debt.ts';
 import { EventBus, type GameEvents, type TableResult } from './events.ts';
 import { createIncomeMeter } from './income.ts';
 import {
@@ -312,6 +320,16 @@ export interface GameCore {
    * su nodo padre.
    */
   buyVip(id: string): boolean;
+  /** Cómo va la deuda con el Barón. */
+  debt(): DebtStatus;
+  /** Lo que se abonaría con esa parte del dinero (nunca más de lo que falta del pagaré). */
+  quotePayment(share: number): Decimal;
+  /** Abona esa parte del dinero al pagaré en curso. `null` si no hay nada que abonar. */
+  payDebt(share: number): Payment | null;
+  /** Cuánto abonaría `settleDebt`. */
+  quoteSettle(): Decimal;
+  /** Abona todo el dinero, pagaré tras pagaré: antes de renacer, porque si no se borra. */
+  settleDebt(): Payment | null;
   /** Anota una lección del Crupier como vista (o saltada): no vuelve a salir. */
   finishLesson(id: LessonId): void;
 }
@@ -414,6 +432,22 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
 
   const emitMoney = (delta: Decimal): void => {
     events.emit('money:changed', { money: state.money, delta });
+  };
+
+  /** Le da `money` al Barón. Cada pagaré terminado paga sus fichas en el momento. */
+  const pay = (money: Decimal): Payment | null => {
+    const payment = applyPayment(state.debt, money);
+    if (payment.spent.lte(0)) return null;
+    played();
+    state.debt = payment.debt;
+    state.money = state.money.sub(payment.spent);
+    for (const { chips } of payment.completed) {
+      state.chips += chips;
+      state.stats.chipsEarned += chips;
+    }
+    emitMoney(payment.spent.neg());
+    events.emit('debt:paid', { spent: payment.spent, completed: payment.completed });
+    return payment;
   };
 
   /**
@@ -1233,6 +1267,11 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
       emitBar();
       return true;
     },
+    debt: () => debtStatus(state),
+    quotePayment: (share) => quotePayment(state, share),
+    payDebt: (share) => pay(quotePayment(state, share)),
+    quoteSettle: () => quoteSettle(state),
+    settleDebt: () => pay(state.money),
     finishLesson(id) {
       if (!state.lessons.includes(id)) state.lessons.push(id);
     },

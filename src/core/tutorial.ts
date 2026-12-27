@@ -4,8 +4,10 @@
  */
 import { ABILITIES } from '../data/abilities.ts';
 import {
+  DEBT_LESSON_EGGS,
   FIRST_UPGRADE,
   LESSONS,
+  NOTE_LESSONS,
   type Lesson,
   type LessonId,
   type LessonPlace,
@@ -42,6 +44,15 @@ export function lessonTiming(state: GameState, id: LessonId): LessonTiming {
     case 'upgrade':
       if (stats.rebirths > 0 || Object.values(state.upgrades).some((n) => n > 0)) return 'past';
       return canBuyFirstUpgrade(state) ? 'ready' : 'waiting';
+    case 'debt':
+      if (state.debt.notes > 0 || state.debt.paid.gt(0)) return 'past';
+      return stats.eggsOpened >= DEBT_LESSON_EGGS ? 'ready' : 'waiting';
+    case 'note1':
+    case 'note2':
+    case 'note3':
+    case 'note4':
+    case 'note5':
+      return state.debt.notes > NOTE_LESSONS.indexOf(id) ? 'ready' : 'waiting';
     case 'abilities':
       if (Object.keys(state.abilities).length > 0) return 'past';
       return state.money.gte(CHEAPEST_ABILITY) ? 'ready' : 'waiting';

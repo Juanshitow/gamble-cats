@@ -6,7 +6,9 @@
  */
 import Decimal from 'break_eternity.js';
 import type { GameState } from '../core/state';
+import { NOTES } from '../data/debt';
 import { TABLES } from '../data/minigames';
+import { LESSON_IDS, NOTE_LESSONS } from '../data/tutorial';
 
 /** Cómo cambiar una cantidad: ponerla (`1e9`), sumarle (`+1M`, `-500`) o multiplicarla (`x10`). */
 export interface AmountChange {
@@ -166,6 +168,22 @@ export function createDevCommands(api: DevApi): DevCommand[] {
       run: () => {
         for (const table of TABLES) api.state.freePlays[table.id] = 1;
         return 'Una jugada gratis en cada mesa';
+      },
+    },
+    {
+      name: 'deuda',
+      usage: 'deuda 3',
+      help: 'deja pagados esa cantidad de pagarés (0–5), con sus escenas ya vistas',
+      run: (arg) => {
+        const notes = Number(arg);
+        if (arg === '' || !Number.isInteger(notes) || notes < 0 || notes > NOTES.length)
+          return `Escribe cuántos pagarés: deuda 0 a deuda ${NOTES.length}`;
+        const unseen: readonly string[] = NOTE_LESSONS.slice(notes);
+        api.edit((s) => {
+          s.debt = { notes, paid: new Decimal(0) };
+          s.lessons = LESSON_IDS.filter((id) => !unseen.includes(id));
+        });
+        return `Pagarés pagados: ${notes}`;
       },
     },
     {

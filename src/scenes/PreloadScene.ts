@@ -16,6 +16,7 @@ import {
   ROULETTE_FRAME_SIZE,
   rouletteFrameAt,
 } from '../../art/backgrounds/rouletteLayout';
+import { BARON_FRAME, baronFrames } from '../../art/backgrounds/baronLayout';
 import { GUIDE_FRAME, guideFrames } from '../../art/backgrounds/guideLayout';
 import { addDitheredCopies } from '../fx/dither';
 
@@ -56,6 +57,8 @@ export class PreloadScene extends Scene {
     // El Crupier del tutorial: una fila por pose y una columna por cara.
     const guide = this.textures.get(BACKGROUNDS.crupierGuide.key);
     for (const f of guideFrames()) guide.add(f.name, 0, f.x, f.y, GUIDE_FRAME.w, GUIDE_FRAME.h);
+    const baron = this.textures.get(BACKGROUNDS.baron.key);
+    for (const f of baronFrames()) baron.add(f.name, 0, f.x, f.y, BARON_FRAME.w, BARON_FRAME.h);
     initAudio(this.sound);
     reportLoadedAudio(SFX_IDS.filter((id) => this.cache.audio.exists(id)));
     this.scene.start('Casino');

@@ -6,14 +6,16 @@
  * desde 1) + su condición en core/tutorial.ts.
  */
 
-export type LessonId = 'mom' | 'egg' | 'upgrade' | 'abilities' | 'rebirth' | 'tree' | 'lounge';
+export type NoteLessonId = 'note1' | 'note2' | 'note3' | 'note4' | 'note5';
+export type LessonId =
+  'mom' | 'egg' | 'upgrade' | 'debt' | NoteLessonId | 'abilities' | 'rebirth' | 'tree' | 'lounge';
 
 /** Dónde se da la lección: en el escenario o dentro del Árbol Cósmico. */
 export type LessonPlace = 'stage' | 'tree';
 
 /** Lo que queda iluminado mientras habla. Cada escena dice dónde está lo suyo (scenes/guideLink.ts). */
 export type GuideTarget =
-  'mom' | 'egg' | 'money' | 'shop' | 'firstUpgrade' | 'rebirth' | 'tree' | 'loungeDoor';
+  'mom' | 'egg' | 'money' | 'shop' | 'firstUpgrade' | 'exit' | 'rebirth' | 'tree' | 'loungeDoor';
 
 /** Cuándo termina un paso: con un click en el diálogo o cuando el jugador hace la acción de verdad. */
 export type StepEnd = 'click' | 'eggDropped' | 'eggOpened' | 'shopOpen' | 'upgradeBought';
@@ -21,14 +23,21 @@ export type StepEnd = 'click' | 'eggDropped' | 'eggOpened' | 'shopOpen' | 'upgra
 /** `point` señala lo iluminado: el juego elige hacia dónde estira la pata. */
 export type GuidePose = 'talk' | 'point' | 'worry' | 'cheer' | 'tip';
 
-export interface LessonStep {
-  pose: GuidePose;
+/** Cómo se muestra el Barón: tranquilo, riéndose, furioso o nervioso. */
+export type BaronPose = 'calm' | 'laugh' | 'angry' | 'nervous';
+
+interface StepBase {
   /** Sin foco, el fondo se oscurece entero. */
   focus?: GuideTarget;
   until: StepEnd;
   /** El cuadro de diálogo va arriba, para no tapar el piso donde caen los huevos. */
   boxOnTop?: true;
 }
+
+/** Casi siempre habla el Crupier; con `who: 'baron'`, el Barón Zarpas. */
+export type LessonStep =
+  | (StepBase & { who?: undefined; pose: GuidePose })
+  | (StepBase & { who: 'baron'; pose: BaronPose });
 
 export interface Lesson {
   id: LessonId;
@@ -40,6 +49,8 @@ export interface Lesson {
 
 /** La mejora con la que se aprende a comprar. */
 export const FIRST_UPGRADE = 'strong_paws';
+/** El Crupier cuenta lo de la deuda recién con estos huevos abiertos: que primero juegues un rato. */
+export const DEBT_LESSON_EGGS = 10;
 
 /** En el orden en que se dan. */
 export const LESSONS: readonly Lesson[] = [
@@ -68,6 +79,58 @@ export const LESSONS: readonly Lesson[] = [
       { pose: 'point', focus: 'shop', until: 'shopOpen' },
       { pose: 'point', focus: 'firstUpgrade', until: 'upgradeBought' },
       { pose: 'cheer', until: 'click' },
+    ],
+  },
+  {
+    id: 'debt',
+    place: 'stage',
+    steps: [
+      { pose: 'worry', focus: 'exit', until: 'click' },
+      { who: 'baron', pose: 'calm', focus: 'exit', until: 'click' },
+      { pose: 'tip', focus: 'exit', until: 'click' },
+    ],
+  },
+  // Cada pagaré que terminas rompe un candado, y el Barón viene a verlo. La luz en la salida hace que espere: hasta
+  // que el candado no cae, no hay qué iluminar.
+  {
+    id: 'note1',
+    place: 'stage',
+    steps: [
+      { who: 'baron', pose: 'calm', focus: 'exit', until: 'click' },
+      { pose: 'cheer', until: 'click' },
+    ],
+  },
+  {
+    id: 'note2',
+    place: 'stage',
+    steps: [
+      { who: 'baron', pose: 'laugh', focus: 'exit', until: 'click' },
+      { pose: 'talk', until: 'click' },
+    ],
+  },
+  {
+    id: 'note3',
+    place: 'stage',
+    steps: [
+      { who: 'baron', pose: 'angry', focus: 'exit', until: 'click' },
+      { pose: 'worry', until: 'click' },
+    ],
+  },
+  {
+    id: 'note4',
+    place: 'stage',
+    steps: [
+      { who: 'baron', pose: 'nervous', focus: 'exit', until: 'click' },
+      { pose: 'tip', until: 'click' },
+    ],
+  },
+  {
+    id: 'note5',
+    place: 'stage',
+    steps: [
+      { who: 'baron', pose: 'nervous', focus: 'exit', until: 'click' },
+      { who: 'baron', pose: 'laugh', focus: 'exit', until: 'click' },
+      { pose: 'worry', until: 'click' },
     ],
   },
   {
@@ -104,6 +167,9 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
 ];
+
+/** La escena de cada pagaré, en orden: `NOTE_LESSONS[0]` es la del primero. */
+export const NOTE_LESSONS: readonly NoteLessonId[] = ['note1', 'note2', 'note3', 'note4', 'note5'];
 
 export const LESSON_IDS: readonly LessonId[] = LESSONS.map((l) => l.id);
 

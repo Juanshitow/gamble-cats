@@ -36,7 +36,13 @@ export function tube(points: readonly Disc[]): Surface {
       return [curve(t, 0), curve(t, 1), curve(t, 2)];
     });
   });
+  // El rectángulo que ocupa: afuera no hace falta mirar pelota por pelota.
+  const x0 = Math.min(...balls.map(([cx, , r]) => cx - r));
+  const x1 = Math.max(...balls.map(([cx, , r]) => cx + r));
+  const y0 = Math.min(...balls.map(([, cy, r]) => cy - r));
+  const y1 = Math.max(...balls.map(([, cy, r]) => cy + r));
   return (x, y) => {
+    if (x < x0 || x > x1 || y < y0 || y > y1) return null;
     let best = -1;
     let normal: Normal | null = null;
     for (const [cx, cy, r] of balls) {
@@ -132,6 +138,45 @@ export function part(
     if (fold && c.get(x, y) !== null) c.set(x, y, fold);
     else c.set(x, y, lightSide !== null ? 'line_warm' : 'ink');
   });
+}
+
+/** El neón del salón: celeste de un lado y rosa del otro. */
+const NEON = { left: 'rare_special', right: 'rare_mythic' } as const;
+
+/**
+ * El filo de neón en los bordes empinados: 1 px, celeste a la izquierda y rosa a la derecha. `cx`: el centro del gato.
+ * Va dentro de `part`, antes de que le ponga el contorno.
+ */
+export function neonEdge(p: PixelCanvas, cx: number): void {
+  const edges: [number, number, PaletteName][] = [];
+  p.forEach((x, y, color) => {
+    if (color === null) return;
+    const side = x < cx ? -1 : 1;
+    if (p.get(x + side, y) !== null) return;
+    // Empinado: arriba y abajo el borde sigue en la misma columna o, a lo sumo, un escalón más adentro.
+    const goes = (dy: number): boolean => {
+      const inner = p.get(x - side, y + dy) !== null && p.get(x - side, y + dy * 2) !== null;
+      return p.get(x, y + dy) !== null || inner;
+    };
+    if (goes(-1) && goes(1)) edges.push([x, y, side < 0 ? NEON.left : NEON.right]);
+  });
+  for (const [x, y, color] of edges) p.set(x, y, color);
+}
+
+/** Cuánto baja cada pelo sobre la sombra (px), columna por columna. */
+const HAIRS = [0, 1, 3, 2, 0, 2, 1] as const;
+
+/** Borde de pelo entre la luz y la sombra: en vez de una línea lisa, puntitas que bajan. */
+export function furEdge(p: PixelCanvas, ramp: Ramp): void {
+  const tips: [number, number, PaletteName][] = [];
+  p.forEach((x, y, color) => {
+    if (color === null) return;
+    const [here, below] = [ramp.lastIndexOf(color), p.get(x, y + 1)];
+    if (here < 0 || below === null || ramp.lastIndexOf(below) <= here) return;
+    const len = HAIRS[((x % HAIRS.length) + HAIRS.length) % HAIRS.length] ?? 0;
+    for (let k = 1; k <= len; k++) if (p.get(x, y + k) === below) tips.push([x, y + k, color]);
+  });
+  for (const [x, y, color] of tips) p.set(x, y, color);
 }
 
 /** Una línea de 1 px. `under`: el color sobre el pelo, si la línea sale de la gata. */

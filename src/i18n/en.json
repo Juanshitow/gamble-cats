@@ -11,6 +11,7 @@
   },
   "guide": {
     "name": "DEALER",
+    "baron": "BARON ZARPAS",
     "skip": "SKIP",
     "mom": {
       "1": "Welcome to Gamble Cats! I'm the Dealer: I deal cards, I keep secrets, and today I'm showing you around.",
@@ -25,6 +26,32 @@
       "1": "Hear that? It's your money, begging to be spent. Open the Shop.",
       "2": "Strong Paws: every click fills more of the bar. That's where I'd start.",
       "3": "That's it! More power, more eggs, more kittens. The Shop is always up there, and I'm never far."
+    },
+    "debt": {
+      "1": "Now, the part I didn't want to tell you. See that door with the padlocks? It's the exit... and it isn't free.",
+      "2": "Baron Zarpas, owner of the house. You owe me five notes, kitty. Nobody leaves until I get paid.",
+      "3": "Tap the door to pay, bit by bit or all at once. What you pay is never lost, and the debt never grows."
+    },
+    "note1": {
+      "1": "One padlock less. How cute. Keep the receipt, kitty: there are four left, and those aren't toys.",
+      "2": "You broke the first one! Hardly anyone gets this far. The chips are yours: spend them on the Cosmic Tree."
+    },
+    "note2": {
+      "1": "HO, HO, HO! Two? My accountants must have made a mistake. I will fire one of them, just in case.",
+      "2": "He's laughing, but he has counted what's left twice already. I know him: he's starting to worry."
+    },
+    "note3": {
+      "1": "THREE?! Those kittens are MINE. Mom is MINE. This house never loses!",
+      "2": "I had never seen his fur out of place. And you're not paying just for yourself now: Mom and the kittens want out too."
+    },
+    "note4": {
+      "1": "Kitty... my friend... why not leave it here? I can offer you a suite. With a view. And all the tuna you want.",
+      "2": "Don't even think about it. There's only one left, the biggest of them all. And I owe you one, ever since that hand..."
+    },
+    "note5": {
+      "1": "It's... paid. All of it. It can't be. Nobody pays. NOBODY!",
+      "2": "But I hold the key to that door. I propose one last hand, kitty: double or nothing. I will call you.",
+      "3": "Don't answer him yet. I know those cards better than anyone. Let me think of a way to help you."
     },
     "abilities": {
       "1": "Psst... you can afford an ability now. They're in the Shop, on the other tab.",
@@ -256,7 +283,7 @@
     },
     "magnate": {
       "name": "The Tycoon",
-      "desc": "Bought the casino. Twice."
+      "desc": "Bought the casino. Twice. The Baron won it back both times."
     },
     "dj_miau": {
       "name": "DJ Meow",
@@ -680,7 +707,7 @@
     "confirmTitle": "Rebirth?",
     "confirmGain": "You will get {n} chips for the Cosmic Tree.",
     "confirmLose": "You lose: money, upgrades, abilities, Mom's level and the cats in your inventory.",
-    "confirmKeep": "You keep: chips, Cosmic Tree, Catdex, achievements and stats.",
+    "confirmKeep": "You keep: chips, Cosmic Tree, Catdex, achievements, stats and what you paid of the debt.",
     "confirmEggsOne": "You have an unopened egg! It doesn't count for the exchange: open it first.",
     "confirmEggs": "You have {n} unopened eggs! They don't count for the exchange: open them first.",
     "confirmGift": "And the VIP Room opens, with a free Scratch Card table!",
@@ -692,7 +719,8 @@
     "confirmNo": "Not yet",
     "celebrate": "REBORN!",
     "gained": "+{n} chips",
-    "exchangeTitle": "Exchange Table"
+    "exchangeTitle": "Exchange Table",
+    "confirmDebt": "Pay {amount} of the debt first"
   },
   "vip": {
     "feline_legacy": {
@@ -909,5 +937,25 @@
     "top_hat": "top hat",
     "tiara": "jeweled tiara",
     "crown": "casino crown"
+  },
+  "debt": {
+    "sign": "EXIT",
+    "title": "The Debt",
+    "note": "Note {n} of {total}",
+    "paid": "{paid} of {amount}",
+    "left": "{amount} left",
+    "prize": "When it is done: {n} chips",
+    "prizeLast": "When it is done: the way out",
+    "share": "{p}%",
+    "all": "All",
+    "finish": "Pay it off!",
+    "pay": "Pay with your money",
+    "money": "You have {amount}",
+    "promise": "What you pay is never lost when you rebirth, and the debt never grows.",
+    "clear": "DEBT PAID!",
+    "clearHint": "The Baron is preparing one last hand. Until then, the house is yours.",
+    "broken": "PADLOCK BROKEN!",
+    "chips": "+{n} chips",
+    "owed": "You owe Baron Zarpas"
   }
 }

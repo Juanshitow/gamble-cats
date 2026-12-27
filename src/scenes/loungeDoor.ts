@@ -99,6 +99,11 @@ export class LoungeDoor {
     return { x: x - 6, y: y - 8, w: w + 12, h: DOOR.y + DOOR.h - y + 14, shape: 'round' };
   }
 
+  /** ¿Está quieta? Recién ganada, le falta (o está haciendo) su estreno. */
+  get settled(): boolean {
+    return this.state === 'open' || !isLoungeOpen(this.session.core);
+  }
+
   /** Cada frame: las luces de las mesas y, si acabas de recibir la primera, el estreno. */
   update(): void {
     const { core } = this.session;

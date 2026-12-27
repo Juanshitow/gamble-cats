@@ -42,14 +42,14 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
 ## Comandos (mantener esta sección actualizada si cambian)
 - Primera vez: `npm install` y `npx playwright install --only-shell chromium` (Chromium sin ventana para `snap`).
 - `npm run dev` — servidor local con recarga en caliente (http://localhost:8080).
-  **Barra de desarrollo** (tecla º o la pestañita DEV): comandos como `dinero +1M`, `fichas 500`, `nivel 30`,
+  **Barra de desarrollo** (tecla º o la pestañita DEV): comandos como `dinero +1M`, `fichas 500`, `nivel 30`, `deuda 3`,
   `mesas`, `tutorial`, `gratis`, `reiniciar`, y botones para cada acción de depuración (`src/debug/devBar.ts` y
   `devCommands.ts`). Solo existe en desarrollo: el build no la trae, y Playwright no la ve salvo con `?devbar`.
 - `npm run build` — build de producción en `dist/` · `npm run preview` — sirve ese build.
 - `npm run typecheck` · `npm run lint` · `npm run test` — deben pasar antes de cada commit.
   `lint` = ESLint + `prettier --check`; `npm run format` arregla el formato.
 - `npm run snap` — (`-- --only=casino,juice` corre solo esas secciones; son independientes y se pueden correr
-  varias a la vez en procesos separados, de a dos: base, tutorial, tienda, eventos, renacer, casino, rasca, tragamonedas, dados, ruleta, blackjack, juice, ajustes, secuencias, galeria)
+  varias a la vez en procesos separados, de a dos: base, tutorial, deuda, tienda, eventos, renacer, casino, rasca, tragamonedas, dados, ruleta, blackjack, juice, ajustes, secuencias, galeria)
   capturas con Playwright en `screenshots/`: el tutorial del Crupier jugado de verdad en los dos idiomas (sección tutorial: láminas
   `guia-inicio`, `guia-visitas`, `en-guia-*` y `guia-tira`; comprueba que lo oscuro no se toca, que el reloj se congela y que SALTAR
   cierra solo una lección; en las demás secciones se da por visto con `skipGuide()`), el bucle completo a 1× y 2× (clicks,
@@ -60,7 +60,9 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
   grilla, desplazada, fichas, probabilidades, inglés), la Tienda (`game-tienda*.png`: cajón, tooltip, x10,
   habilidades, inglés) y su juice (`game-regalo`, `game-accesorio`, `game-combo`, `game-hora-feliz`, `game-lluvia`,
   `game-habilidades`), la Patita Barredora y la columna de últimos gatos (`game-barrido`, `game-columna`),
-  los eventos (`game-crupier`, `game-rueda*`, `game-ficha*`, `game-frenesi*`, `game-huevo-gordo*`, `game-pausa-*` (comprueba que la tarjeta y la Rueda congelan los buffs), `game-logro*`,
+  la deuda (sección deuda, en los dos idiomas: `game-deuda*`: presentación, puerta, ventana, abono, alcanza, rendija, pagada, renacer (la
+  casilla), puerta-lista, tras-renacer, reducido; `game-candado-tira`; `game-baron`: las escenas de los pagarés 2 a 5; `game-en-*`; comprueba
+  lo abonado, las fichas y que renacer no pierde nada), los eventos (`game-crupier`, `game-rueda*`, `game-ficha*`, `game-frenesi*`, `game-huevo-gordo*`, `game-pausa-*` (comprueba que la tarjeta y la Rueda congelan los buffs), `game-logro*`,
   `game-catdex-logros`, `game-en-rueda`), el renacer (`game-renacer*`: candado, aviso, botón, canje, confirmación, Árbol
   tras renacer; `renacer-tira.png`: la animación; `game-en-renacer*`), el Árbol Cósmico (`game-salon*`: árbol, nodo,
   compras, bloqueado; `salon-tira.png`: la transición; `game-en-salon`), la Sala VIP (sección casino: `game-puerta-cerrada`,
@@ -79,9 +81,11 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
   ajustes y las estadísticas (sección ajustes: `game-ajustes*`: cajón, notación científica; `game-copia*`: guardar una copia, con otra
   ventana, cargada; `game-cargar*`: vacía, inválida, confirmar; `game-borrar*` y `game-borrada`; `game-catdex-estadisticas`; `game-en-ajustes`,
   `game-en-copia`, `game-en-cargar*`, `game-en-borrar*`; comprueba que la copia llega al portapapeles, que un texto roto no toca nada y
-  que un doble click no borra) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido.
+  que un doble click no borra) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido;
+  si se traba, deja `error-N.png` con cada página abierta y escribe en qué estaba su partida.
   Las escenas publican puntos clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`,
-  `skipGuide()` (tutorial visto), `abilitiesVisit()` o `rebirthVisit()` (al Crupier le toca explicar las habilidades, o Renacer),
+  `skipGuide()` (tutorial visto), `abilitiesVisit()`, `rebirthVisit()` o `debtVisit()` (al Crupier le toca explicar las habilidades, Renacer o la deuda),
+  `debtDemo()` (segundo pagaré por la mitad), `fundNote()` (dinero justo para terminar el pagaré), `payNote()` (lo paga),
   `shopDemo()` (Tienda comprada), `readyAbilities()`, `spawnChip()`, `summonDealer()`, `dealerTable()` (el Crupier con una jugada gratis), `freeSpin()`, `eventBuffs()`, `fatEgg()` (el próximo huevo es el gordo),
   `readyRebirth()` (inventario para ~160 fichas), `almostRebirth()` (lo mismo sin rehacer las escenas: el próximo gato avisa), `richChips()` (+5000 fichas), `casinoDemo()` (Rasca y Gana comprado),
   `freePlay()`, `tableWaiting()` o `luckyCard()` (tarjeta con tres 7), `slotsDemo()` (las dos mesas compradas), `slotsFree()`,
@@ -106,7 +110,8 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
   más rinde; imprime la mediana (y p10–p90) de cada hito de progreso del GDD §11, de dónde sale el dinero de cada partida
   (jugar, habilidades, eventos, casino), la espera más larga sin poder comprar y si cumple el objetivo. Juega 3
   renaceres comprando en el Árbol Cósmico; `--rebirths=N` cambia cuántos (0 = sin renacer), `--detail` muestra qué compró,
-  `--casino=0.25` juega al Rasca y Gana apostando el 25%. Usa la mitad de los núcleos (`tools/lib/sim-worker.ts`).
+  `--casino=0.25` juega al Rasca y Gana apostando el 25%. También imprime cuándo se paga cada pagaré de la deuda; para ver los cinco:
+  `--minutes=200 --rebirths=5 --seeds=12`. Usa la mitad de los núcleos (`tools/lib/sim-worker.ts`).
 
 ## Arquitectura
 ```
@@ -119,6 +124,7 @@ src/
     rarity.ts             # tirada de rareza + variantes, aplicando suerte
     upgrades.ts           # compra y efectos de mejoras
     rebirth.ts            # cálculo de fichas y reset
+    debt.ts               # la deuda con el Barón: cuánto falta y qué pasa al abonar
     minigames/            # reglas puras de cada minijuego (pagos, probabilidades)
     save.ts               # serializar, versionar, migrar, exportar/importar
     events.ts             # bus de eventos tipado (core → presentación)

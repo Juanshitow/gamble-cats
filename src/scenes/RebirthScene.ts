@@ -49,7 +49,8 @@ export class RebirthScene extends Scene {
     super('Rebirth');
   }
 
-  create(): void {
+  /** `payDebt`: antes de renacer, el dinero que sobra va a la deuda. */
+  create({ payDebt }: { payDebt?: boolean }): void {
     const session = getSession();
     const reduced = effectsReduced();
     const step = reduced ? STEP_MS.reduced : STEP_MS.normal;
@@ -81,6 +82,7 @@ export class RebirthScene extends Scene {
       // 2. Renacer de verdad (las escenas de abajo se reconstruyen tapadas por el oro).
       const expected = session.core.chips().total;
       startRebirthCelebration(expected, !isLoungeOpen(session.core));
+      if (payDebt && session.core.chips().canRebirth) session.core.settleDebt();
       const chips = session.rebirth();
       if (chips === null) {
         endRebirthCelebration();

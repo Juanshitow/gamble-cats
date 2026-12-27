@@ -283,5 +283,15 @@
     "id": "guide_talk",
     "description": "El Crupier habla en el tutorial: un \"mip\" suave por cada pocas letras.",
     "ms": 60
+  },
+  {
+    "id": "lock_break",
+    "description": "Se rompe un candado de la salida: el \"¡crac!\" del metal y la cadena que cae.",
+    "ms": 609
+  },
+  {
+    "id": "baron_enter",
+    "description": "Aparece el Barón Zarpas: dos notas graves de órgano y un pisotón.",
+    "ms": 870
   }
 ]

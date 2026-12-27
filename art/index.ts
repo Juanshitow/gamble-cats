@@ -25,7 +25,9 @@ import { ROULETTE_SPRITES } from './sprites/roulette.ts';
 import { CARD_SPRITES } from './sprites/cards.ts';
 import { CARD_BIG_SPRITES } from './sprites/cardsBig.ts';
 import { blackjackDealer } from './sprites/blackjackDealer.ts';
+import { baronSheet } from './sprites/baron.ts';
 import { crupierGuideSheet } from './sprites/crupierGuide.ts';
+import { exitChain, exitDoor, exitLock, exitSign } from './sprites/exitDoor.ts';
 import { GUIDE_UI_SPRITES } from './sprites/guideUi.ts';
 import { SLOTS_SPRITES } from './sprites/slots.ts';
 import { STATION_SPRITES } from './sprites/stations.ts';
@@ -60,6 +62,10 @@ export const ALL_SPRITES: readonly SpriteDef[] = [
   ...EVENT_SPRITES,
   ...CASINO_SPRITES,
   ...LOUNGE_SPRITES,
+  exitDoor,
+  exitSign,
+  exitChain,
+  exitLock,
   ...STATION_SPRITES,
   ...SLOTS_SPRITES,
   ...DICE_SPRITES,
@@ -91,6 +97,7 @@ export const ALL_BACKGROUNDS: readonly BackgroundDef[] = [
   loungeBackground,
   loungeCurtain,
   crupierGuideSheet,
+  baronSheet,
 ];
 
 export const ALL_FONTS: readonly FontDef[] = [gcSmall];

@@ -10,6 +10,7 @@ import { STD_LEGEND } from './dsl.ts';
 import { catMark } from './objectKit.ts';
 import {
   dome,
+  neonEdge,
   line,
   paint,
   part,
@@ -27,8 +28,6 @@ export const FUR: Ramp = ['fur_black_1', 'fur_black', 'night_2', 'night_1'];
 export const WHITE: Ramp = ['white', 'white', 'rare_common', 'grey_2'];
 const VEST: Ramp = ['velvet_3', 'velvet_2', 'velvet_1', 'velvet_0'];
 export const SATIN: Ramp = ['grey_2', 'fur_black_1', 'fur_black', 'ink'];
-/** El neón del salón en el pelaje negro: celeste de un lado y rosa del otro. */
-const NEON = { left: 'rare_special', right: 'rare_mythic' } as const;
 
 /** Un brazo: el codo y la pata (el hombro sale del cuerpo). `palm`: muestra las almohadillas. */
 export interface Arm {
@@ -215,30 +214,13 @@ export function collar(c: PixelCanvas, dy: number): void {
 
 // ---- La cabeza ---------------------------------------------------------------------------------
 
-/** El filo de neón en los bordes empinados: 1 px, celeste a la izquierda y rosa a la derecha. */
-function neonEdge(p: PixelCanvas): void {
-  const edges: [number, number, PaletteName][] = [];
-  p.forEach((x, y, color) => {
-    if (color === null) return;
-    const side = x < CX ? -1 : 1;
-    if (p.get(x + side, y) !== null) return;
-    // Empinado: arriba y abajo el borde sigue en la misma columna o, a lo sumo, un escalón más adentro.
-    const goes = (dy: number): boolean => {
-      const inner = p.get(x - side, y + dy) !== null && p.get(x - side, y + dy * 2) !== null;
-      return p.get(x, y + dy) !== null || inner;
-    };
-    if (goes(-1) && goes(1)) edges.push([x, y, side < 0 ? NEON.left : NEON.right]);
-  });
-  for (const [x, y, color] of edges) p.set(x, y, color);
-}
-
 function ear(c: PixelCanvas, side: -1 | 1, twitch: boolean, hy: number, flat = false): void {
   const at = (x: number, y: number): P => [CX + side * x, hy + y];
   if (flat) {
     // De avioncito: apuntan para afuera y un poco para abajo.
     part(c, (p) => {
       paint(p, triangle(at(66, -17), at(24, -30), at(38, 2)), { ramp: FUR });
-      neonEdge(p);
+      neonEdge(p, CX);
     });
     const inner = triangle(at(60, -15), at(34, -20), at(38, -5));
     c.forEach((x, y) => {
@@ -249,7 +231,7 @@ function ear(c: PixelCanvas, side: -1 | 1, twitch: boolean, hy: number, flat = f
   const tip = twitch ? at(43, -38) : at(36, -48);
   part(c, (p) => {
     paint(p, triangle(tip, at(11, -24), at(42, -6)), { ramp: FUR });
-    neonEdge(p);
+    neonEdge(p, CX);
   });
   const pink = triangle(twitch ? at(39, -31) : at(34, -39), at(19, -23), at(37, -13));
   const shade = hy + (twitch ? -27 : -31);
@@ -614,7 +596,7 @@ export function head(c: PixelCanvas, pose: CrupierPose, dy: number): void {
     // El ala de la visera le hace sombra a la frente.
     const drop = (x: number, y: number): number => (y < hy - 5 - ((x - CX) / 49) ** 2 * 6 ? 1 : 0);
     paint(p, surface, { ramp, drop, cuts: [0, -0.34] });
-    neonEdge(p);
+    neonEdge(p, CX);
   });
   for (const side of [-1, 1] as const)
     eye(c, CX + side * 20 - (side < 0 ? 1 : 0), hy + 5, side, pose);

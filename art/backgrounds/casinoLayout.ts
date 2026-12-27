@@ -136,9 +136,9 @@ const FRONT_ROBO_ZONE: Rect = {
 export const FRONT: StageLayout = {
   cushion: { x: STAGE_X, y: FRONT_CUSHION_Y },
   mom: { x: STAGE_X, y: FRONT_CUSHION_Y + CUSHION_SEAT },
-  // Tres a la izquierda del nicho de Mamá y una a la derecha, después de la
-  // puerta de la Sala VIP (`DOOR` en loungeLayout.ts).
-  slotMachines: [50, 102, 154, 540].map((x) => ({
+  // Una en cada punta: entre ellas y el nicho de Mamá van la salida (`EXIT_DOOR`, a la izquierda) y la
+  // puerta de la Sala VIP (`DOOR`, a la derecha).
+  slotMachines: [56, 540].map((x) => ({
     x,
     y: RAIL_Y - SLOT_MACHINE.h,
   })),

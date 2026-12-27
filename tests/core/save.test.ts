@@ -19,7 +19,6 @@ import {
 } from '../../src/core/save';
 import type { DiceThrow } from '../../src/core/minigames/dice';
 import { DEFAULT_VOLUME, createInitialState, type GameState } from '../../src/core/state';
-import { LESSON_IDS } from '../../src/data/tutorial';
 
 const NOW = 1_764_700_000_000;
 
@@ -406,7 +405,16 @@ describe('migraciones', () => {
         s.abilities = { happy_hour: { cooldownMs: 0 } };
       }),
     ).toEqual(['mom', 'egg', 'upgrade', 'abilities']);
-    expect(lessons((s) => (s.stats.rebirths = 1))).toEqual([...LESSON_IDS]);
+    // La deuda es nueva para todos: esa sí se la cuenta.
+    expect(lessons((s) => (s.stats.rebirths = 1))).toEqual([
+      'mom',
+      'egg',
+      'upgrade',
+      'abilities',
+      'rebirth',
+      'tree',
+      'lounge',
+    ]);
   });
 
   it('lecciones que no existen o repetidas se ignoran', () => {

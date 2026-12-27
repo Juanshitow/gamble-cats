@@ -38,6 +38,8 @@ import type { RouletteBet } from './data/minigames';
 import { slotsLine, slotsPrize } from './core/minigames/slots';
 import {
   abilitiesVisitState,
+  debtDemoState,
+  debtVisitState,
   rebirthVisitState,
   casinoDemoState,
   diceDemoState,
@@ -162,6 +164,21 @@ function createSession(storage: SaveStorage): Session {
   };
   registerDebugAction('abilitiesVisit', () => visit(abilitiesVisitState(core.state.settings.lang)));
   registerDebugAction('rebirthVisit', () => visit(rebirthVisitState(core.state.settings.lang)));
+  registerDebugAction('debtVisit', () => visit(debtVisitState(core.state.settings.lang)));
+  // La deuda: por la mitad; con dinero justo para el pagaré en curso; o pagarlo ya (y ver al Barón).
+  registerDebugAction('debtDemo', () => visit(debtDemoState(core.state.settings.lang)));
+  const fundNote = (): void => {
+    const { left } = core.debt();
+    const delta = left.sub(core.state.money);
+    if (delta.lte(0)) return;
+    core.state.money = left;
+    core.events.emit('money:changed', { money: left, delta });
+  };
+  registerDebugAction('fundNote', fundNote);
+  registerDebugAction('payNote', () => {
+    fundNote();
+    core.payDebt(1);
+  });
   // El próximo huevo que abras sube de nivel a Mamá (para probar la celebración).
   registerDebugAction('almostLevelUp', () => {
     core.state.momXp = momXpToNext(core.state.momLevel) - XP_PER_EGG;

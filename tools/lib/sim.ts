@@ -14,6 +14,8 @@
  * - Renace apenas el canje llega al mínimo (hasta `rebirths` veces) y gasta las fichas en la
  *   Árbol Cósmico: compra la mejora que más rinde por ficha (si no le alcanza, ahorra para ella).
  * - Con el Abrelatas no toca los huevos hasta Épico: sigue clickeando a Mamá y se abren solos.
+ * - Paga la deuda (GDD §12b): abona lo que le sobra antes de cada renacer y, cuando a un pagaré le faltan
+ *   `debtMinutes` minutos de ingresos o menos, deja de comprar y junta hasta terminarlo.
  * - Con `casino` > 0 juega al Rasca y Gana (regalo del primer renacer): apuesta esa parte de su
  *   dinero cada vez que la mesa está lista.
  */
@@ -74,6 +76,8 @@ export interface SimOptions {
   rebirths: number;
   /** Lo que tarda en renacer: confirmar, la animación y comprar en el Árbol Cósmico (ms). */
   rebirthMs: number;
+  /** Desde cuántos minutos de ingresos se pone a juntar para el pagaré en curso (0 = nunca paga). */
+  debtMinutes: number;
   /** Qué parte del dinero apuesta cada vez que la mesa está lista (0 = no juega en el casino). */
   casino: number;
   /** Solo se acerca a la mesa si la apuesta vale al menos estos minutos de ganancias (o es gratis). */
@@ -95,6 +99,7 @@ export const DEFAULT_SIM: Omit<SimOptions, 'seed'> = {
   wheelMs: 5500,
   rebirths: 3,
   rebirthMs: 15_000,
+  debtMinutes: 5,
   casino: 0,
   casinoMinMinutes: 1,
   casinoMs: 5000,
@@ -214,6 +219,8 @@ export interface SimResult {
   /** Dinero ganado por rareza en los primeros 30 min y en total. */
   moneyByRarity: { early: Record<RarityId, Decimal>; total: Record<RarityId, Decimal> };
   final: Pick<GameCore, 'state'>;
+  /** En qué segundo terminó cada pagaré (los que llegó a pagar) y en qué partida iba. */
+  notes: { t: number; run: number }[];
 }
 
 const SNAPSHOT_MINUTES = [5, 10, 20, 30, 45, 60, 90, 120, 150, 180, 240];
@@ -648,10 +655,26 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
     });
   };
 
+  const notes: SimResult['notes'] = [];
+  game.events.on('debt:paid', (e) => {
+    notes.push(...e.completed.map(() => ({ t: t / 1000, run: runs.length + 1 })));
+  });
+  /** Junta para el pagaré si le falta poco, y lo paga apenas alcanza. `true` = está ahorrando. */
+  const saveForDebt = (): boolean => {
+    const { clear, left } = game.debt();
+    if (opts.debtMinutes <= 0 || clear) return false;
+    if (game.state.money.gte(left)) {
+      game.payDebt(1);
+      return false;
+    }
+    return left.lte(game.state.incomePerMin.mul(opts.debtMinutes));
+  };
+
   let nextShopAt = 0;
   const shop = (): void => {
     if (t < nextShopAt) return;
     nextShopAt = t + 1000;
+    if (saveForDebt()) return;
     ctx.avgCombo =
       comboSamples.length > 0 ? comboSamples.reduce((a, b) => a + b, 0) / comboSamples.length : 0;
     for (let guard = 0; guard < 50; guard++) {
@@ -725,6 +748,7 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
   const rebirth = (): void => {
     const lastCats = { ...game.state.cats };
     const eggs = game.state.stats.eggsOpened - runEggsStart;
+    if (opts.debtMinutes > 0) game.settleDebt();
     const chips = game.rebirth();
     if (chips === null) return;
     const seconds = (t - runStart) / 1000;
@@ -785,7 +809,7 @@ export function simulate(options: Partial<SimOptions> & { seed: number }): SimRe
     }
   }
 
-  return { milestones, snapshots, purchases, runs, casino, moneyByRarity, final: game };
+  return { milestones, snapshots, purchases, runs, casino, moneyByRarity, notes, final: game };
 }
 
 /** Aporte esperado al ingreso de cada rareza en un huevo (sin variantes), con estas opciones. */

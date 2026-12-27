@@ -25,6 +25,7 @@ import {
   type RouletteBet,
   type TableId,
 } from '../data/minigames.ts';
+import { NOTES } from '../data/debt.ts';
 import { isLessonId, type LessonId } from '../data/tutorial.ts';
 import { getUpgrade } from '../data/upgrades.ts';
 import { isVariantId } from '../data/variants.ts';
@@ -41,6 +42,7 @@ import {
   type BlackjackHand,
   type Buff,
   type CatdexEntry,
+  type Debt,
   type DiceGame,
   type Egg,
   type GameState,
@@ -54,7 +56,7 @@ import {
   type Volume,
 } from './state.ts';
 
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 17;
 /** Lo que costaba el Rasca y Gana antes de ser un regalo (v14 lo devuelve). */
 const OLD_SCRATCH_PRICE = 60;
 export const SAVE_GAME_ID = 'gamble-cats';
@@ -191,6 +193,8 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   // v16 (Hito 9): el tutorial del Crupier. Una partida ya empezada no ve el del inicio, ni las
   // visitas de lo que ya descubrió.
   15: (s) => ({ ...s, lessons: lessonsAlreadyKnown(s) }),
+  // v17 (Hito 9): la deuda con el Barón. Las partidas de antes la empiezan entera.
+  16: (s) => ({ ...s, debt: { notes: 0, paid: '0' } }),
 };
 
 export type SaveErrorCode =
@@ -214,6 +218,7 @@ function stateToJson(state: GameState): Json {
     eggs: state.eggs.map((e) => ({ ...e })),
     buffs: state.buffs.map((b) => ({ ...b })),
     incomePerMin: state.incomePerMin.toString(),
+    debt: { notes: state.debt.notes, paid: state.debt.paid.toString() },
     scratch: state.scratch && {
       ...state.scratch,
       stake: state.scratch.stake.toString(),
@@ -407,6 +412,17 @@ function parseAchievements(v: unknown): string[] {
 function parseLessons(v: unknown): LessonId[] {
   if (!Array.isArray(v)) fail('state.lessons', 'lista esperada');
   return [...new Set(v.filter(isLessonId))];
+}
+
+/** Lo pagado de la deuda. Si los montos cambiaron, un abono de más se recorta a lo que falta. */
+function parseDebt(v: unknown): Debt {
+  const debt = obj(v, 'state.debt');
+  const paid = money(debt.paid, 'state.debt.paid');
+  const notes = Math.min(int(debt.notes, 'state.debt.notes'), NOTES.length);
+  const amount = NOTES[notes]?.amount;
+  if (amount === undefined) return { notes, paid: new Decimal(0) };
+  // Nunca lo da por terminado al cargar: ese momento trae su premio y su escena.
+  return { notes, paid: paid.min(new Decimal(amount).sub(1)) };
 }
 
 /** Niveles VIP: las mejoras que ya no existen se ignoran; un nivel de más se recorta al máximo. */
@@ -637,6 +653,7 @@ export function parseState(raw: unknown): GameState {
     nextEggMinRarity: isRarityId(s.nextEggMinRarity) ? s.nextEggMinRarity : null,
     achievements: parseAchievements(s.achievements),
     lessons: parseLessons(s.lessons),
+    debt: parseDebt(s.debt),
     freeSpins: int(s.freeSpins, 'state.freeSpins'),
     wheelResult: parseWheelResult(s.wheelResult),
     incomePerMin: money(s.incomePerMin, 'state.incomePerMin'),

@@ -88,6 +88,8 @@ export interface GameEvents {
   'table:ready': { table: TableId };
   /** Se renació: el canje dio `chips` fichas. Llega justo antes de 'state:replaced'. */
   'rebirth:done': { chips: number; rebirths: number };
+  /** Se abonó `spent` a la deuda. `completed`: los pagarés que terminó (1–5) y sus fichas. */
+  'debt:paid': { spent: Decimal; completed: readonly { note: number; chips: number }[] };
   /** Se compró un nivel de una mejora VIP por `cost` fichas; `level` es el nivel nuevo. */
   'vip:bought': { id: string; level: number; cost: number };
   /** Logro nuevo. */

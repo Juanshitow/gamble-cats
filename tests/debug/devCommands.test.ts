@@ -107,6 +107,18 @@ describe('barra de desarrollo: comandos', () => {
     for (const table of TABLES) expect(state.freePlays[table.id]).toBe(1);
   });
 
+  it('deuda: deja pagados esos pagarés, con sus escenas ya vistas y las demás no', () => {
+    const { api, state } = fakeApi();
+    const commands = createDevCommands(api);
+    runLine('deuda 3', commands, api);
+    expect(state.debt.notes).toBe(3);
+    expect(state.lessons).toContain('note3');
+    expect(state.lessons).not.toContain('note4');
+    for (const bad of ['deuda', 'deuda 6', 'deuda -1', 'deuda 1,5'])
+      expect(runLine(bad, commands, api)).toMatch(/Escribe cuántos/);
+    expect(state.debt.notes).toBe(3);
+  });
+
   it('reiniciar pide confirmación; las acciones se llaman por su nombre', () => {
     const { api, calls } = fakeApi();
     const commands = createDevCommands(api);

@@ -1,6 +1,7 @@
 /**
  * El tutorial del Crupier (docs/GDD.md §12b): aparece abajo, el fondo se oscurece y solo queda iluminado lo
- * que explica. Corre encima de todas las escenas.
+ * que explica. Corre encima de todas las escenas. En las escenas de la deuda también habla el Barón Zarpas, que entra
+ * por la derecha.
  *
  * Qué lección toca lo dice core/tutorial.ts, mirando la partida; esta escena espera a que la pantalla
  * esté libre (guideLink.ts), la presenta y la da por vista al terminar. En los pasos donde tienes que
@@ -9,6 +10,7 @@
 import { Geom, Scene, Scenes } from 'phaser';
 import { BACKGROUNDS } from '../../art/assetKeys';
 import { SCREEN } from '../../art/backgrounds/casinoLayout';
+import { BARON_FRAME, baronFrame, type BaronBody } from '../../art/backgrounds/baronLayout';
 import {
   GUIDE_FRAME,
   guideFrame,
@@ -20,8 +22,8 @@ import { createRng, randomSeed, type Rng } from '../core/rng';
 import { nextLesson, stepDone } from '../core/tutorial';
 import type { Lesson, LessonPlace, LessonStep, StepEnd } from '../data/tutorial';
 import { registerSnapPoint, removeSnapPoint } from '../debug/snapHooks';
-import { effectsReduced } from '../fx/effects';
-import { tKey } from '../i18n';
+import { effectsReduced, shake } from '../fx/effects';
+import { t, tKey } from '../i18n';
 import { getSession, type Session } from '../session';
 import { isDrawerOpen } from '../ui/drawer';
 import { GuideBubble, type GuideSide } from '../ui/guideBubble';
@@ -32,6 +34,20 @@ import { listen, restartOnTextsChange } from './listen';
 const DEPTH = { light: 10, catcher: 11, bubble: 20, cat: 30 } as const;
 /** Dónde se para el Crupier: a cuánto del borde, y cuánto sube desde abajo al entrar. */
 const CAT = { edge: 10, y: SCREEN.height - GUIDE_FRAME.h, enterDy: 170 } as const;
+/** El Barón: tan grande que se sale un poco por la derecha, de donde viene. */
+const BARON = {
+  x: SCREEN.width - BARON_FRAME.w + 12,
+  y: SCREEN.height - BARON_FRAME.h,
+  enterDx: BARON_FRAME.w,
+} as const;
+/** Cómo se mueve mientras habla: se sacude de risa o tiembla (px y cada cuántos ms). */
+const ACTING: Partial<Record<BaronBody, { dx: number; dy: number; ms: number }>> = {
+  laugh: { dx: 0, dy: 3, ms: 90 },
+  angry: { dx: 1, dy: 0, ms: 45 },
+  nervous: { dx: 1, dy: 0, ms: 80 },
+};
+/** La voz: el mismo "mip", más grave. */
+const VOICE = { crupier: 1, baron: 0.5 } as const;
 const ENTER_MS = 320;
 const LEAVE_MS = 200;
 /**
@@ -43,10 +59,13 @@ const GUARD_MS = { enter: 600, read: 250 } as const;
 const REST_MS = 1500;
 const BREATH_MS = 1100;
 const BLINK = { every: [2200, 5000], ms: 130 } as const;
-/** Se cambia de lado si lo que señala está abajo a la izquierda, donde se para él. */
-const CROWDED = { x: 236, y: 180 } as const;
+/** Se cambia de lado si lo que señala llega hasta abajo a la izquierda, donde se para él. */
+const CROWDED = { x: 236, y: 218 } as const;
 /** Lo que está de acá para arriba lo señala con la pata en alto. */
 const HIGH_Y = 130;
+
+type Actor = keyof typeof VOICE;
+type CrupierStep = Exclude<LessonStep, { who: 'baron' }>;
 
 interface Current {
   lesson: Lesson;
@@ -60,10 +79,14 @@ export class GuideScene extends Scene {
   private catcher!: Phaser.GameObjects.Zone;
   private bubble!: GuideBubble;
   private cat!: Phaser.GameObjects.Image;
+  private baron!: Phaser.GameObjects.Image;
+  /** Quién habla. */
+  private actor: Actor = 'crupier';
   private current: Current | null = null;
   /** El paso que está en pantalla (`null` = el Crupier no está). */
   private shown: LessonStep | null = null;
-  private body: GuideBody = 'talk';
+  /** El cuadro de quien habla, según la cara. */
+  private frameOf: (face: GuideFace) => string = (face) => guideFrame('talk', face);
   private side: GuideSide = 'left';
   /** Hasta cuándo descansa entre lecciones. */
   private restUntil = 0;
@@ -82,6 +105,7 @@ export class GuideScene extends Scene {
     this.current = null;
     this.shown = null;
     this.side = 'left';
+    this.actor = 'crupier';
     this.restUntil = 0;
     setGuideTalking(false);
 
@@ -104,6 +128,11 @@ export class GuideScene extends Scene {
       .setOrigin(0, 0)
       .setDepth(DEPTH.cat)
       .setVisible(false);
+    this.baron = this.add
+      .image(BARON.x, BARON.y, BACKGROUNDS.baron.key, baronFrame('calm', 'rest'))
+      .setOrigin(0, 0)
+      .setDepth(DEPTH.cat)
+      .setVisible(false);
 
     listen(this, this.session.core.events, 'state:replaced', () => this.scene.restart());
     restartOnTextsChange(this);
@@ -117,7 +146,7 @@ export class GuideScene extends Scene {
     this.followLesson();
     if (!this.shown) return;
     const blips = this.bubble.update(delta);
-    if (blips > 0) sfx().play('guide_talk', { volume: 0.8 });
+    if (blips > 0) sfx().play('guide_talk', { volume: 0.8, pitch: VOICE[this.actor] });
     if (this.bubble.done && !this.wasDone) this.onSpoken();
     this.wasDone = this.bubble.done;
     this.animateCat(time);
@@ -224,46 +253,77 @@ export class GuideScene extends Scene {
     setGuideTalking(true);
     this.catcher.setInteractive();
 
-    const before = this.side;
-    if (spot) {
-      const crowded = spot.x + spot.w / 2 < CROWDED.x && spot.y + spot.h / 2 > CROWDED.y;
-      this.side = crowded ? 'right' : 'left';
-    } else if (entering) {
-      this.side = 'left';
+    const before = { side: this.side, actor: this.actor };
+    this.actor = step.who ?? 'crupier';
+    const changed = !entering && before.actor !== this.actor;
+    if (step.who === 'baron') {
+      this.side = 'right';
+      this.frameOf = (face) => baronFrame(step.pose, face);
+    } else {
+      if (spot) {
+        const crowded = spot.x + spot.w / 2 < CROWDED.x && spot.y + spot.h > CROWDED.y;
+        this.side = crowded ? 'right' : 'left';
+      } else if (entering || changed) {
+        this.side = 'left';
+      }
+      const body = this.bodyFor(step, spot);
+      this.frameOf = (face) => guideFrame(body, face);
     }
-    this.body = this.bodyFor(step, spot);
     this.light.show(spot);
 
     const text = tKey(`guide.${cur.lesson.id}.${cur.step + 1}`);
     const place = step.boxOnTop ? 'top' : 'bottom';
-    const moved = this.bubble.say(text, place, this.side, step.until === 'click');
+    const name = this.actor === 'baron' ? t('guide.baron') : t('guide.name');
+    const moved = this.bubble.say(name, text, place, this.side, step.until === 'click');
     this.wasDone = false;
     removeSnapPoint('guide_ready');
     this.bubble.registerPoints();
 
-    if (entering) this.guardUntil = this.time.now + GUARD_MS.enter;
-    if (entering || before !== this.side) this.enter();
+    // El otro se va mientras este entra.
+    if (changed) this.exit(before.actor);
+    if (entering || changed) this.guardUntil = this.time.now + GUARD_MS.enter;
+    if (entering || changed || before.side !== this.side) this.enter();
     else this.hop();
     if (entering || moved) this.popBubble();
   }
 
   /** Hacia dónde estira la pata, según dónde está lo que señala. */
-  private bodyFor(step: LessonStep, spot: Spot | null): GuideBody {
+  private bodyFor(step: CrupierStep, spot: Spot | null): GuideBody {
     if (step.pose !== 'point') return step.pose;
     if (this.side === 'right') return 'left';
     return spot && spot.y + spot.h / 2 < HIGH_Y ? 'up' : 'right';
   }
 
-  private catX(): number {
-    return this.side === 'left' ? CAT.edge : SCREEN.width - CAT.edge - GUIDE_FRAME.w;
+  private get speaker(): Phaser.GameObjects.Image {
+    return this.actor === 'baron' ? this.baron : this.cat;
   }
 
-  /** Sube desde el borde de abajo, con un rebote. */
+  /** Dónde se para quien habla. */
+  private home(): { x: number; y: number } {
+    if (this.actor === 'baron') return BARON;
+    const x = this.side === 'left' ? CAT.edge : SCREEN.width - CAT.edge - GUIDE_FRAME.w;
+    return { x, y: CAT.y };
+  }
+
+  /** El Crupier sube desde el borde de abajo, con un rebote; el Barón entra por la derecha y todo tiembla. */
   private enter(): void {
-    this.tweens.killTweensOf(this.cat);
-    this.cat.setPosition(this.catX(), CAT.y).setVisible(true);
+    const { x, y } = this.home();
+    this.tweens.killTweensOf(this.speaker);
+    this.speaker.setPosition(x, y).setVisible(true).setFrame(this.frameOf('rest'));
     this.nextBlink = this.time.now + BLINK.every[0];
+    if (this.actor === 'baron') sfx().play('baron_enter', { vary: false });
     if (effectsReduced()) return;
+    if (this.actor === 'baron') {
+      this.baron.setX(BARON.x + BARON.enterDx);
+      this.tweens.add({
+        targets: this.baron,
+        x: BARON.x,
+        duration: ENTER_MS,
+        ease: 'Cubic.easeOut',
+        onComplete: () => shake(this, 2, 160),
+      });
+      return;
+    }
     sfx().play('chip_appear', { pitch: 1.2, volume: 0.5, vary: false });
     this.cat.setY(CAT.y + CAT.enterDy);
     this.tweens.add({ targets: this.cat, y: CAT.y, duration: ENTER_MS, ease: 'Back.easeOut(1.1)' });
@@ -285,11 +345,13 @@ export class GuideScene extends Scene {
   }
 
   private hop(): void {
-    if (effectsReduced() || this.tweens.isTweening(this.cat)) return;
-    this.cat.setY(CAT.y);
+    const { speaker } = this;
+    const { x, y } = this.home();
+    if (effectsReduced() || this.tweens.isTweening(speaker)) return;
+    speaker.setPosition(x, y);
     this.tweens.add({
-      targets: this.cat,
-      y: CAT.y + 5,
+      targets: speaker,
+      y: y + 5,
       duration: 80,
       yoyo: true,
       ease: 'Quad.easeOut',
@@ -304,17 +366,24 @@ export class GuideScene extends Scene {
     this.light.hide();
     this.bubble.removePoints();
     this.bubble.root.setVisible(false);
-    this.tweens.killTweensOf([this.cat, this.bubble.root]);
+    this.tweens.killTweensOf(this.bubble.root);
+    this.exit(this.actor);
+  }
+
+  /** Se va por donde vino. */
+  private exit(actor: Actor): void {
+    const who = actor === 'baron' ? this.baron : this.cat;
+    this.tweens.killTweensOf(who);
     if (effectsReduced()) {
-      this.cat.setVisible(false);
+      who.setVisible(false);
       return;
     }
     this.tweens.add({
-      targets: this.cat,
-      y: CAT.y + CAT.enterDy,
+      targets: who,
+      ...(actor === 'baron' ? { x: BARON.x + BARON.enterDx } : { y: CAT.y + CAT.enterDy }),
       duration: LEAVE_MS,
       ease: 'Quad.easeIn',
-      onComplete: () => this.cat.setVisible(false),
+      onComplete: () => who.setVisible(false),
     });
   }
 
@@ -329,9 +398,21 @@ export class GuideScene extends Scene {
       }
       if (time < this.blinkUntil) face = 'blink';
     }
-    this.cat.setFrame(guideFrame(this.body, face));
-    if (this.tweens.isTweening(this.cat)) return;
+    const { speaker } = this;
+    speaker.setFrame(this.frameOf(face));
+    if (this.tweens.isTweening(speaker)) return;
+    const { x, y } = this.home();
+    const acting = this.acting(time);
     const breath = this.bubble.done && Math.floor(time / BREATH_MS) % 2 === 1 ? 1 : 0;
-    this.cat.setPosition(this.catX(), CAT.y + breath);
+    speaker.setPosition(x + acting.x, y + acting.y + breath);
+  }
+
+  /** Mientras habla, el Barón se sacude de risa o tiembla de rabia. */
+  private acting(time: number): { x: number; y: number } {
+    const step = this.shown;
+    const move = step?.who === 'baron' ? ACTING[step.pose] : undefined;
+    if (!move || this.bubble.done || effectsReduced()) return { x: 0, y: 0 };
+    const on = Math.floor(time / move.ms) % 2;
+    return { x: move.dx * on, y: move.dy * on };
   }
 }

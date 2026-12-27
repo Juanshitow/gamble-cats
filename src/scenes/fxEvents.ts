@@ -19,4 +19,8 @@ export const FX_EVENTS = {
   openLounge: 'fx:openLounge',
   /** La puerta terminó de abrirse por primera vez: UIScene avisa del regalo. */
   loungeOpened: 'fx:loungeOpened',
+  /** Click en la salida: UIScene muestra la ventana de la deuda. */
+  openDebt: 'fx:openDebt',
+  /** Cayó un candado de la salida (`{ note, x, y }`): de ahí vuelan las fichas del premio. */
+  lockBroken: 'fx:lockBroken',
 } as const;

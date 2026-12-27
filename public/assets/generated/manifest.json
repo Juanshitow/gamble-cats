@@ -11343,6 +11343,186 @@
       "silhouette": null
     },
     {
+      "id": "exit_door",
+      "group": "sala vip",
+      "size": [
+        96,
+        124
+      ],
+      "animations": [
+        {
+          "name": "shut",
+          "key": "exit_door/shut",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "exit_door/shut/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "thin",
+          "key": "exit_door/thin",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "exit_door/thin/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "ajar",
+          "key": "exit_door/ajar",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "exit_door/ajar/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "exit_sign",
+      "group": "sala vip",
+      "size": [
+        102,
+        40
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "exit_sign/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "exit_sign/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "exit_chain",
+      "group": "sala vip",
+      "size": [
+        76,
+        10
+      ],
+      "animations": [
+        {
+          "name": "whole",
+          "key": "exit_chain/whole",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "exit_chain/whole/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "left",
+          "key": "exit_chain/left",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "exit_chain/left/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "key": "exit_chain/right",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "exit_chain/right/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
+      "id": "exit_lock",
+      "group": "sala vip",
+      "size": [
+        18,
+        20
+      ],
+      "animations": [
+        {
+          "name": "dull",
+          "key": "exit_lock/dull",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "exit_lock/dull/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "next",
+          "key": "exit_lock/next",
+          "fps": 14,
+          "loop": true,
+          "frames": [
+            {
+              "name": "exit_lock/next/0",
+              "ms": 26
+            },
+            {
+              "name": "exit_lock/next/1",
+              "ms": 71
+            },
+            {
+              "name": "exit_lock/next/2",
+              "ms": 71
+            },
+            {
+              "name": "exit_lock/next/3",
+              "ms": 71
+            },
+            {
+              "name": "exit_lock/next/4",
+              "ms": 71
+            }
+          ]
+        },
+        {
+          "name": "open",
+          "key": "exit_lock/open",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "exit_lock/open/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "station_scratch_back",
       "group": "sala vip",
       "size": [
@@ -15083,6 +15263,14 @@
       "size": [
         800,
         1134
+      ]
+    },
+    {
+      "id": "bg_baron",
+      "image": "bg_baron.png",
+      "size": [
+        944,
+        960
       ]
     }
   ],

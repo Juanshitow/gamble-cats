@@ -7,7 +7,8 @@ import Decimal from 'break_eternity.js';
 import { clicksRequired } from '../core/economy';
 import { createInitialState, type Egg, type GameState, type Lang } from '../core/state';
 import { ABILITIES } from '../data/abilities';
-import { LESSON_IDS } from '../data/tutorial';
+import { NOTES } from '../data/debt';
+import { DEBT_LESSON_EGGS, LESSON_IDS, NOTE_LESSONS } from '../data/tutorial';
 import { CATS, catsOfRarity } from '../data/cats';
 import { getRarity, type RarityId } from '../data/rarities';
 import type { VariantId } from '../data/variants';
@@ -170,12 +171,31 @@ export function slotsDemoState(lang: Lang): GameState {
 /** Para el tutorial: una partida corta con lo justo para la primera habilidad. */
 export function abilitiesVisitState(lang: Lang): GameState {
   const s = createInitialState(lang);
-  s.lessons = ['mom', 'egg', 'upgrade'];
+  s.lessons = ['mom', 'egg', 'upgrade', 'debt'];
   s.money = new Decimal(Math.min(...ABILITIES.map((a) => a.price)));
   s.upgrades = { strong_paws: 6, express_bar: 2 };
   s.stats.momClicks = 300;
   s.stats.eggsDropped = 40;
   s.stats.eggsOpened = 40;
+  return s;
+}
+
+/** Para el tutorial: al Crupier le toca contar lo de la deuda. */
+export function debtVisitState(lang: Lang): GameState {
+  const s = abilitiesVisitState(lang);
+  s.money = new Decimal(1200);
+  s.lessons = ['mom', 'egg', 'upgrade', 'abilities'];
+  s.stats.eggsOpened = DEBT_LESSON_EGGS;
+  return s;
+}
+
+/** Un pagaré pagado y el segundo por la mitad; las escenas del Barón que faltan, sin ver. */
+export function debtDemoState(lang: Lang): GameState {
+  const s = shopDemoState(lang);
+  s.eggs = [];
+  s.money = new Decimal(NOTES[1]?.amount ?? 0).mul(0.31);
+  s.debt = { notes: 1, paid: new Decimal(NOTES[1]?.amount ?? 0).mul(0.42) };
+  s.lessons = LESSON_IDS.filter((id) => !(NOTE_LESSONS.slice(1) as readonly string[]).includes(id));
   return s;
 }
 

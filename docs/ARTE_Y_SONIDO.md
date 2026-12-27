@@ -570,14 +570,25 @@ El diseño está en el GDD §12b. Todo en el estilo vigente (§15).
   están en `art/sprites/crupier.ts`; las poses de guía, en `crupierGuide.ts`: 7 cuerpos (hablar, señalar a la derecha, a la
   izquierda y arriba, preocuparse, festejar, tocarse la visera) × 4 caras (quieta, dos bocas y parpadeo), de 200×162. De cuerpo
   entero el torso va más angosto que la cabeza (72 px contra 83), como en el boceto; en la mesa es más ancho porque se apoya. Van en su
-  propia hoja (`bg_crupier_guide`) porque el atlas ya mide 3504 px de alto y muchas placas de video no pasan de 4096.
+  propia hoja (`bg_crupier_guide`) porque el atlas ya mide 3528 px de alto y muchas placas de video no pasan de 4096.
 - **El cuadro** *(hecho)*: `art/sprites/guideUi.ts`, marco de oro con una gema roja en cada esquina, placa con el nombre y flechita.
 - **El foco** *(hecho)*: `src/ui/spotlight.ts`. Un velo de `ink` al 60% con un borde de 5 px a media luz, como un reflector: elipse
   para Mamá, los huevos y la puerta; rectángulo de puntas redondeadas para los botones. Con "Reducir efectos" no viaja ni late.
 - **Su voz** *(hecho)*: `guide_talk`, un "mip" suave cada 3 letras, con pausas en los signos. La boca sigue al texto.
-- **El Barón Zarpas**: persa enorme y elegante. Se tiene que reconocer por la silueta, hasta como una sombra (página 5 de la
-  intro). Que no se confunda con El Magnate (sombrero de copa y monóculo).
+- **El Barón Zarpas** *(hecho)*: persa gris plata, enorme. Se reconoce por la silueta, hasta como una sombra (página 5 de la intro):
+  melena de persa en mechones curvos, bigote enroscado de aristócrata y el cuello alto de la capa abierto como dos pétalos. Traje
+  morado con rombos bordados, medallón con cara de gato, bastón y garras de oro. Nada de sombrero ni monóculo, que son de El
+  Magnate. En lo demás es un gato como los otros: ojos redondos (el párpado caído le da la cara de malo), bigotes finos, nariz rosa
+  y filo de neón. Está en `art/sprites/baron.ts`: 4
+  humores (tranquilo, risa, enojo, nervios) × 4 caras (quieta, dos bocas y parpadeo), de 236×240, en su hoja `bg_baron`. Al
+  hablar se sacude de risa o tiembla. Su voz es la del Crupier, una octava más grave; entra con `baron_enter`.
+- **Para que un personaje grande no parezca de otro juego**: `neonEdge()` en los bordes empinados, `furEdge()` entre la luz y la
+  sombra del pelo (los dos en `art/sprites/sculpt.ts`), ojos redondos con pupila grande y brillo, bigotes de 1 px, mechones con
+  `tube()` en vez de triángulos y ninguna zona grande lisa. Compararlo siempre al lado del Crupier.
+- **La salida** *(hecho)*: `art/sprites/exitDoor.ts` y sus medidas en `exitLayout.ts`. Portón de hierro violeta con remaches, frío al
+  lado del oro y el terciopelo de la Sala VIP, y el cartel verde de salida de emergencia. Cinco cadenas con un candado con cara de
+  gato: el que sigue brilla, los demás están apagados. Se rompen de arriba hacia abajo (`lock_break`).
 - **La intro**: páginas de 640×360 casi quietas, con 2 a 4 piezas en movimiento cada una (luces, lluvia, fichas, ojos), en primera
   persona. La mesa de Blackjack ya está dibujada así y sirve de base para la página 6; el salón, los rodillos y Mamá también
-  existen. Lo nuevo grande: la calle con lluvia, la montaña de fichas, el Barón y el contrato.
+  existen. Lo nuevo grande: la calle con lluvia, la montaña de fichas y el contrato.
 - **Antes de dibujar las 8, una página terminada para que el dueño la apruebe.**

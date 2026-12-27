@@ -34,6 +34,7 @@ import { DealerVisit } from './dealerVisit';
 import { pickEggSpot } from './eggFloor';
 import { MomAccessoryView } from './momAccessory';
 import { RoboPawView } from './roboPaw';
+import { ExitDoor } from './exitDoor';
 import { LoungeDoor } from './loungeDoor';
 import { FX_EVENTS } from './fxEvents';
 import { provideTarget, type Spot } from './guideLink';
@@ -113,6 +114,7 @@ export class CasinoScene extends Scene {
   private robo!: RoboPawView;
   private dealer!: DealerVisit;
   private door!: LoungeDoor;
+  private exit!: ExitDoor;
   private slotLights: Phaser.GameObjects.Sprite[] = [];
   /** Ficha de "Todo al Rojo": se ve junto a la barra hasta que cae el huevo mínimo Épico. */
   private redChip!: Phaser.GameObjects.Image;
@@ -162,6 +164,7 @@ export class CasinoScene extends Scene {
     this.accessory.update();
     this.dealer.update();
     this.door.update();
+    this.exit.update();
   }
 
   create(): void {
@@ -206,6 +209,13 @@ export class CasinoScene extends Scene {
     );
     this.createRedChip();
     this.door = new LoungeDoor(this, this.session, this.particles);
+    this.exit = new ExitDoor(
+      this,
+      this.session,
+      this.particles,
+      this.floats,
+      () => this.door.settled,
+    );
     this.dealer = new DealerVisit(this, this.session, this.particles, this.fxRng);
     this.setHappyLights(state.buffs.some((b) => b.stat === 'money'));
     for (const egg of this.session.core.state.eggs) this.addEgg(egg, false);
@@ -222,6 +232,7 @@ export class CasinoScene extends Scene {
     provideTarget(this, 'mom', () => MOM_SPOT);
     provideTarget(this, 'egg', () => this.eggLight());
     provideTarget(this, 'loungeDoor', () => this.door.light());
+    provideTarget(this, 'exit', () => this.exit.light());
 
     const bus = this.session.core.events;
     listen(this, bus, 'mom:clicked', (e) => this.onMomClicked(e));

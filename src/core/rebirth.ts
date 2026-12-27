@@ -96,8 +96,9 @@ export interface RebirthResult {
  * - Se pierde: dinero, barra, huevos del piso, nivel de Mamá, inventario, mejoras, habilidades,
  *   buffs, "Todo al Rojo", las esperas de las mesas y las jugadas del casino sin cobrar (su dinero
  *   era de la partida que termina).
- * - Se conserva: fichas, Árbol Cósmico, Catdex, logros, estadísticas, ajustes, las lecciones ya
- *   vistas, las jugadas gratis del Crupier y los giros gratis de la Rueda sin usar (con el giro en curso, si lo hay).
+ * - Se conserva: fichas, Árbol Cósmico, Catdex, logros, estadísticas, ajustes, lo pagado de la deuda,
+ *   las lecciones ya vistas, las jugadas gratis del Crupier y los giros gratis de la Rueda sin usar (con
+ *   el giro en curso, si lo hay).
  * - La partida nueva empieza con el dinero del Capital Inicial.
  * - El primero abre la Sala VIP: el Rasca y Gana de regalo, con una jugada gratis esperando.
  */
@@ -116,6 +117,7 @@ export function rebirthState(state: GameState): RebirthResult | null {
     catdex: structuredClone(state.catdex),
     achievements: [...state.achievements],
     lessons: [...state.lessons],
+    debt: { ...state.debt },
     freeSpins: state.freeSpins,
     wheelResult: state.wheelResult,
     freePlays: gifted

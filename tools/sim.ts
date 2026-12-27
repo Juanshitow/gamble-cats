@@ -8,6 +8,7 @@
  */
 import Decimal, { type DecimalSource } from 'break_eternity.js';
 import { formatMoney } from '../src/core/format.ts';
+import { NOTES } from '../src/data/debt.ts';
 import { RARITY_IDS, type RarityId } from '../src/data/rarities.ts';
 import { DEFAULT_ROLL_OPTIONS } from '../src/core/rarity.ts';
 import {
@@ -124,6 +125,22 @@ if (rebirths > 0) {
     );
   }
 }
+
+// ---- La deuda (GDD §12b) -----------------------------------------------------------------------
+/** Cuándo se espera terminar cada pagaré (min). El último, a las 2–3 horas: pide `--minutes=200`. */
+const NOTE_TARGETS = ['10–15', '~30', '~60', '~100', '120–180'] as const;
+console.log('\nLa deuda (mediana de cuándo se paga cada pagaré):');
+NOTES.forEach((note, i) => {
+  const times = results.map((r) => r.notes[i]?.t ?? Infinity).sort((a, b) => a - b);
+  const done = times.filter(Number.isFinite).length;
+  const at = (q: number): string => {
+    const v = quantile(times, q);
+    return time(Number.isFinite(v) ? v : null);
+  };
+  console.log(
+    `  pagaré ${i + 1}: ${pad(money(note.amount), 10)}objetivo ${pad(`${NOTE_TARGETS[i] ?? '—'} min`, 13)}${pad(at(0.5), 11)}${pad(`${at(0.1)} – ${at(0.9)}`, 22)}${done}/${seeds}`,
+  );
+});
 
 // ---- ¿Avanza el que juega? ---------------------------------------------------------------------
 /** Objetivos del GDD §11 para la primera partida. */

@@ -29,7 +29,6 @@ import { baronSheet } from './sprites/baron.ts';
 import { crupierGuideSheet } from './sprites/crupierGuide.ts';
 import { exitChain, exitDoor, exitLock, exitSign } from './sprites/exitDoor.ts';
 import { GUIDE_UI_SPRITES } from './sprites/guideUi.ts';
-import { INTRO_SPRITES } from './sprites/intro.ts';
 import { SLOTS_SPRITES } from './sprites/slots.ts';
 import { STATION_SPRITES } from './sprites/stations.ts';
 import { loungeBackground, loungeCurtain } from './backgrounds/lounge.ts';
@@ -42,7 +41,6 @@ import { blackjackTableBackground } from './backgrounds/blackjackTable.ts';
 import { casinoTopBackground } from './backgrounds/casinoTop.ts';
 import { galaxyBackground } from './backgrounds/galaxy.ts';
 import { introFrame } from './backgrounds/introFrame.ts';
-import { introStreet } from './backgrounds/introStreet.ts';
 import { wheelBackground, wheelBurst, wheelRibbon } from './backgrounds/wheel.ts';
 import { vipBackground, vipRim, vipSpin } from './backgrounds/vipSalon.ts';
 import { VIP_ICON_SPRITES } from './sprites/vipIcons.ts';
@@ -77,7 +75,6 @@ export const ALL_SPRITES: readonly SpriteDef[] = [
   ...CARD_BIG_SPRITES,
   blackjackDealer,
   ...GUIDE_UI_SPRITES,
-  ...INTRO_SPRITES,
   ...FX_SPRITES,
   ...BACKGROUND_SPRITES,
 ];
@@ -103,7 +100,6 @@ export const ALL_BACKGROUNDS: readonly BackgroundDef[] = [
   crupierGuideSheet,
   baronSheet,
   introFrame,
-  introStreet,
 ];
 
 export const ALL_FONTS: readonly FontDef[] = [gcSmall];

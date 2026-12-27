@@ -364,7 +364,8 @@ async function main(): Promise<void> {
 
   // SwiftShader: WebGL por software, para que funcione sin GPU (CI, máquinas virtuales).
   const browser = await chromium.launch({
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    // La placa simulada es para el juego; la página se compone sin ella, o se atora con las capas de la intro.
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-compositing'],
   });
 
   try {
@@ -867,16 +868,26 @@ async function main(): Promise<void> {
           pi.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
         await act(pi, 'intro');
         await waitForPoint(pi, 'intro');
-        const moving = await framesAt(pi, await now(), [500, 1600, 2000, 2900]);
-        await saveStrip(moving, 2, name('calle-tira'));
+        // La calle: llegan las patitas, empujan, y con el click la puerta se abre y la cámara entra.
+        const moving = await framesAt(pi, await now(), [500, 2300]);
         await waitForPoint(pi, 'intro_ready');
         await shot(pi, name('calle'));
         await clickGamePoint(pi, 'intro');
-        await saveStrip(await framesAt(pi, await now(), [120, 460, 520]), 3, name('calle-pasa'));
+        moving.push(...(await framesAt(pi, await now(), [500, 1300])));
+        await waitForPoint(pi, 'intro_ready', false);
+        // La mano trucada: el Crupier baja la mirada, el Barón da vuelta sus cartas y sonríe.
+        const hand = await framesAt(pi, await now(), [900, 2400]);
+        await waitForPoint(pi, 'intro_ready');
+        hand.push(...(await framesAt(pi, await now(), [300, 1800])));
+        await shot(pi, name('blackjack'));
+        await clickGamePoint(pi, 'intro');
         await waitForPoint(pi, 'intro', false);
         await pi.waitForTimeout(300);
         await shot(pi, name('vuelve'));
         await pi.close();
+        // Las tiras se arman al final: tardan, y mientras tanto la intro seguiría.
+        await saveStrip(moving, 2, name('calle-tira'));
+        await saveStrip(hand, 2, name('blackjack-tira'));
       };
       await Promise.all([tell('es'), tell('en')]);
     }

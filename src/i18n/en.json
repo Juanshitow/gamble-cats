@@ -13,6 +13,10 @@
     "street": {
       "1": "One rainy night, a neon sign promises you luck.",
       "2": "You push the door. You don't notice it only opens inward."
+    },
+    "blackjack": {
+      "1": "You have twenty. The Dealer won't look you in the eye.",
+      "2": "The Baron turns over his cards: twenty-one."
     }
   },
   "guide": {

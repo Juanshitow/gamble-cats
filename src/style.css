@@ -56,3 +56,25 @@ canvas {
   background: var(--gold_3);
   color: var(--ink);
 }
+
+/* Las ilustraciones de la intro (src/scenes/intro/stage.ts): capas sobre el canvas. Los clicks siguen de largo al juego. */
+.gc-intro {
+  position: fixed;
+  z-index: 5;
+  overflow: hidden;
+  background: #140f1f;
+  pointer-events: none;
+}
+
+.gc-intro div,
+.gc-intro img,
+.gc-intro canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+.gc-intro canvas {
+  image-rendering: auto;
+}

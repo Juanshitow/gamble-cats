@@ -13,6 +13,10 @@
     "street": {
       "1": "Una noche de lluvia, un neón te promete suerte.",
       "2": "Empujas la puerta. No ves que solo abre hacia adentro."
+    },
+    "blackjack": {
+      "1": "Tienes veinte. El Crupier no te mira a los ojos.",
+      "2": "El Barón da vuelta sus cartas: veintiuno."
     }
   },
   "guide": {

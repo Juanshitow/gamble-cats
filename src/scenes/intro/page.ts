@@ -1,41 +1,38 @@
 /** Lo que toda página de la intro sabe hacer. La escena (IntroScene) las pasa; cada una mueve lo suyo. */
-import type { Scene } from 'phaser';
-import type { IntroPiece } from '../../../art/backgrounds/introLayout';
 import type { Rng } from '../../core/rng';
+import type { IntroPageId } from '../../data/intro';
+import type { Stage } from './stage';
 
 export interface IntroPage {
-  /** `now`: ms desde que se abrió la página. */
-  update(now: number, delta: number): void;
+  /** `now`: ms desde que se abrió la página. `line`: el renglón que se está escribiendo (2 = ya se leyó todo). */
+  update(now: number, delta: number, line: number): void;
   /** Un último gesto antes de darse vuelta; devuelve cuánto dura (ms). */
   leave(): number;
 }
 
-/** Arma la página dentro de `root`, que es la hoja que se da vuelta. */
-export type BuildIntroPage = (
-  scene: Scene,
-  root: Phaser.GameObjects.Container,
-  rng: Rng,
-) => IntroPage;
+export interface IntroPageDef<Id extends IntroPageId = IntroPageId> {
+  /** Cuánto se recorta de arriba de la ilustración, que es más alta que su lugar. */
+  cropTop: number;
+  build(stage: Stage<Id>, rng: Rng): IntroPage;
+}
 
-/** Un pedazo de la ilustración que cambia: el cuadro 0 es la ilustración misma, así que se esconde. */
-export class SwapPiece {
-  private readonly image: Phaser.GameObjects.Image;
+/** Avance de 0 a 1 de algo que empezó en `from` y dura `ms`. */
+export function progress(now: number, from: number, ms: number): number {
+  return Math.min(1, Math.max(0, (now - from) / ms));
+}
 
-  constructor(
-    scene: Scene,
-    root: Phaser.GameObjects.Container,
-    texture: string,
-    private readonly id: string,
-    at: IntroPiece,
-  ) {
-    this.image = scene.add.image(at.x, at.y, texture, `${id}1`).setOrigin(0, 0).setVisible(false);
-    root.add(this.image);
-  }
+/** Arranca rápido y frena suave. */
+export function easeOut(t: number): number {
+  return 1 - (1 - t) ** 3;
+}
 
-  show(frame: number): void {
-    this.image.setVisible(frame > 0);
-    if (frame > 0) this.image.setFrame(`${this.id}${frame}`);
-  }
+/** Arranca y frena suave. */
+export function easeInOut(t: number): number {
+  return t * t * (3 - 2 * t);
+}
+
+export function show(el: HTMLElement, on: boolean): void {
+  el.style.visibility = on ? 'visible' : 'hidden';
 }
 
 /** Una seguidilla corta de cuadros: `[cuadro, ms]`, uno detrás del otro. */

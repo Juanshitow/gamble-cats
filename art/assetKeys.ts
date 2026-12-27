@@ -61,10 +61,7 @@ export const BACKGROUNDS = {
  * Las páginas de la intro (art/backgrounds/intro*.ts) y su marco. Van aparte de `BACKGROUNDS` porque se cargan recién
  * al abrirla: solo hacen falta la primera vez que se juega.
  */
-export const INTRO_SHEETS = {
-  frame: { key: 'bg_intro_frame', image: 'bg_intro_frame.png' },
-  street: { key: 'bg_intro_street', image: 'bg_intro_street.png' },
-} as const;
+export const INTRO_FRAME_SHEET = { key: 'bg_intro_frame', image: 'bg_intro_frame.png' } as const;
 
 /**
  * Efectos de sonido que genera `npm run sfx` (tools/sfx-presets.ts): `sfx/<id>.wav`.

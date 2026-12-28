@@ -136,6 +136,8 @@ export interface BackgroundDef {
   draw: (canvas: PixelCanvas) => void;
   /** Tiene partes transparentes a propósito (la Rueda es redonda). Si no, no puede tener huecos. */
   transparent?: boolean;
+  /** Cuántas veces más grande se guarda (lo que se ve afuera del juego, donde nadie lo agranda). */
+  scale?: number;
 }
 
 export function defineBackground(def: BackgroundDef): BackgroundDef {

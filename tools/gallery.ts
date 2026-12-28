@@ -1,11 +1,12 @@
 /**
  * Galería de arte (tools/gallery.html). Lee lo que genera `npm run art` y lo muestra:
- * los efectos de sonido (con botón para escucharlos), cada sprite animado a 1×/4×/8×, su tira de
+ * la música y los efectos de sonido (con botón para escucharlos), cada sprite animado a 1×/4×/8×, su tira de
  * frames, siluetas, fondos y fuentes.
  * `npm run snap` la abre y la captura (espera a `window.__galleryReady`).
  */
-import { SFX_MANIFEST } from '../art/assetKeys.ts';
+import { musicFile, SFX_MANIFEST } from '../art/assetKeys.ts';
 import { PALETTE } from '../art/palette.ts';
+import { MUSIC, MUSIC_IDS } from '../src/data/music.ts';
 
 const BASE = '/assets/generated/';
 
@@ -355,6 +356,22 @@ function drawWave(samples: Int16Array, parent: HTMLElement): void {
   }
 }
 
+function renderMusic(root: HTMLElement): void {
+  el('h2', root, 'música');
+  el('p', root, 'Generada con npm run music (tools/music/).').className = 'hint';
+  const cards = el('div', root);
+  cards.className = 'cards';
+  for (const id of MUSIC_IDS) {
+    const card = el('div', cards);
+    card.className = 'card';
+    el('small', el('h3', card, `${id} `), `${MUSIC[id].bpm} pulsos por minuto`);
+    const player = el('audio', card) as HTMLAudioElement;
+    player.controls = true;
+    player.preload = 'none';
+    player.src = BASE + musicFile(id);
+  }
+}
+
 async function renderSounds(root: HTMLElement) {
   let list: SfxEntry[];
   try {
@@ -396,6 +413,7 @@ async function main() {
       fetchJson<AtlasJson>(manifest.atlas.data),
       loadImage(BASE + manifest.atlas.image),
     ]);
+    renderMusic(root);
     await renderSounds(root);
     renderSprites(manifest, atlasJson, atlas, root);
     await renderBackgrounds(manifest, root);

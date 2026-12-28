@@ -17,7 +17,7 @@ import {
   type GuideBody,
   type GuideFace,
 } from '../../art/backgrounds/guideLayout';
-import { sfx } from '../audio';
+import { music, sfx } from '../audio';
 import { createRng, randomSeed, type Rng } from '../core/rng';
 import { nextLesson, stepDone } from '../core/tutorial';
 import type { Lesson, LessonPlace, LessonStep, StepEnd } from '../data/tutorial';
@@ -138,6 +138,7 @@ export class GuideScene extends Scene {
     restartOnTextsChange(this);
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       setGuideTalking(false);
+      music().setGuest(null);
       this.bubble.removePoints();
     });
   }
@@ -204,6 +205,7 @@ export class GuideScene extends Scene {
     this.session.core.finishLesson(lesson.id);
     this.session.save();
     this.current = null;
+    music().setGuest(null);
     this.leave();
     // Tras el primer huevo no hace falta: la pausa es lo que tarda en caer.
     if (lesson.id !== 'mom') this.restUntil = this.time.now + REST_MS;
@@ -255,6 +257,8 @@ export class GuideScene extends Scene {
 
     const before = { side: this.side, actor: this.actor };
     this.actor = step.who ?? 'crupier';
+    // El Barón trae su propia música, y se la lleva cuando se va.
+    music().setGuest(this.actor === 'baron' ? 'baron' : null);
     const changed = !entering && before.actor !== this.actor;
     if (step.who === 'baron') {
       this.side = 'right';

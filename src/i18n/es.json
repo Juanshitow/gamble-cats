@@ -168,12 +168,13 @@
     "paused": "EN PAUSA",
     "happyHour": "¡HORA FELIZ! ×{mult} · {time}",
     "frenzy": "¡FRENESÍ! ×{mult} · {time}",
-    "clickFrenzy": "¡CLIC FURIOSO! ×{mult} · {time}"
+    "clickFrenzy": "¡CLICK FURIOSO! ×{mult} · {time}"
   },
   "settings": {
     "title": "Ajustes",
     "lang": "Idioma",
     "volume": "Volumen",
+    "music": "Música",
     "reduceEffects": "Reducir efectos",
     "reduceEffectsHint": "Sin destellos ni temblores",
     "numbers": "Números",
@@ -516,7 +517,7 @@
   "reward": {
     "frenzy": "Frenesí",
     "loot": "Botín",
-    "click_frenzy": "Clic Furioso",
+    "click_frenzy": "Click Furioso",
     "egg_shower": "Lluvia de huevos",
     "free_spin": "Giro gratis",
     "loot_small": "Botín chico",
@@ -572,8 +573,7 @@
     "tip": "Propina del Crupier: +{pct}",
     "upTo": "HASTA ×{mult}",
     "pick": "Elige tu apuesta",
-    "betBack": "Recuperas tu apuesta",
-    "stake": "Apostaste {money}"
+    "betBack": "Recuperas tu apuesta"
   },
   "scratch": {
     "title": "RASCA Y GANA",
@@ -762,11 +762,8 @@
     }
   },
   "rebirth": {
-    "title": "Renacer",
-    "tabExchange": "Canje",
     "ifNow": "Si renaces: {n} fichas",
     "minimum": "mín. {n}",
-    "yourChips": "Tus fichas: {n}",
     "action": "¡RENACER! +{n} fichas",
     "missing": "Faltan {n} fichas para renacer",
     "species": "{n}/{total}",
@@ -1036,8 +1033,6 @@
     "share": "{p}%",
     "all": "Todo",
     "finish": "¡Pagarlo!",
-    "pay": "Pagar con tu dinero",
-    "money": "Tienes {amount}",
     "promise": "Lo que pagas no se pierde al renacer, y la deuda nunca crece.",
     "clear": "¡DEUDA PAGADA!",
     "clearHint": "Queda la llave. El Barón te espera en la mesa.",
@@ -1045,7 +1040,6 @@
     "lastHand": "¡Última mano!",
     "play": "Ir a la mesa",
     "broken": "¡CANDADO ROTO!",
-    "chips": "+{n} fichas",
     "owed": "Le debes al Barón Zarpas"
   }
 }

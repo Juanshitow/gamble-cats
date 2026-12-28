@@ -1,4 +1,4 @@
-import { Scene } from 'phaser';
+import { Core, Loader, Scene } from 'phaser';
 import {
   ANIMS,
   ATLAS,
@@ -8,7 +8,7 @@ import {
   SFX_IDS,
   sfxFile,
 } from '../../art/assetKeys';
-import { initAudio } from '../audio';
+import { initAudio, music } from '../audio';
 import { reportLoadedAudio } from '../debug/snapHooks';
 import { VIP_ROULETTE, VIP_SPIN_SIZE } from '../../art/backgrounds/vipLayout';
 import {
@@ -20,6 +20,7 @@ import { BARON_FRAME, baronFrames } from '../../art/backgrounds/baronLayout';
 import { GUIDE_FRAME, guideFrames } from '../../art/backgrounds/guideLayout';
 import { addDitheredCopies } from '../fx/dither';
 import { getSession } from '../session';
+import { endLoading, showProgress } from '../ui/loadingScreen';
 
 /**
  * Carga todo lo que genera `npm run art`: el atlas de sprites, sus animaciones, la fuente bitmap,
@@ -32,6 +33,7 @@ export class PreloadScene extends Scene {
   }
 
   preload(): void {
+    this.load.on(Loader.Events.PROGRESS, showProgress);
     this.load.setPath(GENERATED_DIR);
     this.load.atlas(ATLAS.key, ATLAS.image, ATLAS.data);
     // Las animaciones se registran solas al terminar la carga (necesitan el atlas ya cargado).
@@ -61,8 +63,14 @@ export class PreloadScene extends Scene {
     const baron = this.textures.get(BACKGROUNDS.baron.key);
     for (const f of baronFrames()) baron.add(f.name, 0, f.x, f.y, BARON_FRAME.w, BARON_FRAME.h);
     initAudio(this.sound);
+    // La música es de todo el juego, no de una escena: mira la partida en cada cuadro.
+    this.game.events.on(Core.Events.STEP, () => {
+      const { buffs, settings } = getSession().core.state;
+      music().update(buffs, settings.volume);
+    });
     reportLoadedAudio(SFX_IDS.filter((id) => this.cache.audio.exists(id)));
     // Una partida nueva empieza por la intro, que después abre el casino.
     this.scene.start(getSession().core.state.introSeen ? 'Casino' : 'Intro');
+    endLoading();
   }
 }

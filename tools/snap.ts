@@ -36,6 +36,7 @@ interface SnapHooks {
   clock: () => number;
   reveals: { count: number; card: boolean };
   buffMs: () => number;
+  music: () => string;
 }
 
 /** Huevos de la partida de muestra (src/debug/showcase.ts) cuya secuencia se captura. */
@@ -377,6 +378,9 @@ async function main(): Promise<void> {
 
     // Cada página nueva es un navegador "limpio" (sin guardado). Locale español para los textos.
     // El tutorial del Crupier se da por visto, salvo en su propia sección (`guide`).
+    /** La pantalla de carga ya se fue: hasta entonces taparía las capturas. */
+    const loaded = (p: Page): Promise<unknown> =>
+      p.waitForSelector('#gc-loading', { state: 'detached' });
     const open = async (
       scale: 1 | 2,
       {
@@ -395,6 +399,7 @@ async function main(): Promise<void> {
       watchErrors(p);
       // Una partida nueva empieza por la intro: solo la ve su sección.
       await p.goto(intro ? url : gameUrl);
+      await loaded(p);
       if (intro) return p;
       await waitForScene(p);
       if (!guide) {
@@ -410,7 +415,43 @@ async function main(): Promise<void> {
       }
     };
 
+    /** La canción que tiene que sonar en ese momento: espera un poco, por si está bajando. */
+    const hears = async (p: Page, song: string, where: string): Promise<void> => {
+      const heard = await p
+        .waitForFunction(
+          (name) => (window as unknown as { __gc?: SnapHooks }).__gc?.music() === name,
+          song,
+          { timeout: 5000 },
+        )
+        .catch(() => null);
+      if (!heard) errors.push(`[música] ${where}: tenía que sonar "${song}"`);
+    };
+
     if (wants('base')) {
+      // La pantalla de carga, con la bajada frenada a propósito, y cómo se convierte en el casino.
+      const lo = await browser.newPage({ viewport: { width: GAME.width, height: GAME.height } });
+      watchErrors(lo);
+      let release = (): void => {};
+      const held = new Promise<void>((go) => (release = go));
+      await lo.route('**/atlas.png', async (route) => {
+        await held;
+        await route.continue();
+      });
+      await lo.goto(gameUrl, { waitUntil: 'commit' });
+      await lo.waitForFunction(
+        () => Number(document.getElementById('gc-loading')?.getAttribute('aria-valuenow')) > 50,
+      );
+      await lo.waitForTimeout(300);
+      const loading = [await lo.screenshot()];
+      release();
+      await lo.waitForSelector('#gc-loading.gc-done');
+      for (const ms of [0, 250, 250]) {
+        await lo.waitForTimeout(ms);
+        loading.push(await lo.screenshot());
+      }
+      await saveStrip(loading, 2, 'game-carga');
+      await lo.close();
+
       // 1× — exactamente la resolución base del juego, píxel por píxel.
       const page1x = await open(1);
       await shot(page1x, 'game-1x');
@@ -420,6 +461,7 @@ async function main(): Promise<void> {
       );
       const missing = SFX_IDS.filter((id) => !audio.includes(id));
       if (missing.length > 0) errors.push(`[sonido] no cargaron: ${missing.join(', ')}`);
+      await hears(page1x, 'lounge', 'el casino');
       await page1x.close();
 
       // 2× — escala entera, como se vería en una pantalla 1280×720. El bucle completo:
@@ -817,11 +859,12 @@ async function main(): Promise<void> {
       await ev.waitForTimeout(450);
       await shot(ev, 'game-ficha-premio');
       await ev.waitForTimeout(2500);
-      // Hora Feliz, Frenesí y Clic Furioso a la vez: tres carteles con su cuenta.
+      // Hora Feliz, Frenesí y Click Furioso a la vez: tres carteles con su cuenta.
       await act(ev, 'eventBuffs');
       await clickGamePoint(ev, 'ability_happy_hour');
       await ev.waitForTimeout(600);
       await shot(ev, 'game-frenesi');
+      await hears(ev, 'chase', 'el Frenesí');
       // Los huevos que caen durante el Frenesí llevan pegado su multiplicador (brillo dorado y "×N").
       await clicks(ev, 'mom', 3, 200);
       await ev.waitForTimeout(700);
@@ -884,6 +927,8 @@ async function main(): Promise<void> {
       /** Con qué nombre se guardan las láminas. */
       name: string;
       pages: readonly { id: string; steps: readonly unknown[] }[];
+      /** Qué canciones suenan, en orden: '' es silencio. */
+      songs: string;
       /** En qué momentos de cada paso (ms) se saca una foto de lo que se mueve. */
       moves: Partial<Record<string, readonly number[]>>;
     }
@@ -891,6 +936,7 @@ async function main(): Promise<void> {
       id: 'intro',
       name: 'intro',
       pages: INTRO_PAGES,
+      songs: 'lounge (de lejos) > lounge > baron',
       moves: {
         street1: [500, 2300],
         hall1: [1200],
@@ -911,6 +957,7 @@ async function main(): Promise<void> {
       id: 'ending',
       name: 'fin',
       pages: ENDING_PAGES,
+      songs: 'baron >  > dawn',
       moves: {
         trick2: [200, 420, 1100],
         trick3: [900, 1500, 2300, 3200],
@@ -939,6 +986,7 @@ async function main(): Promise<void> {
       await act(pi, story.id);
       await waitForPoint(pi, story.id, true);
       const [settled, moving]: [Buffer[], Buffer[]] = [[], []];
+      const songs: string[] = [];
       for (const { id, steps } of story.pages) {
         for (const step of steps.keys()) {
           if (step > 0) await waitForPoint(pi, ready, false);
@@ -952,6 +1000,10 @@ async function main(): Promise<void> {
           }
           await waitForPoint(pi, ready);
           settled.push(await pi.screenshot());
+          const song = await pi.evaluate(() =>
+            (window as unknown as { __gc: SnapHooks }).__gc.music(),
+          );
+          if (song !== songs.at(-1)) songs.push(song);
           await clickGamePoint(pi, story.id);
         }
         // La página termina de irse y se da vuelta.
@@ -964,6 +1016,9 @@ async function main(): Promise<void> {
       ending.push(await pi.screenshot());
       const layers = await pi.evaluate(() => document.querySelectorAll('[class^=gc-intro]').length);
       if (layers > 0) errors.push(`[${story.name} ${kind}] quedaron dibujos sobre el juego`);
+      if (songs.join(' > ') !== story.songs)
+        errors.push(`[${story.name} ${kind}] la música fue ${songs.join(' > ')}`);
+      await hears(pi, 'lounge', `después de ${story.name}`);
       if (story.id === 'intro') await clickGamePoint(pi, 'mom');
       await pi.waitForTimeout(250);
       ending.push(await pi.screenshot());
@@ -1105,6 +1160,7 @@ async function main(): Promise<void> {
         const now = (): Promise<number> =>
           de.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
         let frames: Buffer[] = [];
+        let withBaron = 0;
         /** Deja que termine la frase, le saca una foto y sigue. */
         const hear = async (times: number): Promise<void> => {
           for (let i = 0; i < times; i++) {
@@ -1114,6 +1170,10 @@ async function main(): Promise<void> {
             await waitForPoint(de, 'guide_ready');
             await de.waitForTimeout(320);
             frames.push(await de.screenshot());
+            const song = await de.evaluate(() =>
+              (window as unknown as { __gc: SnapHooks }).__gc.music(),
+            );
+            if (song === 'baron') withBaron++;
             await clickGamePoint(de, 'guide');
           }
           await waitForPoint(de, 'guide', false);
@@ -1162,6 +1222,8 @@ async function main(): Promise<void> {
         await act(de, 'payNote');
         await hear(3);
         await saveStrip(frames, 3, name('baron'));
+        check(withBaron >= 5, `el Barón habló con su música ${withBaron} veces`);
+        await hears(de, 'lounge', 'cuando se va el Barón');
         await clickGamePoint(de, 'exit_door');
         await de.waitForTimeout(400);
         await shot(de, name('deuda-pagada'));
@@ -2125,7 +2187,7 @@ async function main(): Promise<void> {
         version: number;
         state: {
           stats: Record<string, number | string>;
-          settings: { lang: string; notation: string };
+          settings: { lang: string; notation: string; volume: { master: number; music: number } };
           achievements: string[];
           eggs: unknown[];
         };
@@ -2153,6 +2215,11 @@ async function main(): Promise<void> {
       await aj.waitForTimeout(400);
       await press('settings');
       await shot(aj, 'game-ajustes');
+      // La música se apaga sola, sin tocar el volumen de lo demás.
+      for (let i = 0; i < 6; i++) await press('settings_music_down', 40);
+      const { volume } = (await stored()).state.settings;
+      check(volume.music === 0 && volume.master > 0, 'bajar la música tocó el volumen general');
+      for (let i = 0; i < 6; i++) await press('settings_music_up', 40);
       // Ver la intro: se abre encima, y al saltarla vuelves adonde estabas.
       const { momClicks } = (await stored()).state.stats;
       await press('settings_intro', 100);

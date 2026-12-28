@@ -99,3 +99,47 @@ canvas {
   image-rendering: pixelated;
   pointer-events: none;
 }
+
+/* La pantalla de carga: tres dibujos del tamaño del juego, uno encima del otro y en el mismo lugar que el canvas. */
+#gc-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #140f1f;
+}
+
+#gc-loading > div {
+  position: relative;
+  width: min(100vw, 100vh * 16 / 9);
+  aspect-ratio: 16 / 9;
+}
+
+#gc-loading img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.gc-loading-fill {
+  clip-path: inset(0 calc(100% - var(--filled, 0%)) 0 0);
+}
+
+.gc-loading-eyes {
+  visibility: hidden;
+}
+
+/* Terminó: Mamá abre los ojos, y un instante después se prenden las luces del casino. */
+#gc-loading.gc-done {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease-in 0.35s;
+}
+
+#gc-loading.gc-done .gc-loading-eyes {
+  visibility: visible;
+}

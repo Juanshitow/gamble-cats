@@ -29,6 +29,8 @@ export interface SnapHooks {
   reveals: { count: number; card: boolean };
   /** Lo que les queda a los buffs, sumado (ms): así se comprueba que la pausa los congela. */
   buffMs: () => number;
+  /** Qué canción suena (docs/ARTE_Y_SONIDO.md §7.2). */
+  music: () => string;
 }
 
 declare global {
@@ -47,6 +49,7 @@ function hooks(): SnapHooks {
     clock: () => performance.now(),
     reveals: { count: 0, card: false },
     buffMs: () => 0,
+    music: () => '',
   };
   return window.__gc;
 }
@@ -74,6 +77,10 @@ export function markSceneReady(sceneKey: string): void {
 
 export function reportLoadedAudio(keys: string[]): void {
   hooks().audio = keys;
+}
+
+export function provideMusic(read: () => string): void {
+  hooks().music = read;
 }
 
 export function provideBuffMs(read: () => number): void {

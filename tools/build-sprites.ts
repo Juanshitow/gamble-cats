@@ -117,7 +117,7 @@ async function main(): Promise<void> {
     } catch (err) {
       errors.push(`${bg.id}: ${(err as Error).message}`);
     }
-    return { def: bg, image: renderCanvas(canvas) };
+    return { def: bg, image: renderCanvas(canvas, bg.scale) };
   });
 
   if (errors.length > 0) {

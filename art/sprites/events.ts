@@ -197,7 +197,7 @@ const frenzy = (() => {
   return finishIcon(overlay(overlay(disc(8.5, 'U'), face), seven, 5, 4));
 })();
 
-/** Clic Furioso: la patita con un rayo. */
+/** Click Furioso: la patita con un rayo. */
 const clickFrenzy = compose(ICON, ICON, [
   { rows: finishIcon(pawIn({ C: 'c', c: 'o', d: 'O', D: 'Q' })), x: 0, y: 0 },
   {

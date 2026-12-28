@@ -22,6 +22,7 @@
     "intro": "node tools/build-intro.ts",
     "peek": "node tools/peek.ts",
     "sfx": "node tools/build-sfx.ts",
+    "music": "node tools/build-music.ts",
     "sim": "node tools/sim.ts"
   },
   "dependencies": {

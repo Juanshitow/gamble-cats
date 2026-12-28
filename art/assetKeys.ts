@@ -147,6 +147,9 @@ export function sfxFile(id: SfxId): string {
   return `sfx/${id}.wav`;
 }
 
+/** Nombre del archivo de una canción (sale de `npm run music`). */
+export const musicFile = (id: string): string => `music/${id}.ogg`;
+
 /** Tamaño de las esquinas del panel 9-slice `ui_panel` (ARTE_Y_SONIDO.md §2). */
 export const PANEL_CORNER = 6;
 

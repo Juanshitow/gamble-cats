@@ -52,7 +52,8 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
   varias a la vez en procesos separados, de a dos: base, tutorial, intro, deuda, final, tienda, eventos, renacer, casino, rasca, tragamonedas, dados, ruleta, blackjack, juice, ajustes, secuencias, galeria)
   capturas con Playwright en `screenshots/`: el tutorial del Crupier jugado de verdad en los dos idiomas (sección tutorial: láminas
   `guia-inicio`, `guia-visitas`, `en-guia-*` y `guia-tira`; comprueba que lo oscuro no se toca, que el reloj se congela y que SALTAR
-  cierra solo una lección; en las demás secciones se da por visto con `skipGuide()`), el bucle completo a 1× y 2× (clicks,
+  cierra solo una lección; en las demás secciones se da por visto con `skipGuide()`), la pantalla de carga
+  y cómo se prenden las luces (`game-carga`), el bucle completo a 1× y 2× (clicks,
   huevo, tarjeta; comprueba que la tarjeta espera el click), recarga (y comprueba que se guardó), partida
   de muestra con huevos de cada rareza, canasta llena (100 huevos), inglés, guardado corrupto, el juice
   (`juice-tira.png` y `juice-huevo.png`: tiras de fotogramas; monedas, subida de nivel, Reducir
@@ -86,7 +87,8 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
   ajustes y las estadísticas (sección ajustes: `game-ajustes*`: cajón, notación científica; `game-copia*`: guardar una copia, con otra
   ventana, cargada; `game-cargar*`: vacía, inválida, confirmar; `game-borrar*` y `game-borrada`; `game-catdex-estadisticas`; `game-en-ajustes`,
   `game-en-copia`, `game-en-cargar*`, `game-en-borrar*`; comprueba que la copia llega al portapapeles, que un texto roto no toca nada y
-  que un doble click no borra) y la galería (`gallery-1.png`, `-2`…). Falla si hay errores en consola o si no cargó algún sonido;
+  que un doble click no borra) y la galería (`gallery-1.png`, `-2`…). También comprueba qué canción suena en cada momento
+  (`window.__gc.music()`: el casino, el Frenesí, el Barón, la intro y el final). Falla si hay errores en consola o si no cargó algún sonido;
   si se traba, deja `error-N.png` con cada página abierta y escribe en qué estaba su partida.
   Las escenas publican puntos clickeables con `registerSnapPoint` y, solo en desarrollo, acciones como `window.__gc.actions.showcase()`,
   `skipGuide()` (tutorial visto), `abilitiesVisit()`, `rebirthVisit()` o `debtVisit()` (al Crupier le toca explicar las habilidades, Renacer o la deuda),
@@ -114,6 +116,8 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
 - `npm run peek -- <escala> <id[:anim[:frame]]>…` — vista previa rápida de sprites ampliados en `screenshots/peek.png`, sin
   regenerar el atlas (`anim:*` = todos sus frames; `bg:<fondo> x y w h` recorta un fondo). Para mirar mientras se dibuja.
 - `npm run sfx` — regenera los efectos de sonido (`.wav`) desde `tools/sfx-presets.ts`. Se escuchan en la galería.
+- `npm run music` (`-- lounge chase` para algunas) — toca la partitura de `tools/music/` y la guarda comprimida en
+  `public/assets/generated/music/` (tarda unos 15 s). Con `--wav` deja una copia para escuchar en `bocetos/musica/`. También están en la galería.
 - `npm run sim` — simulador de balance: 20 partidas de 60 min de jugadores simulados (4,5 clicks/s) que compran lo que
   más rinde; imprime la mediana (y p10–p90) de cada hito de progreso del GDD §11, de dónde sale el dinero de cada partida
   (jugar, habilidades, eventos, casino), la espera más larga sin poder comprar y si cumple el objetivo. Juega 3
@@ -149,10 +153,11 @@ src/
                           #   ilustraciones como HTML sobre el canvas)
   debug/                  # snapHooks (window.__gc para `npm run snap`), showcase (partida de muestra)
   ui/                     # componentes reutilizables: Button, Panel(9-slice), Dialog, ScrollList, Tooltip, Toast, Tabs
-                          #   y textField.ts: HTML, porque en el canvas no se puede pegar texto
+                          #   y textField.ts: HTML, porque en el canvas no se puede pegar texto; loadingScreen.ts: la carga (index.html)
   fx/                     # juice: floatingText, particles, screenShake, rollingCounter, revealSequence, flash
   minigames/              # presentación: la Sala VIP (lounge.ts) y la ventana de cada minijuego
-  audio/                  # gestor de sonido (variación de tono, límites de voces, volumen)
+  audio/                  # sfx.ts: efectos (variación de tono, límites de voces, volumen); music.ts: qué canción suena y los
+                          #   cambios sobre el pulso (las medidas, en data/music.ts)
   i18n/                   # es.json, en.json, t('clave', {vars})
 art/
   palette.ts              # la paleta oficial (ver ARTE_Y_SONIDO.md). Ningún color fuera de ella
@@ -168,10 +173,10 @@ art/
                           #   (telas, columnas, papel tapiz, máquinas) y sky.ts (cielo del Árbol y la galaxia)
   fonts/                  # fuente bitmap propia gc_small (DSL de letras)
   png/                    # PNG dibujados a mano (Aseprite/LibreSprite) que se incluyen en el atlas
-tools/                    # build-sprites.ts, build-intro.ts, peek.ts, build-sfx.ts, sim.ts, snap.ts, gallery.html (+ lib/, y
+tools/                    # build-sprites.ts, build-intro.ts, peek.ts, build-sfx.ts, build-music.ts (+ music/), sim.ts, snap.ts, gallery.html (+ lib/, y
                           #   intro/: cómo se separa en capas cada página de la intro)
 tests/                    # tests de Vitest (espejo de src/core)
-public/assets/generated/  # salida de `npm run art` y `npm run sfx` (SÍ se commitea)
+public/assets/generated/  # salida de `npm run art`, `npm run sfx` y `npm run music` (SÍ se commitea)
 ```
 
 ### Reglas de arquitectura

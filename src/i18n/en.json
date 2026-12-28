@@ -42,7 +42,7 @@
       "4": "Twenty-one."
     },
     "contract": {
-      "1": "You lose it all, and what you never had too.",
+      "1": "You lose it all, and even what you never had.",
       "2": "Your paw signs the debt."
     },
     "locked": {
@@ -103,11 +103,11 @@
     },
     "debt": {
       "1": "Now, the part I didn't want to tell you. See that door with the padlocks? It's the exit... and it isn't free.",
-      "2": "Baron Zarpas, owner of the house. You owe me five notes, kitty. Nobody leaves until I get paid.",
+      "2": "Baron Zarpas, owner of the house. I'm holding five of your IOUs, kitty. Nobody leaves until I get paid.",
       "3": "Tap the door to pay, bit by bit or all at once. What you pay is never lost, and the debt never grows."
     },
     "note1": {
-      "1": "One padlock less. How cute. Keep the receipt, kitty: there are four left, and those aren't toys.",
+      "1": "One padlock down. How cute. Keep the receipt, kitty: there are four left, and those aren't toys.",
       "2": "You broke the first one! Hardly anyone gets this far. The chips are yours: spend them on the Cosmic Tree."
     },
     "note2": {
@@ -174,6 +174,7 @@
     "title": "Settings",
     "lang": "Language",
     "volume": "Volume",
+    "music": "Music",
     "reduceEffects": "Reduce effects",
     "reduceEffectsHint": "No flashes or shaking",
     "numbers": "Numbers",
@@ -572,8 +573,7 @@
     "tip": "Dealer tip: +{pct}",
     "upTo": "UP TO ×{mult}",
     "pick": "Pick your bet",
-    "betBack": "You get your bet back",
-    "stake": "You bet {money}"
+    "betBack": "You get your bet back"
   },
   "scratch": {
     "title": "SCRATCH & WIN",
@@ -703,7 +703,7 @@
     "feltRule": "DEALER STANDS ON 17",
     "onTable": "IN THE CIRCLE",
     "giftPlaced": "in the circle",
-    "giftHint": "The house pays for the gold chip: it goes alone in the circle",
+    "giftHint": "The house pays for the golden chip: it goes alone in the circle",
     "hint": "Pick a chip and tap the circle",
     "undoHint": "Removes the last chip (or right-click the circle)",
     "clearHint": "Takes every chip off the circle",
@@ -716,7 +716,7 @@
     "hitHint": "Take another card",
     "standHint": "Keep what you have and the house plays",
     "doubleHint": "Bet the same again, take exactly one card and stand",
-    "doubleFree": "The house adds another gold chip, you take one card and stand",
+    "doubleFree": "The house adds another golden chip, you take one card and stand",
     "doubleNoMoney": "To double you need {money}",
     "doubleLate": "You can only double on your first two cards",
     "bustIfHit": "If you hit, you bust: {chance}",
@@ -724,8 +724,8 @@
     "decide": "{hit} · {house}",
     "peek": "The house peeks at its hole card…",
     "peekNone": "No Blackjack: the hand goes on",
-    "hurry": "Click: hurry up (the result does not change)",
-    "dealing": "The Crupier deals…",
+    "hurry": "Click: hurry up (same result)",
+    "dealing": "The Dealer is dealing…",
     "empty": "Put chips in the circle first",
     "out": "{you} · {house}",
     "outcome": {
@@ -762,11 +762,8 @@
     }
   },
   "rebirth": {
-    "title": "Rebirth",
-    "tabExchange": "Exchange",
     "ifNow": "If you rebirth: {n} chips",
     "minimum": "min. {n}",
-    "yourChips": "Your chips: {n}",
     "action": "REBIRTH! +{n} chips",
     "missing": "{n} more chips to rebirth",
     "species": "{n}/{total}",
@@ -794,7 +791,7 @@
     "confirmTitle": "Rebirth?",
     "confirmGain": "You will get {n} chips for the Cosmic Tree.",
     "confirmLose": "You lose: money, upgrades, abilities, Mom's level and the cats in your inventory.",
-    "confirmKeep": "You keep: chips, Cosmic Tree, Catdex, achievements, stats and what you paid of the debt.",
+    "confirmKeep": "You keep: chips, Cosmic Tree, Catdex, achievements, stats and the debt you've paid.",
     "confirmEggsOne": "You have an unopened egg! It doesn't count for the exchange: open it first.",
     "confirmEggs": "You have {n} unopened eggs! They don't count for the exchange: open them first.",
     "confirmGift": "And the VIP Room opens, with a free Scratch Card table!",
@@ -895,7 +892,7 @@
     },
     "blackjack_table": {
       "name": "Blackjack",
-      "desc": "Opens Blackjack in the VIP Lounge: get to 21 without going over and beat the house. Blackjack pays 3 to 2."
+      "desc": "Opens Blackjack in the VIP Room: get to 21 without going over and beat the house. Blackjack pays 3 to 2."
     },
     "scratch_table": {
       "name": "Scratch Card",
@@ -1002,7 +999,7 @@
     },
     "slots_jackpot": {
       "name": "Jackpot!",
-      "desc": "Hit the slot machine jackpot."
+      "desc": "Get 3 sevens or 3 Moms on the slot machine."
     },
     "blackjack_natural": {
       "name": "Natural Blackjack",
@@ -1028,16 +1025,14 @@
   "debt": {
     "sign": "EXIT",
     "title": "The Debt",
-    "note": "Note {n} of {total}",
+    "note": "IOU {n} of {total}",
     "paid": "{paid} of {amount}",
     "left": "{amount} left",
-    "prize": "When it is done: {n} chips",
-    "prizeLast": "When it is done: the way out",
+    "prize": "Once paid off: {n} chips",
+    "prizeLast": "Once paid off: the way out",
     "share": "{p}%",
     "all": "All",
     "finish": "Pay it off!",
-    "pay": "Pay with your money",
-    "money": "You have {amount}",
     "promise": "What you pay is never lost when you rebirth, and the debt never grows.",
     "clear": "DEBT PAID!",
     "clearHint": "There's still the key. The Baron is waiting at the table.",
@@ -1045,7 +1040,6 @@
     "lastHand": "Last hand!",
     "play": "To the table",
     "broken": "PADLOCK BROKEN!",
-    "chips": "+{n} chips",
     "owed": "You owe Baron Zarpas"
   }
 }

@@ -107,18 +107,18 @@ function prefersReducedMotion(): boolean {
   }
 }
 
-/** Solo en desarrollo: con `?nointro` en la dirección, la intro se da por vista (para las capturas). */
-function skipsIntro(): boolean {
+/** Solo en desarrollo: con `?nointro` en la dirección se abre directo en el casino, sin menú ni intro (para las capturas). */
+export function startsInCasino(): boolean {
   return import.meta.env.DEV && new URLSearchParams(window.location.search).has('nointro');
 }
 
 function createSession(storage: SaveStorage): Session {
   const newState = (lang: Lang) => ({
     ...createInitialState(lang, prefersReducedMotion()),
-    introSeen: skipsIntro(),
+    introSeen: startsInCasino(),
   });
   const loaded = readSave(storage, () => newState(detectLang(navigator.languages)));
-  loaded.state.introSeen ||= skipsIntro();
+  loaded.state.introSeen ||= startsInCasino();
   const core = createGame(loaded.state, createRng(randomSeed()), {
     eventRng: createRng(randomSeed()),
   });

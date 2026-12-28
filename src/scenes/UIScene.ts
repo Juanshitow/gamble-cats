@@ -14,6 +14,7 @@ import { CARD_DESC, CARD_POP_MS, needsCard, revealTier } from '../data/reveal';
 import { variantMoneyMult } from '../data/variants';
 import {
   markSceneReady,
+  registerDebugAction,
   registerSnapPoint,
   removeSnapPoint,
   setSnapClock,
@@ -242,7 +243,7 @@ export class UIScene extends Scene {
     this.wheelTimer = null;
 
     this.createMoneyHud();
-    new SettingsDrawer(this, this.session, DEPTH.drawer, DEPTH.dialog);
+    new SettingsDrawer(this, this.session, DEPTH.drawer, DEPTH.dialog, () => this.openMenu());
     this.catdex = new CatdexDrawer(this, this.session, DEPTH.drawer);
     this.particles = new Particles(this, this.fxRng, DEPTH.particles);
     this.coins = new CoinFlight(this, this.fxRng, DEPTH.coins);
@@ -409,7 +410,14 @@ export class UIScene extends Scene {
     }
     // El reloj del juego entero, no el de esta escena: durante la intro ella duerme.
     setSnapClock(() => this.game.loop.now);
+    registerDebugAction('menu', () => this.openMenu());
     markSceneReady(this.scene.key);
+  }
+
+  /** El menú se pone encima, pausa el juego y lo cierra; al volver, se arma otra vez con la partida guardada. */
+  private openMenu(): void {
+    this.session.save();
+    if (!this.scene.isActive('Menu')) this.scene.launch('Menu');
   }
 
   // ---- El Crupier del tutorial ------------------------------------------------------------------
@@ -448,6 +456,7 @@ export class UIScene extends Scene {
       this.wheel.isOpen ||
       this.tableOpen ||
       this.lounge.isOpen ||
+      this.scene.isActive('Menu') ||
       this.scene.isActive('Intro') ||
       this.scene.isActive('Ending');
     const wheelComing = freeSpins > 0 || wheelResult !== null;

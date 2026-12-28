@@ -63,6 +63,8 @@ export abstract class StoryScene<P extends Pages = Pages> extends Scene {
   private turning = false;
   /** Las escenas que dormimos, para despertarlas al terminar. */
   private asleep: string[] = [];
+  /** Se abrió desde la calle del menú, que espera atrás hasta que esta tenga sus dibujos. */
+  private fromMenu = false;
 
   /** `story`: el nombre de esta parte, en sus textos y en los puntos para las capturas. */
   constructor(
@@ -89,14 +91,15 @@ export abstract class StoryScene<P extends Pages = Pages> extends Scene {
     if (!this.textures.exists(key)) this.load.image(key, image);
   }
 
-  create({ page = 1 }: { page?: number } = {}): void {
+  create({ page = 1, fromMenu = false }: { page?: number; fromMenu?: boolean } = {}): void {
     this.rng = createRng(randomSeed());
     this.index = Math.min(this.pages.length, Math.max(1, page)) - 1;
     this.turning = false;
+    this.fromMenu = fromMenu;
     this.asleep = this.game.scene
       .getScenes(true)
       .map((s) => s.scene.key)
-      .filter((key) => key !== this.scene.key);
+      .filter((key) => key !== this.scene.key && !(fromMenu && key === 'Menu'));
     for (const key of this.asleep) this.scene.sleep(key);
 
     this.add.rectangle(0, 0, SCREEN.width, SCREEN.height, paletteInt('ink')).setOrigin(0, 0);
@@ -193,10 +196,35 @@ export abstract class StoryScene<P extends Pages = Pages> extends Scene {
     this.page = build(stage, this.rng);
     this.page.update(0, 0, 0, 0);
     this.ready = false;
+    if (this.fromMenu) {
+      stage.grow(1);
+      stage.fade(0);
+      this.skip.fade(0);
+    }
     void loadLayers(id).then(() => {
       if (this.stage !== stage) return;
       this.openedAt = this.stepAt = this.time.now;
       this.ready = true;
+      if (this.fromMenu) this.takeOver(stage);
+    });
+  }
+
+  /** La calle del menú pasa a ser la primera página: el dibujo se achica hasta meterse en el marco. */
+  private takeOver(stage: Stage): void {
+    this.fromMenu = false;
+    stage.fade(1);
+    this.scene.stop('Menu');
+    this.skip.refresh();
+    this.tweens.addCounter({
+      from: 1,
+      to: 0,
+      duration: effectsReduced() ? 0 : GROW_MS,
+      ease: 'Cubic.easeInOut',
+      onUpdate: (tween) => stage.grow(tween.getValue() ?? 0),
+      onComplete: () => {
+        stage.grow(0);
+        this.skip.fade(1);
+      },
     });
   }
 

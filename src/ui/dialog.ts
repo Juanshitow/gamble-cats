@@ -63,6 +63,13 @@ export class Dialog {
     if (onEsc) scene.input.keyboard?.on('keydown-ESC', onEsc);
   }
 
+  /** El pedazo de pantalla que ocupa el panel ahora mismo. */
+  get area(): { x: number; y: number; w: number; h: number } {
+    const { w, h } = this.opts;
+    const { x, y, scale } = this.box;
+    return { x, y, w: Math.ceil(w * scale), h: Math.ceil(h * scale) };
+  }
+
   /** Texto centrado; si no entra en el ancho, sigue en otra línea. */
   line(y: number, text: string, color: PaletteName, scale = 1): Phaser.GameObjects.BitmapText {
     const { w } = this.opts;

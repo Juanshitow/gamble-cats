@@ -170,6 +170,14 @@
     "frenzy": "FRENZY! ×{mult} · {time}",
     "clickFrenzy": "CLICK FRENZY! ×{mult} · {time}"
   },
+  "menu": {
+    "play": "Play",
+    "continue": "Continue",
+    "newGame": "New game",
+    "summary": "{money} · Level {level} · {cats} cats",
+    "debt": "Debt {n}/{total}",
+    "free": "Debt-free"
+  },
   "settings": {
     "title": "Settings",
     "lang": "Language",
@@ -183,7 +191,8 @@
     "game": "Your game",
     "saveCopy": "Save a copy",
     "loadCopy": "Load a copy",
-    "erase": "Delete game"
+    "erase": "Delete game",
+    "toMenu": "Back to menu"
   },
   "copy": {
     "saveTitle": "A copy of your game",

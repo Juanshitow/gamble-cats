@@ -99,6 +99,13 @@ export class Drawer {
     return { x, y: this.opts.buttonY, size };
   }
 
+  /** El pedazo de pantalla que ocupa el panel ahora mismo, también mientras se desliza. */
+  get area(): { x: number; y: number; w: number; h: number } | null {
+    if (!this.box.visible) return null;
+    const { w, h } = this.opts.box;
+    return { x: Math.round(this.box.x), y: this.box.y, w, h };
+  }
+
   /** Dónde queda el panel abierto: junto al botón, sin taparlo. */
   openX(): number {
     const { w } = this.opts.box;

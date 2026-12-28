@@ -19,8 +19,10 @@ import {
 import { BARON_FRAME, baronFrames } from '../../art/backgrounds/baronLayout';
 import { GUIDE_FRAME, guideFrames } from '../../art/backgrounds/guideLayout';
 import { addDitheredCopies } from '../fx/dither';
-import { getSession } from '../session';
+import { getSession, startsInCasino } from '../session';
 import { endLoading, showProgress } from '../ui/loadingScreen';
+import { loadLayers } from './intro/stage';
+import { menuPicture } from './MenuScene';
 
 /**
  * Carga todo lo que genera `npm run art`: el atlas de sprites, sus animaciones, la fuente bitmap,
@@ -41,6 +43,7 @@ export class PreloadScene extends Scene {
     this.load.bitmapFont(FONT_SMALL.key, FONT_SMALL.image, FONT_SMALL.data);
     for (const bg of Object.values(BACKGROUNDS)) this.load.image(bg.key, bg.image);
     for (const id of SFX_IDS) this.load.audio(id, sfxFile(id));
+    if (!startsInCasino()) void loadLayers(menuPicture());
   }
 
   create(): void {
@@ -69,8 +72,12 @@ export class PreloadScene extends Scene {
       music().update(buffs, settings.volume);
     });
     reportLoadedAudio(SFX_IDS.filter((id) => this.cache.audio.exists(id)));
-    // Una partida nueva empieza por la intro, que después abre el casino.
-    this.scene.start(getSession().core.state.introSeen ? 'Casino' : 'Intro');
-    endLoading();
+    if (startsInCasino()) {
+      this.scene.start('Casino');
+      endLoading();
+      return;
+    }
+    // El menú saca la pantalla de carga cuando tiene su dibujo.
+    this.scene.start('Menu');
   }
 }

@@ -2,9 +2,10 @@
  * El escenario de una página de la intro o del final: las capas de la ilustración, una encima de otra. Son HTML puesto sobre el
  * canvas y no sprites, porque adentro del juego se verían a 640×360 y son dibujos con mucho más detalle.
  */
-import type { Scene } from 'phaser';
+import { Core, type Scene } from 'phaser';
 import { SCREEN } from '../../../art/backgrounds/casinoLayout';
 import { INTRO_ART, INTRO_FRAME } from '../../../art/backgrounds/introLayout';
+import { PALETTE } from '../../../art/palette';
 import type { StoryPageId } from '../../data/story';
 import type { View } from './page';
 import layout from './layers.json';
@@ -22,7 +23,7 @@ export interface Rect {
 const { edge, corner, medal } = INTRO_FRAME;
 /** Dónde se ve la ilustración, en la pantalla del juego. */
 const AREA: Rect = { x: edge, y: edge, w: SCREEN.width - edge * 2, h: INTRO_ART.h - edge };
-const WHOLE: Rect = { x: 0, y: 0, w: SCREEN.width, h: SCREEN.height };
+export const WHOLE: Rect = { x: 0, y: 0, w: SCREEN.width, h: SCREEN.height };
 
 /** Las luces se pintan así de chicas y se agrandan: son manchas suaves, y a tamaño real pesaban en cada cuadro. */
 const LIGHT_SHRINK = 8;
@@ -97,28 +98,58 @@ function ornaments(frame: CanvasImageSource): HTMLElement[] {
   });
 }
 
-/** Un pedazo del canvas copiado encima de la ilustración: el botón SALTAR, que si no quedaría tapado. */
+/** Lo que se copia en un cuadro: qué pedazos del juego, y cuánto se oscurece la ilustración de atrás (0 a 1). */
+export interface Seen {
+  areas: readonly Rect[];
+  veil: number;
+}
+
+/**
+ * Un pedazo del canvas copiado encima de la ilustración: los botones, que si no quedarían tapados. Los clicks le llegan igual al
+ * juego. Con `live` se copia en cada cuadro (el menú, donde se mueven cosas); si no, solo al pedirlo con `refresh`.
+ */
 export class FrontCopy {
   private readonly el = document.createElement('canvas');
+  private stale = true;
 
   constructor(
     private readonly scene: Scene,
     private readonly rect: Rect,
+    private readonly live?: () => Seen,
   ) {
     this.el.className = 'gc-intro-front';
     this.el.width = rect.w;
     this.el.height = rect.h;
     document.body.append(this.el);
-    this.refresh();
+    this.scene.game.events.on(Core.Events.POST_RENDER, this.copy);
   }
 
   /** Vuelve a copiarlo, cuando cambió cómo se ve. */
   refresh(): void {
-    const { x, y, w, h } = this.rect;
-    this.scene.game.renderer.snapshotArea(x, y, w, h, (shot) => {
-      if (shot instanceof HTMLImageElement) this.el.getContext('2d')?.drawImage(shot, 0, 0);
-    });
+    this.stale = true;
   }
+
+  fade(opacity: number): void {
+    this.el.style.opacity = String(opacity);
+  }
+
+  /** Recién dibujado el cuadro: un instante después, el navegador ya no deja leerlo. */
+  private readonly copy = (): void => {
+    const ctx = this.el.getContext('2d');
+    if (!ctx || (!this.live && !this.stale)) return;
+    this.stale = false;
+    const { x, y, w, h } = this.rect;
+    const { areas, veil } = this.live?.() ?? { areas: [this.rect], veil: 0 };
+    ctx.clearRect(0, 0, w, h);
+    if (veil > 0) {
+      ctx.globalAlpha = veil;
+      ctx.fillStyle = PALETTE.ink;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalAlpha = 1;
+    }
+    for (const a of areas)
+      ctx.drawImage(this.scene.game.canvas, a.x, a.y, a.w, a.h, a.x - x, a.y - y, a.w, a.h);
+  };
 
   place(): void {
     const canvas = this.scene.game.canvas.getBoundingClientRect();
@@ -132,6 +163,7 @@ export class FrontCopy {
   }
 
   destroy(): void {
+    this.scene.game.events.off(Core.Events.POST_RENDER, this.copy);
     this.el.remove();
   }
 }
@@ -147,23 +179,26 @@ export class Stage<Id extends StoryPageId = StoryPageId> {
   private size = 0;
   /** Dónde está la ilustración, en la pantalla del juego. */
   private area = AREA;
+  /** Cuánto se salió del marco (0 a 1). */
+  private grown = 0;
 
-  /** `frame`: el dibujo del marco. `cropTop`: la ilustración es más alta que su lugar; cuánto se le quita de arriba (el resto, de abajo). */
+  /** `card`: la hoja, que se angosta al darse vuelta. `frame`: el dibujo del marco; sin él, ocupa toda la pantalla. `cropTop`: la ilustración es más alta que su lugar; cuánto se le quita de arriba (el resto, de abajo). */
   constructor(
     private readonly scene: Scene,
-    private readonly card: Phaser.GameObjects.Container,
+    private readonly card: { readonly scaleX: number },
     private readonly id: Id,
-    frame: CanvasImageSource,
+    frame: CanvasImageSource | null,
     private readonly cropTop = 0,
   ) {
     this.view.className = 'gc-intro';
     this.view.append(this.root);
     this.rim.className = 'gc-intro-rim';
-    this.rim.append(...ornaments(frame));
+    if (frame) this.rim.append(...ornaments(frame));
     this.root.append(this.camera);
     Object.assign(this.camera.style, { width: `${PICTURE.w}px`, height: `${PICTURE.h}px` });
     this.camera.style.willChange = 'transform';
     document.body.append(this.view, this.rim);
+    if (!frame) this.grow(1);
     this.place();
   }
 
@@ -218,16 +253,18 @@ export class Stage<Id extends StoryPageId = StoryPageId> {
     this.camera.style.transform = `translate(${shift(x, seen.w, PICTURE.w)}px, ${shift(y, seen.h, PICTURE.h)}px) scale(${zoom})`;
   }
 
-  /** Al final de la intro: la ilustración se sale del marco hasta tapar toda la pantalla (`t` de 0 a 1). */
+  /** La ilustración se sale del marco hasta tapar toda la pantalla (`t` de 0 a 1), o vuelve a meterse. */
   grow(t: number): void {
     this.size = 0;
-    this.rim.remove();
+    this.grown = t;
+    this.rim.style.visibility = t > 0 ? 'hidden' : 'visible';
     const mix = (k: keyof Rect): number => AREA[k] + (WHOLE[k] - AREA[k]) * t;
     this.area = { x: mix('x'), y: mix('y'), w: mix('w'), h: mix('h') };
   }
 
   fade(opacity: number): void {
     this.view.style.opacity = String(opacity);
+    this.view.style.visibility = opacity > 0 ? 'visible' : 'hidden';
   }
 
   /** En cada cuadro: sigue al canvas si la ventana cambió, y se angosta con la hoja al darse vuelta. */
@@ -246,7 +283,7 @@ export class Stage<Id extends StoryPageId = StoryPageId> {
     if (this.size === k) return;
     this.size = k;
     const fit = (this.area.w * k) / PICTURE.w;
-    this.root.style.transform = `scale(${fit}) translateY(${-this.cropTop}px)`;
+    this.root.style.transform = `scale(${fit}) translateY(${-this.cropTop * (1 - this.grown)}px)`;
   }
 
   destroy(): void {

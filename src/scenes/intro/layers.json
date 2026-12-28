@@ -368,5 +368,332 @@
       "w": 270,
       "h": 274
     }
+  },
+  "last_hand": {
+    "table": {
+      "x": 0,
+      "y": 0,
+      "w": 1792,
+      "h": 1008,
+      "from": "blackjack-table"
+    },
+    "back1": {
+      "x": 906,
+      "y": 749,
+      "w": 116,
+      "h": 74,
+      "from": "blackjack-back1"
+    },
+    "back2": {
+      "x": 1002,
+      "y": 747,
+      "w": 136,
+      "h": 76,
+      "from": "blackjack-back2"
+    },
+    "dealer_blink": {
+      "x": 274,
+      "y": 372,
+      "w": 186,
+      "h": 70,
+      "from": "blackjack-dealer_blink"
+    },
+    "dealer_down": {
+      "x": 170,
+      "y": 250,
+      "w": 384,
+      "h": 430,
+      "from": "blackjack-dealer_down"
+    },
+    "baron_blink": {
+      "x": 762,
+      "y": 318,
+      "w": 270,
+      "h": 82,
+      "from": "blackjack-baron_blink"
+    },
+    "baron_grin": {
+      "x": 600,
+      "y": 172,
+      "w": 592,
+      "h": 380,
+      "from": "blackjack-baron_grin"
+    },
+    "paw_left": {
+      "x": 520,
+      "y": 654,
+      "w": 357,
+      "h": 373,
+      "from": "street-paw_left"
+    },
+    "paw_right": {
+      "x": 916,
+      "y": 656,
+      "w": 362,
+      "h": 371,
+      "from": "street-paw_right"
+    }
+  },
+  "trick": {
+    "table": {
+      "x": 0,
+      "y": 0,
+      "w": 1792,
+      "h": 1008,
+      "from": "blackjack-table"
+    },
+    "back1": {
+      "x": 906,
+      "y": 749,
+      "w": 116,
+      "h": 74,
+      "from": "blackjack-back1"
+    },
+    "back2": {
+      "x": 1002,
+      "y": 747,
+      "w": 136,
+      "h": 76,
+      "from": "blackjack-back2"
+    },
+    "dealer_blink": {
+      "x": 274,
+      "y": 372,
+      "w": 186,
+      "h": 70,
+      "from": "blackjack-dealer_blink"
+    },
+    "dealer_down": {
+      "x": 170,
+      "y": 250,
+      "w": 384,
+      "h": 430,
+      "from": "blackjack-dealer_down"
+    },
+    "baron_blink": {
+      "x": 762,
+      "y": 318,
+      "w": 270,
+      "h": 82,
+      "from": "blackjack-baron_blink"
+    },
+    "baron_grin": {
+      "x": 600,
+      "y": 172,
+      "w": 592,
+      "h": 380,
+      "from": "blackjack-baron_grin"
+    },
+    "caught": {
+      "x": 130,
+      "y": 165,
+      "w": 1085,
+      "h": 640
+    },
+    "ace1": {
+      "x": 556,
+      "y": 508,
+      "w": 132,
+      "h": 176
+    },
+    "ace2": {
+      "x": 556,
+      "y": 508,
+      "w": 132,
+      "h": 176
+    },
+    "ace3": {
+      "x": 556,
+      "y": 508,
+      "w": 132,
+      "h": 176
+    }
+  },
+  "silence": {
+    "room": {
+      "x": 0,
+      "y": 0,
+      "w": 1792,
+      "h": 1008
+    },
+    "baron": {
+      "x": 719,
+      "y": 414,
+      "w": 355,
+      "h": 485
+    },
+    "key": {
+      "x": 888,
+      "y": 862,
+      "w": 236,
+      "h": 131
+    }
+  },
+  "door": {
+    "casino": {
+      "x": 0,
+      "y": 0,
+      "w": 1792,
+      "h": 1008
+    },
+    "lock": {
+      "x": 0,
+      "y": 0,
+      "w": 216,
+      "h": 264
+    },
+    "key_head": {
+      "x": 0,
+      "y": 0,
+      "w": 204,
+      "h": 198
+    },
+    "key_stem": {
+      "x": 0,
+      "y": 0,
+      "w": 84,
+      "h": 288
+    },
+    "shut": {
+      "x": 300,
+      "y": 306,
+      "w": 456,
+      "h": 620
+    },
+    "orange": {
+      "x": 617,
+      "y": 574,
+      "w": 165,
+      "h": 154
+    },
+    "black": {
+      "x": 815,
+      "y": 574,
+      "w": 166,
+      "h": 154
+    },
+    "grey": {
+      "x": 1005,
+      "y": 574,
+      "w": 165,
+      "h": 154
+    },
+    "mom": {
+      "x": 1209,
+      "y": 532,
+      "w": 210,
+      "h": 198
+    },
+    "cream": {
+      "x": 1439,
+      "y": 574,
+      "w": 165,
+      "h": 154
+    }
+  },
+  "dawn": {
+    "street": {
+      "x": 0,
+      "y": 0,
+      "w": 1792,
+      "h": 1008,
+      "from": "street-street"
+    },
+    "hall": {
+      "x": 669,
+      "y": 528,
+      "w": 458,
+      "h": 307,
+      "from": "street-hall"
+    },
+    "floor_lit": {
+      "x": 460,
+      "y": 835,
+      "w": 880,
+      "h": 173,
+      "from": "street-floor_lit"
+    },
+    "lids": {
+      "x": 520,
+      "y": 196,
+      "w": 752,
+      "h": 212,
+      "from": "street-lids"
+    },
+    "sign_off": {
+      "x": 744,
+      "y": 84,
+      "w": 312,
+      "h": 160,
+      "from": "street-sign_off"
+    },
+    "day": {
+      "x": 0,
+      "y": 0,
+      "w": 1792,
+      "h": 1008
+    },
+    "portrait": {
+      "x": 298,
+      "y": 430,
+      "w": 272,
+      "h": 316
+    }
+  },
+  "together": {
+    "street": {
+      "x": 0,
+      "y": 0,
+      "w": 1792,
+      "h": 1008
+    },
+    "mom_blink": {
+      "x": 300,
+      "y": 480,
+      "w": 300,
+      "h": 130
+    },
+    "dealer_blink": {
+      "x": 1210,
+      "y": 390,
+      "w": 310,
+      "h": 130
+    },
+    "orange": {
+      "x": 805,
+      "y": 673,
+      "w": 73,
+      "h": 76
+    },
+    "black": {
+      "x": 882,
+      "y": 665,
+      "w": 59,
+      "h": 73
+    },
+    "cream": {
+      "x": 930,
+      "y": 674,
+      "w": 70,
+      "h": 75
+    },
+    "coin": {
+      "x": 878,
+      "y": 737,
+      "w": 29,
+      "h": 17
+    },
+    "title_es": {
+      "x": 715,
+      "y": 155,
+      "w": 351,
+      "h": 180
+    },
+    "title_en": {
+      "x": 508,
+      "y": 155,
+      "w": 785,
+      "h": 180
+    }
   }
 }

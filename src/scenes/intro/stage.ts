@@ -1,11 +1,11 @@
 /**
- * El escenario de una página de la intro: las capas de la ilustración, una encima de otra. Son HTML puesto sobre el
+ * El escenario de una página de la intro o del final: las capas de la ilustración, una encima de otra. Son HTML puesto sobre el
  * canvas y no sprites, porque adentro del juego se verían a 640×360 y son dibujos con mucho más detalle.
  */
 import type { Scene } from 'phaser';
 import { SCREEN } from '../../../art/backgrounds/casinoLayout';
 import { INTRO_ART, INTRO_FRAME } from '../../../art/backgrounds/introLayout';
-import type { IntroPageId } from '../../data/intro';
+import type { StoryPageId } from '../../data/story';
 import type { View } from './page';
 import layout from './layers.json';
 
@@ -29,15 +29,20 @@ const LIGHT_SHRINK = 8;
 /** Los adornos del marco se copian así de grandes: sus píxeles quedan nítidos y su borde redondo, liso. */
 const SHARP = 6;
 
-type Layers<Id extends IntroPageId> = keyof (typeof layout)[Id] & string;
+type Layers<Id extends StoryPageId> = keyof (typeof layout)[Id] & string;
+/** Dónde va una pieza; `from`, si es de otra página y no se guarda dos veces. */
+type Place = Rect & { from?: string };
 
-const srcOf = (id: IntroPageId, name: string): string => `assets/intro/${id}-${name}.webp`;
+const placeOf = (id: StoryPageId, name: string): Place =>
+  (layout[id] as Record<string, Place>)[name] as Place;
+const srcOf = (id: StoryPageId, name: string): string =>
+  `assets/intro/${placeOf(id, name).from ?? `${id}-${name}`}.webp`;
 
 /** Las imágenes ya pedidas: se guardan para que el navegador no las suelte antes de usarlas. */
 const loaded = new Map<string, HTMLImageElement>();
 
 /** Baja y prepara los dibujos de una página. Si alguno falla, la página se muestra igual, sin él. */
-export async function loadLayers(id: IntroPageId): Promise<void> {
+export async function loadLayers(id: StoryPageId): Promise<void> {
   await Promise.all(
     Object.keys(layout[id]).map(async (name) => {
       const src = srcOf(id, name);
@@ -55,19 +60,21 @@ export function forgetLayers(): void {
 
 /**
  * Los adornos del marco que asoman sobre la ilustración: los abanicos de arriba y el medallón. Se copian encima en vez
- * de recortarla con su forma, porque recortar algo que se mueve le cuesta mucho al navegador.
+ * de recortarla con su forma, porque recortar algo que se mueve le cuesta mucho al navegador. El medallón va entero, con la
+ * mitad que ya cae sobre el marco: si la copia terminara en el borde de la ilustración, ahí se vería una línea.
  */
 function ornaments(frame: CanvasImageSource): HTMLElement[] {
-  const [right, bottom] = [AREA.x + AREA.w, AREA.y + AREA.h];
-  const top = medal.y - medal.r;
+  const right = AREA.x + AREA.w;
+  // Los abanicos pisan un píxel del marco: con la ventana a un tamaño cualquiera, entre los dos asomaba el dibujo.
+  const [top, fan] = [AREA.y - 1, corner + 1];
   return [
-    { x: AREA.x, y: AREA.y, w: corner, h: corner, cx: AREA.x, cy: AREA.y, r: corner },
-    { x: right - corner, y: AREA.y, w: corner, h: corner, cx: right, cy: AREA.y, r: corner },
+    { x: AREA.x - 1, y: top, w: fan, h: fan, cx: AREA.x, cy: AREA.y, r: corner },
+    { x: right - corner, y: top, w: fan, h: fan, cx: right, cy: AREA.y, r: corner },
     {
       x: medal.x - medal.r,
-      y: top,
+      y: medal.y - medal.r,
       w: medal.r * 2,
-      h: bottom - top,
+      h: medal.r * 2,
       cx: medal.x,
       cy: medal.y,
       r: medal.r,
@@ -129,13 +136,14 @@ export class FrontCopy {
   }
 }
 
-export class Stage<Id extends IntroPageId = IntroPageId> {
+export class Stage<Id extends StoryPageId = StoryPageId> {
   /** Lo que se ve, adentro del marco. */
   private readonly view = document.createElement('div');
   /** La ilustración entera, a su tamaño; la cámara la acerca. */
   private readonly root = document.createElement('div');
   private readonly camera = document.createElement('div');
-  private readonly front: HTMLElement[];
+  /** Los adornos del marco, encima. */
+  private readonly rim = document.createElement('div');
   private size = 0;
   /** Dónde está la ilustración, en la pantalla del juego. */
   private area = AREA;
@@ -149,18 +157,19 @@ export class Stage<Id extends IntroPageId = IntroPageId> {
     private readonly cropTop = 0,
   ) {
     this.view.className = 'gc-intro';
-    this.front = ornaments(frame);
-    this.view.append(this.root, ...this.front);
+    this.view.append(this.root);
+    this.rim.className = 'gc-intro-rim';
+    this.rim.append(...ornaments(frame));
     this.root.append(this.camera);
     Object.assign(this.camera.style, { width: `${PICTURE.w}px`, height: `${PICTURE.h}px` });
     this.camera.style.willChange = 'transform';
-    document.body.append(this.view);
+    document.body.append(this.view, this.rim);
     this.place();
   }
 
   /** Una pieza de la ilustración, en su lugar. */
   layer(name: Layers<Id>, css = '', parent?: HTMLElement, origin = { x: 0, y: 0 }): HTMLElement {
-    const at = (layout[this.id] as Record<string, Rect>)[name] as Rect;
+    const at = placeOf(this.id, name);
     const img = document.createElement('img');
     img.src = srcOf(this.id, name);
     img.alt = '';
@@ -212,7 +221,7 @@ export class Stage<Id extends IntroPageId = IntroPageId> {
   /** Al final de la intro: la ilustración se sale del marco hasta tapar toda la pantalla (`t` de 0 a 1). */
   grow(t: number): void {
     this.size = 0;
-    for (const el of this.front) el.remove();
+    this.rim.remove();
     const mix = (k: keyof Rect): number => AREA[k] + (WHOLE[k] - AREA[k]) * t;
     this.area = { x: mix('x'), y: mix('y'), w: mix('w'), h: mix('h') };
   }
@@ -225,13 +234,15 @@ export class Stage<Id extends IntroPageId = IntroPageId> {
   place(): void {
     const canvas = this.scene.game.canvas.getBoundingClientRect();
     const k = canvas.width / SCREEN.width;
-    Object.assign(this.view.style, {
+    const place = {
       left: `${canvas.left + this.area.x * k}px`,
       top: `${canvas.top + this.area.y * k}px`,
       width: `${this.area.w * k}px`,
       height: `${this.area.h * k}px`,
       transform: `scaleX(${this.card.scaleX})`,
-    });
+    };
+    Object.assign(this.view.style, place);
+    Object.assign(this.rim.style, place);
     if (this.size === k) return;
     this.size = k;
     const fit = (this.area.w * k) / PICTURE.w;
@@ -239,6 +250,7 @@ export class Stage<Id extends IntroPageId = IntroPageId> {
   }
 
   destroy(): void {
+    this.rim.remove();
     this.view.remove();
   }
 }

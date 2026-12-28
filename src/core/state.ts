@@ -214,6 +214,8 @@ export interface GameState {
   lessons: LessonId[];
   /** Ya vio la intro (o la saltó): solo sale sola en una partida nueva. */
   introSeen: boolean;
+  /** Ya vio el final (o lo saltó): el Barón está en el Catdex y se puede volver a ver. Sobrevive al renacer. */
+  endingSeen: boolean;
   debt: Debt;
   /** Giros gratis de la Rueda de la Fortuna sin usar. */
   freeSpins: number;
@@ -281,6 +283,7 @@ export function createInitialState(lang: Lang = 'es', reduceEffects = false): Ga
     achievements: [],
     lessons: [],
     introSeen: false,
+    endingSeen: false,
     debt: { notes: 0, paid: new Decimal(0) },
     freeSpins: 0,
     wheelResult: null,

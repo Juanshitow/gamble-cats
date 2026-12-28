@@ -11,7 +11,7 @@ import {
   progress,
   show,
   type Beat,
-  type IntroPageDef,
+  type StoryPageDef,
 } from './page';
 import { Air, Rain } from './weather';
 
@@ -70,7 +70,7 @@ function pushAt(ms: number): number {
   return a[1] + (b[1] - a[1]) * easeInOut(progress(ms, a[0], b[0] - a[0]));
 }
 
-export const street: IntroPageDef<'street'> = {
+export const street: StoryPageDef<'street'> = {
   cropTop: 27,
   settle: [0],
   build(stage, rng) {

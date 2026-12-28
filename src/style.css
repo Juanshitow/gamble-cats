@@ -82,6 +82,17 @@ canvas {
   image-rendering: auto;
 }
 
+/* Los adornos del marco: van aparte porque asoman por fuera de la ilustración, y ella recorta lo suyo. */
+.gc-intro-rim {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.gc-intro-rim canvas {
+  position: absolute;
+}
+
 .gc-intro-front {
   position: fixed;
   z-index: 6;

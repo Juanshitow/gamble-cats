@@ -124,6 +124,47 @@ describe('la deuda en el guardado', () => {
   });
 });
 
+describe('el final', () => {
+  const paidOff = (): GameState => {
+    const s = createInitialState('es');
+    s.debt.notes = NOTES.length;
+    return s;
+  };
+
+  it('solo cuenta con toda la deuda pagada, y avisa una sola vez', () => {
+    const s = createInitialState('es');
+    s.debt.notes = NOTES.length - 1;
+    const early = game(s);
+    early.finishEnding();
+    expect(early.state.endingSeen).toBe(false);
+
+    const core = game(paidOff());
+    let told = 0;
+    core.events.on('ending:seen', () => told++);
+    core.finishEnding();
+    core.finishEnding();
+    expect(core.state.endingSeen).toBe(true);
+    expect(told).toBe(1);
+  });
+
+  it('sobrevive al renacer y al guardado; al borrar la partida, no', () => {
+    const s = paidOff();
+    s.endingSeen = true;
+    for (const cat of CATS) s.cats[cat.id] = 60;
+    expect(rebirthState(s)?.state.endingSeen).toBe(true);
+    expect(deserializeState(serializeState(s, 0)).endingSeen).toBe(true);
+    expect(erasedState(s).endingSeen).toBe(false);
+  });
+
+  it('v18 → v19: quien ya había pagado todo todavía lo tiene por ver', () => {
+    const file = JSON.parse(serializeState(paidOff(), 0));
+    file.version = 18;
+    delete file.state.endingSeen;
+    const back = deserializeState(JSON.stringify(file));
+    expect(back).toMatchObject({ endingSeen: false, debt: { notes: NOTES.length } });
+  });
+});
+
 describe('las escenas del Barón', () => {
   it('el Crupier cuenta lo de la deuda después de unos huevos, salvo que ya hayas pagado algo', () => {
     const s = createInitialState('es');

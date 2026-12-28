@@ -12,7 +12,7 @@ import {
   fade,
   progress,
   show,
-  type IntroPageDef,
+  type StoryPageDef,
   type View,
 } from './page';
 import { Air, Falling, Glints } from './weather';
@@ -96,7 +96,7 @@ function pulledAt(now: number): number {
   return Math.cos(t * Math.PI * 2.5) * (1 - t) ** 2;
 }
 
-export const lever: IntroPageDef<'lever'> = {
+export const lever: StoryPageDef<'lever'> = {
   settle: [2700, 900, 900, 2600],
   build(stage, rng) {
     stage.layer('machine');

@@ -12,7 +12,7 @@ import {
   progress,
   show,
   type Beat,
-  type IntroPageDef,
+  type StoryPageDef,
   type View,
 } from './page';
 
@@ -84,7 +84,7 @@ function glowingEye(): HTMLCanvasElement {
   return el;
 }
 
-export const locked: IntroPageDef<'locked'> = {
+export const locked: StoryPageDef<'locked'> = {
   settle: [3300, 2600, 2700],
   build(stage) {
     stage.layer('casino');

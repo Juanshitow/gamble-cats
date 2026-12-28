@@ -143,7 +143,8 @@ tutorial están en el GDD §12b; cómo se dibujan, en `ARTE_Y_SONIDO.md` §16. U
   villano. Con `npm run sim`.
 - [x] **PR 4 · La intro**: 8 páginas en primera persona, en dibujos animados (imágenes de Gemini separadas en capas), que avanzan
   de a un momento por click. Sale sola en una partida nueva, se puede saltar, y volver a ver desde Ajustes.
-- [ ] **PR 5 · El final**: la última oferta del Barón, la trampa al descubierto y la salida. Después se puede seguir jugando.
+- [x] **PR 5 · El final**: 6 páginas como las de la intro, que se abren desde la salida con toda la deuda pagada: la última oferta del
+  Barón, la trampa al descubierto y la salida. Después se sigue jugando, con la puerta abierta y el Barón en el Catdex.
 - [ ] **PR 6 · Música y cierre**: música (opción A del doc de arte; **primero una muestra para que el dueño la escuche**) con
   su propio volumen, pantalla de carga con estilo, favicon, título y metadatos para compartir, rendimiento (60 FPS, pools)
   y revisión de textos es/en.

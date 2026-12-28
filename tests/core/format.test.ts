@@ -7,6 +7,7 @@ import {
   formatPercent,
   splitDuration,
   suffixForGroup,
+  formatCount,
 } from '../../src/core/format';
 
 const es = { lang: 'es' } as const;
@@ -117,5 +118,14 @@ describe('probabilidades con un decimal (Dados)', () => {
     expect(formatPercent(575 / 1186, 'en', 1)).toBe('48.5%');
     expect(formatPercent(0.5, 'es', 1)).toBe('50%');
     expect(formatPercent(575 / 1186, 'es')).toBe('48%');
+  });
+});
+
+describe('formatCount', () => {
+  it('muestra todas las cifras, separadas de a tres según el idioma', () => {
+    expect(formatCount(7, 'es')).toBe('7');
+    expect(formatCount(1907, 'es')).toBe('1.907');
+    expect(formatCount(24318, 'en')).toBe('24,318');
+    expect(formatCount(1234567.8, 'es')).toBe('1.234.567');
   });
 });

@@ -39,6 +39,7 @@ import { slotsLine, slotsPrize } from './core/minigames/slots';
 import {
   abilitiesVisitState,
   debtDemoState,
+  endingDemoState,
   debtVisitState,
   rebirthVisitState,
   casinoDemoState,
@@ -177,6 +178,7 @@ function createSession(storage: SaveStorage): Session {
   registerDebugAction('debtVisit', () => visit(debtVisitState(core.state.settings.lang)));
   // La deuda: por la mitad; con dinero justo para el pagaré en curso; o pagarlo ya (y ver al Barón).
   registerDebugAction('debtDemo', () => visit(debtDemoState(core.state.settings.lang)));
+  registerDebugAction('endingDemo', () => visit(endingDemoState(core.state.settings.lang)));
   const fundNote = (): void => {
     const { left } = core.debt();
     const delta = left.sub(core.state.money);

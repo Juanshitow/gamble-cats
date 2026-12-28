@@ -1,10 +1,10 @@
-/** La intro: cada paso tiene su texto en los dos idiomas y entra en la franja; los parpadeos pasan de a uno. */
+/** La intro y el final: cada paso tiene su texto en los dos idiomas y entra en la franja; los parpadeos pasan de a uno. */
 import { describe, expect, it } from 'vitest';
 import { INTRO_FRAME } from '../../art/backgrounds/introLayout';
 import { measureText } from '../../art/fonts/dsl';
 import gcSmall from '../../art/fonts/gc_small';
 import { createRng } from '../../src/core/rng';
-import { INTRO_PAGES } from '../../src/data/intro';
+import { ENDING_PAGES, INTRO_PAGES, type StoryPageId } from '../../src/data/story';
 import en from '../../src/i18n/en.json';
 import es from '../../src/i18n/es.json';
 import { beatAt, NowAndThen } from '../../src/scenes/intro/page';
@@ -12,20 +12,34 @@ import { beatAt, NowAndThen } from '../../src/scenes/intro/page';
 /** Lugar que se guarda para la flechita de seguir. */
 const ARROW_W = 24;
 
-describe.each([
-  ['es', es.intro],
-  ['en', en.intro],
-] as const)('textos de la intro (%s)', (_lang, intro) => {
+interface Page {
+  readonly id: StoryPageId;
+  readonly steps: readonly (readonly number[])[];
+}
+type Texts = Readonly<Partial<Record<string, Record<string, string>>>>;
+/** Los números del final, en una partida larguísima. */
+const VARS: Readonly<Record<string, string>> = {
+  '{time}': '128 h 45 min',
+  '{clicks}': '1.234.567',
+  '{eggs}': '123.456',
+};
+
+describe.each<[string, readonly Page[], Texts]>([
+  ['la intro (es)', INTRO_PAGES, es.intro],
+  ['la intro (en)', INTRO_PAGES, en.intro],
+  ['el final (es)', ENDING_PAGES, es.ending],
+  ['el final (en)', ENDING_PAGES, en.ending],
+])('textos de %s', (_name, pages, story) => {
   it('hay textos para todas las páginas, y ninguno de más', () => {
-    expect(Object.keys(intro)).toEqual(INTRO_PAGES.map((p) => p.id));
+    expect(Object.keys(story)).toEqual(pages.map((p) => p.id));
   });
 
-  it.each(INTRO_PAGES.map((p) => [p.id, p] as const))('%s: un texto por renglón', (id, page) => {
-    const texts: Record<string, string> = intro[id];
+  it.each(pages.map((p) => [p.id, p] as const))('%s: un texto por renglón', (id, page) => {
+    const texts = story[id] ?? {};
     const lines = page.steps.flat().map(String);
     expect(Object.keys(texts)).toEqual(lines);
     for (const n of lines) {
-      const text = texts[n] ?? '';
+      const text = (texts[n] ?? '').replace(/\{\w+\}/g, (v) => VARS[v] ?? '');
       expect(text).not.toBe('');
       expect(measureText(gcSmall, text), text).toBeLessThanOrEqual(
         INTRO_FRAME.caption.w - ARROW_W * 2,

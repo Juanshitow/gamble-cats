@@ -1527,6 +1527,24 @@ export const SFX_PRESETS: Readonly<Record<SfxId, SfxPreset>> = {
     ],
   },
 
+  birds: {
+    description: 'Pajaritos a la mañana: gorjeos agudos y cortos, de a dos y de a tres.',
+    peak: 0.3,
+    layers: [
+      [0, 2300, 0.32],
+      [90, 2650, 0.36],
+      [180, 2450, 0.3],
+      [620, 3100, -0.3],
+      [720, 3300, -0.34],
+      [1180, 2500, 0.34],
+      [1270, 2900, 0.3],
+      [1360, 2600, 0.36],
+    ].map(([at = 0, freq = 0, ramp = 0], i) => ({
+      ...note(at, freq, 18, 60, { wave_type: WAVE.sine, p_freq_ramp: ramp }),
+      gain: i > 2 && i < 5 ? 0.5 : 0.9,
+    })),
+  },
+
   dealer_arrive: {
     description: 'Llega el crupier: silbidito simpático de dos notas.',
     peak: 0.6,

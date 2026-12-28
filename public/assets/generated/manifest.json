@@ -7386,6 +7386,273 @@
       "silhouette": null
     },
     {
+      "id": "cat_baron",
+      "group": "gatos",
+      "size": [
+        48,
+        48
+      ],
+      "animations": [
+        {
+          "name": "idle",
+          "key": "cat_baron/idle",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_baron/idle/0",
+              "ms": 170
+            },
+            {
+              "name": "cat_baron/idle/1",
+              "ms": 170
+            },
+            {
+              "name": "cat_baron/idle/2",
+              "ms": 170
+            },
+            {
+              "name": "cat_baron/idle/3",
+              "ms": 170
+            },
+            {
+              "name": "cat_baron/idle/4",
+              "ms": 170
+            },
+            {
+              "name": "cat_baron/idle/5",
+              "ms": 170
+            },
+            {
+              "name": "cat_baron/idle/6",
+              "ms": 260
+            },
+            {
+              "name": "cat_baron/idle/7",
+              "ms": 130
+            },
+            {
+              "name": "cat_baron/idle/8",
+              "ms": 260
+            },
+            {
+              "name": "cat_baron/idle/9",
+              "ms": 620
+            },
+            {
+              "name": "cat_baron/idle/10",
+              "ms": 260
+            }
+          ]
+        },
+        {
+          "name": "golden",
+          "key": "cat_baron/golden",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_baron/golden/0",
+              "ms": 170
+            },
+            {
+              "name": "cat_baron/golden/1",
+              "ms": 170
+            },
+            {
+              "name": "cat_baron/golden/2",
+              "ms": 170
+            },
+            {
+              "name": "cat_baron/golden/3",
+              "ms": 170
+            },
+            {
+              "name": "cat_baron/golden/4",
+              "ms": 170
+            },
+            {
+              "name": "cat_baron/golden/5",
+              "ms": 170
+            },
+            {
+              "name": "cat_baron/golden/6",
+              "ms": 260
+            },
+            {
+              "name": "cat_baron/golden/7",
+              "ms": 130
+            },
+            {
+              "name": "cat_baron/golden/8",
+              "ms": 260
+            },
+            {
+              "name": "cat_baron/golden/9",
+              "ms": 620
+            },
+            {
+              "name": "cat_baron/golden/10",
+              "ms": 260
+            },
+            {
+              "name": "cat_baron/golden/11",
+              "ms": 40
+            },
+            {
+              "name": "cat_baron/golden/12",
+              "ms": 40
+            },
+            {
+              "name": "cat_baron/golden/13",
+              "ms": 40
+            },
+            {
+              "name": "cat_baron/golden/14",
+              "ms": 40
+            },
+            {
+              "name": "cat_baron/golden/15",
+              "ms": 40
+            },
+            {
+              "name": "cat_baron/golden/16",
+              "ms": 40
+            },
+            {
+              "name": "cat_baron/golden/17",
+              "ms": 40
+            },
+            {
+              "name": "cat_baron/golden/18",
+              "ms": 40
+            }
+          ]
+        },
+        {
+          "name": "holo",
+          "key": "cat_baron/holo",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            {
+              "name": "cat_baron/holo/0",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/1",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/2",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/3",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/4",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/5",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/6",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/7",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/8",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/9",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/10",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/11",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/12",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/13",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/14",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/15",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/16",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/17",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/18",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/19",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/20",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/21",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/22",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/23",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/24",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/25",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/26",
+              "ms": 91
+            },
+            {
+              "name": "cat_baron/holo/27",
+              "ms": 91
+            }
+          ]
+        }
+      ],
+      "silhouette": null
+    },
+    {
       "id": "cat_michi_pan_icon",
       "group": "íconos del Catdex",
       "size": [
@@ -8051,6 +8318,29 @@
         }
       ],
       "silhouette": "cat_ramis_icon/silhouette"
+    },
+    {
+      "id": "cat_baron_icon",
+      "group": "íconos del Catdex",
+      "size": [
+        24,
+        24
+      ],
+      "animations": [
+        {
+          "name": "default",
+          "key": "cat_baron_icon/default",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "cat_baron_icon/default/0",
+              "ms": 1000
+            }
+          ]
+        }
+      ],
+      "silhouette": "cat_baron_icon/silhouette"
     },
     {
       "id": "cat_unknown",
@@ -11382,6 +11672,18 @@
           "frames": [
             {
               "name": "exit_door/ajar/0",
+              "ms": 1000
+            }
+          ]
+        },
+        {
+          "name": "open",
+          "key": "exit_door/open",
+          "fps": 1,
+          "loop": false,
+          "frames": [
+            {
+              "name": "exit_door/open/0",
               "ms": 1000
             }
           ]

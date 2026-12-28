@@ -178,12 +178,22 @@ export function createDevCommands(api: DevApi): DevCommand[] {
         const notes = Number(arg);
         if (arg === '' || !Number.isInteger(notes) || notes < 0 || notes > NOTES.length)
           return `Escribe cuántos pagarés: deuda 0 a deuda ${NOTES.length}`;
-        const unseen: readonly string[] = NOTE_LESSONS.slice(notes);
+        const unseen: readonly string[] = [...NOTE_LESSONS.slice(notes), 'free'];
         api.edit((s) => {
           s.debt = { notes, paid: new Decimal(0) };
+          s.endingSeen = false;
           s.lessons = LESSON_IDS.filter((id) => !unseen.includes(id));
         });
         return `Pagarés pagados: ${notes}`;
+      },
+    },
+    {
+      name: 'final',
+      usage: 'final',
+      help: 'muestra el final ("final 3", desde la tercera página)',
+      run: (arg) => {
+        api.actions().ending?.(Number(arg) || undefined);
+        return 'El final';
       },
     },
     {

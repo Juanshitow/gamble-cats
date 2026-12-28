@@ -197,7 +197,17 @@ export function debtDemoState(lang: Lang): GameState {
   s.eggs = [];
   s.money = new Decimal(NOTES[1]?.amount ?? 0).mul(0.31);
   s.debt = { notes: 1, paid: new Decimal(NOTES[1]?.amount ?? 0).mul(0.42) };
-  s.lessons = LESSON_IDS.filter((id) => !(NOTE_LESSONS.slice(1) as readonly string[]).includes(id));
+  const unseen: readonly string[] = [...NOTE_LESSONS.slice(1), 'free'];
+  s.lessons = LESSON_IDS.filter((id) => !unseen.includes(id));
+  return s;
+}
+
+/** Todo pagado y las escenas del Barón ya vistas: falta la última mano. */
+export function endingDemoState(lang: Lang): GameState {
+  const s = debtDemoState(lang);
+  s.debt = { notes: NOTES.length, paid: new Decimal(0) };
+  s.lessons = LESSON_IDS.filter((id) => id !== 'free');
+  s.stats = { ...s.stats, playedMs: 11_940_000, momClicks: 24_318, eggsOpened: 1907 };
   return s;
 }
 

@@ -1,6 +1,6 @@
 /**
  * Ajustes (GDD §10): un botón ⚙ arriba a la derecha que despliega un cajón desde el borde con idioma,
- * cómo se escriben los números, volumen, "Reducir efectos" y volver a ver la intro; abajo, la partida: guardar
+ * cómo se escriben los números, volumen, "Reducir efectos" y volver a ver la intro (y el final); abajo, la partida: guardar
  * una copia, cargarla o borrar todo (ver saveDialogs.ts). Se cierra con el mismo botón o con ✕.
  */
 import { Geom, type Scene } from 'phaser';
@@ -121,19 +121,21 @@ export class SettingsDrawer {
     });
     this.box.add(pixelText(s, 8, 93, t('settings.reduceEffectsHint'), 'grey_2'));
 
-    // La intro otra vez, y la partida: una copia como texto, cargarla, y borrar todo.
+    // La historia otra vez (el final, cuando ya se vio), y la partida: una copia como texto, cargarla, y borrar todo.
     const { x, y, w: half, h, gap, eraseY } = SAVE_ROW;
-    this.box.add([
-      textButton(
-        s,
-        { x, y: INTRO_Y, w: 2 * half + gap, h },
-        t('settings.watchIntro'),
-        'cream',
-        () => {
+    const { endingSeen } = this.session.core.state;
+    const watch = (scene: 'Intro' | 'Ending', left: number, w: number): void => {
+      const label = scene === 'Intro' ? t('settings.watchIntro') : t('settings.watchEnding');
+      this.box.add(
+        textButton(s, { x: left, y: INTRO_Y, w, h }, label, 'cream', () => {
           closeDrawers();
-          s.scene.launch('Intro');
-        },
-      ),
+          s.scene.launch(scene);
+        }),
+      );
+    };
+    watch('Intro', x, endingSeen ? half : 2 * half + gap);
+    if (endingSeen) watch('Ending', x + half + gap, half);
+    this.box.add([
       s.add.rectangle(x, GAME.lineY, w - 2 * x, 1, paletteInt('night_3')).setOrigin(0, 0),
       pixelText(s, x, GAME.titleY, t('settings.game'), 'gold_3'),
       textButton(s, { x, y, w: half, h }, t('settings.saveCopy'), 'cream', () =>
@@ -235,7 +237,9 @@ export class SettingsDrawer {
     point('volume_up', w - 13, 65);
     point('reduce', w - 17, 85);
     const { x, y, w: half, h, gap, eraseY } = SAVE_ROW;
-    point('intro', w / 2, INTRO_Y + h / 2);
+    point('intro', x + half / 2, INTRO_Y + h / 2);
+    if (this.session.core.state.endingSeen)
+      point('ending', x + half + gap + half / 2, INTRO_Y + h / 2);
     point('save_copy', x + half / 2, y + h / 2);
     point('load_copy', x + half + gap + half / 2, y + h / 2);
     point('erase', w / 2, eraseY + h / 2);

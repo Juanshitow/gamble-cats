@@ -136,6 +136,7 @@ export const SFX_IDS = [
   'baron_enter',
   'rain',
   'neon_buzz',
+  'birds',
 ] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 

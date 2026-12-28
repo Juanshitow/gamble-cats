@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { catdexProgress, catdexSections, oddsTable, variantOdds } from '../../src/core/catdex';
+import {
+  catdexProgress,
+  catdexSections,
+  oddsTable,
+  secretCats,
+  variantOdds,
+} from '../../src/core/catdex';
 import { createGame } from '../../src/core/game';
 import { DEFAULT_ROLL_OPTIONS, rarityChances } from '../../src/core/rarity';
 import { createRng } from '../../src/core/rng';
@@ -32,6 +38,15 @@ describe('Catdex (GDD §7.1)', () => {
     // Descubierto pero sin copias (p. ej. después de renacer): sigue descubierto.
     expect(luna).toMatchObject({ discovered: true, owned: 0, seen: { golden: false, holo: true } });
     expect(catdexProgress(state).discovered).toBe(2);
+  });
+
+  it('el Barón aparece al ver el final, y no cuenta para los descubiertos', () => {
+    const state = createInitialState();
+    expect(secretCats(state)).toEqual([]);
+    state.endingSeen = true;
+    expect(secretCats(state).map((c) => c.id)).toEqual(['baron']);
+    expect(catdexProgress(state)).toEqual({ discovered: 0, total: CATS.length });
+    expect(CATS.some((c) => c.id === 'baron')).toBe(false);
   });
 
   it('al abrir un gato nuevo, el Catdex lo cuenta', () => {

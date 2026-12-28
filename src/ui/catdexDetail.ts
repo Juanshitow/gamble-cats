@@ -2,13 +2,15 @@
  * Ficha de un gato en el Catdex: el gato en grande (con su variante, si ya la viste), nombre,
  * rareza, descripción y cuántas copias tienes; abajo, los sellos de las variantes para verlo en
  * dorado u holo. Sin descubrir: su silueta con "?" y solo la rareza como pista.
+ * El gato secreto del final tiene una ficha más corta: ni rareza, ni copias, ni variantes.
  * Tapa la grilla (atrapa los clicks) y se cierra con ✕.
  */
 import type { Scene } from 'phaser';
 import { ATLAS, animKey, frameName, silhouetteName } from '../../art/assetKeys';
 import { paletteInt, type PaletteName } from '../../art/palette';
-import { catdexCard, type StampVariant } from '../core/catdex';
+import { catdexCard, secretCats, type StampVariant } from '../core/catdex';
 import { getCat } from '../data/cats';
+import type { SecretCat } from '../data/cats/secret';
 import { getRarity } from '../data/rarities';
 import type { VariantId } from '../data/variants';
 import { t, tKey } from '../i18n';
@@ -58,10 +60,6 @@ export class CatdexDetail {
   private build(): void {
     const s = this.scene;
     const { w, h } = this.area;
-    const cat = getCat(this.catId);
-    if (!cat) return;
-    const card = catdexCard(this.session.core.state, cat);
-    const rarity = getRarity(cat.rarity);
     this.pointsMap.clear();
 
     const background = panel(s, -4, -4, w + 8, h + 8);
@@ -72,6 +70,13 @@ export class CatdexDetail {
     this.container.add(close);
     this.point('detail_close', w - 8, 8);
 
+    const { state } = this.session.core;
+    const secret = secretCats(state).find((c) => c.id === this.catId);
+    if (secret) return this.buildSecret(secret);
+    const cat = getCat(this.catId);
+    if (!cat) return;
+    const card = catdexCard(state, cat);
+    const rarity = getRarity(cat.rarity);
     const cx = Math.round(w / 2);
     const icon = `${cat.sprite ?? 'cat_unknown'}_icon`;
     if (!card.discovered) {
@@ -156,5 +161,23 @@ export class CatdexDetail {
       });
       this.point(`variant_${v}`, x + Math.round(hitW / 2), LAYOUT.chips + 4);
     });
+  }
+
+  private buildSecret(cat: SecretCat): void {
+    const s = this.scene;
+    const { w } = this.area;
+    const cx = Math.round(w / 2);
+    const text = (y: number, label: string, color: PaletteName) =>
+      pixelText(s, cx, y, label, color)
+        .setMaxWidth(w - 16)
+        .setCenterAlign()
+        .setOrigin(0.5, 0);
+    this.container.add([
+      s.add.sprite(cx, LAYOUT.sprite, ATLAS.key).setScale(2).play(animKey(cat.sprite, 'idle')),
+      text(LAYOUT.name, tKey(cat.nameKey), 'cream'),
+      text(LAYOUT.rarity, t('catdex.secret'), 'gold_4'),
+      text(LAYOUT.desc, tKey(cat.descKey), 'grey_2'),
+      text(LAYOUT.owned, t('catdex.secretNote'), 'grey_1'),
+    ]);
   }
 }

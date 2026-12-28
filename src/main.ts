@@ -2,6 +2,7 @@ import { AUTO, Game, Scale } from 'phaser';
 import { PALETTE } from '../art/palette';
 import { BootScene } from './scenes/BootScene';
 import { CasinoScene } from './scenes/CasinoScene';
+import { EndingScene } from './scenes/EndingScene';
 import { GuideScene } from './scenes/GuideScene';
 import { IntroScene } from './scenes/IntroScene';
 import { PreloadScene } from './scenes/PreloadScene';
@@ -42,6 +43,7 @@ const config: Phaser.Types.Core.GameConfig = {
     RebirthScene,
     GuideScene,
     IntroScene,
+    EndingScene,
   ],
 };
 

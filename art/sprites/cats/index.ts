@@ -4,6 +4,7 @@
  */
 import type { SpriteDef } from '../dsl.ts';
 import { asDeGatos, asDeGatosIcon } from './as_de_gatos.ts';
+import { baron, baronIcon } from './baron.ts';
 import { bigBang, bigBangIcon } from './big_bang.ts';
 import { basurin, basurinIcon } from './basurin.ts';
 import { bigotes, bigotesIcon } from './bigotes.ts';
@@ -72,6 +73,8 @@ export const CAT_SPRITES: readonly SpriteDef[] = [
   infinito,
   bigBang,
   ramis,
+  // Secreto: no sale de los huevos
+  baron,
 ];
 
 /** Silueta "?" para los gatos que todavía no tienen dibujo. */
@@ -107,4 +110,5 @@ export const CAT_ICON_SPRITES: readonly SpriteDef[] = [
   infinitoIcon,
   bigBangIcon,
   ramisIcon,
+  baronIcon,
 ];

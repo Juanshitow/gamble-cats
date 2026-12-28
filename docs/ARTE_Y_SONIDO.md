@@ -217,10 +217,34 @@ Los 6 del Hito 5: `crit` (zarpazo de ruido + "¡shing!"), `combo_up` (blip que s
 Patita Mecánica suenan a la mitad de volumen.
 
 ### 7.2 Música
-Opción A (por defecto para arrancar): loop chiptune lounge/jazz generado por código con Web Audio
-(bajo caminante + acordes de 7ª + batería suave), intensidad que sube con Frenesí/Hora Feliz.
-Opción B (más adelante): música licenciada o encargada; documentar la licencia en `public/assets/music/LICENSE`.
-La música nunca debe tapar los SFX; arranca después del primer click (política de autoplay del navegador).
+Un salón de jazz: contrabajo que camina, piano eléctrico, vibráfono, flauta y escobillas. La eligió el dueño el 2026-12-28 entre esa
+y una versión de consola de 8 bits; del Frenesí pidió "algo mucho más frenético y rápido".
+
+Es nuestra de punta a punta: una partitura (`tools/music/score.ts`), instrumentos hechos con fórmulas (`synth.ts`), quién toca qué
+(`band.ts`) y la mezcla (`mix.ts`). `npm run music` la toca y la guarda comprimida en `public/assets/generated/music/`.
+
+| Canción | Cómo es | Cuándo suena |
+|---|---|---|
+| `lounge` | 116 pulsos por minuto, 32 compases | Jugando. En la primera página de la intro se oye apagada, desde la calle; al entrar se destapa |
+| `chase` | Persecución: la misma banda **al doble** (232), con vientos, tambores y un xilófono que corre. Sube un tono a la mitad | Frenesí, Click Furioso y Hora Feliz, mientras quede uno |
+| `baron` | 84, en do menor: el bajo en puntas de pie y un trombón tapado | Cuando habla el Barón, en la intro desde la sombra y al empezar el final |
+| `dawn` | 92, el tema del salón en tono mayor, con cuerdas | En el final, cuando entra la mañana. Antes, desde «¡BASTA!», silencio |
+
+- **Los cambios caen sobre el pulso** (`src/audio/music.ts`). El Frenesí avisa con un redoble de un compás (medio, si dura menos de
+  15 s) que suena encima del salón, y explota justo cuando el salón se calla. Al terminar, el salón sigue desde el compás en que quedó.
+- **Sin costura**: cada archivo trae la cola del último acorde, y la vuelta siguiente empieza mientras esa cola se apaga. Las medidas
+  están en `src/data/music.ts`; si cambian ahí, hay que volver a generar.
+- **Volúmenes**: el salón a −18 LUFS y la persecución a −14,5 (LUFS mide qué tan fuerte lo siente el oído). Con el ajuste de fábrica
+  (música al 60%) queda por debajo de los clicks y bastante por debajo de los premios: nunca tapa los efectos.
+- Arranca con el primer click (los navegadores no dejan sonar antes) y se calla al cambiar de ventana. Se baja después de que el juego
+  ya abrió. Si el navegador no entiende el formato (Ogg Opus), se juega sin música.
+
+### 7.3 Lo que se ve antes y afuera del juego
+- **Pantalla de carga** (`art/backgrounds/loading.ts`): el casino a oscuras con su letrero prendido y Mamá dormida. Todo está en el
+  mismo lugar que en el escenario, así cuando abre los ojos parece que se encienden las luces. Es HTML, para verse antes que el juego.
+- **Ícono, celular y tarjeta para compartir** (`art/backgrounds/brand.ts`): la cara de Mamá redibujada a 32×32, para que se reconozca a
+  16, y una escena de 1200×630 con el letrero, Mamá y algunos gatitos.
+- **Las imágenes se guardan con paleta** (`tools/lib/png.ts`): 6,1 MB pasaron a 0,8 MB sin cambiar un píxel.
 
 ## 8. Estilo aprobado: lo aprendido en el Hito 1
 El dueño aprobó el estilo el 2026-12-02 ("este es el estilo"). Capturas en `docs/capturas/hito-1-*.png`.
@@ -309,7 +333,7 @@ que todos lo tengan).*
 ## 12. Tienda, Patita Mecánica y accesorios (Hito 5)
 - **Íconos de la Tienda** (`art/sprites/shop.ts`, 16×16): `upgrade_<id>` y `ability_<id>`. La patita de
   Patitas Fuertes (`PAW`) está dibujada a mano con 1 px de hueco entre dedos, así el contorno los
-  separa; Toque de Midas, la Barredora, Clic Furioso y la mano de la Patita Mecánica son la misma patita
+  separa; Toque de Midas, la Barredora, Click Furioso y la mano de la Patita Mecánica son la misma patita
   con otra rampa (`pawIn`). Las piezas que se tocan (hojas del trébol, huevos del nido) se contornean
   **por separado** y después se juntan: queda una línea de tinta entre ellas en vez de una mancha.
 - `fx_flame` (8×11, 4 frames en bucle): la llamita del medidor de combo, con dos lenguas que suben y bajan
@@ -362,7 +386,7 @@ que todos lo tengan).*
 - **Crupier**: sin sprites nuevos, es `cat_crupier` cruzando a saltitos con un globo de diálogo.
 - **Carteles**: logros y hitos bajan desde arriba (panel 9-slice, ícono y dos líneas); los premios salen
   donde estaba la Ficha. Los buffs son líneas grandes con cuenta regresiva (Hora Feliz `gold_3`, Frenesí
-  `neon_orange`, Clic Furioso `rare_special`).
+  `neon_orange`, Click Furioso `rare_special`).
 - **Sonidos nuevos**: `chip_appear` (campanita al aparecer), `chip_collect` (arpegio y monedas),
   `wheel_tick` (cada foco), `wheel_win` (fanfarria corta), `achievement` (tres notas que suben),
   `dealer_arrive` (dos toques de timbre).

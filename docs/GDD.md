@@ -217,7 +217,7 @@ Tienen botón grande con cooldown circular; al estar listas laten y hacen "ding"
 ## 6. Eventos aleatorios (durante la partida)
 - **Ficha Dorada**: aparece flotando en un lugar aleatorio cada 60–180 s, dura 10 s. Click →
   premio aleatorio (pesos): Frenesí (dinero ×5, 20 s) 35% · Botín (dinero = 3 min de ingresos estimados, mín $50) 30% ·
-  Clic Furioso (poder de click ×20, 10 s) 20% · Lluvia de huevos (5) 10% · **Giro gratis en la Rueda de la Fortuna** 5%.
+  Click Furioso (poder de click ×20, 10 s) 20% · Lluvia de huevos (5) 10% · **Giro gratis en la Rueda de la Fortuna** 5%.
 - **Rueda de la Fortuna** (desde la partida 1, gratis, sin apuesta): rueda con 8 premios (dinero, huevos,
   buffs, un huevo Legendario garantizado en la casilla más pequeña). Es el primer contacto con el casino.
 - **Visita del Crupier** (cada 5–8 min): un gato crupier cruza el escenario y ofrece un giro en la Rueda o, si ya
@@ -226,14 +226,14 @@ Tienen botón grande con cooldown circular; al estar listas laten y hacen "ding"
 *(Hito 6, números concretos — viven en `src/data/events.ts`)*
 - **Los eventos acompañan, no reemplazan** (2026-12-24): llenar la barra y abrir huevos tiene que dar al menos el 55% del dinero de
   la primera partida, y los eventos, como mucho el 25%. Lo mide `npm run sim`. Con los tamaños de antes (Botín de 15 min,
-  Frenesí ×7 por 30 s, Clic Furioso ×77) era 16% y 73%.
+  Frenesí ×7 por 30 s, Click Furioso ×77) era 16% y 73%.
 - **Solo avanzan mientras juegas**: la espera de la Ficha y del Crupier se detiene si pasan 5 s sin clickear a Mamá, abrir
   un huevo, comprar ni usar una habilidad. Quedarse mirando no trae premios.
 - **Pausa del tiempo** (2026-12-26): el reloj del juego se congela desde que empieza una revelación con tarjeta hasta que la
   cobras, y mientras la Rueda está abierta. Se congela **todo**: buffs, combo, esperas de habilidades y mesas, Patita
   Mecánica, Abrelatas, Ficha Dorada y Crupier. Si solo se frenara el buff, dejar una tarjeta abierta los haría trabajar gratis
   con el multiplicador. La Tienda, el Catdex, la Sala VIP y sus mesas **no** pausan; los repetidos sin tarjeta, tampoco.
-- **Buffs**: Frenesí (dinero ×5, 20 s), Clic Furioso (clicks ×20, 10 s) y Hora Feliz **se multiplican
+- **Buffs**: Frenesí (dinero ×5, 20 s), Click Furioso (clicks ×20, 10 s) y Hora Feliz **se multiplican
   entre sí** (Hora Feliz + Frenesí = ×25). Los de dinero valen para los huevos que **caen** mientras duran (§2.4). Si sale el mismo buff otra vez, vuelve a empezar su tiempo.
   Cada uno tiene su cartel con cuenta regresiva arriba del escenario.
 - **Botín**: el ingreso estimado = lo ganado en los últimos 5 min de juego (mínimo 1 min medido),
@@ -250,7 +250,7 @@ Tienen botón grande con cooldown circular; al estar listas laten y hacen "ding"
   | Frenesí | dinero ×5, 20 s | 14% |
   | Huevo Épico | un huevo Épico o mejor | 10% |
   | Botín grande | 3 min de ingresos | 12% |
-  | Clic Furioso | clicks ×20, 10 s | 10% |
+  | Click Furioso | clicks ×20, 10 s | 10% |
   | 10 huevos | caen 10 huevos | 10% |
   | Huevo Legendario | un huevo Legendario o mejor | 4% |
 
@@ -653,8 +653,8 @@ sobre el fieltro delante de ella. La vista *cenital* (mesa ovalada vista desde a
 alrededor de Mamá) **queda guardada para usarla después** (p. ej. si la capacidad de huevos no cabe en la
 frontal, o para una mesa o modo especial): fondo en `art/backgrounds/casinoTop.ts` y layout `TOP` en
 `casinoLayout.ts`. No borrarla.
-- Ajustes *(Hito 9)*: idioma, números (el mismo de muestra en las dos notaciones: `1,23M` o `1,23e6`), volumen y reducir
-  efectos. El volumen de la música llega con la música. Debajo, **Tu partida**:
+- Ajustes *(Hito 9)*: idioma, números (el mismo de muestra en las dos notaciones: `1,23M` o `1,23e6`), volumen de todo,
+  volumen de la música y reducir efectos. Debajo, **Tu partida**:
   - **Guardar copia**: muestra la partida como texto, ya seleccionado, con un botón Copiar. Si el navegador no deja copiar, dice
     que uses Ctrl+C.
   - **Cargar copia**: pegas el texto. Si no sirve, avisa y no toca nada. Si sirve, muestra tu partida y la copia lado a lado
@@ -895,7 +895,6 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 
 ## 14. Decisiones abiertas (preguntar al dueño cuando se llegue ahí)
 - Nombre propio de la Mamá gata (propuesta: "Mamá Lucky").
-- ¿Música original procedural o licenciada? (ver ARTE_Y_SONIDO.md). Se decide escuchando una muestra, en el PR 6 del Hito 9.
 - ¿Segundo nivel de prestigio (p. ej. "Dueño del Casino") más adelante?
 
 ## 15. Registro de decisiones
@@ -1033,7 +1032,7 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-23 | El **Árbol Cósmico** es un cielo nocturno déco: rayos detrás de la ruleta, una constelación de gato por rama, luna y planeta con orejas; las ramas abiertas son **neón del color de su palo** y las cerradas, líneas de constelación | Última fase del rediseño: el tapete borgoña no decía "cósmico" y las ramas y los nodos se perdían. Precios, lugares y reglas no cambian |
 | 2026-12-24 | **Subir de nivel nunca empobrece**: dinero ×1,6 por nivel (era ×1,2), igual que la barra, y Mamá regala 2 huevos. Patitas, Zarpazo y Nido encarecen más rápido (crec. 2, 2,6 y 10) | Pedido del dueño: el inicio era lento y cada nivel se sentía como un castigo. Lo era: 25% menos de dinero por click. Las mejoras de click suben de precio para que Mamá siga importando |
 | 2026-12-24 | **Propina** por cada click a Mamá: 8% de un gato promedio, ×5 si es crítico | Pedido del dueño: que el juego premie clickear, no solo abrir |
-| 2026-12-24 | **Eventos más chicos**: Botín de 3 min (era 15) y sin contar lo multiplicado por buffs, Frenesí ×5 por 20 s (era ×7 por 30 s), Hora Feliz ×5, Clic Furioso ×20 (era ×77) | Pedido del dueño: convenía más esperar un evento que jugar. Daban el 73% del dinero de la primera partida |
+| 2026-12-24 | **Eventos más chicos**: Botín de 3 min (era 15) y sin contar lo multiplicado por buffs, Frenesí ×5 por 20 s (era ×7 por 30 s), Hora Feliz ×5, Click Furioso ×20 (era ×77) | Pedido del dueño: convenía más esperar un evento que jugar. Daban el 73% del dinero de la primera partida |
 | 2026-12-24 | El **multiplicador se pega al huevo cuando cae** y la espera de la Ficha y del Crupier **solo corre mientras juegas** | Con el multiplicador al abrir convenía guardar 100 huevos y esperar un Frenesí |
 | 2026-12-24 | Guardado **v12**: cada huevo guarda su multiplicador | Los huevos de guardados viejos valen lo normal |
 | 2026-12-26 | **Se quita la propina** (no llegó a `main`): todo el dinero de jugar sale de abrir huevos | Pedido del dueño: "que el dinero lo den los huevos, no clickear a la gata". Al inicio, los 10 clicks de una barra pagaban $1,67 y el huevo común, $1 |
@@ -1070,3 +1069,9 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-28 | El Barón es el **gato secreto** del Catdex, sin contar para la colección ni para los porcentajes | Es un premio por la historia, no por suerte: las probabilidades que se muestran siguen siendo las reales |
 | 2026-12-28 | La última página muestra **tres números** de la partida: tiempo, clicks a Mamá y huevos abiertos | Son los que cuentan la historia. El resto está en Estadísticas |
 | 2026-12-28 | Guardado **v19**: si ya se vio el final | De eso dependen la puerta abierta, el gato secreto y el botón de Ajustes |
+| 2026-12-28 | Música propia, **de salón** (jazz con instrumentos) y no de consola de 8 bits | La eligió el dueño escuchando las dos |
+| 2026-12-28 | El Frenesí tiene **otra música, al doble de velocidad**, y no la misma con más instrumentos | "Algo mucho más frenético y rápido, que se sienta más emoción" (el dueño). Entra con un redoble y sale sin cortes |
+| 2026-12-28 | El Barón trae **su propia música** cada vez que habla, y desde «¡BASTA!» hay **silencio** hasta que entra la mañana | Se siente quién manda en la sala, y cuándo deja de mandar |
+| 2026-12-28 | Ajustes: volumen de todo y, aparte, el de la **música** | Es lo primero que la gente quiere bajar sin quedarse sin efectos |
+| 2026-12-28 | La carga muestra **el escenario a oscuras**, con la barra de Mamá | Enseña el juego antes de empezar: llenar la barra despierta a Mamá |
+| 2026-12-28 | "Clic Furioso" pasa a **"Click Furioso"** | El resto del juego dice "click" |

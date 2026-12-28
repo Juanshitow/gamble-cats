@@ -75,7 +75,7 @@ Marca las casillas a medida que avances (Claude Code las actualiza).
 **Terminado cuando:** el sim cumple el ritmo objetivo y el dueño quiere "una mejora más".
 
 ## Hito 6 — Eventos  `v0.6.0`
-- [x] Ficha Dorada con sus premios, Frenesí, Clic Furioso, Rueda de la Fortuna gratis, Visita del Crupier.
+- [x] Ficha Dorada con sus premios, Frenesí, Click Furioso, Rueda de la Fortuna gratis, Visita del Crupier.
       *(Más el Imán de Fichas en la Tienda. La Rueda no gira: la recorre una luz. Rebalance por los
       eventos: barra ×1.6, Hora Feliz $5K.)*
 - [x] Popups de hitos y logros (GDD §12).
@@ -145,12 +145,17 @@ tutorial están en el GDD §12b; cómo se dibujan, en `ARTE_Y_SONIDO.md` §16. U
   de a un momento por click. Sale sola en una partida nueva, se puede saltar, y volver a ver desde Ajustes.
 - [x] **PR 5 · El final**: 6 páginas como las de la intro, que se abren desde la salida con toda la deuda pagada: la última oferta del
   Barón, la trampa al descubierto y la salida. Después se sigue jugando, con la puerta abierta y el Barón en el Catdex.
-- [ ] **PR 6 · Música y cierre**: música (opción A del doc de arte; **primero una muestra para que el dueño la escuche**) con
-  su propio volumen, pantalla de carga con estilo, favicon, título y metadatos para compartir, rendimiento (60 FPS, pools)
-  y revisión de textos es/en.
+- [x] **PR 6 · Música y cierre**: cuatro canciones propias (salón, persecución, el Barón y la mañana) con su volumen, pantalla de
+  carga con Mamá dormida, ícono, tarjeta para compartir, imágenes ocho veces más livianas, 60 FPS medidos en todo el juego y
+  textos es/en revisados.
 
 Los 21 logros del GDD §12 ya están hechos; no se suman más en este hito.
 **Terminado cuando:** alguien que nunca lo jugó entiende qué hacer y por qué, y puede llegar al final.
+
+## Menú principal
+Pedido del dueño (2026-12-28), para apenas cierre el Hito 9: una pantalla de inicio antes de entrar al casino. Va con un plan corto antes
+de empezar.
+- [ ] Menú principal de inicio del juego.
 
 ## Hito 10 — Lanzamiento web  `v1.0.0`
 - [ ] Página en itch.io (subida con `butler`), capturas, GIFs, descripción es/en.

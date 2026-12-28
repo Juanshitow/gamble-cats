@@ -3,7 +3,7 @@
  * un cajón con cuatro pestañas:
  * - Gatos: todos, agrupados por rareza. Descubiertos: su ícono, las copias que tienes y los sellos
  *   de las variantes que viste. Sin descubrir: la silueta con "?" en el color de su rareza (la
- *   pista). Click en uno: su ficha (ver catdexDetail.ts).
+ *   pista). Click en uno: su ficha (ver catdexDetail.ts). Arriba de todo, el gato secreto del final, si ya lo viste.
  * - Probabilidades: la tabla real con la suerte actual (la misma que usa el huevo) y las variantes.
  * - Logros (Hito 6): los conseguidos con su trofeo y los que faltan en silueta (GDD §12).
  * - Estadísticas (Hito 9): lo que hiciste desde el primer click (ver catdexStats.ts).
@@ -12,12 +12,13 @@
  */
 import type { Scene } from 'phaser';
 import { ATLAS, frameName, silhouetteName } from '../../art/assetKeys';
-import { paletteInt } from '../../art/palette';
+import { paletteInt, type PaletteName } from '../../art/palette';
 import { sfx } from '../audio';
 import {
   catdexProgress,
   catdexSections,
   oddsTable,
+  secretCats,
   variantOdds,
   type CatdexCard,
 } from '../core/catdex';
@@ -184,26 +185,25 @@ export class CatdexDrawer {
     const list = new ScrollList<Line>(this.scene, page, VIEW, memory, () => this.registerPoints());
     this.list = list;
     const state = this.session.core.state;
-    const gridW = COLUMNS * CELL.w - (CELL.w - CELL.frame);
+    const secrets = secretCats(state);
+    if (secrets.length > 0) {
+      list.add(this.header(t('catdex.secret'), 'gold_4', ''));
+      const row = this.scene.add.container(0, 0);
+      const cells: Line['cells'] = [];
+      secrets.forEach((cat, col) => {
+        const x = col * CELL.w;
+        const container = this.frame(x, 'gold_4', cat.id);
+        const icon = frameName(`${cat.sprite}_icon`, 'default', 0);
+        container.add(this.scene.add.image(1, 1, ATLAS.key, icon).setOrigin(0, 0));
+        row.add(container);
+        cells.push({ id: cat.id, x: x + CELL.frame / 2, y: CELL.frame / 2 });
+      });
+      list.add({ container: row, height: CELL.frame + 6, cells });
+    }
     for (const section of catdexSections(state)) {
-      const rarity = getRarity(section.rarity);
-      // Encabezado: "Épico ───── 2/4".
-      const header = this.scene.add.container(0, 0);
-      const name = pixelText(this.scene, 0, 2, t(`rarity.${section.rarity}`), rarity.color);
-      const count = pixelText(
-        this.scene,
-        gridW,
-        2,
-        `${section.discovered}/${section.cards.length}`,
-        'grey_2',
-      ).setOrigin(1, 0);
-      const ruleX = Math.ceil(name.width) + 4;
-      const ruleW = gridW - Math.ceil(count.width) - 4 - ruleX;
-      const rule = this.scene.add
-        .rectangle(ruleX, 6, Math.max(0, ruleW), 1, paletteInt('night_3'))
-        .setOrigin(0, 0);
-      header.add([name, rule, count]);
-      list.add({ container: header, height: HEADER_H, cells: [] });
+      const label = t(`rarity.${section.rarity}`);
+      const { color } = getRarity(section.rarity);
+      list.add(this.header(label, color, `${section.discovered}/${section.cards.length}`));
 
       for (let i = 0; i < section.cards.length; i += COLUMNS) {
         const row = this.scene.add.container(0, 0);
@@ -219,15 +219,43 @@ export class CatdexDrawer {
     list.finish();
   }
 
+  /** Encabezado de una sección: "Épico ───── 2/4". */
+  private header(label: string, color: PaletteName, count: string): Line {
+    const container = this.scene.add.container(0, 0);
+    const gridW = COLUMNS * CELL.w - (CELL.w - CELL.frame);
+    const name = pixelText(this.scene, 0, 2, label, color);
+    const right = pixelText(this.scene, gridW, 2, count, 'grey_2').setOrigin(1, 0);
+    const ruleX = Math.ceil(name.width) + 4;
+    const ruleW = gridW - ruleX - (count ? Math.ceil(right.width) + 4 : 0);
+    const rule = this.scene.add
+      .rectangle(ruleX, 6, Math.max(0, ruleW), 1, paletteInt('night_3'))
+      .setOrigin(0, 0);
+    container.add([name, rule, right]);
+    return { container, height: HEADER_H, cells: [] };
+  }
+
+  /** El marco de una celda: se ilumina al pasar por encima y abre la ficha del gato. */
+  private frame(x: number, color: PaletteName, catId: string): Phaser.GameObjects.Container {
+    const container = this.scene.add.container(x, 0);
+    const frame = this.scene.add
+      .rectangle(0, 0, CELL.frame, CELL.frame, paletteInt('night_1'))
+      .setOrigin(0, 0)
+      .setStrokeStyle(1, paletteInt(color))
+      .setInteractive({ useHandCursor: true });
+    frame.on('pointerover', () => frame.setStrokeStyle(1, paletteInt('white')));
+    frame.on('pointerout', () => frame.setStrokeStyle(1, paletteInt(color)));
+    frame.on('pointerdown', () => {
+      sfx().play('click_pop', { pitch: 1.6, volume: 0.5, vary: false });
+      this.openDetail(catId);
+    });
+    container.add(frame);
+    return container;
+  }
+
   private makeCell(card: CatdexCard, x: number): Phaser.GameObjects.Container {
     const s = this.scene;
     const rarity = getRarity(card.cat.rarity);
-    const c = s.add.container(x, 0);
-    const frame = s.add
-      .rectangle(0, 0, CELL.frame, CELL.frame, paletteInt('night_1'))
-      .setOrigin(0, 0)
-      .setStrokeStyle(1, paletteInt(rarity.color));
-    c.add(frame);
+    const c = this.frame(x, rarity.color, card.cat.id);
     const icon = `${card.cat.sprite ?? 'cat_unknown'}_icon`;
     if (card.discovered) {
       c.add(s.add.image(1, 1, ATLAS.key, frameName(icon, 'default', 0)).setOrigin(0, 0));
@@ -265,14 +293,6 @@ export class CatdexDrawer {
       );
       stampY += 9;
     }
-
-    frame.setInteractive({ useHandCursor: true });
-    frame.on('pointerover', () => frame.setStrokeStyle(1, paletteInt('white')));
-    frame.on('pointerout', () => frame.setStrokeStyle(1, paletteInt(rarity.color)));
-    frame.on('pointerdown', () => {
-      sfx().play('click_pop', { pitch: 1.6, volume: 0.5, vary: false });
-      this.openDetail(card.cat.id);
-    });
     return c;
   }
 

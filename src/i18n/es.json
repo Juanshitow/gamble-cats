@@ -51,6 +51,38 @@
       "3": "No eres el único atrapado."
     }
   },
+  "ending": {
+    "last_hand": {
+      "1": "La misma mesa. Las mismas cartas.",
+      "2": "«Una última mano, gatito. ¿Doble o nada?»",
+      "3": "No. Ya pagaste."
+    },
+    "trick": {
+      "1": "Nadie le dice que no al Barón.",
+      "2": "«¡BASTA!» El Crupier le agarra la pata.",
+      "3": "De la manga cae un as. Y otro. Y otro más."
+    },
+    "silence": {
+      "1": "Esta vez, nadie aplaude.",
+      "2": "El Barón nunca se había visto tan chiquito.",
+      "3": "Y se le cae la llave."
+    },
+    "door": {
+      "1": "La llave gira una sola vez.",
+      "2": "Entra la mañana.",
+      "3": "Mamá baja de su almohadón. Nadie se queda atrás."
+    },
+    "dawn": {
+      "1": "Afuera ya no llueve.",
+      "2": "El casino cierra los ojos. Le sobra un cuadro."
+    },
+    "together": {
+      "1": "Mamá te mira. Ya no está triste.",
+      "2": "Fueron {time}, {clicks} caricias a Mamá",
+      "3": "y {eggs} gatitos. Todos libres.",
+      "4": "Ya no le debes nada a nadie."
+    }
+  },
   "guide": {
     "name": "CRUPIER",
     "baron": "BARÓN ZARPAS",
@@ -92,8 +124,13 @@
     },
     "note5": {
       "1": "Está... pagado. Todo. No puede ser. Nadie paga. ¡NADIE!",
-      "2": "Pero la llave de esa puerta la tengo yo. Te propongo una última mano, gatito: doble o nada. Ya te llamaré.",
-      "3": "No le contestes todavía. Conozco esas cartas mejor que nadie. Déjame pensar cómo ayudarte."
+      "2": "Pero la llave de esa puerta la tengo yo. Te propongo una última mano, gatito: doble o nada. Toca la puerta y te reparto.",
+      "3": "Ve tranquilo. Conozco esas cartas mejor que nadie, y esta vez no pienso mirar para otro lado."
+    },
+    "free": {
+      "1": "¡Está abierta! Puedes irte cuando quieras... pero nadie te apura. Mamá volvió a su almohadón, porque quiso.",
+      "2": "Ejem. ¿Alguien sabe cómo se usa un trapeador? Resulta que ahora el que debe... soy yo.",
+      "3": "Va a pagar hasta la última ficha. Búscalo en tu Catdex. ¿Y tú? ¿Te quedas a jugar un rato?"
     },
     "abilities": {
       "1": "Psst... ya te alcanza para una habilidad. Están en la Tienda, en la otra pestaña.",
@@ -141,6 +178,7 @@
     "reduceEffectsHint": "Sin destellos ni temblores",
     "numbers": "Números",
     "watchIntro": "Ver la intro",
+    "watchEnding": "Ver el final",
     "game": "Tu partida",
     "saveCopy": "Guardar copia",
     "loadCopy": "Cargar copia",
@@ -245,6 +283,8 @@
     "owned": "Tienes: {n}",
     "unknownName": "???",
     "undiscovered": "Todavía no lo descubriste. ¡Sigue abriendo huevos!",
+    "secret": "Secreto",
+    "secretNote": "No sale de ningún huevo: lo conociste al final.",
     "normal": "Normal",
     "golden": "Dorado",
     "holo": "Holo",
@@ -375,6 +415,10 @@
     "ramis": {
       "name": "Ramis",
       "desc": "Leyó el libro de probabilidades. Ya sabe qué huevo sigue."
+    },
+    "baron": {
+      "name": "Barón Zarpas",
+      "desc": "Era el dueño del casino. Ahora friega los vasos."
     }
   },
   "shop": {
@@ -996,7 +1040,10 @@
     "money": "Tienes {amount}",
     "promise": "Lo que pagas no se pierde al renacer, y la deuda nunca crece.",
     "clear": "¡DEUDA PAGADA!",
-    "clearHint": "El Barón prepara una última mano. Disfruta la casa.",
+    "clearHint": "Queda la llave. El Barón te espera en la mesa.",
+    "openHint": "La puerta está abierta. Se quedan porque quieren.",
+    "lastHand": "¡Última mano!",
+    "play": "Ir a la mesa",
     "broken": "¡CANDADO ROTO!",
     "chips": "+{n} fichas",
     "owed": "Le debes al Barón Zarpas"

@@ -1,21 +1,21 @@
-/** Lo que toda página de la intro sabe hacer. La escena (IntroScene) las pasa; cada una mueve lo suyo. */
+/** Lo que toda página de la intro y del final sabe hacer. La escena (StoryScene) las pasa; cada una mueve lo suyo. */
 import type { Rng } from '../../core/rng';
-import type { IntroPageId, PerStep } from '../../data/intro';
+import type { PerStep, StoryPageId } from '../../data/story';
 import type { Stage } from './stage';
 
-export interface IntroPage {
+export interface StoryPage {
   /** `now`: ms desde que se abrió la página; `since`: ms desde que empezó el paso `step` (el primero es 0). */
   update(now: number, delta: number, step: number, since: number): void;
   /** Un último gesto antes de darse vuelta; devuelve cuánto dura (ms). */
   leave(): number;
 }
 
-export interface IntroPageDef<Id extends IntroPageId = IntroPageId> {
+export interface StoryPageDef<Id extends StoryPageId = StoryPageId> {
   /** Cuánto se recorta de arriba de la ilustración, que es más alta que su lugar. Con `Stage.look` no hace falta. */
   cropTop?: number;
   /** Cuánto dura lo que se mueve en cada paso (ms). Hasta entonces no se puede seguir: así nadie se pierde nada. */
   settle: PerStep<Id>;
-  build(stage: Stage<Id>, rng: Rng): IntroPage;
+  build(stage: Stage<Id>, rng: Rng): StoryPage;
 }
 
 /** Avance de 0 a 1 de algo que empezó en `from` y dura `ms`. */

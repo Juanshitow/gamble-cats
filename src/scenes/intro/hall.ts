@@ -4,7 +4,7 @@
  */
 import { sfx } from '../../audio';
 import { effectsReduced } from '../../fx/effects';
-import { between, easeInOut, progress, pulse, show, type IntroPageDef, type View } from './page';
+import { between, easeInOut, progress, pulse, show, type StoryPageDef, type View } from './page';
 import { Air, Glints } from './weather';
 
 const DOOR: View = { x: 896, y: 470, zoom: 1 };
@@ -33,7 +33,7 @@ const CHANDELIER = [
 const CHASE_MS = 420;
 const PURR_EVERY = 1050;
 
-export const hall: IntroPageDef<'hall'> = {
+export const hall: StoryPageDef<'hall'> = {
   settle: [1500, 1900],
   build(stage, rng) {
     stage.layer('room');

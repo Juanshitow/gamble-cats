@@ -11,7 +11,7 @@ import {
   NowAndThen,
   progress,
   show,
-  type IntroPageDef,
+  type StoryPageDef,
   type View,
 } from './page';
 import { Air, Motes } from './weather';
@@ -46,7 +46,7 @@ function viewAt(step: number, since: number): View {
   return between(CARDS, GRIN, easeInOut(progress(since, 0, TO_GRIN_MS)));
 }
 
-export const blackjack: IntroPageDef<'blackjack'> = {
+export const blackjack: StoryPageDef<'blackjack'> = {
   cropTop: 70,
   settle: [1700, 1900, 2500, 1600],
   build(stage, rng) {

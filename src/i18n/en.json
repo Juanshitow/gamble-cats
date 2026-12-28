@@ -51,6 +51,38 @@
       "3": "You're not the only one trapped."
     }
   },
+  "ending": {
+    "last_hand": {
+      "1": "The same table. The same cards.",
+      "2": "\"One last hand, kitty. Double or nothing?\"",
+      "3": "No. You already paid."
+    },
+    "trick": {
+      "1": "Nobody says no to the Baron.",
+      "2": "\"ENOUGH!\" The Dealer grabs his paw.",
+      "3": "An ace falls from his sleeve. And another. And another."
+    },
+    "silence": {
+      "1": "This time, nobody applauds.",
+      "2": "The Baron has never looked so small.",
+      "3": "And he drops the key."
+    },
+    "door": {
+      "1": "The key turns just once.",
+      "2": "The morning comes in.",
+      "3": "Mom steps off her cushion. Nobody stays behind."
+    },
+    "dawn": {
+      "1": "Outside, it's no longer raining.",
+      "2": "The casino closes its eyes. It won't miss that portrait."
+    },
+    "together": {
+      "1": "Mom looks at you. She is not sad anymore.",
+      "2": "It took {time}, {clicks} pats on Mom",
+      "3": "and {eggs} kittens. All of them free.",
+      "4": "You don't owe anybody anything."
+    }
+  },
   "guide": {
     "name": "DEALER",
     "baron": "BARON ZARPAS",
@@ -92,8 +124,13 @@
     },
     "note5": {
       "1": "It's... paid. All of it. It can't be. Nobody pays. NOBODY!",
-      "2": "But I hold the key to that door. I propose one last hand, kitty: double or nothing. I will call you.",
-      "3": "Don't answer him yet. I know those cards better than anyone. Let me think of a way to help you."
+      "2": "But I hold the key to that door. One last hand, kitty: double or nothing. Tap the door and I'll deal.",
+      "3": "Go ahead. Nobody knows those cards better than me, and this time I won't look the other way."
+    },
+    "free": {
+      "1": "It's open! You can leave whenever you like... but there's no rush. Mom is back on her cushion because she wants to be.",
+      "2": "Ahem. Does anyone know how a mop works? It turns out that now the one in debt... is me.",
+      "3": "He'll pay back every last chip. Look for him in your Catdex. And you? Staying to play a while?"
     },
     "abilities": {
       "1": "Psst... you can afford an ability now. They're in the Shop, on the other tab.",
@@ -141,6 +178,7 @@
     "reduceEffectsHint": "No flashes or shaking",
     "numbers": "Numbers",
     "watchIntro": "Watch the intro",
+    "watchEnding": "Ending",
     "game": "Your game",
     "saveCopy": "Save a copy",
     "loadCopy": "Load a copy",
@@ -245,6 +283,8 @@
     "owned": "You have: {n}",
     "unknownName": "???",
     "undiscovered": "Not discovered yet. Keep opening eggs!",
+    "secret": "Secret",
+    "secretNote": "You met him at the end, not in an egg.",
     "normal": "Normal",
     "golden": "Golden",
     "holo": "Holo",
@@ -375,6 +415,10 @@
     "ramis": {
       "name": "Ramis",
       "desc": "Read the book of odds. Already knows the next egg."
+    },
+    "baron": {
+      "name": "Baron Zarpas",
+      "desc": "He used to own the casino. Now he washes the glasses."
     }
   },
   "shop": {
@@ -996,7 +1040,10 @@
     "money": "You have {amount}",
     "promise": "What you pay is never lost when you rebirth, and the debt never grows.",
     "clear": "DEBT PAID!",
-    "clearHint": "The Baron is preparing one last hand. Until then, the house is yours.",
+    "clearHint": "There's still the key. The Baron is waiting at the table.",
+    "openHint": "The door is open. They stay because they want to.",
+    "lastHand": "Last hand!",
+    "play": "To the table",
     "broken": "PADLOCK BROKEN!",
     "chips": "+{n} chips",
     "owed": "You owe Baron Zarpas"

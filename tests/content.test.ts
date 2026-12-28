@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { measureText, wrappedLines } from '../art/fonts/dsl';
 import gcSmall from '../art/fonts/gc_small';
 import { ALL_SPRITES } from '../art/index';
+import { BARON } from '../src/data/cats/secret';
 import { CATS, catsOfRarity } from '../src/data/cats';
 import { RARITIES, RARITY_IDS } from '../src/data/rarities';
 import { VARIANTS } from '../src/data/variants';
@@ -87,6 +88,14 @@ describe('gatos', () => {
         expect(lines, `${lang} ${cat.id}: "${desc}"`).toBeLessThanOrEqual(CARD_DESC.maxLines);
       }
     }
+  });
+
+  it('el gato secreto tiene sus textos, su dibujo y su ícono', () => {
+    const sprites = new Map(ALL_SPRITES.map((s) => [s.id, s]));
+    expect(sprites.get(BARON.sprite)?.animations.idle).toBeDefined();
+    expect(sprites.has(`${BARON.sprite}_icon`)).toBe(true);
+    for (const lang of ['es', 'en'] as const)
+      for (const key of [BARON.nameKey, BARON.descKey]) expect(allKeys(lang)).toContain(key);
   });
 
   it('todos los gatos tienen su sprite (idle) y su ícono en el atlas', () => {

@@ -51,6 +51,9 @@ export class ExitDoor {
   private broken: number;
   private breaking = false;
   private ready: Phaser.GameObjects.Container | null = null;
+  private readyText = '';
+  /** Ya se vio el final: la puerta quedó abierta de par en par. */
+  private open: boolean;
 
   constructor(
     private readonly scene: Scene,
@@ -61,7 +64,8 @@ export class ExitDoor {
     private readonly quiet: () => boolean,
   ) {
     const s = scene;
-    const { debt, lessons } = session.core.state;
+    const { debt, lessons, endingSeen } = session.core.state;
+    this.open = endingSeen;
     // Cada candado roto trae su escena: si todavía no la viste, tampoco lo viste romperse.
     const seen = NOTE_LESSONS.filter((id) => lessons.includes(id)).length;
     this.broken = Math.min(debt.notes, seen);
@@ -103,7 +107,7 @@ export class ExitDoor {
     return { x: x - 6, y: y - 6, w: w + 12, h: RAIL_Y - y + 12, shape: 'round' };
   }
 
-  /** Cada frame: ¿falta romper un candado?, ¿te alcanza para terminar el pagaré? */
+  /** Cada frame: ¿falta romper un candado?, ¿te alcanza para terminar el pagaré?, ¿te esperan para la última mano? */
   update(): void {
     const { core } = this.session;
     const scenes = this.scene.scene;
@@ -115,13 +119,25 @@ export class ExitDoor {
     if (this.broken < core.state.debt.notes && !this.breaking && !covered && this.quiet())
       this.breakNext();
     const { clear, left } = core.debt();
-    this.showReady(!clear && !this.breaking && core.state.money.gte(left));
+    if (core.state.endingSeen !== this.open) {
+      this.open = core.state.endingSeen;
+      this.dress();
+    }
+    const quiet = !this.breaking && this.broken >= core.state.debt.notes;
+    if (!clear) this.showReady(quiet && core.state.money.gte(left) ? t('debt.finish') : '');
+    else this.showReady(quiet && !this.open ? t('debt.lastHand') : '');
   }
 
   /** El portón y los candados, según cuántos se rompieron. */
   private dress(): void {
     const n = this.broken;
-    const light = n >= this.locks.length ? 'ajar' : n >= LIGHT_FROM ? 'thin' : 'shut';
+    const light = this.open
+      ? 'open'
+      : n >= this.locks.length
+        ? 'ajar'
+        : n >= LIGHT_FROM
+          ? 'thin'
+          : 'shut';
     this.door.play(animKey('exit_door', light));
     this.locks.forEach(({ chain, lock }, i) => {
       chain.setVisible(i >= n);
@@ -177,17 +193,18 @@ export class ExitDoor {
     s.time.delayedCall(BREAK.fallMs + BREAK.restMs, () => other.destroy());
   }
 
-  /** "¡Pagarlo!" saltando sobre el cartel mientras te alcance para terminar el pagaré. */
-  private showReady(on: boolean): void {
-    if (on === (this.ready !== null)) return;
+  /** Un cartelito saltando sobre la puerta: ya alcanza para el pagaré, o falta la última mano. Vacío, se va. */
+  private showReady(label: string): void {
+    if (label === this.readyText) return;
+    this.readyText = label;
     const s = this.scene;
     if (this.ready) {
       s.tweens.killTweensOf(this.ready);
       this.ready.destroy();
       this.ready = null;
-      return;
     }
-    const text = pixelText(s, 0, 0, t('debt.finish'), 'gold_4').setOrigin(0.5, 0.5);
+    if (!label) return;
+    const text = pixelText(s, 0, 0, label, 'gold_4').setOrigin(0.5, 0.5);
     const w = Math.ceil(text.width) + 14;
     const y = EXIT_SIGN.y - 7;
     this.ready = s.add

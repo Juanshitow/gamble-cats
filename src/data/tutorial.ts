@@ -8,7 +8,16 @@
 
 export type NoteLessonId = 'note1' | 'note2' | 'note3' | 'note4' | 'note5';
 export type LessonId =
-  'mom' | 'egg' | 'upgrade' | 'debt' | NoteLessonId | 'abilities' | 'rebirth' | 'tree' | 'lounge';
+  | 'mom'
+  | 'egg'
+  | 'upgrade'
+  | 'debt'
+  | NoteLessonId
+  | 'free'
+  | 'abilities'
+  | 'rebirth'
+  | 'tree'
+  | 'lounge';
 
 /** Dónde se da la lección: en el escenario o dentro del Árbol Cósmico. */
 export type LessonPlace = 'stage' | 'tree';
@@ -130,7 +139,17 @@ export const LESSONS: readonly Lesson[] = [
     steps: [
       { who: 'baron', pose: 'nervous', focus: 'exit', until: 'click' },
       { who: 'baron', pose: 'laugh', focus: 'exit', until: 'click' },
-      { pose: 'worry', until: 'click' },
+      { pose: 'tip', focus: 'exit', until: 'click' },
+    ],
+  },
+  {
+    // Después del final: la puerta quedó abierta y el que debe ahora es el Barón.
+    id: 'free',
+    place: 'stage',
+    steps: [
+      { pose: 'cheer', focus: 'exit', until: 'click' },
+      { who: 'baron', pose: 'nervous', until: 'click' },
+      { pose: 'tip', until: 'click' },
     ],
   },
   {

@@ -1,7 +1,7 @@
 /**
- * La intro (docs/GDD.md §12b): páginas ilustradas que se dan vuelta como cartas. Cada una avanza por pasos: un click
- * termina de escribir el texto y otro sigue; SALTAR la cierra. En una partida nueva sale sola, antes del casino; desde Ajustes se abre
- * encima, y las otras escenas duermen: el juego no avanza por detrás.
+ * Una parte contada de la historia (docs/GDD.md §12b): páginas ilustradas que se dan vuelta como cartas. Cada una avanza por
+ * pasos: un click termina de escribir el texto y otro sigue; SALTAR la cierra. Se abre encima del juego, y las otras escenas
+ * duermen: no avanza por detrás. La intro es IntroScene y el final, EndingScene.
  */
 import { Scene, Scenes } from 'phaser';
 import { ATLAS, GENERATED_DIR, INTRO_FRAME_SHEET, animKey } from '../../art/assetKeys';
@@ -10,34 +10,23 @@ import { INTRO_FRAME } from '../../art/backgrounds/introLayout';
 import { paletteInt } from '../../art/palette';
 import { sfx } from '../audio';
 import { createRng, randomSeed, type Rng } from '../core/rng';
-import { INTRO_PAGES, type IntroPageId } from '../data/intro';
+import type { StoryPageId } from '../data/story';
 import { registerSnapPoint, removeSnapPoint, removeSnapPoints } from '../debug/snapHooks';
 import { effectsReduced } from '../fx/effects';
 import { t, tKey } from '../i18n';
 import { getSession } from '../session';
 import { pixelText } from '../ui/pixel';
 import { Typewriter } from '../ui/typewriter';
-import { blackjack } from './intro/blackjack';
-import { chips } from './intro/chips';
-import { contract } from './intro/contract';
-import { hall } from './intro/hall';
-import { lever } from './intro/lever';
-import { locked } from './intro/locked';
-import type { IntroPage, IntroPageDef } from './intro/page';
-import { shadow } from './intro/shadow';
+import type { StoryPage, StoryPageDef } from './intro/page';
 import { forgetLayers, FrontCopy, loadLayers, Stage } from './intro/stage';
-import { street } from './intro/street';
 
-const PAGES: { readonly [Id in IntroPageId]: IntroPageDef<Id> } = {
-  street,
-  hall,
-  lever,
-  chips,
-  shadow,
-  blackjack,
-  contract,
-  locked,
-};
+/** Las páginas, en orden: qué renglones muestra cada paso. */
+type Pages = readonly {
+  readonly id: StoryPageId;
+  readonly steps: readonly (readonly number[])[];
+}[];
+/** Cómo se dibuja y se mueve cada una. */
+type Defs<P extends Pages> = { readonly [Id in P[number]['id']]: StoryPageDef<Id> };
 
 /** Media vuelta de carta: hasta quedar de canto, y lo mismo para abrirse. */
 const FLIP_MS = 170;
@@ -50,12 +39,12 @@ const LINE_H = 15;
 /** El narrador: el "mip" del Crupier, grave y bajito. */
 const VOICE = { pitch: 0.62, volume: 0.35 } as const;
 
-export class IntroScene extends Scene {
+export abstract class StoryScene<P extends Pages = Pages> extends Scene {
   private rng!: Rng;
   /** La hoja: todo lo que se da vuelta junto. Su origen está en el medio, para angostarse hacia ahí. */
   private card!: Phaser.GameObjects.Container;
   private sheet!: Phaser.GameObjects.Container;
-  private page: IntroPage | null = null;
+  private page: StoryPage | null = null;
   private stage: Stage | null = null;
   /** Sus dibujos ya están: puede empezar a moverse y a escribirse. */
   private ready = false;
@@ -74,8 +63,22 @@ export class IntroScene extends Scene {
   /** Las escenas que dormimos, para despertarlas al terminar. */
   private asleep: string[] = [];
 
-  constructor() {
-    super('Intro');
+  /** `story`: el nombre de esta parte, en sus textos y en los puntos para las capturas. */
+  constructor(
+    key: string,
+    private readonly story: 'intro' | 'ending',
+    private readonly pages: P,
+    private readonly defs: Defs<P>,
+  ) {
+    super(key);
+  }
+
+  /** Se vio (o se saltó): anotarlo en la partida, que se guarda enseguida. */
+  protected abstract onWatched(): void;
+
+  /** Lo que se reemplaza en sus textos. */
+  protected vars(): Record<string, string> {
+    return {};
   }
 
   /** Todo lo suyo se carga recién aquí: solo hace falta la primera vez que se juega. */
@@ -87,12 +90,12 @@ export class IntroScene extends Scene {
 
   create({ page = 1 }: { page?: number } = {}): void {
     this.rng = createRng(randomSeed());
-    this.index = Math.min(INTRO_PAGES.length, Math.max(1, page)) - 1;
+    this.index = Math.min(this.pages.length, Math.max(1, page)) - 1;
     this.turning = false;
     this.asleep = this.game.scene
       .getScenes(true)
       .map((s) => s.scene.key)
-      .filter((key) => key !== 'Intro');
+      .filter((key) => key !== this.scene.key);
     for (const key of this.asleep) this.scene.sleep(key);
 
     this.add.rectangle(0, 0, SCREEN.width, SCREEN.height, paletteInt('ink')).setOrigin(0, 0);
@@ -105,7 +108,7 @@ export class IntroScene extends Scene {
     this.addSkip();
     this.openPage();
     this.events.once(Scenes.Events.SHUTDOWN, () => {
-      removeSnapPoints('intro');
+      removeSnapPoints(this.story);
       this.stage?.destroy();
       this.stage = null;
       this.skip.destroy();
@@ -125,17 +128,17 @@ export class IntroScene extends Scene {
       this.write(this.typing.visible);
     } else if (!this.next.visible && now - this.stepAt >= this.settle) {
       this.next.setVisible(true);
-      registerSnapPoint('intro_ready', SCREEN.width / 2, SCREEN.height - 20);
+      registerSnapPoint(`${this.story}_ready`, SCREEN.width / 2, SCREEN.height - 20);
     }
   }
 
   // ---- La página --------------------------------------------------------------------------------
 
   private openPage(): void {
-    const page = INTRO_PAGES[this.index];
+    const page = this.pages[this.index];
     if (!page) return;
     // Mientras miras una, se va bajando la que sigue.
-    const following = INTRO_PAGES[this.index + 1];
+    const following = this.pages[this.index + 1];
     if (following) void loadLayers(following.id);
     this.card.removeAll(true);
     this.caption = [];
@@ -148,19 +151,21 @@ export class IntroScene extends Scene {
     this.sheet.add([this.add.image(0, 0, INTRO_FRAME_SHEET.key).setOrigin(0, 0), this.next]);
     this.showPicture(page.id);
     this.openStep(0);
-    registerSnapPoint('intro', SCREEN.width / 2, SCREEN.height - 20);
+    registerSnapPoint(this.story, SCREEN.width / 2, SCREEN.height - 20);
   }
 
   /** Un paso de la página: su texto, y desde cuándo corre lo que se mueve. */
   private openStep(step: number): void {
-    const page = INTRO_PAGES[this.index];
+    const page = this.pages[this.index];
     if (!page) return;
     this.step = step;
     this.stepAt = this.time.now;
     this.next.setVisible(false);
-    removeSnapPoint('intro_ready');
+    removeSnapPoint(`${this.story}_ready`);
     const { x, y, w, h } = INTRO_FRAME.caption;
-    const lines = (page.steps[step] ?? []).map((n) => tKey(`intro.${page.id}.${n}`));
+    const lines = (page.steps[step] ?? []).map((n) =>
+      tKey(`${this.story}.${page.id}.${n}`, this.vars()),
+    );
     // Con dos renglones, el de arriba queda pegado al medallón: bajan un poquito.
     const top = y + Math.round((h - lines.length * LINE_H) / 2) + (lines.length > 1 ? 2 : 0);
     for (const old of this.caption) old.destroy();
@@ -173,8 +178,8 @@ export class IntroScene extends Scene {
   }
 
   /** La ilustración va sobre el canvas, en su lugar del marco. No arranca hasta que bajaron todas sus piezas. */
-  private showPicture<Id extends IntroPageId>(id: Id): void {
-    const { cropTop, build } = PAGES[id];
+  private showPicture<Id extends P[number]['id']>(id: Id): void {
+    const { cropTop, build } = this.defs[id];
     this.stage?.destroy();
     const frame = this.textures.get(INTRO_FRAME_SHEET.key).getSourceImage() as HTMLImageElement;
     const stage = new Stage<Id>(this, this.card, id, frame, cropTop);
@@ -196,9 +201,9 @@ export class IntroScene extends Scene {
 
   /** Lo que dura el movimiento de este paso: la flechita sale recién cuando termina. */
   private get settle(): number {
-    const page = INTRO_PAGES[this.index];
+    const page = this.pages[this.index];
     if (!page) return 0;
-    const settle: readonly number[] = PAGES[page.id].settle;
+    const settle: readonly number[] = this.defs[page.id as P[number]['id']].settle;
     return settle[this.step] ?? 0;
   }
 
@@ -210,13 +215,13 @@ export class IntroScene extends Scene {
       return;
     }
     if (!this.next.visible) return;
-    if (this.step + 1 < (INTRO_PAGES[this.index]?.steps.length ?? 0)) {
+    if (this.step + 1 < (this.pages[this.index]?.steps.length ?? 0)) {
       this.openStep(this.step + 1);
       return;
     }
     this.turning = true;
     this.next.setVisible(false);
-    const last = this.index === INTRO_PAGES.length - 1;
+    const last = this.index === this.pages.length - 1;
     this.time.delayedCall(this.page?.leave() ?? 0, () => (last ? this.dissolve() : this.turn()));
   }
 
@@ -266,7 +271,7 @@ export class IntroScene extends Scene {
     ground.on('pointerdown', () => this.close());
     const x = SCREEN.width - 30 - w;
     this.add.container(x, 12, [ground, label]);
-    registerSnapPoint('intro_skip', x + w / 2, 19);
+    registerSnapPoint(`${this.story}_skip`, x + w / 2, 19);
     this.skip = new FrontCopy(this, { x: x - 1, y: 11, w: w + 2, h: 16 });
   }
 
@@ -277,7 +282,7 @@ export class IntroScene extends Scene {
     this.scene.stop();
   }
 
-  /** La última página: el dibujo del casino se convierte en el casino. */
+  /** La última página: el dibujo crece y se convierte en el casino. */
   private dissolve(): void {
     const { stage } = this;
     if (!stage) return this.close();
@@ -306,12 +311,11 @@ export class IntroScene extends Scene {
   }
 
   private wakeGame(): void {
-    const session = getSession();
-    session.core.finishIntro();
-    session.save();
     // En una partida nueva el casino todavía no existe.
     if (this.asleep.length === 0) this.scene.launch('Casino');
     for (const key of this.asleep) this.scene.wake(key);
     this.asleep = [];
+    this.onWatched();
+    getSession().save();
   }
 }

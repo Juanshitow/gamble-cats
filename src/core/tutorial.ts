@@ -53,6 +53,8 @@ export function lessonTiming(state: GameState, id: LessonId): LessonTiming {
     case 'note4':
     case 'note5':
       return state.debt.notes > NOTE_LESSONS.indexOf(id) ? 'ready' : 'waiting';
+    case 'free':
+      return state.endingSeen ? 'ready' : 'waiting';
     case 'abilities':
       if (Object.keys(state.abilities).length > 0) return 'past';
       return state.money.gte(CHEAPEST_ABILITY) ? 'ready' : 'waiting';

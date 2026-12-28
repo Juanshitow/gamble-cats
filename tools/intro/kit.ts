@@ -13,6 +13,8 @@ export const ORIGINAL = { w: 2688, h: 1512 } as const;
 const QUALITY = 0.86;
 
 export type Scene = Record<string, Layer>;
+/** Piezas que ya se hicieron para otra página: `nombre: 'página-pieza'`. No se guardan dos veces. */
+export type Borrowed = Readonly<Record<string, `${string}-${string}`>>;
 
 /** Dibuja una imagen con el navegador, al tamaño pedido. */
 async function raster(page: Page, url: string, w: number, h: number): Promise<Picture> {

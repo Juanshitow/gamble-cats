@@ -12,7 +12,7 @@ import {
   progress,
   pulse,
   show,
-  type IntroPageDef,
+  type StoryPageDef,
   type View,
 } from './page';
 import { Air, Falling, Glints } from './weather';
@@ -34,7 +34,7 @@ const APPLAUSE_EVERY = 900;
 /** La ladera de la montaña: a qué altura cae una ficha según su columna. */
 const slope = (x: number): number => 440 + Math.abs(x - 900) * 0.95;
 
-export const chips: IntroPageDef<'chips'> = {
+export const chips: StoryPageDef<'chips'> = {
   settle: [2300, 1500, 2700],
   build(stage, rng) {
     stage.layer('table');

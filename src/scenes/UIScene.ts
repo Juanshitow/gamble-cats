@@ -391,6 +391,8 @@ export class UIScene extends Scene {
     });
     listen(this, bus, 'achievement:unlocked', (e) => this.onAchievement(e));
     listen(this, bus, 'state:replaced', () => this.scene.restart());
+    // Después del final hay un gato nuevo en el Catdex y un botón más en Ajustes.
+    listen(this, bus, 'ending:seen', () => this.scene.restart());
     restartOnTextsChange(this);
 
     this.provideGuide();
@@ -440,13 +442,14 @@ export class UIScene extends Scene {
     const drawer = lesson.overShop
       ? isDrawerOpen('catdex') || isDrawerOpen('settings')
       : isDrawerOpen();
-    // La intro cuenta aunque ya se esté esfumando: el Crupier espera a que se vea el casino.
+    // La intro y el final cuentan aunque ya se estén esfumando: el Crupier espera a que se vea el casino.
     const covered =
       this.busy ||
       this.wheel.isOpen ||
       this.tableOpen ||
       this.lounge.isOpen ||
-      this.scene.isActive('Intro');
+      this.scene.isActive('Intro') ||
+      this.scene.isActive('Ending');
     const wheelComing = freeSpins > 0 || wheelResult !== null;
     const visitor = core.activeChip() !== null || core.activeDealer() !== null;
     const clear =

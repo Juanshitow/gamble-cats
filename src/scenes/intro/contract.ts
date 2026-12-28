@@ -4,7 +4,7 @@
  */
 import { sfx } from '../../audio';
 import { effectsReduced } from '../../fx/effects';
-import { between, easeInOut, easeOut, fade, progress, type IntroPageDef, type View } from './page';
+import { between, easeInOut, easeOut, fade, progress, type StoryPageDef, type View } from './page';
 
 const TABLE: View = { x: 840, y: 420, zoom: 1.02 };
 const PAPER: View = { x: 880, y: 560, zoom: 1.3 };
@@ -30,7 +30,7 @@ const SIGNATURE =
 
 const FLAME = { x: 315, y: 190 } as const;
 
-export const contract: IntroPageDef<'contract'> = {
+export const contract: StoryPageDef<'contract'> = {
   settle: [2900, 4500],
   build(stage) {
     stage.layer('table');

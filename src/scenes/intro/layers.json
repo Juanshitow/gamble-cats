@@ -368,5 +368,75 @@
       "w": 270,
       "h": 274
     }
-  }
+  },
+  "last_hand": {
+    "table": {
+      "x": 0,
+      "y": 0,
+      "w": 1792,
+      "h": 1008,
+      "from": "blackjack-table"
+    },
+    "back1": {
+      "x": 906,
+      "y": 749,
+      "w": 116,
+      "h": 74,
+      "from": "blackjack-back1"
+    },
+    "back2": {
+      "x": 1002,
+      "y": 747,
+      "w": 136,
+      "h": 76,
+      "from": "blackjack-back2"
+    },
+    "dealer_blink": {
+      "x": 274,
+      "y": 372,
+      "w": 186,
+      "h": 70,
+      "from": "blackjack-dealer_blink"
+    },
+    "dealer_down": {
+      "x": 170,
+      "y": 250,
+      "w": 384,
+      "h": 430,
+      "from": "blackjack-dealer_down"
+    },
+    "baron_blink": {
+      "x": 762,
+      "y": 318,
+      "w": 270,
+      "h": 82,
+      "from": "blackjack-baron_blink"
+    },
+    "baron_grin": {
+      "x": 600,
+      "y": 172,
+      "w": 592,
+      "h": 380,
+      "from": "blackjack-baron_grin"
+    },
+    "paw_left": {
+      "x": 520,
+      "y": 654,
+      "w": 357,
+      "h": 373,
+      "from": "street-paw_left"
+    },
+    "paw_right": {
+      "x": 916,
+      "y": 656,
+      "w": 362,
+      "h": 371,
+      "from": "street-paw_right"
+    }
+  },
+  "trick": {},
+  "silence": {},
+  "door": {},
+  "dawn": {},
+  "together": {}
 }

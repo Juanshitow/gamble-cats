@@ -12,7 +12,7 @@ import { registerSnapPoint } from '../debug/snapHooks';
 import { t } from '../i18n';
 import type { Session } from '../session';
 import { textButton } from './button';
-import { Dialog } from './dialog';
+import { Dialog, type DialogButton } from './dialog';
 import { pixelText } from './pixel';
 
 /** Pagada entera, no hay botones para abonar: la ventana es más baja. */
@@ -78,7 +78,8 @@ export class DebtDialog {
     const labels: Phaser.GameObjects.BitmapText[] = [];
     if (debt.clear) {
       left.setVisible(false);
-      dialog.line(BAR.y + BAR.h + 6, t('debt.clearHint'), 'cream');
+      const hint = core.state.endingSeen ? t('debt.openHint') : t('debt.clearHint');
+      dialog.line(BAR.y + BAR.h + 6, hint, 'cream');
     } else {
       dialog.line(78, t('debt.note', { n: debt.notes + 1, total: debt.total }), 'cream');
       const prize =
@@ -94,6 +95,7 @@ export class DebtDialog {
       dialog.line(PAY.y + PAY.h + 5, t('debt.promise'), 'grey_2');
     }
     dialog.buttons([
+      ...(debt.clear ? [this.endingButton()] : []),
       { id: 'close', label: t('copy.close'), color: 'cream', onPress: () => this.hide() },
     ]);
     this.view = { dialog, ...bar, paid, left, labels, lock, shown: { value: debt.progress } };
@@ -163,6 +165,20 @@ export class DebtDialog {
     this.scene.time.delayedCall(DONE_MS, () => {
       if (this.view === view) this.hide();
     });
+  }
+
+  /** Con todo pagado, la última mano: ahí empieza el final. Después, se puede volver a ver. */
+  private endingButton(): DialogButton {
+    const seen = this.session.core.state.endingSeen;
+    return {
+      id: 'ending',
+      label: seen ? t('settings.watchEnding') : t('debt.play'),
+      color: seen ? 'cream' : 'gold_4',
+      onPress: () => {
+        this.hide();
+        this.scene.scene.launch('Ending');
+      },
+    };
   }
 
   /** Los cinco candados: los rotos, abiertos y apagados. Devuelve el del pagaré en curso. */

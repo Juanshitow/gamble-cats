@@ -1,11 +1,11 @@
 /**
- * El escenario de una página de la intro: las capas de la ilustración, una encima de otra. Son HTML puesto sobre el
+ * El escenario de una página de la intro o del final: las capas de la ilustración, una encima de otra. Son HTML puesto sobre el
  * canvas y no sprites, porque adentro del juego se verían a 640×360 y son dibujos con mucho más detalle.
  */
 import type { Scene } from 'phaser';
 import { SCREEN } from '../../../art/backgrounds/casinoLayout';
 import { INTRO_ART, INTRO_FRAME } from '../../../art/backgrounds/introLayout';
-import type { IntroPageId } from '../../data/intro';
+import type { StoryPageId } from '../../data/story';
 import type { View } from './page';
 import layout from './layers.json';
 
@@ -29,15 +29,20 @@ const LIGHT_SHRINK = 8;
 /** Los adornos del marco se copian así de grandes: sus píxeles quedan nítidos y su borde redondo, liso. */
 const SHARP = 6;
 
-type Layers<Id extends IntroPageId> = keyof (typeof layout)[Id] & string;
+type Layers<Id extends StoryPageId> = keyof (typeof layout)[Id] & string;
+/** Dónde va una pieza; `from`, si es de otra página y no se guarda dos veces. */
+type Place = Rect & { from?: string };
 
-const srcOf = (id: IntroPageId, name: string): string => `assets/intro/${id}-${name}.webp`;
+const placeOf = (id: StoryPageId, name: string): Place =>
+  (layout[id] as Record<string, Place>)[name] as Place;
+const srcOf = (id: StoryPageId, name: string): string =>
+  `assets/intro/${placeOf(id, name).from ?? `${id}-${name}`}.webp`;
 
 /** Las imágenes ya pedidas: se guardan para que el navegador no las suelte antes de usarlas. */
 const loaded = new Map<string, HTMLImageElement>();
 
 /** Baja y prepara los dibujos de una página. Si alguno falla, la página se muestra igual, sin él. */
-export async function loadLayers(id: IntroPageId): Promise<void> {
+export async function loadLayers(id: StoryPageId): Promise<void> {
   await Promise.all(
     Object.keys(layout[id]).map(async (name) => {
       const src = srcOf(id, name);
@@ -129,7 +134,7 @@ export class FrontCopy {
   }
 }
 
-export class Stage<Id extends IntroPageId = IntroPageId> {
+export class Stage<Id extends StoryPageId = StoryPageId> {
   /** Lo que se ve, adentro del marco. */
   private readonly view = document.createElement('div');
   /** La ilustración entera, a su tamaño; la cámara la acerca. */
@@ -160,7 +165,7 @@ export class Stage<Id extends IntroPageId = IntroPageId> {
 
   /** Una pieza de la ilustración, en su lugar. */
   layer(name: Layers<Id>, css = '', parent?: HTMLElement, origin = { x: 0, y: 0 }): HTMLElement {
-    const at = (layout[this.id] as Record<string, Rect>)[name] as Rect;
+    const at = placeOf(this.id, name);
     const img = document.createElement('img');
     img.src = srcOf(this.id, name);
     img.alt = '';

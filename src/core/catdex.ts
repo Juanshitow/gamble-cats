@@ -4,6 +4,7 @@
  * Lógica pura: la escena solo dibuja lo que esto devuelve.
  */
 import { CATS, catsOfRarity, type CatDef } from '../data/cats/index.ts';
+import { BARON, type SecretCat } from '../data/cats/secret.ts';
 import { RARITIES, type RarityId } from '../data/rarities.ts';
 import { VARIANTS, type VariantId } from '../data/variants.ts';
 import { rarityChances, variantChance, type RollOptions } from './rarity.ts';
@@ -51,6 +52,11 @@ export function catdexProgress(state: GameState): { discovered: number; total: n
     discovered: CATS.filter((c) => state.catdex[c.id] !== undefined).length,
     total: CATS.length,
   };
+}
+
+/** Los gatos secretos que ya conociste. No salen de los huevos: no suman a los descubiertos. */
+export function secretCats(state: GameState): readonly SecretCat[] {
+  return state.endingSeen ? [BARON] : [];
 }
 
 export interface OddsRow {

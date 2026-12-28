@@ -14,7 +14,7 @@ import {
   pulse,
   show,
   type Beat,
-  type IntroPageDef,
+  type StoryPageDef,
   type View,
 } from './page';
 import { Air, Motes } from './weather';
@@ -43,7 +43,7 @@ const SMILE = { at: 560, ms: 420 } as const;
 
 const LAMP = { x: 640, y: 150, w: 520, h: 540 } as const;
 
-export const shadow: IntroPageDef<'shadow'> = {
+export const shadow: StoryPageDef<'shadow'> = {
   settle: [3100, 1700, 1700],
   build(stage, rng) {
     const room = stage.layer('room');

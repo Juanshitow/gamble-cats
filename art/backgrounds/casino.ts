@@ -68,7 +68,7 @@ function drawWall(c: PixelCanvas): void {
 }
 
 // ---- Nicho -----------------------------------------------------------------------------------------
-function drawNiche(c: PixelCanvas): void {
+export function drawNiche(c: PixelCanvas): void {
   const field = nicheField();
   const top = NICHE.top - 36;
   // Centro de los rayos: a la altura del pecho de Mamá.
@@ -144,7 +144,7 @@ function drawNiche(c: PixelCanvas): void {
 }
 
 /** El cartel: GAMBLE en celeste y CATS en dorado, más grande. */
-function drawSign(c: PixelCanvas): void {
+export function drawSign(c: PixelCanvas): void {
   neon(c, neonWord('GAMBLE', STAGE_X, 72, 12, 14, 5), NEON_CYAN, {
     reach: 9,
     power: 1.6,

@@ -40,7 +40,9 @@ import { rouletteTableBackground, rouletteWheelSheet } from './backgrounds/roule
 import { blackjackTableBackground } from './backgrounds/blackjackTable.ts';
 import { casinoTopBackground } from './backgrounds/casinoTop.ts';
 import { galaxyBackground } from './backgrounds/galaxy.ts';
+import { appIcon, appIconBig, shareCard } from './backgrounds/brand.ts';
 import { introFrame } from './backgrounds/introFrame.ts';
+import { loadingBackground, loadingEyes, loadingFill } from './backgrounds/loading.ts';
 import { wheelBackground, wheelBurst, wheelRibbon } from './backgrounds/wheel.ts';
 import { vipBackground, vipRim, vipSpin } from './backgrounds/vipSalon.ts';
 import { VIP_ICON_SPRITES } from './sprites/vipIcons.ts';
@@ -100,6 +102,16 @@ export const ALL_BACKGROUNDS: readonly BackgroundDef[] = [
   crupierGuideSheet,
   baronSheet,
   introFrame,
+  loadingBackground,
+  loadingFill,
+  loadingEyes,
+  appIcon,
+  appIconBig,
+  shareCard((id) => {
+    const sprite = ALL_SPRITES.find((s) => s.id === id);
+    if (!sprite) throw new Error(`No existe el sprite "${id}"`);
+    return sprite;
+  }),
 ];
 
 export const ALL_FONTS: readonly FontDef[] = [gcSmall];

@@ -10,7 +10,6 @@ import { RebirthScene } from './scenes/RebirthScene';
 import { UIScene } from './scenes/UIScene';
 import { VipScene } from './scenes/VipScene';
 import { initSession } from './session';
-import './style.css';
 
 /** Resolución base del juego: todo se dibuja en 640×360 y luego se escala al tamaño de la ventana. */
 export const GAME_WIDTH = 640;

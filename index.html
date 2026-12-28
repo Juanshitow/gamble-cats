@@ -3,13 +3,50 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Favicon vacío por ahora (el definitivo llega en el Hito 9). Evita un 404 en consola. -->
-    <link rel="icon" href="data:," />
     <title>Gamble Cats</title>
+    <link rel="icon" type="image/png" href="/assets/generated/bg_icon.png" />
+    <link rel="apple-touch-icon" href="/assets/generated/bg_icon_big.png" />
+    <meta name="theme-color" content="#140f1f" />
+    <!-- Lo que se ve al compartir el enlace. La imagen necesita la dirección completa. -->
+    <meta
+      name="description"
+      content="Encerrado en un casino de gatos hasta pagar tu deuda: haz click, abre huevos y colecciona gatitos."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Gamble Cats" />
+    <meta property="og:title" content="Gamble Cats" />
+    <meta
+      property="og:description"
+      content="Encerrado en un casino de gatos hasta pagar tu deuda: haz click, abre huevos y colecciona gatitos."
+    />
+    <meta property="og:url" content="https://juanshitow.github.io/gamble-cats/" />
+    <meta
+      property="og:image"
+      content="https://juanshitow.github.io/gamble-cats/assets/generated/bg_share.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Mamá, una gata calicó, sentada en su almohadón bajo el letrero de neón de Gamble Cats, rodeada de gatitos"
+    />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <div id="app">
       <div id="game-container"></div>
+    </div>
+    <!-- La pantalla de carga (art/backgrounds/loading.ts). Está acá para verse antes de que baje el juego; la maneja
+         src/ui/loadingScreen.ts. -->
+    <div id="gc-loading" role="progressbar" aria-label="Gamble Cats">
+      <div>
+        <img src="/assets/generated/bg_loading.png" alt="" />
+        <img class="gc-loading-fill" src="/assets/generated/bg_loading_fill.png" alt="" />
+        <img class="gc-loading-eyes" src="/assets/generated/bg_loading_eyes.png" alt="" />
+      </div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

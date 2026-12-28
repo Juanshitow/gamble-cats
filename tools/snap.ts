@@ -378,6 +378,9 @@ async function main(): Promise<void> {
 
     // Cada página nueva es un navegador "limpio" (sin guardado). Locale español para los textos.
     // El tutorial del Crupier se da por visto, salvo en su propia sección (`guide`).
+    /** La pantalla de carga ya se fue: hasta entonces taparía las capturas. */
+    const loaded = (p: Page): Promise<unknown> =>
+      p.waitForSelector('#gc-loading', { state: 'detached' });
     const open = async (
       scale: 1 | 2,
       {
@@ -396,6 +399,7 @@ async function main(): Promise<void> {
       watchErrors(p);
       // Una partida nueva empieza por la intro: solo la ve su sección.
       await p.goto(intro ? url : gameUrl);
+      await loaded(p);
       if (intro) return p;
       await waitForScene(p);
       if (!guide) {
@@ -424,6 +428,30 @@ async function main(): Promise<void> {
     };
 
     if (wants('base')) {
+      // La pantalla de carga, con la bajada frenada a propósito, y cómo se convierte en el casino.
+      const lo = await browser.newPage({ viewport: { width: GAME.width, height: GAME.height } });
+      watchErrors(lo);
+      let release = (): void => {};
+      const held = new Promise<void>((go) => (release = go));
+      await lo.route('**/atlas.png', async (route) => {
+        await held;
+        await route.continue();
+      });
+      await lo.goto(gameUrl, { waitUntil: 'commit' });
+      await lo.waitForFunction(
+        () => Number(document.getElementById('gc-loading')?.getAttribute('aria-valuenow')) > 50,
+      );
+      await lo.waitForTimeout(300);
+      const loading = [await lo.screenshot()];
+      release();
+      await lo.waitForSelector('#gc-loading.gc-done');
+      for (const ms of [0, 250, 250]) {
+        await lo.waitForTimeout(ms);
+        loading.push(await lo.screenshot());
+      }
+      await saveStrip(loading, 2, 'game-carga');
+      await lo.close();
+
       // 1× — exactamente la resolución base del juego, píxel por píxel.
       const page1x = await open(1);
       await shot(page1x, 'game-1x');

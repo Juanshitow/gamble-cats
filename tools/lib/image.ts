@@ -53,9 +53,12 @@ export function renderRows(rows: Rows, legend: Legend): RgbaImage {
   return img;
 }
 
-export function renderCanvas(canvas: PixelCanvas): RgbaImage {
-  const img = createImage(canvas.width, canvas.height);
-  canvas.forEach((x, y, color) => setPixel(img, x, y, color));
+export function renderCanvas(canvas: PixelCanvas, scale = 1): RgbaImage {
+  const img = createImage(canvas.width * scale, canvas.height * scale);
+  canvas.forEach((x, y, color) => {
+    for (let dy = 0; dy < scale; dy++)
+      for (let dx = 0; dx < scale; dx++) setPixel(img, x * scale + dx, y * scale + dy, color);
+  });
   return img;
 }
 

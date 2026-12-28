@@ -1,4 +1,4 @@
-import { Core, Scene } from 'phaser';
+import { Core, Loader, Scene } from 'phaser';
 import {
   ANIMS,
   ATLAS,
@@ -20,6 +20,7 @@ import { BARON_FRAME, baronFrames } from '../../art/backgrounds/baronLayout';
 import { GUIDE_FRAME, guideFrames } from '../../art/backgrounds/guideLayout';
 import { addDitheredCopies } from '../fx/dither';
 import { getSession } from '../session';
+import { endLoading, showProgress } from '../ui/loadingScreen';
 
 /**
  * Carga todo lo que genera `npm run art`: el atlas de sprites, sus animaciones, la fuente bitmap,
@@ -32,6 +33,7 @@ export class PreloadScene extends Scene {
   }
 
   preload(): void {
+    this.load.on(Loader.Events.PROGRESS, showProgress);
     this.load.setPath(GENERATED_DIR);
     this.load.atlas(ATLAS.key, ATLAS.image, ATLAS.data);
     // Las animaciones se registran solas al terminar la carga (necesitan el atlas ya cargado).
@@ -69,5 +71,6 @@ export class PreloadScene extends Scene {
     reportLoadedAudio(SFX_IDS.filter((id) => this.cache.audio.exists(id)));
     // Una partida nueva empieza por la intro, que después abre el casino.
     this.scene.start(getSession().core.state.introSeen ? 'Casino' : 'Intro');
+    endLoading();
   }
 }

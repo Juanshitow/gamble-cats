@@ -15582,6 +15582,54 @@
         640,
         360
       ]
+    },
+    {
+      "id": "bg_loading",
+      "image": "bg_loading.png",
+      "size": [
+        640,
+        360
+      ]
+    },
+    {
+      "id": "bg_loading_fill",
+      "image": "bg_loading_fill.png",
+      "size": [
+        640,
+        360
+      ]
+    },
+    {
+      "id": "bg_loading_eyes",
+      "image": "bg_loading_eyes.png",
+      "size": [
+        640,
+        360
+      ]
+    },
+    {
+      "id": "bg_icon",
+      "image": "bg_icon.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "id": "bg_icon_big",
+      "image": "bg_icon_big.png",
+      "size": [
+        40,
+        40
+      ]
+    },
+    {
+      "id": "bg_share",
+      "image": "bg_share.png",
+      "size": [
+        600,
+        315
+      ]
     }
   ],
   "fonts": [

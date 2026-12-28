@@ -156,7 +156,7 @@ if (rebirths > 0) {
     happyHour: 'Hora Feliz',
     eggRain: 'Lluvia',
     frenzy: 'Frenesí',
-    furious: 'Clic Furioso',
+    furious: 'Click Furioso',
     loot: 'Botín',
     eventEggs: 'huevos de premio',
     casino: 'casino',

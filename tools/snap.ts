@@ -859,7 +859,7 @@ async function main(): Promise<void> {
       await ev.waitForTimeout(450);
       await shot(ev, 'game-ficha-premio');
       await ev.waitForTimeout(2500);
-      // Hora Feliz, Frenesí y Clic Furioso a la vez: tres carteles con su cuenta.
+      // Hora Feliz, Frenesí y Click Furioso a la vez: tres carteles con su cuenta.
       await act(ev, 'eventBuffs');
       await clickGamePoint(ev, 'ability_happy_hour');
       await ev.waitForTimeout(600);

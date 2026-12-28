@@ -338,5 +338,10 @@
     "id": "neon_buzz",
     "description": "Al neón le falla el contacto: \"bzt\" eléctrico cortito.",
     "ms": 210
+  },
+  {
+    "id": "birds",
+    "description": "Pajaritos a la mañana: gorjeos agudos y cortos, de a dos y de a tres.",
+    "ms": 1438
   }
 ]

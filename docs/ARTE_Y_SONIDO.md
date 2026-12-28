@@ -564,7 +564,7 @@ revisión, está en la skill `.claude/skills/estilo-gamble-cats`.
   aro de neón celeste. Al máximo: aro de oro con brillantes. La cerradura del candado es un gato.
 - **Los 24 íconos** están juntos en `art/sprites/vipIcons.ts`, por rama, con los tonos puestos a mano y `finishIcon`.
 
-## 16. Historia: el Crupier guía, el Barón y la intro (Hito 9)
+## 16. Historia: el Crupier guía, el Barón, la intro y el final (Hito 9)
 El diseño está en el GDD §12b. Todo en el estilo vigente (§15).
 - **El Crupier guía** *(hecho)*: es el mismo gato de la mesa de Blackjack. Las partes que comparten (cabeza, moño, chaleco, brazos)
   están en `art/sprites/crupier.ts`; las poses de guía, en `crupierGuide.ts`: 7 cuerpos (hablar, señalar a la derecha, a la
@@ -604,5 +604,13 @@ El diseño está en el GDD §12b. Todo en el estilo vigente (§15).
     - lo que está tapado o transparente se esconde (`fade`), y lo que aparece de golpe ya está dibujado de antes.
   - **Sus sonidos**: `purr` (el salón), `applause`, `baron_chuckle`, `quill` (la firma), `candle_out`, `lock_close` y `light_on`; los
     demás son los del juego.
-  - Los originales miden 2688×1512; las piezas, 1792×1008. Lo importante va lejos de los bordes, y la esquina de arriba a la
+- **El final** *(hecho)*: el mismo dibujo animado, el mismo código (`StoryScene`) y las mismas reglas. Lo propio:
+  - Las escenas parten de las de la intro (la mesa, el salón, el casino, la calle) con el mismo encuadre: así se piden a Gemini como
+    un cambio, y las piezas que no cambiaron se comparten sin guardarlas dos veces (`ENDING_BORROWS` en `tools/intro/ending.ts`).
+  - **Para que alguien camine** se piden dos imágenes: con él y sin él. La de atrás queda entera y la figura se recorta con su silueta.
+  - La noche se vuelve día encimando las dos calles, que calzan línea por línea. Ya de día, la de noche se esconde.
+  - "Fin" (o "The End") lo dibuja la receta con una letra de libro viejo, dorada con borde rojo.
+  - Sonido nuevo: `birds`, los pajaritos de la mañana. Los demás son del juego y de la intro. La música llega en el PR 6.
+  - En pixel art: el Barón del Catdex (`art/sprites/cats/baron.ts`, friega un vaso) y la salida abierta (`exitDoor.ts`, estado `open`).
+- Los originales miden 2688×1512; las piezas, 1792×1008. Lo importante va lejos de los bordes, y la esquina de arriba a la
     derecha, vacía para SALTAR.

@@ -763,7 +763,7 @@ muestran juntos en un solo cartel ("¡10 logros nuevos!"). Mamá también avisa 
 ---
 
 ## 12b. Historia, deuda y tutorial (Hito 9)
-Pedido del dueño (2026-12-26). Ya están programados el tutorial y la deuda; del resto, esto es lo acordado.
+Pedido del dueño (2026-12-26). Ya está todo programado: el tutorial, la deuda, la intro y el final.
 
 ### La historia
 Una noche entras al casino, apuestas, ganas muchísimo y lo pierdes todo en una mano de Blackjack trucada. El dueño del casino
@@ -807,7 +807,24 @@ te encierra hasta que le pagues una deuda enorme.
 
 ### El final
 Pagas el último pagaré y el Barón ofrece "una última mano, doble o nada". El Crupier destapa la trampa delante de todos y salen
-todos. **Se gana por pagar, no por apostar**. Después se puede seguir jugando. Propuesta: el Barón queda como gato secreto del Catdex.
+todos. **Se gana por pagar, no por apostar**: no hay nada que jugar, solo mirar.
+
+- **Cómo se llega**: con los cinco pagarés pagados, la salida dice "¡Última mano!" y su ventana tiene el botón **Ir a la mesa**. No
+  salta solo: el jugador va cuando quiere.
+- Se ve igual que la intro (mismo marco, un momento por click, SALTAR) y se vuelve a ver desde esa ventana o desde Ajustes.
+
+| Página | Momentos (un click entre cada uno) |
+|---|---|
+| 1. La última mano | La misma mesa y las mismas cartas · el Barón sonríe: "¿Doble o nada?" · "No. Ya pagaste": tu pata le devuelve las cartas |
+| 2. La trampa | La cámara va al puño del Barón, que brilla · «¡BASTA!»: el Crupier le agarra la pata · de la manga caen tres ases, uno por uno |
+| 3. Todos lo ven | La cámara pasa por las caras de los invitados: nadie aplaude · el Barón se encoge · se le cae la llave |
+| 4. La puerta | La llave entra y gira · la mañana inunda el casino · Mamá y los gatitos salen en fila |
+| 5. La calle | Para de llover · el edificio cierra los ojos, sale el sol y el retrato del Barón se descuelga |
+| 6. Todos juntos | Mamá te mira y parpadea despacio · los números de tu partida (tiempo, caricias, gatitos) · "Ya no le debes nada a nadie" y **Fin** |
+
+- **Después se sigue jugando** con la misma partida. Quedan tres recuerdos: la puerta **abierta** con la luz de la mañana, el
+  **Barón Zarpas en el Catdex** (sección "Secreto": friega vasos para pagar lo que debe; no sale de ningún huevo ni cuenta para
+  completar la colección), y el botón "Ver el final" en Ajustes. El Crupier te lo cuenta en su última lección.
 
 ### La intro
 Corta, se puede saltar y volver a ver desde Ajustes. Ilustraciones de **dibujo animado** (no pixel art: decisión del dueño) con
@@ -818,7 +835,7 @@ piezas en movimiento, y cada página **se da vuelta como una carta**. Los person
 - **Sale sola** en una partida nueva (y al borrar la partida), antes del casino, y una sola vez. A una partida ya empezada no se la
   interrumpe: tiene el botón "Ver la intro" en Ajustes, y mientras la mira el juego queda en pausa.
 
-Las ocho páginas (los momentos en `src/data/intro.ts`, los textos en `intro.*` y el movimiento en `src/scenes/intro/`):
+Las ocho páginas (los momentos en `src/data/story.ts`, los textos en `intro.*` y el movimiento en `src/scenes/intro/`):
 
 | Página | Momentos (un click entre cada uno) |
 |---|---|
@@ -1049,3 +1066,7 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-27 | Guardado **v18**: si ya se vio la intro. Las partidas empezadas la dan por vista | Interrumpir con el principio de la historia a quien lleva horas no tiene sentido |
 | 2026-12-27 | En la página de la palanca, **cada click frena un rodillo** | El ritmo por clicks deja de ser solo "seguir leyendo": sientes que los tres sietes los sacas tú, que es lo que te engancha antes de perderlo todo |
 | 2026-12-27 | La última página **se convierte en el juego** en vez de cortar: el dibujo del casino calza sobre el escenario | Une los dos estilos de arte, y Mamá es lo último que miras en la historia y lo primero que clickeas |
+| 2026-12-28 | El final **no salta solo** al pagar: la puerta dice "¡Última mano!" y el jugador va cuando quiere | Pagar el último pagaré ya tiene su festejo, y el final merece que lo mires sin nada a medias |
+| 2026-12-28 | El Barón es el **gato secreto** del Catdex, sin contar para la colección ni para los porcentajes | Es un premio por la historia, no por suerte: las probabilidades que se muestran siguen siendo las reales |
+| 2026-12-28 | La última página muestra **tres números** de la partida: tiempo, clicks a Mamá y huevos abiertos | Son los que cuentan la historia. El resto está en Estadísticas |
+| 2026-12-28 | Guardado **v19**: si ya se vio el final | De eso dependen la puerta abierta, el gato secreto y el botón de Ajustes |

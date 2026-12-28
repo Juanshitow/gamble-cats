@@ -56,7 +56,7 @@ import {
   type Volume,
 } from './state.ts';
 
-export const SAVE_VERSION = 18;
+export const SAVE_VERSION = 19;
 /** Lo que costaba el Rasca y Gana antes de ser un regalo (v14 lo devuelve). */
 const OLD_SCRATCH_PRICE = 60;
 export const SAVE_GAME_ID = 'gamble-cats';
@@ -202,6 +202,8 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   16: (s) => ({ ...s, debt: { notes: 0, paid: '0' } }),
   // v18 (Hito 9): la intro. A una partida ya empezada no se la interrumpe: la puede ver desde Ajustes.
   17: (s) => ({ ...s, introSeen: progressOf(s).started }),
+  // v19 (Hito 9): el final. Nadie lo vio todavía, tampoco quien ya pagó toda la deuda.
+  18: (s) => ({ ...s, endingSeen: false }),
 };
 
 export type SaveErrorCode =
@@ -661,6 +663,7 @@ export function parseState(raw: unknown): GameState {
     achievements: parseAchievements(s.achievements),
     lessons: parseLessons(s.lessons),
     introSeen: bool(s.introSeen, 'state.introSeen'),
+    endingSeen: bool(s.endingSeen, 'state.endingSeen'),
     debt: parseDebt(s.debt),
     freeSpins: int(s.freeSpins, 'state.freeSpins'),
     wheelResult: parseWheelResult(s.wheelResult),

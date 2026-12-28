@@ -90,6 +90,8 @@ export interface GameEvents {
   'rebirth:done': { chips: number; rebirths: number };
   /** Se abonó `spent` a la deuda. `completed`: los pagarés que terminó (1–5) y sus fichas. */
   'debt:paid': { spent: Decimal; completed: readonly { note: number; chips: number }[] };
+  /** Se vio el final por primera vez: la salida queda abierta y el Barón entra al Catdex. */
+  'ending:seen': Record<string, never>;
   /** Se compró un nivel de una mejora VIP por `cost` fichas; `level` es el nivel nuevo. */
   'vip:bought': { id: string; level: number; cost: number };
   /** Logro nuevo. */

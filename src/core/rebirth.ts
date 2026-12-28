@@ -118,6 +118,7 @@ export function rebirthState(state: GameState): RebirthResult | null {
     achievements: [...state.achievements],
     lessons: [...state.lessons],
     introSeen: state.introSeen,
+    endingSeen: state.endingSeen,
     debt: { ...state.debt },
     freeSpins: state.freeSpins,
     wheelResult: state.wheelResult,

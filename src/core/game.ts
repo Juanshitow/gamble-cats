@@ -334,6 +334,8 @@ export interface GameCore {
   finishLesson(id: LessonId): void;
   /** Anota que la intro ya se vio (o se saltó): no vuelve a salir sola. */
   finishIntro(): void;
+  /** Anota que el final ya se vio (o se saltó). Sin toda la deuda pagada no cuenta. */
+  finishEnding(): void;
 }
 
 export function createGame(initial: GameState, rng: Rng, options: GameOptions = {}): GameCore {
@@ -1279,6 +1281,11 @@ export function createGame(initial: GameState, rng: Rng, options: GameOptions = 
     },
     finishIntro() {
       state.introSeen = true;
+    },
+    finishEnding() {
+      if (state.endingSeen || !debtStatus(state).clear) return;
+      state.endingSeen = true;
+      events.emit('ending:seen', {});
     },
   };
 }

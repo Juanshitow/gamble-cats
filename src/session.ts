@@ -204,7 +204,7 @@ function createSession(storage: SaveStorage): Session {
   registerDebugAction('summonDealer', () => core.summonDealer());
   registerDebugAction('dealerTable', () => core.summonDealer('scratch'));
   registerDebugAction('freeSpin', () => core.grantFreeSpin());
-  // Frenesí y Clic Furioso ya mismo (cobrados como si hubieran salido en la Rueda).
+  // Frenesí y Click Furioso ya mismo (cobrados como si hubieran salido en la Rueda).
   registerDebugAction('eventBuffs', () => {
     for (const id of ['frenzy', 'click_frenzy']) {
       core.state.freeSpins++;

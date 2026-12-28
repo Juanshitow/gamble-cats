@@ -204,7 +204,7 @@ describe('premios', () => {
     expect(game.moneyMult().toNumber()).toBe(25);
   });
 
-  it('Clic Furioso: poder de click ×20 por 10 s', () => {
+  it('Click Furioso: poder de click ×20 por 10 s', () => {
     const game = newGame();
     collectUntil(game, 'click_frenzy');
     expect(game.clickPower()).toBe(20);

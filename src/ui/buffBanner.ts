@@ -1,6 +1,6 @@
 /**
  * Carteles de los buffs activos, arriba al centro, uno debajo del otro, con su cuenta regresiva:
- * "¡HORA FELIZ! ×5 · 0:27", "¡FRENESÍ! ×5 · 0:15", "¡CLIC FURIOSO! ×20 · 0:08" (GDD §5.1 y §6).
+ * "¡HORA FELIZ! ×5 · 0:27", "¡FRENESÍ! ×5 · 0:15", "¡CLICK FURIOSO! ×20 · 0:08" (GDD §5.1 y §6).
  * Cada uno entra con un "pop"; si el buff se reinicia (salió otro Frenesí), vuelve a hacer pop.
  *
  * Con una tarjeta o la Rueda abierta el tiempo está congelado: los carteles se mudan a un panel

@@ -38,7 +38,7 @@ export interface CatdexEntry {
   seenHolo: boolean;
 }
 
-/** Un efecto temporal activo (Hora Feliz, Frenesí, Clic Furioso). */
+/** Un efecto temporal activo (Hora Feliz, Frenesí, Click Furioso). */
 export interface Buff {
   /** De dónde viene (id de la habilidad o del evento). */
   source: string;

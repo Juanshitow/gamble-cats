@@ -316,7 +316,7 @@ export class CasinoScene extends Scene {
   /** Hora Feliz: las luces corren más rápido mientras dura, y al empezar destella el casino. */
   private onBuff(buff: GameEvents['buff:started']['buff'], started: boolean): void {
     if (buff.stat === 'clickPower') {
-      // Clic Furioso: Mamá se electriza (estrellas celestes y un temblor corto).
+      // Click Furioso: Mamá se electriza (estrellas celestes y un temblor corto).
       if (!started) return;
       flash(this, 140, 'rare_special');
       shake(this, 2, 160);

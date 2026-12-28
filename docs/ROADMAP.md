@@ -153,9 +153,9 @@ Los 21 logros del GDD §12 ya están hechos; no se suman más en este hito.
 **Terminado cuando:** alguien que nunca lo jugó entiende qué hacer y por qué, y puede llegar al final.
 
 ## Menú principal
-Pedido del dueño (2026-12-28), para apenas cierre el Hito 9: una pantalla de inicio antes de entrar al casino. Va con un plan corto antes
-de empezar.
-- [ ] Menú principal de inicio del juego.
+Pedido del dueño (2026-12-28), para apenas cerrara el Hito 9: una pantalla de inicio antes de entrar al casino.
+- [x] Menú principal: la fachada de la intro (de mañana, si ya terminaste la historia), con Continuar o Jugar, Partida nueva, Ajustes y el
+  idioma; se entra por la puerta, y se vuelve desde Ajustes.
 
 ## Hito 10 — Lanzamiento web  `v1.0.0`
 - [ ] Página en itch.io (subida con `butler`), capturas, GIFs, descripción es/en.

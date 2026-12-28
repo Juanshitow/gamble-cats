@@ -41,7 +41,8 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
 
 ## Comandos (mantener esta sección actualizada si cambian)
 - Primera vez: `npm install` y `npx playwright install --only-shell chromium` (Chromium sin ventana para `snap`).
-- `npm run dev` — servidor local con recarga en caliente (http://localhost:8080).
+- `npm run dev` — servidor local con recarga en caliente (http://localhost:8080). Abre en el menú; con `?nointro` en la dirección
+  (http://localhost:8080/?nointro) va directo al casino, con la intro por vista.
   **Barra de desarrollo** (tecla º o la pestañita DEV): comandos como `dinero +1M`, `fichas 500`, `nivel 30`, `deuda 3`,
   `mesas`, `tutorial`, `gratis`, `reiniciar`, y botones para cada acción de depuración (`src/debug/devBar.ts` y
   `devCommands.ts`). Solo existe en desarrollo: el build no la trae, y Playwright no la ve salvo con `?devbar`.
@@ -49,11 +50,11 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
 - `npm run typecheck` · `npm run lint` · `npm run test` — deben pasar antes de cada commit.
   `lint` = ESLint + `prettier --check`; `npm run format` arregla el formato.
 - `npm run snap` — (`-- --only=casino,juice` corre solo esas secciones; son independientes y se pueden correr
-  varias a la vez en procesos separados, de a dos: base, tutorial, intro, deuda, final, tienda, eventos, renacer, casino, rasca, tragamonedas, dados, ruleta, blackjack, juice, ajustes, secuencias, galeria)
+  varias a la vez en procesos separados, de a dos: base, menu, tutorial, intro, deuda, final, tienda, eventos, renacer, casino, rasca, tragamonedas, dados, ruleta, blackjack, juice, ajustes, secuencias, galeria)
   capturas con Playwright en `screenshots/`: el tutorial del Crupier jugado de verdad en los dos idiomas (sección tutorial: láminas
   `guia-inicio`, `guia-visitas`, `en-guia-*` y `guia-tira`; comprueba que lo oscuro no se toca, que el reloj se congela y que SALTAR
   cierra solo una lección; en las demás secciones se da por visto con `skipGuide()`), la pantalla de carga
-  y cómo se prenden las luces (`game-carga`), el bucle completo a 1× y 2× (clicks,
+  y cómo pasa al menú (`game-carga`), el bucle completo a 1× y 2× (clicks,
   huevo, tarjeta; comprueba que la tarjeta espera el click), recarga (y comprueba que se guardó), partida
   de muestra con huevos de cada rareza, canasta llena (100 huevos), inglés, guardado corrupto, el juice
   (`juice-tira.png` y `juice-huevo.png`: tiras de fotogramas; monedas, subida de nivel, Reducir
@@ -61,9 +62,12 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
   grilla, desplazada, fichas, probabilidades, inglés), la Tienda (`game-tienda*.png`: cajón, tooltip, x10,
   habilidades, inglés) y su juice (`game-regalo`, `game-accesorio`, `game-combo`, `game-hora-feliz`, `game-lluvia`,
   `game-habilidades`), la Patita Barredora y la columna de últimos gatos (`game-barrido`, `game-columna`),
+  el menú (sección menu, en los dos idiomas y con Reducir efectos: `menu-nuevo`, `menu-continuar`, `menu-ajustes*`, `menu-partida-nueva`,
+  `menu-manana`, `menu-tira-intro` y `menu-*entrar` (las transiciones); comprueba que el tiempo se congela, que Continuar sigue con la
+  misma partida, que se puede cargar una copia ahí mismo y que la partida nueva empieza de cero),
   la intro (sección intro: las ocho páginas jugadas click a click en los dos idiomas y con Reducir efectos: `intro-paginas`,
   `en-intro-paginas` e `intro-reducido-paginas` (cómo termina cada momento), `intro-tira` (lo que se mueve) e `*-final` (se convierte en el
-  juego); `intro-partida-nueva`: sale sola una sola vez; las demás secciones abren el juego con `?nointro`, que la da por vista),
+  juego); `intro-partida-nueva`: sale sola una sola vez; las demás secciones abren el juego con `?nointro`, directo en el casino),
   la deuda (sección deuda, en los dos idiomas: `game-deuda*`: presentación, puerta, ventana, abono, alcanza, rendija, pagada, renacer (la
   casilla), puerta-lista, tras-renacer, reducido; `game-candado-tira`; `game-baron`: las escenas de los pagarés 2 a 5; `game-en-*`; comprueba
   lo abonado, las fichas y que renacer no pierde nada), el final (sección final: las seis páginas en los dos idiomas y con
@@ -147,7 +151,7 @@ src/
   data/                   # CONTENIDO como datos: rarezas, gatos, mejoras, VIP, eventos, logros
     cats/                 # un archivo por gato (datos), índice en cats/index.ts
   session.ts              # une core y navegador: carga el guardado, crea el GameCore, autosave, idioma
-  scenes/                 # Boot, Preload, CasinoScene (el escenario), UIScene (HUD + tarjeta, superpuesta), GuideScene (el
+  scenes/                 # Boot, Preload, MenuScene (la fachada de la intro como menú), CasinoScene (el escenario), UIScene (HUD + tarjeta, superpuesta), GuideScene (el
                           #   tutorial, encima de todas; guideLink.ts: qué puede iluminar y cuándo puede hablar), StoryScene (el marco y el texto de la intro y del final) con
                           #   IntroScene + intro/ y EndingScene + ending/ (una página por archivo; intro/stage.ts pone las
                           #   ilustraciones como HTML sobre el canvas)

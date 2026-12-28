@@ -225,10 +225,10 @@ Es nuestra de punta a punta: una partitura (`tools/music/score.ts`), instrumento
 
 | Canción | Cómo es | Cuándo suena |
 |---|---|---|
-| `lounge` | 116 pulsos por minuto, 32 compases | Jugando. En la primera página de la intro se oye apagada, desde la calle; al entrar se destapa |
+| `lounge` | 116 pulsos por minuto, 32 compases | Jugando. En el menú y en la primera página de la intro se oye apagada, desde la calle; al entrar se destapa |
 | `chase` | Persecución: la misma banda **al doble** (232), con vientos, tambores y un xilófono que corre. Sube un tono a la mitad | Frenesí, Click Furioso y Hora Feliz, mientras quede uno |
 | `baron` | 84, en do menor: el bajo en puntas de pie y un trombón tapado | Cuando habla el Barón, en la intro desde la sombra y al empezar el final |
-| `dawn` | 92, el tema del salón en tono mayor, con cuerdas | En el final, cuando entra la mañana. Antes, desde «¡BASTA!», silencio |
+| `dawn` | 92, el tema del salón en tono mayor, con cuerdas | En el final, cuando entra la mañana (antes, desde «¡BASTA!», silencio), y en el menú de quien ya lo vio |
 
 - **Los cambios caen sobre el pulso** (`src/audio/music.ts`). El Frenesí avisa con un redoble de un compás (medio, si dura menos de
   15 s) que suena encima del salón, y explota justo cuando el salón se calla. Al terminar, el salón sigue desde el compás en que quedó.
@@ -641,3 +641,6 @@ El diseño está en el GDD §12b. Todo en el estilo vigente (§15).
   - En pixel art: el Barón del Catdex (`art/sprites/cats/baron.ts`, friega un vaso) y la salida abierta (`exitDoor.ts`, estado `open`).
 - Los originales miden 2688×1512; las piezas, 1792×1008. Lo importante va lejos de los bordes, y la esquina de arriba a la
     derecha, vacía para SALTAR.
+- **El menú** *(hecho)*: `src/scenes/MenuScene.ts` usa la misma fachada que la primera página (`intro/facade.ts`), a pantalla completa y sin
+  marco. Los botones son los de siempre, en pixel art: como la ilustración tapa el juego, `FrontCopy` (`intro/stage.ts`) copia encima, en
+  cada cuadro, los pedazos donde hay botones o ventanas. No llevan transparencia: lo que se copia es un rectángulo entero.

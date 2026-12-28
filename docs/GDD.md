@@ -653,6 +653,16 @@ sobre el fieltro delante de ella. La vista *cenital* (mesa ovalada vista desde a
 alrededor de Mamá) **queda guardada para usarla después** (p. ej. si la capacidad de huevos no cabe en la
 frontal, o para una mesa o modo especial): fondo en `art/backgrounds/casinoTop.ts` y layout `TOP` en
 `casinoLayout.ts`. No borrarla.
+- **Menú principal** *(2026-12-28)*: la fachada del casino de noche, la misma calle de la primera página de la intro (§12b), con el
+  salón sonando apagado detrás de la puerta. Jugar es empujar esa puerta.
+  | Quién lo abre | Qué ve | Qué pasa |
+  |---|---|---|
+  | Alguien nuevo | **Jugar** | El dibujo se mete en el marco y sigue la intro, en la misma calle |
+  | Con partida | **Continuar**, con dinero, nivel, gatos y deuda | Llegan tus patitas, se abre la puerta y la cámara entra al casino. Otro click la apura |
+  | Con el final visto | Es de mañana, los ojos duermen y la puerta quedó abierta | Entras caminando |
+  - **Partida nueva** pregunta dos veces (la misma ventana de Borrar partida) y empieza por la intro. **Ajustes** es el mismo cajón del
+    juego. El idioma está a la vista, arriba a la derecha.
+  - Se vuelve desde el casino con **Volver al menú**, al final de Ajustes: guarda la partida y el tiempo no corre.
 - Ajustes *(Hito 9)*: idioma, números (el mismo de muestra en las dos notaciones: `1,23M` o `1,23e6`), volumen de todo,
   volumen de la música y reducir efectos. Debajo, **Tu partida**:
   - **Guardar copia**: muestra la partida como texto, ya seleccionado, con un botón Copiar. Si el navegador no deja copiar, dice
@@ -832,7 +842,7 @@ piezas en movimiento, y cada página **se da vuelta como una carta**. Los person
 - **Avanza por momentos**: un texto corto, lo que se mueve, y espera un click. La flechita de seguir sale recién cuando termina el
   movimiento; antes, un click solo completa el texto. El texto no adelanta lo que todavía no se vio (el "veintiuno" llega después
   de las cartas), y la cámara se acerca a lo que hay que mirar.
-- **Sale sola** en una partida nueva (y al borrar la partida), antes del casino, y una sola vez. A una partida ya empezada no se la
+- **Sale sola** en una partida nueva (al tocar Jugar en el menú, o al borrar la partida), antes del casino, y una sola vez. A una partida ya empezada no se la
   interrumpe: tiene el botón "Ver la intro" en Ajustes, y mientras la mira el juego queda en pausa.
 
 Las ocho páginas (los momentos en `src/data/story.ts`, los textos en `intro.*` y el movimiento en `src/scenes/intro/`):
@@ -1075,3 +1085,6 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-28 | Ajustes: volumen de todo y, aparte, el de la **música** | Es lo primero que la gente quiere bajar sin quedarse sin efectos |
 | 2026-12-28 | La carga muestra **el escenario a oscuras**, con la barra de Mamá | Enseña el juego antes de empezar: llenar la barra despierta a Mamá |
 | 2026-12-28 | "Clic Furioso" pasa a **"Click Furioso"** | El resto del juego dice "click" |
+| 2026-12-28 | El menú principal es **la calle de la intro**, no una pantalla aparte | Elegido por el dueño. Usa dibujos que ya existen, y entrar al juego es lo mismo que cuenta la historia |
+| 2026-12-28 | Después del final, el menú es **de mañana** y suena la canción del amanecer | Un recuerdo más de haber terminado, y se ve apenas abres el juego |
+| 2026-12-28 | Volver al menú **cierra** el casino en vez de dejarlo dormido | Al entrar se arma otra vez con la partida guardada, como al recargar: nada queda corriendo ni a medias |

@@ -4,6 +4,7 @@
  */
 import { sfx } from '../../audio';
 import { effectsReduced } from '../../fx/effects';
+import { DOOR, PUDDLES, SHINY } from '../intro/facade';
 import {
   between,
   easeInOut,
@@ -28,19 +29,6 @@ const BIRDS_EVERY = 2600;
 
 const WIDE: View = { x: 896, y: 520, zoom: 1 };
 const CLOSER: View = { x: 830, y: 468, zoom: 1.1 };
-const DOOR = { x: 669, y: 528, w: 458, h: 307 } as const;
-const PUDDLES = [
-  { x: 60, y: 850, w: 340, h: 70 },
-  { x: 450, y: 850, w: 130, h: 30 },
-  { x: 1310, y: 850, w: 380, h: 70 },
-] as const;
-/** Lo que brilla al sol: los vidrios de arriba y los faroles. */
-const SHINY = [
-  { x: 440, y: 20, w: 120, h: 180 },
-  { x: 1220, y: 20, w: 120, h: 180 },
-  { x: 120, y: 240, w: 100, h: 90 },
-  { x: 1570, y: 240, w: 100, h: 90 },
-] as const;
 
 export const dawn: StoryPageDef<'dawn'> = {
   settle: [2600, 5900],

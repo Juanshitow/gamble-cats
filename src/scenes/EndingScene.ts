@@ -2,7 +2,9 @@
  * El final (docs/GDD.md §12b): llega con toda la deuda pagada, cuando el jugador toca la salida. Se vuelve a ver desde ahí o
  * desde Ajustes. Al terminar, la partida sigue donde estaba.
  */
+import { formatCount } from '../core/format';
 import { ENDING_PAGES } from '../data/story';
+import { getLang } from '../i18n';
 import { getSession } from '../session';
 import { playedText } from '../ui/catdexStats';
 import { dawn } from './ending/dawn';
@@ -27,12 +29,11 @@ export class EndingScene extends StoryScene<typeof ENDING_PAGES> {
 
   /** Los números de tu partida, para la última página. */
   protected override vars(): Record<string, string> {
-    const session = getSession();
-    const { stats } = session.core.state;
+    const { stats } = getSession().core.state;
     return {
       time: playedText(stats.playedMs),
-      eggs: session.number(stats.eggsOpened),
-      clicks: session.number(stats.momClicks),
+      eggs: formatCount(stats.eggsOpened, getLang()),
+      clicks: formatCount(stats.momClicks, getLang()),
     };
   }
 

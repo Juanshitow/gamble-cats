@@ -104,6 +104,11 @@ export function splitDuration(ms: number): { h: number; m: number; s: number } {
   return { h: Math.floor(total / 3600), m: Math.floor(total / 60) % 60, s: total % 60 };
 }
 
+/** Un contador entero, con todas sus cifras: "24.318" en español, "24,318" en inglés. */
+export function formatCount(count: number, lang: Lang): string {
+  return String(Math.floor(count)).replace(/\B(?=(\d{3})+$)/g, lang === 'es' ? '.' : ',');
+}
+
 /**
  * Porcentaje para tablas de probabilidad: `60%`, `0,9%`, `0,01%`. `decimals`: los que llevan los de
  * 10% o más (los Dados necesitan uno: 48,5% no es 50%).

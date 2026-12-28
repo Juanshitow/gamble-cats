@@ -35,6 +35,8 @@ export class Air {
     const { ctx } = this;
     const seen = this.things.filter((t) => t.visible ?? true);
     if (!ctx || (this.clean && seen.length === 0)) return;
+    // Un lienzo vacío también cuesta: el navegador lo mezcla igual.
+    this.el.style.visibility = seen.length > 0 ? 'visible' : 'hidden';
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.el.width, this.el.height);
     ctx.scale(1 / SHRINK, 1 / SHRINK);

@@ -911,7 +911,18 @@ async function main(): Promise<void> {
       id: 'ending',
       name: 'fin',
       pages: ENDING_PAGES,
-      moves: {},
+      moves: {
+        trick2: [200, 420, 1100],
+        trick3: [900, 1500, 2300, 3200],
+        silence1: [400, 2200, 3900],
+        silence3: [900, 1150, 1900],
+        door1: [1000, 1700, 2500],
+        door2: [700, 1000, 1700],
+        door3: [900, 2500, 4300],
+        dawn2: [900, 2400, 4500, 5400],
+        together1: [600, 1700],
+        together3: [700, 1600],
+      },
     };
     const tell = async (story: Story, kind: 'es' | 'en' | 'reducido'): Promise<void> => {
       const pi = await open(1, {
@@ -926,6 +937,7 @@ async function main(): Promise<void> {
       const now = (): Promise<number> =>
         pi.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
       await act(pi, story.id);
+      await waitForPoint(pi, story.id, true);
       const [settled, moving]: [Buffer[], Buffer[]] = [[], []];
       for (const { id, steps } of story.pages) {
         for (const step of steps.keys()) {

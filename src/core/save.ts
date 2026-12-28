@@ -56,7 +56,7 @@ import {
   type Volume,
 } from './state.ts';
 
-export const SAVE_VERSION = 17;
+export const SAVE_VERSION = 18;
 /** Lo que costaba el Rasca y Gana antes de ser un regalo (v14 lo devuelve). */
 const OLD_SCRATCH_PRICE = 60;
 export const SAVE_GAME_ID = 'gamble-cats';
@@ -71,13 +71,18 @@ type Json = Record<string, unknown>;
 /** Convierte el estado de la versión `n` (la clave) a la versión `n + 1`. */
 export type Migration = (state: Json) => Json;
 
-/** Lo que una partida de antes del tutorial ya sabe hacer (migración a v16). */
-function lessonsAlreadyKnown(s: Json): LessonId[] {
-  const has = (group: unknown): boolean => isObject(group) && Object.keys(group).length > 0;
+/** Si una partida de antes ya se empezó a jugar, y si ya renació. */
+function progressOf(s: Json): { started: boolean; reborn: boolean } {
   const stats = isObject(s.stats) ? s.stats : {};
   const count = (key: string): number => (typeof stats[key] === 'number' ? stats[key] : 0);
   const reborn = count('rebirths') > 0;
-  const started = reborn || count('momClicks') > 0 || count('eggsDropped') > 0;
+  return { reborn, started: reborn || count('momClicks') > 0 || count('eggsDropped') > 0 };
+}
+
+/** Lo que una partida de antes del tutorial ya sabe hacer (migración a v16). */
+function lessonsAlreadyKnown(s: Json): LessonId[] {
+  const has = (group: unknown): boolean => isObject(group) && Object.keys(group).length > 0;
+  const { started, reborn } = progressOf(s);
   const known: LessonId[] = [];
   if (started) known.push('mom', 'egg', 'upgrade');
   if (reborn || has(s.abilities)) known.push('abilities');
@@ -195,6 +200,8 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   15: (s) => ({ ...s, lessons: lessonsAlreadyKnown(s) }),
   // v17 (Hito 9): la deuda con el Barón. Las partidas de antes la empiezan entera.
   16: (s) => ({ ...s, debt: { notes: 0, paid: '0' } }),
+  // v18 (Hito 9): la intro. A una partida ya empezada no se la interrumpe: la puede ver desde Ajustes.
+  17: (s) => ({ ...s, introSeen: progressOf(s).started }),
 };
 
 export type SaveErrorCode =
@@ -653,6 +660,7 @@ export function parseState(raw: unknown): GameState {
     nextEggMinRarity: isRarityId(s.nextEggMinRarity) ? s.nextEggMinRarity : null,
     achievements: parseAchievements(s.achievements),
     lessons: parseLessons(s.lessons),
+    introSeen: bool(s.introSeen, 'state.introSeen'),
     debt: parseDebt(s.debt),
     freeSpins: int(s.freeSpins, 'state.freeSpins'),
     wheelResult: parseWheelResult(s.wheelResult),

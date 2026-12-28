@@ -19,7 +19,12 @@ import { FAT_EGG_EVERY, FAT_EGG_MULT, eggMoneyMult } from '../core/economy';
 import type { Egg } from '../core/state';
 import { getRarity } from '../data/rarities';
 import { needsCard, revealTier } from '../data/reveal';
-import { registerSnapPoint, removeSnapPoint, removeSnapPoints } from '../debug/snapHooks';
+import {
+  registerSnapPoint,
+  removeSnapPoint,
+  removeSnapPoints,
+  registerDebugAction,
+} from '../debug/snapHooks';
 import { flash, shake } from '../fx/effects';
 import { eggLook, type EggLook } from '../fx/eggLook';
 import { FloatingTexts } from '../fx/floatingText';
@@ -255,7 +260,11 @@ export class CasinoScene extends Scene {
     listen(this, bus, 'table:ready', (e) => this.door.onReady(e.table));
     listen(this, bus, 'egg:cracked', (e) => this.onEggCracked(e));
     listen(this, bus, 'cat:revealed', (e) => this.onCatRevealed(e));
-    listen(this, bus, 'state:replaced', () => this.scene.restart());
+    listen(this, bus, 'state:replaced', () => {
+      // Al borrar la partida se empieza de nuevo: también la historia.
+      if (!this.session.core.state.introSeen) this.openIntro();
+      this.scene.restart();
+    });
     restartOnTextsChange(this);
     // La subida de nivel la anuncia UIScene cuando cierras la tarjeta: entonces Mamá festeja.
     const celebrate = ({ level }: { level: number }): void => this.celebrateMom(level);
@@ -275,6 +284,12 @@ export class CasinoScene extends Scene {
     if (!this.scene.isActive('UI')) this.scene.launch('UI');
     // Y el Crupier del tutorial, encima de todo.
     if (!this.scene.isActive('Guide')) this.scene.launch('Guide');
+    registerDebugAction('intro', (page) => this.openIntro(page));
+  }
+
+  /** `page`: desde cuál (la primera es 1). */
+  private openIntro(page = 1): void {
+    if (!this.scene.isActive('Intro')) this.scene.launch('Intro', { page });
   }
 
   // ---- Escenario ------------------------------------------------------------------------------

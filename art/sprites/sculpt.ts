@@ -11,8 +11,10 @@ import { catMark } from './objectKit.ts';
 export type P = readonly [x: number, y: number];
 export type Disc = readonly [x: number, y: number, r: number];
 export type Normal = readonly [x: number, y: number, z: number];
+/** El rectángulo que ocupa una superficie: afuera no hay nada, así que no hace falta mirar. */
+type Box = readonly [x0: number, y0: number, x1: number, y1: number];
 /** Hacia dónde mira la piel en un punto, o `null` si ahí no hay nada. */
-export type Surface = (x: number, y: number) => Normal | null;
+export type Surface = ((x: number, y: number) => Normal | null) & { box?: Box };
 /** Luz, base, sombra y sombra profunda. */
 export type Ramp = readonly [PaletteName, PaletteName, PaletteName, PaletteName];
 
@@ -41,7 +43,7 @@ export function tube(points: readonly Disc[]): Surface {
   const x1 = Math.max(...balls.map(([cx, , r]) => cx + r));
   const y0 = Math.min(...balls.map(([, cy, r]) => cy - r));
   const y1 = Math.max(...balls.map(([, cy, r]) => cy + r));
-  return (x, y) => {
+  const surface: Surface = (x, y) => {
     if (x < x0 || x > x1 || y < y0 || y > y1) return null;
     let best = -1;
     let normal: Normal | null = null;
@@ -54,16 +56,20 @@ export function tube(points: readonly Disc[]): Surface {
     }
     return normal;
   };
+  surface.box = [x0, y0, x1, y1];
+  return surface;
 }
 
 /** Un óvalo con volumen; `n` > 2 lo hace más cuadrado. */
 export function dome(cx: number, cy: number, rx: number, ry: number, n = 2): Surface {
-  return (x, y) => {
+  const surface: Surface = (x, y) => {
     const [u, v] = [(x - cx) / rx, (y - cy) / ry];
     if (Math.abs(u) ** n + Math.abs(v) ** n > 1) return null;
     const len = Math.max(1, Math.hypot(u, v));
     return [u / len, v / len, Math.sqrt(Math.max(0, 1 - (u * u + v * v) / (len * len)))];
   };
+  surface.box = [cx - rx, cy - ry, cx + rx, cy + ry];
+  return surface;
 }
 
 /** Un triángulo (orejas y mechones), con el volumen de una pelota centrada en él. */
@@ -95,7 +101,8 @@ export function paint(
   surface: Surface,
   { ramp, drop, neon, cuts = [0.2, -0.22] }: Skin,
 ): void {
-  p.forEach((px, py) => {
+  const [x0, y0, x1, y1] = surface.box ?? [0, 0, p.width, p.height];
+  const each = (px: number, py: number): void => {
     const [x, y] = [px + 0.5, py + 0.5];
     const n = surface(x, y);
     if (!n) return;
@@ -106,7 +113,13 @@ export function paint(
     if (neon && tones === neon.on && n[0] < -0.965) color = neon.left;
     if (neon && tones === neon.on && n[0] > 0.96) color = neon.right;
     p.set(px, py, color);
-  });
+  };
+  const [right, bottom] = [
+    Math.min(p.width, Math.ceil(x1) + 1),
+    Math.min(p.height, Math.ceil(y1) + 1),
+  ];
+  for (let py = Math.max(0, Math.floor(y0) - 1); py < bottom; py++)
+    for (let px = Math.max(0, Math.floor(x0) - 1); px < right; px++) each(px, py);
 }
 
 /**

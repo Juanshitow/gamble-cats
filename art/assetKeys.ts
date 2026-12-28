@@ -58,6 +58,12 @@ export const BACKGROUNDS = {
 } as const;
 
 /**
+ * Las páginas de la intro (art/backgrounds/intro*.ts) y su marco. Van aparte de `BACKGROUNDS` porque se cargan recién
+ * al abrirla: solo hacen falta la primera vez que se juega.
+ */
+export const INTRO_FRAME_SHEET = { key: 'bg_intro_frame', image: 'bg_intro_frame.png' } as const;
+
+/**
  * Efectos de sonido que genera `npm run sfx` (tools/sfx-presets.ts): `sfx/<id>.wav`.
  * El juego carga cada uno con su id como clave. Añadir uno = añadirlo aquí y su preset.
  */
@@ -93,6 +99,13 @@ export const SFX_IDS = [
   'wheel_tick',
   'wheel_win',
   'achievement',
+  'purr',
+  'applause',
+  'baron_chuckle',
+  'quill',
+  'candle_out',
+  'lock_close',
+  'light_on',
   'dealer_arrive',
   'rebirth',
   'chip_drop',
@@ -121,6 +134,8 @@ export const SFX_IDS = [
   'guide_talk',
   'lock_break',
   'baron_enter',
+  'rain',
+  'neon_buzz',
 ] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 

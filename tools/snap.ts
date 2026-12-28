@@ -18,6 +18,7 @@ import { chromium, type Browser, type Page } from 'playwright';
 import { createServer } from 'vite';
 import { SFX_IDS } from '../art/assetKeys.ts';
 import { ACHIEVEMENTS } from '../src/data/achievements.ts';
+import { INTRO_PAGES } from '../src/data/intro.ts';
 import { CARD_POP_MS, revealTier } from '../src/data/reveal.ts';
 import { blit, createImage, cropImage } from './lib/image.ts';
 import { decodePng, encodePng } from './lib/png.ts';
@@ -318,6 +319,7 @@ async function saveStrip(frames: Buffer[], cols: number, name: string): Promise<
  */
 const SECTIONS = [
   'base',
+  'intro',
   'tutorial',
   'deuda',
   'tienda',
@@ -360,10 +362,13 @@ async function main(): Promise<void> {
   await server.listen();
   const url = server.resolvedUrls?.local[0];
   if (!url) throw new Error('Vite no devolvió una URL local');
+  /** El juego con la intro ya vista. */
+  const gameUrl = new URL('?nointro', url).href;
 
   // SwiftShader: WebGL por software, para que funcione sin GPU (CI, máquinas virtuales).
   const browser = await chromium.launch({
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    // La placa simulada es para el juego; la página se compone sin ella, o se atora con las capas de la intro.
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-compositing'],
   });
 
   try {
@@ -373,14 +378,23 @@ async function main(): Promise<void> {
     // El tutorial del Crupier se da por visto, salvo en su propia sección (`guide`).
     const open = async (
       scale: 1 | 2,
-      { guide = false, locale = 'es-ES' }: { guide?: boolean; locale?: string } = {},
+      {
+        guide = false,
+        intro = false,
+        locale = 'es-ES',
+        calm = false,
+      }: { guide?: boolean; intro?: boolean; locale?: string; calm?: boolean } = {},
     ): Promise<Page> => {
       const p = await browser.newPage({
         viewport: { width: GAME.width * scale, height: GAME.height * scale },
         locale,
+        // Con esto prendido en el sistema, el juego arranca en "Reducir efectos".
+        reducedMotion: calm ? 'reduce' : 'no-preference',
       });
       watchErrors(p);
-      await p.goto(url);
+      // Una partida nueva empieza por la intro: solo la ve su sección.
+      await p.goto(intro ? url : gameUrl);
+      if (intro) return p;
       await waitForScene(p);
       if (!guide) {
         await act(p, 'skipGuide');
@@ -530,7 +544,7 @@ async function main(): Promise<void> {
         localStorage.setItem('gamble-cats/save', '{"game":"gamble-cats","version":1,"sta');
         if (backup) localStorage.setItem('gamble-cats/save-backup', backup);
       }, saved);
-      await damaged.goto(url);
+      await damaged.goto(gameUrl);
       await waitForScene(damaged);
       await damaged.waitForTimeout(1200);
       await shot(damaged, 'game-respaldo');
@@ -562,12 +576,17 @@ async function main(): Promise<void> {
             };
             return saved.state.lessons.join(' ');
           });
-        /** Espera a que termine la frase (la apura con un click) y le saca una foto. */
+        /**
+         * Espera a que termine la frase y le saca una foto. Solo apura con un click la primera, que es larga: en una
+         * corta, el texto puede terminar justo antes del click, que entonces pasaría a la frase siguiente.
+         */
+        let hurried = false;
         let frames: Buffer[] = [];
         const hear = async (): Promise<void> => {
           await waitForPoint(tu, 'guide');
           await tu.waitForTimeout(700);
-          if (!(await has('guide_ready'))) await clickGamePoint(tu, 'guide');
+          if (!hurried && !(await has('guide_ready'))) await clickGamePoint(tu, 'guide');
+          hurried = true;
           await waitForPoint(tu, 'guide_ready');
           await tu.waitForTimeout(320);
           frames.push(await tu.screenshot());
@@ -854,6 +873,100 @@ async function main(): Promise<void> {
       await pa.waitForTimeout(1600);
       await checkPause('la Rueda', 'game-pausa-rueda');
       await pa.close();
+    }
+
+    if (wants('intro')) {
+      // ---- La intro (Hito 9) ------------------------------------------------------------------
+      // Las ocho páginas jugadas de verdad, click a click, hasta que el dibujo se convierte en el juego: en los dos
+      // idiomas y con "Reducir efectos". Cada lámina junta cómo termina cada paso.
+      /** En qué momentos de cada paso (ms) se saca una foto de lo que se mueve. */
+      const MOVES: Partial<Record<string, readonly number[]>> = {
+        street1: [500, 2300],
+        hall1: [1200],
+        lever1: [1500, 2400],
+        lever4: [1300],
+        chips1: [1700],
+        chips3: [1500],
+        shadow1: [1500, 2600],
+        shadow3: [450],
+        blackjack1: [600],
+        blackjack3: [1100],
+        contract2: [1500, 2700],
+        locked1: [1300],
+        locked2: [700],
+      };
+      const tell = async (kind: 'es' | 'en' | 'reducido'): Promise<void> => {
+        const pi = await open(1, {
+          locale: kind === 'en' ? 'en-US' : 'es-ES',
+          calm: kind === 'reducido',
+        });
+        const now = (): Promise<number> =>
+          pi.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
+        await act(pi, 'intro');
+        const [settled, moving]: [Buffer[], Buffer[]] = [[], []];
+        for (const { id, steps } of INTRO_PAGES) {
+          for (const step of steps.keys()) {
+            if (step > 0) await waitForPoint(pi, 'intro_ready', false);
+            const moves = kind === 'es' ? MOVES[`${id}${step + 1}`] : undefined;
+            if (moves) moving.push(...(await framesAt(pi, await now(), moves)));
+            else {
+              // Apurarse termina el texto, pero no saltea lo que se está moviendo.
+              await pi.waitForTimeout(400);
+              await clickGamePoint(pi, 'intro');
+              if (id === 'lever' && step === 0) await clickGamePoint(pi, 'intro');
+            }
+            await waitForPoint(pi, 'intro_ready');
+            settled.push(await pi.screenshot());
+            await clickGamePoint(pi, 'intro');
+          }
+          // La página termina de irse y se da vuelta.
+          if (id !== 'locked') await waitForPoint(pi, 'intro_ready', false);
+        }
+        const ending: Buffer[] = [];
+        if (kind === 'es')
+          ending.push(...(await framesAt(pi, await now(), [500, 1100, 1800, 2350])));
+        await waitForPoint(pi, 'intro', false);
+        await pi.waitForTimeout(500);
+        ending.push(await pi.screenshot());
+        const layers = await pi.evaluate(
+          () => document.querySelectorAll('[class^=gc-intro]').length,
+        );
+        if (layers > 0) errors.push(`[intro ${kind}] quedaron dibujos sobre el juego`);
+        await clickGamePoint(pi, 'mom');
+        await pi.waitForTimeout(250);
+        ending.push(await pi.screenshot());
+        await pi.close();
+        // Las láminas se arman al final: tardan, y mientras tanto la intro seguiría.
+        const name = kind === 'es' ? 'intro' : kind === 'en' ? 'en-intro' : 'intro-reducido';
+        await saveStrip(settled, 4, `${name}-paginas`);
+        await saveStrip(ending, kind === 'es' ? 3 : 2, `${name}-final`);
+        if (moving.length > 0) await saveStrip(moving, 4, `${name}-tira`);
+      };
+      // Sale sola en una partida nueva, y una sola vez.
+      const firstTime = async (): Promise<void> => {
+        const nu = await open(1, { intro: true });
+        const seen = (): Promise<boolean> =>
+          nu.evaluate(() => {
+            const { state } = JSON.parse(
+              localStorage.getItem('gamble-cats/save') ?? '{"state":{}}',
+            ) as {
+              state: { introSeen?: boolean };
+            };
+            return state.introSeen === true;
+          });
+        await waitForPoint(nu, 'intro');
+        if (await seen()) errors.push('[intro] se dio por vista antes de mostrarla');
+        await nu.waitForTimeout(600);
+        await clickGamePoint(nu, 'intro_skip');
+        await waitForScene(nu);
+        if (!(await seen())) errors.push('[intro] saltarla no quedó guardado');
+        await nu.waitForTimeout(1200);
+        await shot(nu, 'intro-partida-nueva');
+        await nu.reload();
+        await waitForScene(nu);
+        await nu.close();
+      };
+      await Promise.all([tell('es'), tell('en'), tell('reducido'), firstTime()]);
     }
 
     if (wants('deuda')) {
@@ -1931,6 +2044,15 @@ async function main(): Promise<void> {
       await aj.waitForTimeout(400);
       await press('settings');
       await shot(aj, 'game-ajustes');
+      // Ver la intro: se abre encima, y al saltarla vuelves adonde estabas.
+      const { momClicks } = (await stored()).state.stats;
+      await press('settings_intro', 100);
+      await waitForPoint(aj, 'intro');
+      await press('intro_skip', 100);
+      await waitForPoint(aj, 'intro_skip', false);
+      check((await stored()).state.stats.momClicks === momClicks, 'ver la intro tocó la partida');
+      await aj.waitForTimeout(500);
+      await press('settings');
       await press('settings_numbers_scientific', 600);
       await shot(aj, 'game-ajustes-cientifica');
       check((await stored()).state.settings.notation === 'scientific', 'la notación no se guardó');
@@ -2027,6 +2149,10 @@ async function main(): Promise<void> {
       await press('erase_yes');
       await shot(aj, 'game-borrar-seguro');
       await press('erase_sure_yes', 100);
+      // Partida nueva: la historia empieza de nuevo.
+      await waitForPoint(aj, 'intro_skip');
+      await press('intro_skip', 100);
+      await waitForPoint(aj, 'intro_skip', false);
       await waitForScene(aj);
       await aj.waitForTimeout(1200);
       await shot(aj, 'game-borrada');

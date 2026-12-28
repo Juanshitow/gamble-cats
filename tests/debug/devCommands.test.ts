@@ -75,7 +75,10 @@ function fakeApi(): { api: DevApi; state: GameState; calls: string[] } {
     save: () => calls.push('save'),
     reset: () => calls.push('reset'),
     reload: () => calls.push('reload'),
-    actions: () => ({ showcase: () => calls.push('showcase') }),
+    actions: () => ({
+      showcase: () => calls.push('showcase'),
+      intro: (page) => calls.push(`intro ${page ?? 'desde el principio'}`),
+    }),
     money: (value) => `$${value.toString()}`,
     confirm: () => false,
   };
@@ -126,6 +129,12 @@ describe('barra de desarrollo: comandos', () => {
     expect(calls).not.toContain('reset');
     expect(runLine('SHOWCASE', commands, api)).toBe('Hecho: showcase');
     expect(calls).toContain('showcase');
+    for (const line of ['intro', 'intro 5', 'intro cinco']) runLine(line, commands, api);
+    expect(calls.slice(-3)).toEqual([
+      'intro desde el principio',
+      'intro 5',
+      'intro desde el principio',
+    ]);
     expect(runLine('volar', commands, api)).toMatch(/No conozco/);
     expect(runLine('ayuda', commands, api)).toMatch(/dinero/);
   });

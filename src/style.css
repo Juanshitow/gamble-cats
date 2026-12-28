@@ -56,3 +56,35 @@ canvas {
   background: var(--gold_3);
   color: var(--ink);
 }
+
+/* Las ilustraciones de la intro (src/scenes/intro/stage.ts): capas sobre el canvas. Los clicks siguen de largo al juego. */
+.gc-intro {
+  position: fixed;
+  z-index: 5;
+  overflow: hidden;
+  /* No se nota, pero hace falta: sin placa de video, el navegador recorta mal un rectángulo recto que tiene algo
+     agrandado adentro, y deja en blanco la franja del texto. */
+  border-radius: 1px;
+  background: #140f1f;
+  pointer-events: none;
+}
+
+.gc-intro div,
+.gc-intro img,
+.gc-intro canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+.gc-intro canvas {
+  image-rendering: auto;
+}
+
+.gc-intro-front {
+  position: fixed;
+  z-index: 6;
+  image-rendering: pixelated;
+  pointer-events: none;
+}

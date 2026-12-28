@@ -141,8 +141,8 @@ tutorial están en el GDD §12b; cómo se dibujan, en `ARTE_Y_SONIDO.md` §16. U
   Cuatro momentos al inicio y una visita cuando aparece cada cosa nueva; se guarda qué ya explicó.
 - [x] **PR 3 · La deuda y el Barón**: los 5 pagarés, los candados de la salida, el abono antes de renacer y el diseño del
   villano. Con `npm run sim`.
-- [ ] **PR 4 · La intro**: 8 páginas en primera persona. **Primero una sola página terminada, para que el dueño apruebe el
-  estilo**; después las demás. Se puede saltar, y volver a ver desde Ajustes.
+- [x] **PR 4 · La intro**: 8 páginas en primera persona, en dibujos animados (imágenes de Gemini separadas en capas), que avanzan
+  de a un momento por click. Sale sola en una partida nueva, se puede saltar, y volver a ver desde Ajustes.
 - [ ] **PR 5 · El final**: la última oferta del Barón, la trampa al descubierto y la salida. Después se puede seguir jugando.
 - [ ] **PR 6 · Música y cierre**: música (opción A del doc de arte; **primero una muestra para que el dueño la escuche**) con
   su propio volumen, pantalla de carga con estilo, favicon, título y metadatos para compartir, rendimiento (60 FPS, pools)

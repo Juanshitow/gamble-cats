@@ -62,6 +62,7 @@ describe('el tutorial del Crupier', () => {
   it('las visitas llegan cuando aparece cada cosa', () => {
     const s = createInitialState('es');
     s.lessons = ['mom', 'egg', 'upgrade'];
+    s.introSeen = true;
     const cheapest = Math.min(...ABILITIES.map((a) => a.price));
     s.money = new Decimal(cheapest - 1);
     expect(nextLesson(s, 'stage')).toBeNull();
@@ -77,6 +78,7 @@ describe('el tutorial del Crupier', () => {
     const reborn = rebirthState(s)?.state;
     if (!reborn) throw new Error('tenía que poder renacer');
     expect(reborn.lessons).toEqual(['mom', 'egg', 'upgrade', 'abilities']);
+    expect(reborn.introSeen).toBe(true);
     expect(lessonTiming(reborn, 'rebirth')).toBe('past');
     expect(nextLesson(reborn, 'tree')?.id).toBe('tree');
     expect(nextLesson(reborn, 'stage')?.id).toBe('lounge');
@@ -96,6 +98,14 @@ describe('el tutorial del Crupier', () => {
     const s = createInitialState('es');
     s.lessons = [...LESSON_IDS];
     expect(nextLesson(erasedState(s), 'stage')?.id).toBe('mom');
+  });
+
+  it('la intro vista sobrevive al renacer; al borrar la partida, vuelve a salir', () => {
+    const core = createGame(createInitialState('es'), createRng(1));
+    expect(core.state.introSeen).toBe(false);
+    core.finishIntro();
+    expect(core.state.introSeen).toBe(true);
+    expect(erasedState(core.state).introSeen).toBe(false);
   });
 
   it('los datos: ids únicos, y el último paso nunca deja al jugador sin salida', () => {

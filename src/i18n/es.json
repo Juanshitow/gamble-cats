@@ -9,6 +9,48 @@
   "bar": {
     "full": "¡Abre tus huevos!"
   },
+  "intro": {
+    "street": {
+      "1": "Una noche de lluvia, un neón te promete suerte.",
+      "2": "Empujas la puerta. No ves que solo abre hacia adentro."
+    },
+    "hall": {
+      "1": "Adentro todo brilla: oro, terciopelo y máquinas que ronronean.",
+      "2": "Nadie te pregunta quién eres. Solo cuánto traes."
+    },
+    "lever": {
+      "1": "Bajas una palanca, por probar.",
+      "2": "Siete.",
+      "3": "Siete. Siete.",
+      "4": "Siete. Siete. ¡Siete!"
+    },
+    "chips": {
+      "1": "Esa noche no puedes perder.",
+      "2": "Las fichas te llegan a los bigotes.",
+      "3": "Todos te aplauden.",
+      "4": "Nadie mira hacia la puerta."
+    },
+    "shadow": {
+      "1": "Entonces una sombra cubre la mesa.",
+      "2": "Y la sombra abre los ojos.",
+      "3": "«Qué suerte, gatito. ¿Doble o nada?»"
+    },
+    "blackjack": {
+      "1": "Tienes veinte.",
+      "2": "El Crupier no te mira a los ojos.",
+      "3": "El Barón da vuelta sus cartas.",
+      "4": "Veintiuno."
+    },
+    "contract": {
+      "1": "Lo pierdes todo, y también lo que no tenías.",
+      "2": "Tu patita firma la deuda."
+    },
+    "locked": {
+      "1": "Cinco candados se cierran detrás de ti.",
+      "2": "En la oscuridad, alguien te mira.",
+      "3": "No eres el único atrapado."
+    }
+  },
   "guide": {
     "name": "CRUPIER",
     "baron": "BARÓN ZARPAS",
@@ -98,6 +140,7 @@
     "reduceEffects": "Reducir efectos",
     "reduceEffectsHint": "Sin destellos ni temblores",
     "numbers": "Números",
+    "watchIntro": "Ver la intro",
     "game": "Tu partida",
     "saveCopy": "Guardar copia",
     "loadCopy": "Cargar copia",

@@ -1,0 +1,244 @@
+/**
+ * El escenario de una página de la intro: las capas de la ilustración, una encima de otra. Son HTML puesto sobre el
+ * canvas y no sprites, porque adentro del juego se verían a 640×360 y son dibujos con mucho más detalle.
+ */
+import type { Scene } from 'phaser';
+import { SCREEN } from '../../../art/backgrounds/casinoLayout';
+import { INTRO_ART, INTRO_FRAME } from '../../../art/backgrounds/introLayout';
+import type { IntroPageId } from '../../data/intro';
+import type { View } from './page';
+import layout from './layers.json';
+
+/** Tamaño de las ilustraciones; todas las medidas de las páginas están en sus píxeles. */
+export const PICTURE = { w: 1792, h: 1008 } as const;
+
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const { edge, corner, medal } = INTRO_FRAME;
+/** Dónde se ve la ilustración, en la pantalla del juego. */
+const AREA: Rect = { x: edge, y: edge, w: SCREEN.width - edge * 2, h: INTRO_ART.h - edge };
+const WHOLE: Rect = { x: 0, y: 0, w: SCREEN.width, h: SCREEN.height };
+
+/** Las luces se pintan así de chicas y se agrandan: son manchas suaves, y a tamaño real pesaban en cada cuadro. */
+const LIGHT_SHRINK = 8;
+/** Los adornos del marco se copian así de grandes: sus píxeles quedan nítidos y su borde redondo, liso. */
+const SHARP = 6;
+
+type Layers<Id extends IntroPageId> = keyof (typeof layout)[Id] & string;
+
+const srcOf = (id: IntroPageId, name: string): string => `assets/intro/${id}-${name}.webp`;
+
+/** Las imágenes ya pedidas: se guardan para que el navegador no las suelte antes de usarlas. */
+const loaded = new Map<string, HTMLImageElement>();
+
+/** Baja y prepara los dibujos de una página. Si alguno falla, la página se muestra igual, sin él. */
+export async function loadLayers(id: IntroPageId): Promise<void> {
+  await Promise.all(
+    Object.keys(layout[id]).map(async (name) => {
+      const src = srcOf(id, name);
+      const img = loaded.get(src) ?? new Image();
+      if (!loaded.has(src)) img.src = src;
+      loaded.set(src, img);
+      await img.decode().catch(() => console.warn(`No cargó ${src}`));
+    }),
+  );
+}
+
+export function forgetLayers(): void {
+  loaded.clear();
+}
+
+/**
+ * Los adornos del marco que asoman sobre la ilustración: los abanicos de arriba y el medallón. Se copian encima en vez
+ * de recortarla con su forma, porque recortar algo que se mueve le cuesta mucho al navegador.
+ */
+function ornaments(frame: CanvasImageSource): HTMLElement[] {
+  const [right, bottom] = [AREA.x + AREA.w, AREA.y + AREA.h];
+  const top = medal.y - medal.r;
+  return [
+    { x: AREA.x, y: AREA.y, w: corner, h: corner, cx: AREA.x, cy: AREA.y, r: corner },
+    { x: right - corner, y: AREA.y, w: corner, h: corner, cx: right, cy: AREA.y, r: corner },
+    {
+      x: medal.x - medal.r,
+      y: top,
+      w: medal.r * 2,
+      h: bottom - top,
+      cx: medal.x,
+      cy: medal.y,
+      r: medal.r,
+    },
+  ].map(({ x, y, w, h, cx, cy, r }) => {
+    const el = document.createElement('canvas');
+    el.width = w * SHARP;
+    el.height = h * SHARP;
+    const ctx = el.getContext('2d');
+    if (ctx) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.setTransform(SHARP, 0, 0, SHARP, -x * SHARP, -y * SHARP);
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(frame, 0, 0);
+    }
+    const percent = (v: number, whole: number): string => `${(v / whole) * 100}%`;
+    el.style.cssText = `will-change:transform;left:${percent(x - AREA.x, AREA.w)};top:${percent(y - AREA.y, AREA.h)};width:${percent(w, AREA.w)};height:${percent(h, AREA.h)}`;
+    return el;
+  });
+}
+
+/** Un pedazo del canvas copiado encima de la ilustración: el botón SALTAR, que si no quedaría tapado. */
+export class FrontCopy {
+  private readonly el = document.createElement('canvas');
+
+  constructor(
+    private readonly scene: Scene,
+    private readonly rect: Rect,
+  ) {
+    this.el.className = 'gc-intro-front';
+    this.el.width = rect.w;
+    this.el.height = rect.h;
+    document.body.append(this.el);
+    this.refresh();
+  }
+
+  /** Vuelve a copiarlo, cuando cambió cómo se ve. */
+  refresh(): void {
+    const { x, y, w, h } = this.rect;
+    this.scene.game.renderer.snapshotArea(x, y, w, h, (shot) => {
+      if (shot instanceof HTMLImageElement) this.el.getContext('2d')?.drawImage(shot, 0, 0);
+    });
+  }
+
+  place(): void {
+    const canvas = this.scene.game.canvas.getBoundingClientRect();
+    const k = canvas.width / SCREEN.width;
+    Object.assign(this.el.style, {
+      left: `${canvas.left + this.rect.x * k}px`,
+      top: `${canvas.top + this.rect.y * k}px`,
+      width: `${this.rect.w * k}px`,
+      height: `${this.rect.h * k}px`,
+    });
+  }
+
+  destroy(): void {
+    this.el.remove();
+  }
+}
+
+export class Stage<Id extends IntroPageId = IntroPageId> {
+  /** Lo que se ve, adentro del marco. */
+  private readonly view = document.createElement('div');
+  /** La ilustración entera, a su tamaño; la cámara la acerca. */
+  private readonly root = document.createElement('div');
+  private readonly camera = document.createElement('div');
+  private readonly front: HTMLElement[];
+  private size = 0;
+  /** Dónde está la ilustración, en la pantalla del juego. */
+  private area = AREA;
+
+  /** `frame`: el dibujo del marco. `cropTop`: la ilustración es más alta que su lugar; cuánto se le quita de arriba (el resto, de abajo). */
+  constructor(
+    private readonly scene: Scene,
+    private readonly card: Phaser.GameObjects.Container,
+    private readonly id: Id,
+    frame: CanvasImageSource,
+    private readonly cropTop = 0,
+  ) {
+    this.view.className = 'gc-intro';
+    this.front = ornaments(frame);
+    this.view.append(this.root, ...this.front);
+    this.root.append(this.camera);
+    Object.assign(this.camera.style, { width: `${PICTURE.w}px`, height: `${PICTURE.h}px` });
+    this.camera.style.willChange = 'transform';
+    document.body.append(this.view);
+    this.place();
+  }
+
+  /** Una pieza de la ilustración, en su lugar. */
+  layer(name: Layers<Id>, css = '', parent?: HTMLElement, origin = { x: 0, y: 0 }): HTMLElement {
+    const at = (layout[this.id] as Record<string, Rect>)[name] as Rect;
+    const img = document.createElement('img');
+    img.src = srcOf(this.id, name);
+    img.alt = '';
+    img.style.cssText = `left:${at.x - origin.x}px;top:${at.y - origin.y}px;${css}`;
+    (parent ?? this.camera).append(img);
+    return img;
+  }
+
+  /** Una caja para agrupar piezas, o para una luz hecha con CSS. */
+  box(css: string, r: Rect = { x: 0, y: 0, ...PICTURE }): HTMLElement {
+    const div = document.createElement('div');
+    div.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;${css}`;
+    this.camera.append(div);
+    return div;
+  }
+
+  /**
+   * Una luz (o una sombra con un hueco de luz): una mancha ovalada. `stops` son los colores del centro hacia afuera; el
+   * último sigue hasta los bordes.
+   */
+  light(at: { x: number; y: number; rx: number; ry: number }, stops: string): HTMLElement {
+    const k = LIGHT_SHRINK;
+    const small = { x: 0, y: 0, w: PICTURE.w / k, h: PICTURE.h / k };
+    return this.box(
+      `will-change:opacity,transform;transform:scale(${k});background:radial-gradient(ellipse ${at.rx / k}px ${at.ry / k}px at ${at.x / k}px ${at.y / k}px, ${stops})`,
+      small,
+    );
+  }
+
+  add(el: Element): void {
+    this.camera.append(el);
+  }
+
+  /** Acerca la cámara a un punto de la ilustración, que se queda quieto en su lugar. */
+  zoom(scale: number, x: number, y: number): void {
+    this.camera.style.transformOrigin = `${x}px ${y}px`;
+    this.camera.style.transform = `scale(${scale})`;
+  }
+
+  /** Pone un punto de la ilustración en el medio, sin pasarse de sus bordes: sirve también para subir y bajar. */
+  look({ x, y, zoom }: View): void {
+    const seen = { w: PICTURE.w, h: (PICTURE.w * this.area.h) / this.area.w };
+    const shift = (at: number, size: number, whole: number): number =>
+      Math.min(0, Math.max(size - whole * zoom, size / 2 - at * zoom));
+    this.camera.style.transformOrigin = '0 0';
+    this.camera.style.transform = `translate(${shift(x, seen.w, PICTURE.w)}px, ${shift(y, seen.h, PICTURE.h)}px) scale(${zoom})`;
+  }
+
+  /** Al final de la intro: la ilustración se sale del marco hasta tapar toda la pantalla (`t` de 0 a 1). */
+  grow(t: number): void {
+    this.size = 0;
+    for (const el of this.front) el.remove();
+    const mix = (k: keyof Rect): number => AREA[k] + (WHOLE[k] - AREA[k]) * t;
+    this.area = { x: mix('x'), y: mix('y'), w: mix('w'), h: mix('h') };
+  }
+
+  fade(opacity: number): void {
+    this.view.style.opacity = String(opacity);
+  }
+
+  /** En cada cuadro: sigue al canvas si la ventana cambió, y se angosta con la hoja al darse vuelta. */
+  place(): void {
+    const canvas = this.scene.game.canvas.getBoundingClientRect();
+    const k = canvas.width / SCREEN.width;
+    Object.assign(this.view.style, {
+      left: `${canvas.left + this.area.x * k}px`,
+      top: `${canvas.top + this.area.y * k}px`,
+      width: `${this.area.w * k}px`,
+      height: `${this.area.h * k}px`,
+      transform: `scaleX(${this.card.scaleX})`,
+    });
+    if (this.size === k) return;
+    this.size = k;
+    const fit = (this.area.w * k) / PICTURE.w;
+    this.root.style.transform = `scale(${fit}) translateY(${-this.cropTop}px)`;
+  }
+
+  destroy(): void {
+    this.view.remove();
+  }
+}

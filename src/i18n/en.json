@@ -9,6 +9,48 @@
   "bar": {
     "full": "Open your eggs!"
   },
+  "intro": {
+    "street": {
+      "1": "One rainy night, a neon sign promises you luck.",
+      "2": "You push the door. You don't notice it only opens inward."
+    },
+    "hall": {
+      "1": "Inside, everything glitters: gold, velvet and purring machines.",
+      "2": "Nobody asks who you are. Only how much you brought."
+    },
+    "lever": {
+      "1": "You pull a lever, just to try it.",
+      "2": "Seven.",
+      "3": "Seven. Seven.",
+      "4": "Seven. Seven. Seven!"
+    },
+    "chips": {
+      "1": "Tonight you can't lose.",
+      "2": "The chips are up to your whiskers.",
+      "3": "Everyone applauds you.",
+      "4": "Nobody looks at the door."
+    },
+    "shadow": {
+      "1": "Then a shadow falls over the table.",
+      "2": "And the shadow opens its eyes.",
+      "3": "\"What luck, kitty. Double or nothing?\""
+    },
+    "blackjack": {
+      "1": "You have twenty.",
+      "2": "The Dealer won't look you in the eye.",
+      "3": "The Baron turns over his cards.",
+      "4": "Twenty-one."
+    },
+    "contract": {
+      "1": "You lose it all, and what you never had too.",
+      "2": "Your paw signs the debt."
+    },
+    "locked": {
+      "1": "Five locks snap shut behind you.",
+      "2": "In the dark, someone is watching you.",
+      "3": "You're not the only one trapped."
+    }
+  },
   "guide": {
     "name": "DEALER",
     "baron": "BARON ZARPAS",
@@ -98,6 +140,7 @@
     "reduceEffects": "Reduce effects",
     "reduceEffectsHint": "No flashes or shaking",
     "numbers": "Numbers",
+    "watchIntro": "Watch the intro",
     "game": "Your game",
     "saveCopy": "Save a copy",
     "loadCopy": "Load a copy",

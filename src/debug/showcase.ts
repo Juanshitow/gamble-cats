@@ -24,6 +24,7 @@ const EGGS: readonly [RarityId, string, VariantId][] = [
 
 export function showcaseState(lang: Lang): GameState {
   const s = createInitialState(lang);
+  s.introSeen = true;
   // Las partidas de muestra no son para el tutorial: el Crupier no interrumpe.
   s.lessons = [...LESSON_IDS];
   s.money = new Decimal('1.234e15');
@@ -171,6 +172,7 @@ export function slotsDemoState(lang: Lang): GameState {
 /** Para el tutorial: una partida corta con lo justo para la primera habilidad. */
 export function abilitiesVisitState(lang: Lang): GameState {
   const s = createInitialState(lang);
+  s.introSeen = true;
   s.lessons = ['mom', 'egg', 'upgrade', 'debt'];
   s.money = new Decimal(Math.min(...ABILITIES.map((a) => a.price)));
   s.upgrades = { strong_paws: 6, express_bar: 2 };

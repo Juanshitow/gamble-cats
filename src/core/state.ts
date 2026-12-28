@@ -212,6 +212,8 @@ export interface GameState {
   achievements: string[];
   /** Lecciones del Crupier que ya se vieron o se saltaron. Sobreviven al renacer. */
   lessons: LessonId[];
+  /** Ya vio la intro (o la saltó): solo sale sola en una partida nueva. */
+  introSeen: boolean;
   debt: Debt;
   /** Giros gratis de la Rueda de la Fortuna sin usar. */
   freeSpins: number;
@@ -278,6 +280,7 @@ export function createInitialState(lang: Lang = 'es', reduceEffects = false): Ga
     nextEggMinRarity: null,
     achievements: [],
     lessons: [],
+    introSeen: false,
     debt: { notes: 0, paid: new Decimal(0) },
     freeSpins: 0,
     wheelResult: null,

@@ -15272,6 +15272,14 @@
         944,
         960
       ]
+    },
+    {
+      "id": "bg_intro_frame",
+      "image": "bg_intro_frame.png",
+      "size": [
+        640,
+        360
+      ]
     }
   ],
   "fonts": [

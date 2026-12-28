@@ -117,6 +117,7 @@ export function rebirthState(state: GameState): RebirthResult | null {
     catdex: structuredClone(state.catdex),
     achievements: [...state.achievements],
     lessons: [...state.lessons],
+    introSeen: state.introSeen,
     debt: { ...state.debt },
     freeSpins: state.freeSpins,
     wheelResult: state.wheelResult,

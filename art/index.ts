@@ -40,6 +40,7 @@ import { rouletteTableBackground, rouletteWheelSheet } from './backgrounds/roule
 import { blackjackTableBackground } from './backgrounds/blackjackTable.ts';
 import { casinoTopBackground } from './backgrounds/casinoTop.ts';
 import { galaxyBackground } from './backgrounds/galaxy.ts';
+import { introFrame } from './backgrounds/introFrame.ts';
 import { wheelBackground, wheelBurst, wheelRibbon } from './backgrounds/wheel.ts';
 import { vipBackground, vipRim, vipSpin } from './backgrounds/vipSalon.ts';
 import { VIP_ICON_SPRITES } from './sprites/vipIcons.ts';
@@ -98,6 +99,7 @@ export const ALL_BACKGROUNDS: readonly BackgroundDef[] = [
   loungeCurtain,
   crupierGuideSheet,
   baronSheet,
+  introFrame,
 ];
 
 export const ALL_FONTS: readonly FontDef[] = [gcSmall];

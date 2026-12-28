@@ -1,7 +1,7 @@
 /**
  * Ajustes (GDD §10): un botón ⚙ arriba a la derecha que despliega un cajón desde el borde con idioma,
- * cómo se escriben los números, volumen y "Reducir efectos"; abajo, la partida: guardar una copia,
- * cargarla o borrar todo (ver saveDialogs.ts). Se cierra con el mismo botón o con ✕.
+ * cómo se escriben los números, volumen, "Reducir efectos" y volver a ver la intro; abajo, la partida: guardar
+ * una copia, cargarla o borrar todo (ver saveDialogs.ts). Se cierra con el mismo botón o con ✕.
  */
 import { Geom, type Scene } from 'phaser';
 import { ATLAS, frameName } from '../../art/assetKeys';
@@ -18,15 +18,18 @@ import { pixelText } from './pixel';
 import { SaveDialogs } from './saveDialogs';
 
 const BUTTON_Y = 4;
-const DRAWER = { w: 172, h: 183, y: 30 } as const;
+const DRAWER = { w: 172, h: 209, y: 30 } as const;
 /** Dónde va cada opción de una fila, desde el borde derecho. */
 const LANG_X = [42, 20] as const;
 const NOTATION_X = [62, 24] as const;
 const NOTATIONS: readonly Notation[] = ['short', 'scientific'];
 /** El número de muestra de cada notación: se ve qué hace sin explicarlo. */
 const NOTATION_SAMPLE = 1_230_000;
+/** El botón de la intro y, bajo la línea, el título de la partida. */
+const INTRO_Y = 110;
+const GAME = { lineY: 136, titleY: 143 } as const;
 /** Los botones de la partida: dos arriba y uno entero abajo. */
-const SAVE_ROW = { x: 8, y: 133, w: 75, h: 18, gap: 6, eraseY: 156 } as const;
+const SAVE_ROW = { x: 8, y: 159, w: 75, h: 18, gap: 6, eraseY: 182 } as const;
 const VOLUME_STEPS = 10;
 const SEGMENT = { w: 4, h: 7, gap: 1 } as const;
 
@@ -118,11 +121,21 @@ export class SettingsDrawer {
     });
     this.box.add(pixelText(s, 8, 93, t('settings.reduceEffectsHint'), 'grey_2'));
 
-    // La partida: una copia como texto, cargarla, y borrar todo.
+    // La intro otra vez, y la partida: una copia como texto, cargarla, y borrar todo.
     const { x, y, w: half, h, gap, eraseY } = SAVE_ROW;
     this.box.add([
-      s.add.rectangle(x, 110, w - 2 * x, 1, paletteInt('night_3')).setOrigin(0, 0),
-      pixelText(s, x, 117, t('settings.game'), 'gold_3'),
+      textButton(
+        s,
+        { x, y: INTRO_Y, w: 2 * half + gap, h },
+        t('settings.watchIntro'),
+        'cream',
+        () => {
+          closeDrawers();
+          s.scene.launch('Intro');
+        },
+      ),
+      s.add.rectangle(x, GAME.lineY, w - 2 * x, 1, paletteInt('night_3')).setOrigin(0, 0),
+      pixelText(s, x, GAME.titleY, t('settings.game'), 'gold_3'),
       textButton(s, { x, y, w: half, h }, t('settings.saveCopy'), 'cream', () =>
         this.dialogs.openExport(),
       ),
@@ -222,6 +235,7 @@ export class SettingsDrawer {
     point('volume_up', w - 13, 65);
     point('reduce', w - 17, 85);
     const { x, y, w: half, h, gap, eraseY } = SAVE_ROW;
+    point('intro', w / 2, INTRO_Y + h / 2);
     point('save_copy', x + half / 2, y + h / 2);
     point('load_copy', x + half + gap + half / 2, y + h / 2);
     point('erase', w / 2, eraseY + h / 2);

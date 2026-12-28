@@ -2,7 +2,7 @@
  * La salida del casino (medidas en exitLayout.ts):
  *
  * - `exit_door` (96×124): el portón de hierro. `shut` · `thin` (entra un hilo de luz de afuera) · `ajar` (todo
- *   pagado: quedó entreabierta).
+ *   pagado: quedó entreabierta) · `open` (después del final: de par en par, y afuera es de mañana).
  * - `exit_sign` (102×40): el cartel, sin texto (lo escribe el juego, en cada idioma).
  * - `exit_chain` (76×10): `whole` · `left` y `right` (los dos pedazos, para la caída).
  * - `exit_lock` (18×20): un candado con cabeza de gato. `dull` · `next` (el del pagaré en curso: brilla) · `open`.
@@ -11,7 +11,7 @@ import { EXIT_CHAIN, EXIT_DOOR, EXIT_LOCK, EXIT_SIGN } from '../backgrounds/exit
 import { mod } from '../backgrounds/pieces.ts';
 import type { PaletteName } from '../palette.ts';
 import type { PixelCanvas } from './canvas.ts';
-import { drawn, inkOutline } from './canvasSprite.ts';
+import { CANVAS_LEGEND, drawn, inkOutline } from './canvasSprite.ts';
 import { hold, type Rows } from './dsl.ts';
 import { canvasSprite, still } from './lounge.ts';
 
@@ -99,6 +99,55 @@ function foot(c: PixelCanvas, x0: number): void {
   c.hline(x0 + 1, H - 9, 11, 'grey_2');
   c.hline(x0 + 1, H - 8, 11, 'grey_1');
   c.rect(x0 + 1, H - 3, 11, 2, 'night_2');
+}
+
+/** Lo que se ve con la puerta abierta: el sol asomando entre las casas, y la calle que se va hacia él. */
+function morning(x: number, y: number): PaletteName {
+  const dx = Math.abs(x + 0.5 - R);
+  const street = 84;
+  const sun = Math.hypot(dx, y + 0.5 - 74);
+  if (y >= street) {
+    // La calle, con la franja de sol en el medio.
+    const t = (y - street) / (H - street);
+    if (dx < 3 + t * 9) return 'white';
+    if (dx < 7 + t * 16) return 'gold_4';
+    return dx < 13 + t * 20 ? 'cream' : 'fur_cream';
+  }
+  // Las casas, escalonadas a los costados.
+  const roof = dx > 24 ? 44 : dx > 18 ? 56 : dx > 13 ? 66 : 999;
+  if (y >= roof) {
+    if (y === roof) return 'pink';
+    const lamp = mod(y - roof, 9) > 4 && mod(Math.floor(dx), 6) > 2;
+    return lamp ? 'gold_4' : 'plum_3';
+  }
+  if (sun < 10) return 'white';
+  if (sun < 14) return 'gold_4';
+  if (sun < 26) return 'cream';
+  if (sun < 40) return 'fur_cream';
+  return sun < 54 ? 'pink' : 'pastel_blue';
+}
+
+/** El portón de par en par: las dos hojas, de canto, pegadas a los costados. */
+function wideOpen(): Rows {
+  const base = door(0);
+  const LEAF = 9;
+  return drawn(W, H, (c) => {
+    c.stamp(base, CANVAS_LEGEND, 0, 0);
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const r = radius(x, y);
+        if (r > INNER) continue;
+        const edge = INNER - Math.abs(x + 0.5 - R);
+        const lit = x + 0.5 < R;
+        // La hoja se angosta hacia adentro: arriba baja y abajo sube, por la perspectiva.
+        const lean = Math.max(0, edge) * 0.55;
+        const leaf = edge < LEAF && y < H - 1 - lean && r < INNER - lean * 0.4;
+        if (!leaf) c.set(x, y, r > INNER - 1.2 ? 'ink' : morning(x, y));
+        else if (edge > LEAF - 1.2) c.set(x, y, 'gold_4');
+        else if (edge > LEAF - 2.4) c.set(x, y, 'grey_2');
+        else c.set(x, y, mod(y - 23, 36) < 3 ? 'ink' : lit ? 'grey_1' : 'night_3');
+      }
+  });
 }
 
 /** La luz que se derrama por el piso y los bordes de las hojas. */
@@ -208,6 +257,7 @@ export const exitDoor = canvasSprite('exit_door', [W, H], {
   shut: still(door(0)),
   thin: still(door(1)),
   ajar: still(door(5)),
+  open: still(wideOpen()),
 });
 export const exitSign = canvasSprite('exit_sign', [EXIT_SIGN.w, EXIT_SIGN.h], {
   default: still(sign),

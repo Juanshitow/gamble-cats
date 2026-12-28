@@ -8517,6 +8517,320 @@
       "repeat": -1
     },
     {
+      "key": "cat_baron/idle",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_baron/idle/0",
+          "duration": 170
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/idle/1",
+          "duration": 170
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/idle/2",
+          "duration": 170
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/idle/3",
+          "duration": 170
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/idle/4",
+          "duration": 170
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/idle/5",
+          "duration": 170
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/idle/6",
+          "duration": 260
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/idle/7",
+          "duration": 130
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/idle/8",
+          "duration": 260
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/idle/9",
+          "duration": 620
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/idle/10",
+          "duration": 260
+        }
+      ],
+      "frameRate": 6,
+      "repeat": -1
+    },
+    {
+      "key": "cat_baron/golden",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/0",
+          "duration": 170
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/1",
+          "duration": 170
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/2",
+          "duration": 170
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/3",
+          "duration": 170
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/4",
+          "duration": 170
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/5",
+          "duration": 170
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/6",
+          "duration": 260
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/7",
+          "duration": 130
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/8",
+          "duration": 260
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/9",
+          "duration": 620
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/10",
+          "duration": 260
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/11",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/12",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/13",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/14",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/15",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/16",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/17",
+          "duration": 40
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/golden/18",
+          "duration": 40
+        }
+      ],
+      "frameRate": 6,
+      "repeat": -1
+    },
+    {
+      "key": "cat_baron/holo",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/0",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/1",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/2",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/3",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/4",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/5",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/6",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/7",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/8",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/9",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/10",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/11",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/12",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/13",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/14",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/15",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/16",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/17",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/18",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/19",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/20",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/21",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/22",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/23",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/24",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/25",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/26",
+          "duration": 91
+        },
+        {
+          "key": "sprites",
+          "frame": "cat_baron/holo/27",
+          "duration": 91
+        }
+      ],
+      "frameRate": 6,
+      "repeat": -1
+    },
+    {
       "key": "cat_michi_pan_icon/default",
       "type": "frame",
       "frames": [
@@ -8859,6 +9173,18 @@
         {
           "key": "sprites",
           "frame": "cat_ramis_icon/default/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "cat_baron_icon/default",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "cat_baron_icon/default/0"
         }
       ],
       "frameRate": 1,
@@ -11073,6 +11399,18 @@
         {
           "key": "sprites",
           "frame": "exit_door/ajar/0"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "exit_door/open",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "sprites",
+          "frame": "exit_door/open/0"
         }
       ],
       "frameRate": 1,

@@ -14,11 +14,13 @@ import { getLang, t } from '../i18n';
 import type { Session } from '../session';
 import { makeButton, textButton } from './button';
 import { Drawer, closeDrawers } from './drawer';
-import { pixelText } from './pixel';
+import { DIM_ALPHA, pixelText } from './pixel';
 import { SaveDialogs } from './saveDialogs';
 
 const BUTTON_Y = 4;
 const DRAWER = { w: 172, h: 227, y: 30 } as const;
+/** En el juego, abajo de todo: volver al menú. */
+const TO_MENU = { y: 223, extra: 23 } as const;
 /** Dónde va cada opción de una fila, desde el borde derecho. */
 const LANG_X = [42, 20] as const;
 const NOTATION_X = [62, 24] as const;
@@ -51,6 +53,8 @@ export class SettingsDrawer {
     private readonly session: Session,
     depth: number,
     dialogDepth: number,
+    /** Volver al menú. En el menú no va. */
+    private readonly toMenu?: () => void,
   ) {
     this.dialogs = new SaveDialogs(scene, session, dialogDepth, closeDrawers);
     this.drawer = new Drawer(scene, {
@@ -58,7 +62,7 @@ export class SettingsDrawer {
       side: 'right',
       icon: 'icon_settings',
       buttonY: BUTTON_Y,
-      box: DRAWER,
+      box: { ...DRAWER, h: DRAWER.h + (toMenu ? TO_MENU.extra : 0) },
       depth,
       onToggle: (open) => {
         this.spinGear();
@@ -68,6 +72,32 @@ export class SettingsDrawer {
     this.box = this.drawer.box;
     this.build();
     if (this.drawer.isOpen) this.registerPoints();
+  }
+
+  /**
+   * Para el menú, que copia el juego encima de su ilustración: los pedazos de pantalla que ocupan el cajón y sus ventanas, y
+   * cuánto oscurecen lo de atrás.
+   */
+  get seen(): { areas: { x: number; y: number; w: number; h: number }[]; veil: number } {
+    const dialog = this.dialogs.area;
+    return {
+      areas: [this.drawer.area, dialog].filter((area) => area !== null),
+      veil: dialog ? DIM_ALPHA : 0,
+    };
+  }
+
+  /** El menú lo abre con su propio botón: el del engranaje se esconde. */
+  hideButton(): void {
+    this.drawer.button.setVisible(false);
+  }
+
+  toggleOpen(): void {
+    this.drawer.toggle();
+  }
+
+  /** Partida nueva: pregunta dos veces antes de borrar la de ahora. */
+  askErase(): void {
+    this.dialogs.openErase();
   }
 
   private spinGear(): void {
@@ -156,6 +186,20 @@ export class SettingsDrawer {
         this.dialogs.openErase(),
       ),
     ]);
+    const { toMenu } = this;
+    if (!toMenu) return;
+    this.box.add(
+      textButton(
+        s,
+        { x, y: TO_MENU.y, w: 2 * half + gap, h },
+        t('settings.toMenu'),
+        'cream',
+        () => {
+          closeDrawers();
+          toMenu();
+        },
+      ),
+    );
   }
 
   /** Una fila con opciones: la elegida en dorado, las otras en gris (se iluminan con el mouse). */
@@ -254,6 +298,7 @@ export class SettingsDrawer {
     point('save_copy', x + half / 2, y + h / 2);
     point('load_copy', x + half + gap + half / 2, y + h / 2);
     point('erase', w / 2, eraseY + h / 2);
+    if (this.toMenu) point('menu', w / 2, TO_MENU.y + h / 2);
     this.drawer.registerClosePoint();
   }
 }

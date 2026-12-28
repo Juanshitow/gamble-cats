@@ -320,6 +320,7 @@ async function saveStrip(frames: Buffer[], cols: number, name: string): Promise<
  */
 const SECTIONS = [
   'base',
+  'menu',
   'intro',
   'tutorial',
   'deuda',
@@ -364,7 +365,7 @@ async function main(): Promise<void> {
   await server.listen();
   const url = server.resolvedUrls?.local[0];
   if (!url) throw new Error('Vite no devolvió una URL local');
-  /** El juego con la intro ya vista. */
+  /** El juego abierto directo en el casino, con la intro ya vista. */
   const gameUrl = new URL('?nointro', url).href;
 
   // SwiftShader: WebGL por software, para que funcione sin GPU (CI, máquinas virtuales).
@@ -385,10 +386,10 @@ async function main(): Promise<void> {
       scale: 1 | 2,
       {
         guide = false,
-        intro = false,
+        menu = false,
         locale = 'es-ES',
         calm = false,
-      }: { guide?: boolean; intro?: boolean; locale?: string; calm?: boolean } = {},
+      }: { guide?: boolean; menu?: boolean; locale?: string; calm?: boolean } = {},
     ): Promise<Page> => {
       const p = await browser.newPage({
         viewport: { width: GAME.width * scale, height: GAME.height * scale },
@@ -397,10 +398,13 @@ async function main(): Promise<void> {
         reducedMotion: calm ? 'reduce' : 'no-preference',
       });
       watchErrors(p);
-      // Una partida nueva empieza por la intro: solo la ve su sección.
-      await p.goto(intro ? url : gameUrl);
+      // El menú y la intro solo los ven sus secciones: las demás abren directo en el casino.
+      await p.goto(menu ? url : gameUrl);
       await loaded(p);
-      if (intro) return p;
+      if (menu) {
+        await waitForPoint(p, 'menu_play');
+        return p;
+      }
       await waitForScene(p);
       if (!guide) {
         await act(p, 'skipGuide');
@@ -428,7 +432,7 @@ async function main(): Promise<void> {
     };
 
     if (wants('base')) {
-      // La pantalla de carga, con la bajada frenada a propósito, y cómo se convierte en el casino.
+      // La pantalla de carga, con la bajada frenada a propósito, y cómo pasa al menú.
       const lo = await browser.newPage({ viewport: { width: GAME.width, height: GAME.height } });
       watchErrors(lo);
       let release = (): void => {};
@@ -437,7 +441,7 @@ async function main(): Promise<void> {
         await held;
         await route.continue();
       });
-      await lo.goto(gameUrl, { waitUntil: 'commit' });
+      await lo.goto(url, { waitUntil: 'commit' });
       await lo.waitForFunction(
         () => Number(document.getElementById('gc-loading')?.getAttribute('aria-valuenow')) > 50,
       );
@@ -1030,10 +1034,156 @@ async function main(): Promise<void> {
       await saveStrip(ending, kind === 'es' ? 3 : 2, `${name}-final`);
       if (moving.length > 0) await saveStrip(moving, 4, `${name}-tira`);
     };
+    if (wants('menu')) {
+      const saved = (p: Page): Promise<{ introSeen: boolean; momClicks: number }> =>
+        p.evaluate(() => {
+          const { state } = JSON.parse(localStorage.getItem('gamble-cats/save') ?? '{}') as {
+            state: { introSeen: boolean; stats: { momClicks: number } };
+          };
+          return { introSeen: state.introSeen, momClicks: state.stats.momClicks };
+        });
+      const layers = (p: Page): Promise<number> =>
+        p.evaluate(() => document.querySelectorAll('[class^=gc-intro]').length);
+      const now = (p: Page): Promise<number> =>
+        p.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.clock());
+      const buffs = (p: Page): Promise<number> =>
+        p.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.buffMs());
+
+      // Alguien nuevo: Jugar sigue en la intro sin corte. Después se borra la partida desde el menú y vuelve a empezar.
+      const fresh = async (): Promise<void> => {
+        const nu = await open(2, { menu: true });
+        await nu.waitForTimeout(400);
+        await shot(nu, 'menu-nuevo');
+        await clickGamePoint(nu, 'menu_play');
+        const strip = await framesAt(nu, await now(nu), [120, 450, 750, 1500]);
+        await saveStrip(strip, 2, 'menu-tira-intro');
+        await hears(nu, 'lounge (de lejos)', 'la intro desde el menú');
+        await clickGamePoint(nu, 'intro_skip');
+        await waitForScene(nu);
+        await nu.reload();
+        await waitForPoint(nu, 'menu_new');
+        await clickGamePoint(nu, 'menu_new');
+        await nu.waitForTimeout(400);
+        await shot(nu, 'menu-partida-nueva');
+        await clickGamePoint(nu, 'erase_yes');
+        await waitForPoint(nu, 'erase_sure_yes');
+        await nu.waitForTimeout(300);
+        await clickGamePoint(nu, 'erase_sure_yes');
+        await waitForPoint(nu, 'intro');
+        if ((await saved(nu)).introSeen) errors.push('[menú] la partida nueva no empezó de cero');
+        await nu.close();
+      };
+
+      // Con la partida empezada, en cada idioma: volver desde Ajustes, los ajustes sobre la calle, y entrar otra vez.
+      const back = async (kind: 'es' | 'en' | 'reducido'): Promise<void> => {
+        const me = await open(kind === 'es' ? 2 : 1, {
+          locale: kind === 'en' ? 'en-US' : 'es-ES',
+          calm: kind === 'reducido',
+        });
+        const name = (id: string): string =>
+          kind === 'es' ? `menu-${id}` : kind === 'en' ? `menu-en-${id}` : `menu-reducido-${id}`;
+        await act(me, 'debtDemo');
+        await waitForScene(me);
+        await act(me, 'eventBuffs');
+        await clicks(me, 'mom', 3);
+        await clickGamePoint(me, 'settings');
+        await me.waitForTimeout(400);
+        await shot(me, name('ajustes-juego'));
+        await clickGamePoint(me, 'settings_menu');
+        await waitForPoint(me, 'menu_play');
+        await me.waitForTimeout(700);
+        const left = await buffs(me);
+        const { momClicks } = await saved(me);
+        await shot(me, name('continuar'));
+        await hears(me, 'lounge (de lejos)', 'el menú');
+        await clickGamePoint(me, 'menu_settings');
+        await me.waitForTimeout(400);
+        await shot(me, name('ajustes'));
+        await clickGamePoint(me, 'settings_close');
+        await me.waitForTimeout(300);
+        if (Math.abs((await buffs(me)) - left) > 1)
+          errors.push(`[menú ${kind}] el tiempo siguió corriendo`);
+        if (kind === 'reducido') {
+          // Guardar una copia y cargarla sin salir del menú: avisa en el botón y sigue siendo la misma partida.
+          const press = async (point: string): Promise<void> => {
+            await waitForPoint(me, point);
+            await me.waitForTimeout(350);
+            await clickGamePoint(me, point);
+          };
+          await press('menu_settings');
+          await press('settings_save_copy');
+          const code = await me.locator('.gc-field').inputValue();
+          await press('copy_no');
+          await press('settings_load_copy');
+          await me.locator('.gc-field').fill(code);
+          await press('copy_ok');
+          await press('copy_confirm_ok');
+          await waitForPoint(me, 'copy_confirm_ok', false);
+          await me.waitForTimeout(400);
+          await shot(me, name('copia'));
+        }
+        if (kind === 'en') {
+          // Cambiar el idioma ahí mismo, y mirar la intro sin salir del menú.
+          await clickGamePoint(me, 'menu_lang_es');
+          await me.waitForTimeout(400);
+          await shot(me, 'menu-cambio-idioma');
+          await clickGamePoint(me, 'menu_settings');
+          await me.waitForTimeout(400);
+          await clickGamePoint(me, 'settings_intro');
+          await waitForPoint(me, 'intro');
+          await me.waitForTimeout(600);
+          await clickGamePoint(me, 'intro_skip');
+          await waitForPoint(me, 'intro', false);
+          await me.waitForTimeout(900);
+          await shot(me, 'menu-tras-intro');
+        }
+        await clickGamePoint(me, 'menu_play');
+        const strip = await framesAt(me, await now(me), [350, 700, 1050, 1500, 1800, 2400]);
+        await waitForPoint(me, 'mom');
+        await me.waitForTimeout(500);
+        await saveStrip(strip, 3, name('entrar'));
+        if ((await layers(me)) > 0) errors.push(`[menú ${kind}] quedaron dibujos sobre el juego`);
+        await clicks(me, 'mom', 2);
+        await act(me, 'save');
+        if ((await saved(me)).momClicks < momClicks + 2)
+          errors.push(`[menú ${kind}] Continuar no siguió con la partida`);
+        await me.close();
+      };
+
+      // Con el final visto es de mañana, y la puerta ya está abierta.
+      const morning = async (): Promise<void> => {
+        const mo = await open(2);
+        await act(mo, 'endingDemo');
+        await waitForScene(mo);
+        await act(mo, 'ending');
+        await waitForPoint(mo, 'ending');
+        await mo.waitForTimeout(400);
+        await clickGamePoint(mo, 'ending_skip');
+        await waitForPoint(mo, 'ending', false);
+        await act(mo, 'menu');
+        await waitForPoint(mo, 'menu_play');
+        await mo.waitForTimeout(900);
+        await shot(mo, 'menu-manana');
+        await hears(mo, 'dawn', 'el menú de la mañana');
+        await clickGamePoint(mo, 'menu_play');
+        await saveStrip(
+          await framesAt(mo, await now(mo), [350, 700, 1050, 1300]),
+          2,
+          'menu-manana-entrar',
+        );
+        await mo.waitForTimeout(500);
+        await mo.close();
+      };
+      await Promise.all([fresh(), back('es')]);
+      await Promise.all([back('en'), back('reducido')]);
+      await morning();
+    }
+
     if (wants('intro')) {
       // Sale sola en una partida nueva, y una sola vez.
       const firstTime = async (): Promise<void> => {
-        const nu = await open(1, { intro: true });
+        const nu = await open(1, { menu: true });
+        await clickGamePoint(nu, 'menu_play');
         const seen = (): Promise<boolean> =>
           nu.evaluate(() => {
             const { state } = JSON.parse(
@@ -1052,7 +1202,7 @@ async function main(): Promise<void> {
         await nu.waitForTimeout(1200);
         await shot(nu, 'intro-partida-nueva');
         await nu.reload();
-        await waitForScene(nu);
+        await waitForPoint(nu, 'menu_play');
         await nu.close();
       };
       await Promise.all([

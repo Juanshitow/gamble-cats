@@ -56,6 +56,11 @@ export class SaveDialogs {
     this.dialog = null;
   }
 
+  /** Lo que tapa la ventana abierta; `null` si no hay ninguna. */
+  get area(): Dialog['area'] | null {
+    return this.dialog?.area ?? null;
+  }
+
   // ---- Guardar una copia ----------------------------------------------------------------------
 
   openExport(): void {

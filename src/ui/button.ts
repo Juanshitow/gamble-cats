@@ -28,6 +28,24 @@ export function makeButton(obj: Pressable, onPress: () => void): void {
 /** De arriba de la línea de texto al medio de las mayúsculas (lo de arriba es para los acentos). */
 const TEXT_MIDDLE = 6;
 
+/** Botón con marco dorado: `content` va encima, en coordenadas del botón. */
+export function panelButton(
+  scene: Scene,
+  { x, y, w, h }: { x: number; y: number; w: number; h: number },
+  content: readonly Phaser.GameObjects.GameObject[],
+  onPress: () => void,
+): Phaser.GameObjects.Container {
+  const c = scene.add.container(x, y, [panel(scene, 0, 0, w, h), ...content]);
+  c.setSize(w, h);
+  c.setInteractive({
+    hitArea: new Geom.Rectangle(w / 2, h / 2, w, h),
+    hitAreaCallback: Geom.Rectangle.Contains,
+    useHandCursor: true,
+  });
+  makeButton(c, onPress);
+  return c;
+}
+
 /** Botón con marco dorado y un texto en el centro. */
 export function textButton(
   scene: Scene,
@@ -37,16 +55,7 @@ export function textButton(
   onPress: () => void,
 ): Phaser.GameObjects.Container {
   const { w, h } = rect;
-  const c = scene.add.container(rect.x, rect.y, [
-    panel(scene, 0, 0, w, h),
-    pixelText(scene, w / 2, Math.round(h / 2) - TEXT_MIDDLE, label, color).setOrigin(0.5, 0),
-  ]);
-  c.setSize(w, h);
-  c.setInteractive({
-    hitArea: new Geom.Rectangle(w / 2, h / 2, w, h),
-    hitAreaCallback: Geom.Rectangle.Contains,
-    useHandCursor: true,
-  });
-  makeButton(c, onPress);
-  return c;
+  const y = Math.round(h / 2) - TEXT_MIDDLE;
+  const text = pixelText(scene, w / 2, y, label, color).setOrigin(0.5, 0);
+  return panelButton(scene, rect, [text], onPress);
 }

@@ -197,6 +197,15 @@ export function createDevCommands(api: DevApi): DevCommand[] {
       },
     },
     {
+      name: 'menu',
+      usage: 'menu',
+      help: 'vuelve al menú (para abrir el juego directo en el casino: http://localhost:8080/?nointro)',
+      run: () => {
+        api.actions().menu?.();
+        return 'El menú';
+      },
+    },
+    {
       name: 'tutorial',
       usage: 'tutorial',
       help: 'el Crupier vuelve a explicar lo que esta partida todavía no hizo',

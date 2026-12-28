@@ -5,6 +5,7 @@ import { CasinoScene } from './scenes/CasinoScene';
 import { EndingScene } from './scenes/EndingScene';
 import { GuideScene } from './scenes/GuideScene';
 import { IntroScene } from './scenes/IntroScene';
+import { MenuScene } from './scenes/MenuScene';
 import { PreloadScene } from './scenes/PreloadScene';
 import { RebirthScene } from './scenes/RebirthScene';
 import { UIScene } from './scenes/UIScene';
@@ -41,6 +42,7 @@ const config: Phaser.Types.Core.GameConfig = {
     VipScene,
     RebirthScene,
     GuideScene,
+    MenuScene,
     IntroScene,
     EndingScene,
   ],

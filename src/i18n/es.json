@@ -170,6 +170,14 @@
     "frenzy": "¡FRENESÍ! ×{mult} · {time}",
     "clickFrenzy": "¡CLICK FURIOSO! ×{mult} · {time}"
   },
+  "menu": {
+    "play": "Jugar",
+    "continue": "Continuar",
+    "newGame": "Partida nueva",
+    "summary": "{money} · Nivel {level} · {cats} gatos",
+    "debt": "Deuda {n}/{total}",
+    "free": "Sin deudas"
+  },
   "settings": {
     "title": "Ajustes",
     "lang": "Idioma",
@@ -183,7 +191,8 @@
     "game": "Tu partida",
     "saveCopy": "Guardar copia",
     "loadCopy": "Cargar copia",
-    "erase": "Borrar partida"
+    "erase": "Borrar partida",
+    "toMenu": "Volver al menú"
   },
   "copy": {
     "saveTitle": "Copia de tu partida",

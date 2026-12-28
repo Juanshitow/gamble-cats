@@ -609,6 +609,9 @@ El diseño está en el GDD §12b. Todo en el estilo vigente (§15).
     un cambio, y las piezas que no cambiaron se comparten sin guardarlas dos veces (`ENDING_BORROWS` en `tools/intro/ending.ts`).
   - **Para que alguien camine** se piden dos imágenes: con él y sin él. La de atrás queda entera y la figura se recorta con su silueta.
   - La noche se vuelve día encimando las dos calles, que calzan línea por línea. Ya de día, la de noche se esconde.
+  - **La cerradura y la llave de frente** no están en ninguna imagen: son dibujos propios (`tools/intro/lock.ts`), con el oro y el contorno
+    de los candados. La chapa lleva el centro de terciopelo rojo, porque dorado sobre dorado no se leía. Una llave se mete **de punta**: el
+    tallo se acorta y desaparece en el agujero, y al girar rota la cabeza. De costado parecía que atravesaba la puerta.
   - "Fin" (o "The End") lo dibuja la receta con una letra de libro viejo, dorada con borde rojo.
   - Sonido nuevo: `birds`, los pajaritos de la mañana. Los demás son del juego y de la intro. La música llega en el PR 6.
   - En pixel art: el Barón del Catdex (`art/sprites/cats/baron.ts`, friega un vaso) y la salida abierta (`exitDoor.ts`, estado `open`).

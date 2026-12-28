@@ -6,6 +6,7 @@ import {
   erase,
   insideQuad,
   patch,
+  print,
   silhouette,
   trim,
   withShadow,
@@ -16,6 +17,7 @@ import {
 } from '../lib/layers.ts';
 import { SUITS } from './blackjack.ts';
 import { drawSvg, FULL, open, W, type Borrowed, type Scene } from './kit.ts';
+import { lockPieces } from './lock.ts';
 import {
   BARON_SMALL,
   KEY,
@@ -49,7 +51,6 @@ export const ENDING_BORROWS: Readonly<Partial<Record<EndingPage, Borrowed>>> = {
     baron_blink: 'blackjack-baron_blink',
     baron_grin: 'blackjack-baron_grin',
   },
-  door: { key: 'silence-key' },
   dawn: {
     street: 'street-street',
     hall: 'street-hall',
@@ -116,6 +117,14 @@ const WALKERS: Readonly<Record<string, { rect: Rect; dx: number }>> = {
   cream: { rect: { x: 1431, y: 562, w: 186, h: 172 }, dx: 623.5 },
 };
 
+/** Dónde queda la cerradura con la puerta abierta: la hoja se ve de costado. */
+const OPEN_LOCK: Quad = [
+  [600, 493],
+  [656, 494],
+  [656, 583],
+  [600, 580.5],
+];
+
 async function door(page: Page): Promise<Scene> {
   const [mom, kitten] = [silhouette(MOM_WALKING), silhouette(WALKER)];
   const empty = await open(page, 'final4-b');
@@ -131,8 +140,12 @@ async function door(page: Page): Promise<Scene> {
       empty.data.subarray((y * W + 732) * 4, (y * W + shut.x + shut.w) * 4),
       (y * W + 732) * 4,
     );
+  const { moving, used } = await lockPieces(page);
+  const casino = cut(empty, FULL);
+  print(casino, used.image, OPEN_LOCK);
   return {
-    casino: cut(empty, FULL),
+    casino,
+    ...moving,
     shut: patch(empty, closed, shut, 8),
     ...Object.fromEntries(
       Object.entries(WALKERS).map(([id, { rect, dx }]) => {

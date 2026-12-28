@@ -1,5 +1,5 @@
 /**
- * Final, página 4: la puerta. La llave entra y gira; la puerta se abre y la mañana inunda el casino; Mamá y los gatitos
+ * Final, página 4: la puerta. La llave entra en la cerradura y gira; la puerta se abre y la mañana inunda el casino; Mamá y los gatitos
  * salen en fila, uno detrás del otro, y al pasar sales tú.
  */
 import { sfx } from '../../audio';
@@ -18,9 +18,9 @@ import {
 import { Air, Motes } from '../intro/weather';
 
 // ---- Paso 1: la llave llega, entra y gira
-const COME = { at: 400, ms: 900 } as const;
-const ENTER = { at: 1450, ms: 260 } as const;
-const TURN = { at: 2000, ms: 420 } as const;
+const COME = { at: 400, ms: 950 } as const;
+const ENTER = { at: 1550, ms: 420 } as const;
+const TURN = { at: 2250, ms: 480 } as const;
 // ---- Paso 2: se abre (ms desde que empieza el paso, igual que los de abajo)
 const OPEN = { at: 500, ms: 900 } as const;
 // ---- Paso 3: la cámara se aleja y salen
@@ -28,15 +28,25 @@ const TO_WIDE_MS = 1500;
 const WALK = { at: 300, ms: 5600 } as const;
 const LEAVE_MS = 1300;
 
-const LOCK: View = { x: 455, y: 494, zoom: 2.3 };
+const LOCK: View = { x: 452, y: 522, zoom: 2.7 };
 const DOOR: View = { x: 500, y: 540, zoom: 1.7 };
 const WIDE: View = { x: 896, y: 540, zoom: 1.08 };
 const OUT: View = { x: 452, y: 530, zoom: 4 };
 
-/** La cerradura (la rendija entre las dos hojas: lo que pasa de ahí no se ve) y el centro de la llave en su dibujo. */
-const KEYHOLE = { x: 455, y: 545 } as const;
-const KEY_AT = { x: 1005, y: 927 } as const;
-const IN_FRONT = { x: 456, y: 380, w: 420, h: 460 } as const;
+/** La cerradura y la llave están dibujadas al triple. */
+const PLATE = 1 / 3;
+const KEY = 0.68 / 3;
+/** El agujero en la puerta, y dónde está en el dibujo de la chapa. */
+const KEYHOLE = { x: 452, y: 535 } as const;
+const HOLE_AT = { x: 36 * 3, y: 42 * 3 } as const;
+/** El centro de la cabeza de la llave, y la punta del tallo. */
+const HEAD_AT = { x: 34 * 3, y: 32 * 3 } as const;
+const TIP_AT = { x: 14 * 3, y: 93 * 3 } as const;
+/** Del centro de la cabeza a la punta, con la llave derecha; y cuánto se ve de eso cuando ya apunta a la puerta. */
+const KEY_LENGTH = 78;
+const POINTING = 0.5;
+/** Lo que se ve del tallo: termina en el agujero, así lo que ya entró no se ve. */
+const OUTSIDE = { x: 352, y: 250, w: 300, h: 299 } as const;
 /** El umbral: hacia ahí caminan, y ahí se pierden en la luz. */
 const SILL = { x: 452, y: 664 } as const;
 /** En fila, del primero al último: dónde pisa cada uno en el dibujo. */
@@ -75,12 +85,11 @@ export const door: StoryPageDef<'door'> = {
     const shut = stage.layer('shut', 'will-change:opacity,transform');
     const motes = new Air(new Motes(rng, BEAM));
     stage.add(motes.el);
-    const key = stage.layer(
-      'key',
-      'will-change:transform;transform-origin:50% 50%',
-      stage.box('overflow:hidden', IN_FRONT),
-      IN_FRONT,
-    );
+    const piece = 'will-change:transform,opacity;transform-origin:0 0';
+    const lock = stage.layer('lock', piece);
+    const outside = stage.box('overflow:hidden', OUTSIDE);
+    const stem = stage.layer('key_stem', piece, outside);
+    const head = stage.layer('key_head', piece);
     const flood = stage.light(
       { x: 455, y: 530, rx: 900, ry: 760 },
       'rgba(255,250,230,1) 18%, rgba(255,238,190,.92) 45%, rgba(255,226,160,.6)',
@@ -99,18 +108,23 @@ export const door: StoryPageDef<'door'> = {
         const calm = effectsReduced();
         motes.update(delta);
 
-        // La llave: viene de abajo, se mete en la cerradura y gira una vez.
+        // La llave: baja hasta la cerradura, apunta hacia adentro (el tallo se acorta) y se mete hasta la cabeza.
         const come = easeOut(progress(first, COME.at, COME.ms));
         const enter = easeInOut(progress(first, ENTER.at, ENTER.ms));
         const turn = easeInOut(progress(first, TURN.at, TURN.ms));
         const swing = easeInOut(progress(second, OPEN.at, OPEN.ms));
-        const [x, y] = [
-          KEYHOLE.x - KEY_AT.x + (1 - come) * 90 + 82 - enter * 52,
-          KEYHOLE.y - KEY_AT.y + (1 - come) * 330 + 4,
-        ];
-        show(key, come > 0 && swing === 0);
-        // Girar en la cerradura, vista de costado, es darse vuelta: se afina y queda patas arriba.
-        key.style.transform = `translate(${x}px, ${y}px) scale(0.7, ${0.7 * Math.cos(Math.PI * turn)}) rotate(12deg)`;
+        const near = 1.45 - 0.25 * come - 0.2 * enter;
+        const length = KEY_LENGTH * (1 - (1 - POINTING) * come) * near;
+        const tip = {
+          x: KEYHOLE.x + (1 - come) * 110,
+          y: KEYHOLE.y - (1 - come) * 130 + enter * length,
+        };
+        const face = { x: tip.x, y: tip.y - length };
+        const k = KEY * near;
+        const tall = (length / KEY_LENGTH) * KEY * 1.25;
+        for (const el of [stem, head]) show(el, come > 0 && swing < 0.5);
+        stem.style.transform = `translate(${tip.x - OUTSIDE.x - TIP_AT.x * k}px, ${tip.y - OUTSIDE.y - TIP_AT.y * tall}px) scale(${k}, ${tall})`;
+        head.style.transform = `translate(${face.x}px, ${face.y}px) scale(${k}) rotate(${90 * turn}deg) translate(${-HEAD_AT.x}px, ${-HEAD_AT.y}px)`;
         const click = turn >= 1 ? 2 : enter >= 1 ? 1 : 0;
         if (click > clicks) {
           clicks = click;
@@ -126,6 +140,8 @@ export const door: StoryPageDef<'door'> = {
         const rattle = first > TURN.at && first < TURN.at + 700 ? Math.sin(now / 16) * 1.5 : 0;
         fade(shut, swing < 0.5 ? 1 : 0);
         shut.style.transform = `translateX(${calm ? 0 : rattle}px)`;
+        show(lock, swing < 0.5);
+        lock.style.transform = `translate(${KEYHOLE.x - HOLE_AT.x * PLATE + (calm ? 0 : rattle)}px, ${KEYHOLE.y - HOLE_AT.y * PLATE}px) scale(${PLATE})`;
         const gone = leftAt === null ? 0 : progress(now, leftAt, LEAVE_MS);
         const burst = swing < 0.5 ? easeOut(swing * 2) : 1 - easeInOut(progress(swing, 0.5, 0.5));
         fade(flood, Math.max(burst, easeInOut(progress(gone, 0.3, 0.7))));

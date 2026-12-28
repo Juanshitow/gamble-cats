@@ -17,7 +17,7 @@ import {
 } from '../lib/layers.ts';
 import { drawSvg, H, open, W, type Scene } from './kit.ts';
 
-const SUITS = {
+export const SUITS = {
   heart:
     'M50 92 C20 66 4 48 4 29 C4 12 17 4 29 4 C39 4 47 10 50 19 C53 10 61 4 71 4 C83 4 96 12 96 29 C96 48 80 66 50 92Z',
   diamond: 'M50 2 C58 20 70 36 86 50 C70 64 58 80 50 98 C42 80 30 64 14 50 C30 36 42 20 50 2Z',

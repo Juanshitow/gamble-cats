@@ -8,7 +8,8 @@ import { ATLAS, GENERATED_DIR, INTRO_FRAME_SHEET, animKey } from '../../art/asse
 import { SCREEN } from '../../art/backgrounds/casinoLayout';
 import { INTRO_FRAME } from '../../art/backgrounds/introLayout';
 import { paletteInt } from '../../art/palette';
-import { sfx } from '../audio';
+import { music, sfx } from '../audio';
+import { cueAt } from '../audio/music';
 import { createRng, randomSeed, type Rng } from '../core/rng';
 import type { StoryPageId } from '../data/story';
 import { registerSnapPoint, removeSnapPoint, removeSnapPoints } from '../debug/snapHooks';
@@ -140,6 +141,10 @@ export abstract class StoryScene<P extends Pages = Pages> extends Scene {
     // Mientras miras una, se va bajando la que sigue.
     const following = this.pages[this.index + 1];
     if (following) void loadLayers(following.id);
+    for (let step = 0; step < 4; step++) {
+      const cue = cueAt(this.pages, this.index + 1, step);
+      if (cue) void music().load(cue.track);
+    }
     this.card.removeAll(true);
     this.caption = [];
     // Adentro de la hoja se dibuja en coordenadas de pantalla; ella corre todo para girar por el medio.
@@ -160,6 +165,7 @@ export abstract class StoryScene<P extends Pages = Pages> extends Scene {
     if (!page) return;
     this.step = step;
     this.stepAt = this.time.now;
+    music().setStory(cueAt(this.pages, this.index, step));
     this.next.setVisible(false);
     removeSnapPoint(`${this.story}_ready`);
     const { x, y, w, h } = INTRO_FRAME.caption;
@@ -315,6 +321,7 @@ export abstract class StoryScene<P extends Pages = Pages> extends Scene {
     if (this.asleep.length === 0) this.scene.launch('Casino');
     for (const key of this.asleep) this.scene.wake(key);
     this.asleep = [];
+    music().setStory(undefined);
     this.onWatched();
     getSession().save();
   }

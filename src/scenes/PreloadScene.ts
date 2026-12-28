@@ -1,4 +1,4 @@
-import { Scene } from 'phaser';
+import { Core, Scene } from 'phaser';
 import {
   ANIMS,
   ATLAS,
@@ -8,7 +8,7 @@ import {
   SFX_IDS,
   sfxFile,
 } from '../../art/assetKeys';
-import { initAudio } from '../audio';
+import { initAudio, music } from '../audio';
 import { reportLoadedAudio } from '../debug/snapHooks';
 import { VIP_ROULETTE, VIP_SPIN_SIZE } from '../../art/backgrounds/vipLayout';
 import {
@@ -61,6 +61,11 @@ export class PreloadScene extends Scene {
     const baron = this.textures.get(BACKGROUNDS.baron.key);
     for (const f of baronFrames()) baron.add(f.name, 0, f.x, f.y, BARON_FRAME.w, BARON_FRAME.h);
     initAudio(this.sound);
+    // La música es de todo el juego, no de una escena: mira la partida en cada cuadro.
+    this.game.events.on(Core.Events.STEP, () => {
+      const { buffs, settings } = getSession().core.state;
+      music().update(buffs, settings.volume);
+    });
     reportLoadedAudio(SFX_IDS.filter((id) => this.cache.audio.exists(id)));
     // Una partida nueva empieza por la intro, que después abre el casino.
     this.scene.start(getSession().core.state.introSeen ? 'Casino' : 'Intro');

@@ -1,6 +1,6 @@
 /**
  * Ajustes (GDD §10): un botón ⚙ arriba a la derecha que despliega un cajón desde el borde con idioma,
- * cómo se escriben los números, volumen, "Reducir efectos" y volver a ver la intro (y el final); abajo, la partida: guardar
+ * cómo se escriben los números, el volumen de todo y el de la música, "Reducir efectos" y volver a ver la intro (y el final); abajo, la partida: guardar
  * una copia, cargarla o borrar todo (ver saveDialogs.ts). Se cierra con el mismo botón o con ✕.
  */
 import { Geom, type Scene } from 'phaser';
@@ -18,7 +18,7 @@ import { pixelText } from './pixel';
 import { SaveDialogs } from './saveDialogs';
 
 const BUTTON_Y = 4;
-const DRAWER = { w: 172, h: 209, y: 30 } as const;
+const DRAWER = { w: 172, h: 227, y: 30 } as const;
 /** Dónde va cada opción de una fila, desde el borde derecho. */
 const LANG_X = [42, 20] as const;
 const NOTATION_X = [62, 24] as const;
@@ -26,17 +26,23 @@ const NOTATIONS: readonly Notation[] = ['short', 'scientific'];
 /** El número de muestra de cada notación: se ve qué hace sin explicarlo. */
 const NOTATION_SAMPLE = 1_230_000;
 /** El botón de la intro y, bajo la línea, el título de la partida. */
-const INTRO_Y = 110;
-const GAME = { lineY: 136, titleY: 143 } as const;
+const INTRO_Y = 128;
+const GAME = { lineY: 154, titleY: 161 } as const;
 /** Los botones de la partida: dos arriba y uno entero abajo. */
-const SAVE_ROW = { x: 8, y: 159, w: 75, h: 18, gap: 6, eraseY: 182 } as const;
+const SAVE_ROW = { x: 8, y: 177, w: 75, h: 18, gap: 6, eraseY: 200 } as const;
+/** Las dos barras de volumen: el de todo y, aparte, el de la música. */
+const VOLUMES = [
+  { kind: 'master', y: 60, label: 'settings.volume' },
+  { kind: 'music', y: 78, label: 'settings.music' },
+] as const;
+type VolumeKind = (typeof VOLUMES)[number]['kind'];
 const VOLUME_STEPS = 10;
 const SEGMENT = { w: 4, h: 7, gap: 1 } as const;
 
 export class SettingsDrawer {
   private readonly drawer: Drawer;
   private readonly box: Phaser.GameObjects.Container;
-  private segments: Phaser.GameObjects.Rectangle[] = [];
+  private segments: Record<VolumeKind, Phaser.GameObjects.Rectangle[]> = { master: [], music: [] };
   private toggle!: Phaser.GameObjects.Sprite;
   private readonly dialogs: SaveDialogs;
 
@@ -95,31 +101,33 @@ export class SettingsDrawer {
       pick: (notation) => this.session.setNotation(notation),
     });
 
-    // Volumen general: [-] ▮▮▮▮▮▯▯▯▯▯ [+]
-    this.box.add(pixelText(s, 8, 60, t('settings.volume'), 'cream'));
+    // Cada volumen: [-] ▮▮▮▮▮▯▯▯▯▯ [+]
     const barX = w - 20 - VOLUME_STEPS * (SEGMENT.w + SEGMENT.gap) - 3;
-    const minus = this.smallButton(barX - 17, 58, '-', () => this.changeVolume(-1));
-    const plus = this.smallButton(w - 20, 58, '+', () => this.changeVolume(1));
-    this.box.add([minus, plus]);
-    for (let i = 0; i < VOLUME_STEPS; i++) {
-      const seg = s.add
-        .rectangle(barX + i * (SEGMENT.w + SEGMENT.gap), 61, SEGMENT.w, SEGMENT.h, 0)
-        .setOrigin(0, 0);
-      this.segments.push(seg);
-      this.box.add(seg);
+    for (const { kind, y, label } of VOLUMES) {
+      this.segments[kind] = Array.from({ length: VOLUME_STEPS }, (_, i) =>
+        s.add
+          .rectangle(barX + i * (SEGMENT.w + SEGMENT.gap), y + 1, SEGMENT.w, SEGMENT.h, 0)
+          .setOrigin(0, 0),
+      );
+      this.box.add([
+        pixelText(s, 8, y, t(label), 'cream'),
+        this.smallButton(barX - 17, y - 2, '-', () => this.changeVolume(kind, -1)),
+        this.smallButton(w - 20, y - 2, '+', () => this.changeVolume(kind, 1)),
+        ...this.segments[kind],
+      ]);
+      this.renderVolume(kind);
     }
-    this.renderVolume();
 
     // Reducir efectos: interruptor y una línea que explica qué hace.
-    this.box.add(pixelText(s, 8, 79, t('settings.reduceEffects'), 'cream'));
-    this.toggle = s.add.sprite(w - 26, 80, ATLAS.key).setOrigin(0, 0);
+    this.box.add(pixelText(s, 8, 97, t('settings.reduceEffects'), 'cream'));
+    this.toggle = s.add.sprite(w - 26, 98, ATLAS.key).setOrigin(0, 0);
     this.renderToggle();
     this.box.add(this.toggle);
     makeButton(this.toggle, () => {
       this.session.setReduceEffects(!this.session.core.state.settings.reduceEffects);
       this.renderToggle();
     });
-    this.box.add(pixelText(s, 8, 93, t('settings.reduceEffectsHint'), 'grey_2'));
+    this.box.add(pixelText(s, 8, 111, t('settings.reduceEffectsHint'), 'grey_2'));
 
     // La historia otra vez (el final, cuando ya se vio), y la partida: una copia como texto, cargarla, y borrar todo.
     const { x, y, w: half, h, gap, eraseY } = SAVE_ROW;
@@ -200,21 +208,21 @@ export class SettingsDrawer {
     return c;
   }
 
-  private level(): number {
-    return Math.round(this.session.core.state.settings.volume.master * VOLUME_STEPS);
+  private level(kind: VolumeKind): number {
+    return Math.round(this.session.core.state.settings.volume[kind] * VOLUME_STEPS);
   }
 
-  private changeVolume(delta: number): void {
-    const next = Math.min(VOLUME_STEPS, Math.max(0, this.level() + delta));
-    this.session.setVolume('master', next / VOLUME_STEPS);
-    this.renderVolume();
-    // Una muestra de cómo suena ahora.
-    sfx().play('coin', { vary: false });
+  private changeVolume(kind: VolumeKind, delta: number): void {
+    const next = Math.min(VOLUME_STEPS, Math.max(0, this.level(kind) + delta));
+    this.session.setVolume(kind, next / VOLUME_STEPS);
+    this.renderVolume(kind);
+    // Una muestra de cómo suena ahora. La música no hace falta: ya se está oyendo.
+    if (kind === 'master') sfx().play('coin', { vary: false });
   }
 
-  private renderVolume(): void {
-    const level = this.level();
-    this.segments.forEach((seg, i) =>
+  private renderVolume(kind: VolumeKind): void {
+    const level = this.level(kind);
+    this.segments[kind].forEach((seg, i) =>
       seg.setFillStyle(paletteInt(i < level ? 'gold_3' : 'night_3')),
     );
   }
@@ -233,9 +241,12 @@ export class SettingsDrawer {
     };
     LANGS.forEach((lang, i) => point(`lang_${lang}`, w - (LANG_X[i] ?? 0), 30));
     NOTATIONS.forEach((n, i) => point(`numbers_${n}`, w - (NOTATION_X[i] ?? 0), 48));
-    point('volume_down', w - 20 - VOLUME_STEPS * 5 - 3 - 10, 65);
-    point('volume_up', w - 13, 65);
-    point('reduce', w - 17, 85);
+    for (const { kind, y } of VOLUMES) {
+      const name = kind === 'master' ? 'volume' : 'music';
+      point(`${name}_down`, w - 20 - VOLUME_STEPS * 5 - 3 - 10, y + 5);
+      point(`${name}_up`, w - 13, y + 5);
+    }
+    point('reduce', w - 17, 103);
     const { x, y, w: half, h, gap, eraseY } = SAVE_ROW;
     point('intro', x + half / 2, INTRO_Y + h / 2);
     if (this.session.core.state.endingSeen)

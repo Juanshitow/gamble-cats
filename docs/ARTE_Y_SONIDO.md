@@ -186,7 +186,7 @@ fuente bitmap se ve nítida y controlamos cada letra. Al ser propia no hay licen
 
 ## 7. Sonido
 ### 7.1 Efectos (jsfxr)
-Presets en `tools/sfx-presets.ts` → `npm run sfx` genera `.wav` en `public/assets/generated/sfx/`.
+Presets en `tools/sfx-presets.ts` → `npm run sfx` los genera en `public/assets/generated/sfx/`.
 Lista inicial: `click_pop`, `crit`, `combo_up`, `bar_full`, `egg_drop`, `egg_bounce`, `egg_crack_1..3`,
 `reveal_common` … `reveal_cosmic` (cada uno más largo y brillante), `coin`, `coins_many`, `buy`,
 `cant_afford`, `level_up`, `chip_appear`, `chip_collect`, `ability_ready`, `slot_spin`, `slot_stop`,
@@ -202,6 +202,12 @@ legibles: `hz(784)` o `note('G5')` para el tono y `ms(90)` para la duración, qu
 interna de sfxr. `tools/build-sfx.ts` fija la semilla del ruido de jsfxr (solo dentro de esa herramienta),
 así cada corrida da exactamente los mismos `.wav` (16 bits, mono, 44,1 kHz) y git solo ve cambios reales.
 También escribe `sfx/manifest.json` (id, descripción, duración) para la galería.
+
+**Cómo llegan al juego (Hito 10).** Pedir 69 `.wav` sueltos (3,2 MB) demoraba el menú. Ahora viajan juntos en `sfx/pack.bin`
+(0,5 MB): un índice y cada sonido comprimido en Opus a 96 kbps, el mismo formato que la música (`src/audio/sfxPack.ts`). El juego
+lo pide recién cuando terminaron los dibujos y **nada lo espera**: un sonido que todavía no llegó no suena. Si el navegador no
+entiende Opus, o al paquete le falta alguno, esos bajan sueltos en `.wav`. En la galería, «▶» es el comprimido y «original» el
+`.wav`, para compararlos.
 
 Los 12 del Hito 3: `click_pop`, `bar_full`, `egg_drop`, `egg_bounce`, `egg_crack_1..3`, `reveal_common`,
 `reveal_new` (gato nuevo en el Catdex: arpegio brillante con vibrato), `coin`, `coins_many`, `level_up`.

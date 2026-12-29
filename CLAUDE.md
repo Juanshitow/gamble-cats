@@ -36,7 +36,8 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
 - **Playwright** (solo Chromium) para capturas de pantalla automáticas: así puedes *ver* tu propio trabajo.
 - **pngjs** (o similar) en los scripts de `tools/` para generar PNG de sprites.
 - **jsfxr** para generar efectos de sonido retro.
-- Sin backend, sin cuentas, sin anuncios, sin compras con dinero real. Guardado en `localStorage`.
+- Sin backend, sin cuentas, sin anuncios, sin compras con dinero real. Guardado en `localStorage`. (En la `v1.1.0` habrá una
+  copia opcional en la nube, sin cuentas: ver el ROADMAP.)
 - Plataforma: navegador primero (GitHub Pages / itch.io). Escritorio (Steam) en un hito posterior.
 
 ## Comandos (mantener esta sección actualizada si cambian)
@@ -119,7 +120,8 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
   ilustración. Para verla: `intro` o `final` en la barra de desarrollo, o `intro 5` para empezar por la quinta página.
 - `npm run peek -- <escala> <id[:anim[:frame]]>…` — vista previa rápida de sprites ampliados en `screenshots/peek.png`, sin
   regenerar el atlas (`anim:*` = todos sus frames; `bg:<fondo> x y w h` recorta un fondo). Para mirar mientras se dibuja.
-- `npm run sfx` — regenera los efectos de sonido (`.wav`) desde `tools/sfx-presets.ts`. Se escuchan en la galería.
+- `npm run sfx` — regenera los efectos de sonido desde `tools/sfx-presets.ts`: el paquete comprimido que baja el juego
+  (`sfx/pack.bin`) y los `.wav` de respaldo. Se escuchan en la galería, comprimidos y originales.
 - `npm run music` (`-- lounge chase` para algunas) — toca la partitura de `tools/music/` y la guarda comprimida en
   `public/assets/generated/music/` (tarda unos 15 s). Con `--wav` deja una copia para escuchar en `bocetos/musica/`. También están en la galería.
 - `npm run sim` — simulador de balance: 20 partidas de 60 min de jugadores simulados (4,5 clicks/s) que compran lo que
@@ -160,8 +162,8 @@ src/
                           #   y textField.ts: HTML, porque en el canvas no se puede pegar texto; loadingScreen.ts: la carga (index.html)
   fx/                     # juice: floatingText, particles, screenShake, rollingCounter, revealSequence, flash
   minigames/              # presentación: la Sala VIP (lounge.ts) y la ventana de cada minijuego
-  audio/                  # sfx.ts: efectos (variación de tono, límites de voces, volumen); music.ts: qué canción suena y los
-                          #   cambios sobre el pulso (las medidas, en data/music.ts)
+  audio/                  # sfx.ts: efectos (variación de tono, límites de voces, volumen); sfxPack.ts: todos en un
+                          #   archivo; music.ts: qué canción suena y los cambios sobre el pulso (las medidas, en data/music.ts)
   i18n/                   # es.json, en.json, t('clave', {vars})
 art/
   palette.ts              # la paleta oficial (ver ARTE_Y_SONIDO.md). Ningún color fuera de ella

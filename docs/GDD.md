@@ -1088,3 +1088,5 @@ Progreso offline, multijugador, backend, cuentas, anuncios, compras reales, segu
 | 2026-12-28 | El menú principal es **la calle de la intro**, no una pantalla aparte | Elegido por el dueño. Usa dibujos que ya existen, y entrar al juego es lo mismo que cuenta la historia |
 | 2026-12-28 | Después del final, el menú es **de mañana** y suena la canción del amanecer | Un recuerdo más de haber terminado, y se ve apenas abres el juego |
 | 2026-12-28 | Volver al menú **cierra** el casino en vez de dejarlo dormido | Al entrar se arma otra vez con la partida guardada, como al recargar: nada queda corriendo ni a medias |
+| 2026-12-29 | Los efectos de sonido viajan **juntos y comprimidos**, y el menú no los espera | Eran 69 archivos y 3,2 MB: más de la mitad de lo que se bajaba antes del menú. Con una conexión lenta, los primeros clicks pueden no sonar |
+| 2026-12-29 | El guardado en la nube queda para la **1.1**, opcional y con un código en vez de cuentas | Decidido con el dueño: la 1.0 sale con el guardado del navegador, que ya tiene respaldo y copia para llevar |

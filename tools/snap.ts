@@ -26,7 +26,9 @@ import {
   clickGamePoint,
   enterLounge,
   GAME,
+  hurryText,
   pagePoint,
+  settledMusic,
   waitForLounge,
   waitForPoint,
   waitForScene,
@@ -565,6 +567,26 @@ async function main(): Promise<void> {
       await damaged.waitForTimeout(1200);
       await shot(damaged, 'game-respaldo');
       await damaged.close();
+
+      // Un navegador que no deja guardar (pasa dentro de otra página, como en itch.io): se juega igual, y avisa.
+      const blocked = await browser.newPage({
+        viewport: { width: GAME.width * 2, height: GAME.height * 2 },
+        locale: 'es-ES',
+      });
+      watchErrors(blocked);
+      await blocked.addInitScript(() => {
+        Object.defineProperty(window, 'localStorage', {
+          get() {
+            throw new DOMException('bloqueado', 'SecurityError');
+          },
+        });
+      });
+      await blocked.goto(gameUrl);
+      await waitForScene(blocked);
+      await act(blocked, 'skipGuide');
+      await blocked.waitForTimeout(1500);
+      await shot(blocked, 'game-no-guarda');
+      await blocked.close();
     }
 
     if (wants('tutorial')) {
@@ -592,16 +614,13 @@ async function main(): Promise<void> {
             };
             return saved.state.lessons.join(' ');
           });
-        /**
-         * Espera a que termine la frase y le saca una foto. Solo apura con un click la primera, que es larga: en una
-         * corta, el texto puede terminar justo antes del click, que entonces pasaría a la frase siguiente.
-         */
+        /** Apura la primera frase, espera a que termine cada una y le saca una foto. */
         let hurried = false;
         let frames: Buffer[] = [];
         const hear = async (): Promise<void> => {
           await waitForPoint(tu, 'guide');
           await tu.waitForTimeout(700);
-          if (!hurried && !(await has('guide_ready'))) await clickGamePoint(tu, 'guide');
+          if (!hurried) await hurryText(tu, 'guide');
           hurried = true;
           await waitForPoint(tu, 'guide_ready');
           await tu.waitForTimeout(320);
@@ -968,14 +987,12 @@ async function main(): Promise<void> {
           else {
             // Apurarse termina el texto, pero no saltea lo que se está moviendo.
             await pi.waitForTimeout(400);
-            await clickGamePoint(pi, story.id);
-            if (id === 'lever' && step === 0) await clickGamePoint(pi, story.id);
+            await hurryText(pi, story.id);
+            if (id === 'lever' && step === 0) await hurryText(pi, story.id);
           }
           await waitForPoint(pi, ready);
           settled.push(await pi.screenshot());
-          const song = await pi.evaluate(() =>
-            (window as unknown as { __gc: SnapHooks }).__gc.music(),
-          );
+          const song = await settledMusic(pi);
           if (song !== songs.at(-1)) songs.push(song);
           await clickGamePoint(pi, story.id);
         }
@@ -1213,7 +1230,7 @@ async function main(): Promise<void> {
         for (let i = 0; i < 3; i++) {
           await waitForPoint(fi, 'guide');
           await fi.waitForTimeout(500);
-          await clickGamePoint(fi, 'guide');
+          await hurryText(fi, 'guide');
           await waitForPoint(fi, 'guide_ready');
           await fi.waitForTimeout(320);
           words.push(await fi.screenshot());
@@ -1285,14 +1302,11 @@ async function main(): Promise<void> {
           for (let i = 0; i < times; i++) {
             await waitForPoint(de, 'guide');
             await de.waitForTimeout(700);
-            if (!(await has('guide_ready'))) await clickGamePoint(de, 'guide');
+            await hurryText(de, 'guide');
             await waitForPoint(de, 'guide_ready');
             await de.waitForTimeout(320);
             frames.push(await de.screenshot());
-            const song = await de.evaluate(() =>
-              (window as unknown as { __gc: SnapHooks }).__gc.music(),
-            );
-            if (song === 'baron') withBaron++;
+            if ((await settledMusic(de)) === 'baron') withBaron++;
             await clickGamePoint(de, 'guide');
           }
           await waitForPoint(de, 'guide', false);

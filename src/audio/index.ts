@@ -56,7 +56,7 @@ export function initAudio(sound: Sound, cache: SoundCache): void {
   soundtrack ??= new Soundtrack(context && destination ? { context, destination } : null, (id) =>
     download(musicFile(id)),
   );
-  provideMusic(() => music().playing);
+  provideMusic({ playing: () => music().playing, arriving: () => music().arriving });
 }
 
 /** La música: PreloadScene le avisa en cada cuadro cómo va la partida, y ella decide sola. */

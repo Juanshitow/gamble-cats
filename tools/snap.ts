@@ -56,6 +56,22 @@ function watchErrors(page: Page): void {
   page.on('pageerror', (err) => errors.push(`[excepción] ${err.message}`));
 }
 
+/** Los efectos de sonido bajan por detrás: espera a que lleguen todos, y anota los que falten. */
+async function hasAllSounds(page: Page, where: string): Promise<void> {
+  const loaded = (): Promise<string[]> =>
+    page.evaluate(() => (window as unknown as { __gc?: SnapHooks }).__gc?.audio ?? []);
+  await page
+    .waitForFunction(
+      (count) => (window as unknown as { __gc?: SnapHooks }).__gc?.audio.length === count,
+      SFX_IDS.length,
+      { timeout: 10_000 },
+    )
+    .catch(() => null);
+  const audio = await loaded();
+  const missing = SFX_IDS.filter((id) => !audio.includes(id));
+  if (missing.length > 0) errors.push(`[sonido] ${where}: no cargaron ${missing.join(', ')}`);
+}
+
 async function waitForScene(page: Page): Promise<void> {
   await page.waitForFunction(
     () => (window as unknown as { __gc?: SnapHooks }).__gc?.ready === true,
@@ -459,14 +475,34 @@ async function main(): Promise<void> {
       // 1× — exactamente la resolución base del juego, píxel por píxel.
       const page1x = await open(1);
       await shot(page1x, 'game-1x');
-      // Los 12 efectos de sonido tienen que haber cargado.
-      const audio = await page1x.evaluate(
-        () => (window as unknown as { __gc?: SnapHooks }).__gc?.audio ?? [],
+      await hasAllSounds(page1x, 'juntos');
+      const alone = await page1x.evaluate(() =>
+        performance.getEntriesByType('resource').flatMap((r) => /[^/]+\.wav$/.exec(r.name) ?? []),
       );
-      const missing = SFX_IDS.filter((id) => !audio.includes(id));
-      if (missing.length > 0) errors.push(`[sonido] no cargaron: ${missing.join(', ')}`);
+      if (alone.length > 0)
+        errors.push(`[sonido] no salieron del paquete (npm run sfx): ${alone.join(', ')}`);
       await hears(page1x, 'lounge', 'el casino');
       await page1x.close();
+
+      // Con los efectos demorados se juega igual; y si el paquete no sirve (un navegador sin Opus), bajan sueltos.
+      const late = await browser.newPage({ viewport: { width: GAME.width, height: GAME.height } });
+      watchErrors(late);
+      let deliver = (): void => {};
+      const delayed = new Promise<void>((go) => (deliver = go));
+      await late.route('**/sfx/pack.bin', async (route) => {
+        await delayed;
+        await route.fulfill({ body: 'esto no es un paquete' });
+      });
+      await late.goto(gameUrl);
+      await waitForScene(late);
+      await clicks(late, 'mom', 3);
+      const early = await late.evaluate(
+        () => (window as unknown as { __gc: SnapHooks }).__gc.audio.length,
+      );
+      if (early > 0) errors.push('[sonido] el paquete demorado no se demoró');
+      deliver();
+      await hasAllSounds(late, 'sueltos');
+      await late.close();
 
       // 2× — escala entera, como se vería en una pantalla 1280×720. El bucle completo:
       const page = await open(2);

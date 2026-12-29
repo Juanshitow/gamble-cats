@@ -103,6 +103,11 @@ export class Soundtrack {
     return this.cue?.muffled ? `${this.voice.id} (de lejos)` : this.voice.id;
   }
 
+  /** ¿Se pidió una canción que todavía no entró? En un computador lento prepararla lleva un momento. */
+  get arriving(): boolean {
+    return !!this.cue && this.voice?.id !== this.cue.track;
+  }
+
   /** La historia manda mientras está abierta: `undefined` la devuelve al juego. */
   setStory(cue: MusicCue | undefined): void {
     this.story = cue;

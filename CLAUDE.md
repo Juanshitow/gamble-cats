@@ -128,6 +128,8 @@ Prioridad absoluta: **sensación** (juice): animaciones, partículas, sonidos, n
 - `npm run promo` (`-- cover menu shots` para algunas partes) — el material de la página de itch.io, en `docs/itch/`: portada, capturas
   en los dos idiomas y GIF (tarda unos 3 min). Filma el juego de verdad con el reloj parado, así cada cuadro cae justo. Los textos y cómo
   llenar el formulario están en `docs/itch/README.md`.
+- `npm run itch` — compila y arma `release/gamble-cats-<versión>.zip`, listo para subir a itch.io (la versión sale de `package.json`).
+  Antes revisa los límites de itch.io. Cómo publicarlo y qué probar: `docs/itch/README.md`.
 - `npm run sim` — simulador de balance: 20 partidas de 60 min de jugadores simulados (4,5 clicks/s) que compran lo que
   más rinde; imprime la mediana (y p10–p90) de cada hito de progreso del GDD §11, de dónde sale el dinero de cada partida
   (jugar, habilidades, eventos, casino), la espera más larga sin poder comprar y si cumple el objetivo. Juega 3
@@ -183,7 +185,7 @@ art/
                           #   (telas, columnas, papel tapiz, máquinas) y sky.ts (cielo del Árbol y la galaxia)
   fonts/                  # fuente bitmap propia gc_small (DSL de letras)
   png/                    # PNG dibujados a mano (Aseprite/LibreSprite) que se incluyen en el atlas
-tools/                    # build-sprites.ts, build-intro.ts, peek.ts, build-sfx.ts, build-music.ts (+ music/), build-promo.ts, sim.ts, snap.ts, gallery.html (+ lib/, y
+tools/                    # build-sprites.ts, build-intro.ts, peek.ts, build-sfx.ts, build-music.ts (+ music/), build-promo.ts, build-itch.ts, sim.ts, snap.ts, gallery.html (+ lib/, y
                           #   intro/: cómo se separa en capas cada página de la intro)
 tests/                    # tests de Vitest (espejo de src/core)
 public/assets/generated/  # salida de `npm run art`, `npm run sfx` y `npm run music` (SÍ se commitea)

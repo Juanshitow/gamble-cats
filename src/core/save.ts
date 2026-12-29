@@ -798,6 +798,26 @@ export interface SaveStorage {
   setItem(key: string, value: string): void;
 }
 
+/**
+ * El almacenamiento del navegador, o la memoria si no deja ni leer (modo privado, cookies bloqueadas): `blocked`.
+ * Si está lleno se usa igual: la partida guardada se puede leer, y al guardar se avisa. En itch.io lo comparten
+ * todos los juegos web.
+ */
+export function openStorage(open: () => SaveStorage): { storage: SaveStorage; blocked: boolean } {
+  try {
+    const storage = open();
+    storage.getItem(SAVE_KEY);
+    return { storage, blocked: false };
+  } catch {
+    const mem = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => mem.get(key) ?? null,
+      setItem: (key: string, value: string) => void mem.set(key, value),
+    };
+    return { storage, blocked: true };
+  }
+}
+
 function isReadable(text: string): boolean {
   try {
     deserializeState(text);
@@ -807,10 +827,22 @@ function isReadable(text: string): boolean {
   }
 }
 
-/** Guarda la partida. El guardado anterior pasa a ser el respaldo (solo si se puede leer). */
+/** Guarda algo que ayuda pero no es la partida: si no hay lugar, el juego sigue igual. */
+function trySet(storage: SaveStorage, key: string, value: string): void {
+  try {
+    storage.setItem(key, value);
+  } catch {
+    // Lleno: la partida importa más que esto.
+  }
+}
+
+/**
+ * Guarda la partida. El guardado anterior pasa a ser el respaldo (solo si se puede leer). Falla si no hay lugar
+ * para la partida; si el que no entra es el respaldo, la guarda igual.
+ */
 export function writeSave(storage: SaveStorage, state: GameState, now: number): void {
   const previous = storage.getItem(SAVE_KEY);
-  if (previous !== null && isReadable(previous)) storage.setItem(BACKUP_KEY, previous);
+  if (previous !== null && isReadable(previous)) trySet(storage, BACKUP_KEY, previous);
   storage.setItem(SAVE_KEY, serializeState(state, now));
 }
 
@@ -831,7 +863,7 @@ export function readSave(storage: SaveStorage, newState: () => GameState): LoadR
     try {
       return { state: deserializeState(main), source: 'main', problem: null };
     } catch {
-      storage.setItem(CORRUPT_KEY, main);
+      trySet(storage, CORRUPT_KEY, main);
     }
   }
   const mainCorrupt = main !== null;
@@ -843,7 +875,7 @@ export function readSave(storage: SaveStorage, newState: () => GameState): LoadR
         problem: mainCorrupt ? 'mainCorrupt' : null,
       };
     } catch {
-      if (!mainCorrupt) storage.setItem(CORRUPT_KEY, backup);
+      if (!mainCorrupt) trySet(storage, CORRUPT_KEY, backup);
       return { state: newState(), source: 'new', problem: 'allCorrupt' };
     }
   }

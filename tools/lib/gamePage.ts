@@ -26,6 +26,7 @@ export interface SnapHooks {
   reveals: { count: number; card: boolean };
   buffMs: () => number;
   music: () => string;
+  musicArriving: () => boolean;
 }
 
 export async function waitForScene(page: Page): Promise<void> {
@@ -60,6 +61,28 @@ export async function clickGamePoint(page: Page, pointName: string): Promise<voi
   await page.mouse.click(x, y);
 }
 
+/**
+ * Un click para apurar el texto de `pointName`, solo si todavía se está escribiendo (no existe su `_ready`): si ya
+ * terminó, ese click pasaría al siguiente. Mira y clickea dentro de la página, en el mismo instante; desde afuera, en
+ * un computador lento, el texto puede terminar entre una cosa y la otra.
+ */
+export async function hurryText(page: Page, pointName: string): Promise<void> {
+  await page.evaluate((name) => {
+    const { points } = (window as unknown as { __gc: SnapHooks }).__gc;
+    const point = points[name];
+    const canvas = document.querySelector('canvas');
+    if (!point || !canvas || `${name}_ready` in points) return;
+    const rect = canvas.getBoundingClientRect();
+    const at = {
+      clientX: rect.left + (point.x * rect.width) / canvas.width,
+      clientY: rect.top + (point.y * rect.height) / canvas.height,
+      bubbles: true,
+    };
+    canvas.dispatchEvent(new MouseEvent('mousedown', { ...at, buttons: 1 }));
+    canvas.dispatchEvent(new MouseEvent('mouseup', at));
+  }, pointName);
+}
+
 /** Espera a que un punto exista (terminó una transición) o a que deje de existir. */
 export async function waitForPoint(page: Page, name: string, exists = true): Promise<void> {
   await page.waitForFunction(
@@ -68,6 +91,16 @@ export async function waitForPoint(page: Page, name: string, exists = true): Pro
       want,
     [name, exists],
   );
+}
+
+/** Qué canción suena, cuando ya entró la que se pidió. */
+export async function settledMusic(page: Page): Promise<string> {
+  await page.waitForFunction(
+    () => !(window as unknown as { __gc: SnapHooks }).__gc.musicArriving(),
+    undefined,
+    { timeout: 10_000 },
+  );
+  return page.evaluate(() => (window as unknown as { __gc: SnapHooks }).__gc.music());
 }
 
 /** Ejecuta una acción de depuración del juego (solo existen en desarrollo). */

@@ -160,7 +160,8 @@ Pedido del dueño (2026-12-28), para apenas cerrara el Hito 9: una pantalla de i
 ## Hito 10 — Lanzamiento web  `v1.0.0`
 - [x] Carga más rápida: los sonidos van juntos y comprimidos, y el menú no los espera.
 - [x] Material de la página: portada, capturas, GIFs y descripción es/en (`docs/itch/`).
-- [ ] Página en itch.io (subida con `butler`).
+- [x] El juego en un ZIP listo para subir (`npm run itch`), probado en un marco como el de itch.io.
+- [ ] Página en itch.io.
 - [x] Registro de cambios (`CHANGELOG.md`).
 
 ## Después de la 1.0 — Guardado en la nube  `v1.1.0`

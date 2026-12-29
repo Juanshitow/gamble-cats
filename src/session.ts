@@ -9,6 +9,7 @@ import { formatMoney, formatNumber } from './core/format';
 import { createGame, type GameCore } from './core/game';
 import { randomSeed, createRng } from './core/rng';
 import {
+  openStorage,
   readSave,
   writeSave,
   erasedState,
@@ -17,7 +18,6 @@ import {
   restoredState,
   type LoadProblem,
   type SavedGame,
-  type SaveStorage,
 } from './core/save';
 import {
   createInitialState,
@@ -59,8 +59,8 @@ export const AUTOSAVE_MS = 15_000;
 
 export interface Session {
   readonly core: GameCore;
-  /** Problema al cargar (para avisar una vez al jugador). */
-  readonly loadProblem: LoadProblem;
+  /** Problema al cargar (para avisar una vez al jugador). `blocked`: el navegador no deja guardar nada. */
+  readonly loadProblem: LoadProblem | 'blocked';
   /** Guarda ya. `false` si el navegador no dejó guardar. */
   save(): boolean;
   /** Renace (core) y guarda en el acto. Devuelve las fichas ganadas o `null` si no se podía. */
@@ -85,19 +85,6 @@ export interface Session {
   number(value: DecimalSource): string;
 }
 
-/** `localStorage` puede no existir o fallar (modo privado, cookies bloqueadas): entonces, memoria. */
-function browserStorage(): SaveStorage {
-  try {
-    const probe = '__gc_probe__';
-    window.localStorage.setItem(probe, probe);
-    window.localStorage.removeItem(probe);
-    return window.localStorage;
-  } catch {
-    const mem = new Map<string, string>();
-    return { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => void mem.set(k, v) };
-  }
-}
-
 /** ¿El sistema pide "reducir movimiento"? Es el valor inicial de "Reducir efectos". */
 function prefersReducedMotion(): boolean {
   try {
@@ -112,7 +99,8 @@ export function startsInCasino(): boolean {
   return import.meta.env.DEV && new URLSearchParams(window.location.search).has('nointro');
 }
 
-function createSession(storage: SaveStorage): Session {
+function createSession(): Session {
+  const { storage, blocked } = openStorage(() => window.localStorage);
   const newState = (lang: Lang) => ({
     ...createInitialState(lang, prefersReducedMotion()),
     introSeen: startsInCasino(),
@@ -447,14 +435,17 @@ function createSession(storage: SaveStorage): Session {
 
   return {
     core,
-    loadProblem: loaded.problem,
+    loadProblem: blocked ? 'blocked' : loaded.problem,
     save,
     rebirth() {
       const chips = core.rebirth();
       if (chips !== null) save();
       return chips;
     },
-    onSaveFailed: (fn) => void failListeners.push(fn),
+    onSaveFailed(fn) {
+      failListeners.push(fn);
+      if (failed) fn(); // ya había fallado, antes de que alguien pudiera avisar (en el menú)
+    },
     changeLang(lang) {
       if (core.state.settings.lang === lang) return;
       core.state.settings.lang = lang;
@@ -488,7 +479,7 @@ let current: Session | null = null;
 
 /** Crea la sesión (una vez, en main.ts, antes de arrancar Phaser). */
 export function initSession(): Session {
-  current ??= createSession(browserStorage());
+  current ??= createSession();
   return current;
 }
 

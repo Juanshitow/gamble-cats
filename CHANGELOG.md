@@ -10,6 +10,7 @@ La primera versión en itch.io.
 - **Menú principal.** El juego abre en la calle, frente al casino: toca Continuar y entras empujando la puerta. Desde ahí también
   empiezas de cero, cambias el idioma y llegas a Ajustes.
 - **Carga más rápido.** Los sonidos pesan seis veces menos y el menú ya no los espera.
+- **Te avisa si el navegador no puede guardar** tu partida, para que te lleves una copia a tiempo.
 
 ## 0.9.0 — La deuda (28 de diciembre de 2026)
 

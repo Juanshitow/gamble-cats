@@ -1,7 +1,7 @@
 {
   "name": "gamble-cats",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Gamble Cats: clicker incremental en pixel art con casino y gatitos coleccionables.",
   "type": "module",
   "license": "UNLICENSED",
@@ -24,6 +24,7 @@
     "sfx": "node tools/build-sfx.ts",
     "music": "node tools/build-music.ts",
     "promo": "node tools/build-promo.ts",
+    "itch": "node tools/build-itch.ts",
     "sim": "node tools/sim.ts"
   },
   "dependencies": {

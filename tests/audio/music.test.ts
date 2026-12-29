@@ -135,6 +135,7 @@ describe('Soundtrack', () => {
     music.setGuest('baron');
     await at(1, [frenzy(20_000)]);
     expect(music.playing).toBe('baron');
+    expect(music.arriving).toBe(false);
     music.setStory(null);
     await at(2, [frenzy(20_000)]);
     expect(music.playing).toBe('');

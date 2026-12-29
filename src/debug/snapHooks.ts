@@ -31,6 +31,8 @@ export interface SnapHooks {
   buffMs: () => number;
   /** Qué canción suena (docs/ARTE_Y_SONIDO.md §7.2). */
   music: () => string;
+  /** Se pidió otra canción y todavía no entró. */
+  musicArriving: () => boolean;
 }
 
 declare global {
@@ -50,6 +52,7 @@ function hooks(): SnapHooks {
     reveals: { count: 0, card: false },
     buffMs: () => 0,
     music: () => '',
+    musicArriving: () => false,
   };
   return window.__gc;
 }
@@ -79,8 +82,9 @@ export function reportLoadedAudio(key: string): void {
   hooks().audio.push(key);
 }
 
-export function provideMusic(read: () => string): void {
-  hooks().music = read;
+export function provideMusic(read: { playing: () => string; arriving: () => boolean }): void {
+  hooks().music = read.playing;
+  hooks().musicArriving = read.arriving;
 }
 
 export function provideBuffMs(read: () => number): void {

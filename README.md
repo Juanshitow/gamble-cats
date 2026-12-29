@@ -28,6 +28,7 @@ npm run dev          # abre http://localhost:8080 con recarga en caliente
 | `npm run typecheck` | Revisa los tipos de TypeScript                                                                           |
 | `npm run lint`      | ESLint + formato con Prettier (`npm run format` lo arregla)                                              |
 | `npm run test`      | Tests de la lógica con Vitest                                                                            |
+| `npm run itch`      | Compila y arma en `release/` el ZIP para itch.io                                                         |
 | `npm run snap`      | Capturas automáticas en `screenshots/` (requiere `npx playwright install --only-shell chromium` una vez) |
 
 ## Tecnología

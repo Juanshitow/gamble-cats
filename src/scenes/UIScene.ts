@@ -28,7 +28,7 @@ import { Particles } from '../fx/particles';
 import { RAINBOW_STEP_MS, rainbowInt, rainbowInts } from '../fx/rainbow';
 import { RevealSequence } from '../fx/revealSequence';
 import { RollingCounter } from '../fx/rollingCounter';
-import { t, tKey } from '../i18n';
+import { t, tKey, type I18nKey } from '../i18n';
 import { getSession, type Session } from '../session';
 import { CatdexDrawer } from '../ui/catdex';
 import { dimLayer, panel, pixelText } from '../ui/pixel';
@@ -173,6 +173,16 @@ const MOM_MILESTONE_EVERY = 10;
 
 /** Avisos que se muestran una sola vez por sesión, aunque la escena se reinicie. */
 let loadProblemShown = false;
+/** Avisos del guardado por mostrar. Esperan a que el Crupier termine de hablar: su cuadro los taparía. */
+const saveWarnings: { text: I18nKey; color: PaletteName }[] = [];
+const WARNING_CHECK_MS = 600;
+/** Los avisos del guardado se quedan más que los demás: son para leerlos con calma. */
+const WARNING_MS = 8000;
+const LOAD_PROBLEM_TEXT = {
+  mainCorrupt: 'save.backupLoaded',
+  allCorrupt: 'save.allCorrupt',
+  blocked: 'save.blocked',
+} as const;
 let saveFailHooked = false;
 
 export class UIScene extends Scene {
@@ -1064,8 +1074,7 @@ export class UIScene extends Scene {
     const problem = this.session.loadProblem;
     if (problem && !loadProblemShown) {
       loadProblemShown = true;
-      const key = problem === 'mainCorrupt' ? 'save.backupLoaded' : 'save.allCorrupt';
-      this.time.delayedCall(600, () => showToast(this, t(key), 'gold_3', 6000));
+      saveWarnings.push({ text: LOAD_PROBLEM_TEXT[problem], color: 'gold_3' });
     }
     // Se cargó una copia o se borró la partida: se avisa cuando la escena ya se rehízo.
     this.time.delayedCall(500, () => {
@@ -1074,8 +1083,17 @@ export class UIScene extends Scene {
     });
     if (!saveFailHooked) {
       saveFailHooked = true;
-      // La escena se reinicia pero es siempre la misma instancia: `this` sigue sirviendo.
-      this.session.onSaveFailed(() => showToast(this, t('save.writeFailed'), 'velvet_3', 6000));
+      this.session.onSaveFailed(() =>
+        saveWarnings.push({ text: 'save.writeFailed', color: 'velvet_3' }),
+      );
     }
+    this.time.addEvent({
+      delay: WARNING_CHECK_MS,
+      loop: true,
+      callback: () => {
+        const next = isGuideTalking() ? undefined : saveWarnings.shift();
+        if (next) showToast(this, t(next.text), next.color, WARNING_MS);
+      },
+    });
   }
 }

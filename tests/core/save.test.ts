@@ -11,6 +11,7 @@ import {
   exportSave,
   importSave,
   migrate,
+  openStorage,
   readSave,
   restoredState,
   serializeState,
@@ -92,6 +93,15 @@ class MemoryStorage implements SaveStorage {
   }
   setItem(key: string, value: string): void {
     this.data.set(key, value);
+  }
+}
+
+/** Lleno: deja cambiar lo que ya está si no crece, pero no entra nada más. */
+class FullStorage extends MemoryStorage {
+  full = false;
+  override setItem(key: string, value: string): void {
+    if (this.full && value.length > (this.data.get(key)?.length ?? 0)) throw new Error('lleno');
+    super.setItem(key, value);
   }
 }
 
@@ -811,5 +821,48 @@ describe('guardar y cargar con respaldo', () => {
     const r = readSave(storage, createInitialState);
     expect(r).toMatchObject({ source: 'new', problem: 'allCorrupt' });
     expect(storage.getItem(CORRUPT_KEY)).toBe('basura 1');
+  });
+
+  it('con el almacenamiento lleno: la partida se lee, y se guarda aunque no entre el respaldo', () => {
+    const real = new FullStorage();
+    const a = createInitialState();
+    a.momLevel = 4;
+    writeSave(real, a, NOW);
+    real.full = true;
+    const { storage, blocked } = openStorage(() => real);
+    expect(blocked).toBe(false);
+    expect(readSave(storage, createInitialState).state.momLevel).toBe(4);
+    a.momLevel = 5;
+    writeSave(storage, a, NOW);
+    expect(storage.getItem(BACKUP_KEY)).toBeNull();
+    expect(readSave(storage, createInitialState).state.momLevel).toBe(5);
+  });
+
+  it('lleno y sin lugar para la partida: avisa con un error y lo guardado sigue ahí', () => {
+    const storage = new FullStorage();
+    writeSave(storage, createInitialState(), NOW);
+    const before = storage.getItem(SAVE_KEY);
+    storage.full = true;
+    expect(() => writeSave(storage, sampleState(), NOW)).toThrow('lleno');
+    expect(storage.getItem(SAVE_KEY)).toBe(before);
+  });
+
+  it('lleno y con el guardado roto: el juego arranca igual', () => {
+    const storage = new FullStorage();
+    storage.setItem(SAVE_KEY, 'basura');
+    storage.full = true;
+    expect(readSave(storage, createInitialState)).toMatchObject({
+      source: 'new',
+      problem: 'allCorrupt',
+    });
+  });
+
+  it('si el navegador no deja ni leer: se juega en la memoria, y se sabe', () => {
+    const { storage, blocked } = openStorage(() => {
+      throw new Error('bloqueado');
+    });
+    expect(blocked).toBe(true);
+    writeSave(storage, sampleState(), NOW);
+    expect(readSave(storage, createInitialState).source).toBe('main');
   });
 });

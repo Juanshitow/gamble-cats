@@ -283,7 +283,8 @@
   "save": {
     "backupLoaded": "El guardado estaba dañado: se cargó la copia de respaldo.",
     "allCorrupt": "No se pudo leer el guardado: empieza una partida nueva.",
-    "writeFailed": "No se pudo guardar la partida (¿almacenamiento lleno?)."
+    "writeFailed": "No se pudo guardar la partida: el navegador no tiene espacio. Usa Guardar copia, en Ajustes.",
+    "blocked": "Este navegador no deja guardar: la partida se pierde al cerrar. Usa Guardar copia, en Ajustes."
   },
   "catdex": {
     "title": "Catdex",

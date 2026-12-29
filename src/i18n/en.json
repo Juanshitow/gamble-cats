@@ -283,7 +283,8 @@
   "save": {
     "backupLoaded": "Your save was damaged: the backup copy was loaded.",
     "allCorrupt": "Your save couldn't be read: starting a new game.",
-    "writeFailed": "Couldn't save the game (storage full?)."
+    "writeFailed": "Couldn't save your game: the browser is out of space. Use Save a copy, in Settings.",
+    "blocked": "This browser won't save: your game is lost when you close it. Use Save a copy, in Settings."
   },
   "catdex": {
     "title": "Catdex",

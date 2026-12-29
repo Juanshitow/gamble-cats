@@ -55,6 +55,15 @@ Shop, make every click count for more, and do it all again, louder.
 
 [legendary.gif]
 
+**The tables**
+
+Put your chips on a number and lean in to watch the ball drop. Double on eleven and see if the Dealer sweats. Or pull the
+lever and hope for sevens.
+
+[roulette.gif]
+
+[blackjack.gif]
+
 [slots.gif]
 
 **It's all pretend money.** No purchases, no ads, no accounts, nothing to win or lose outside the game. The real odds of
@@ -94,6 +103,11 @@ Tienda, haz que cada click valga más, y otra vez, con más ruido.
 - **Renace** y gasta tus fichas en el Árbol Cósmico, en mejoras que se quedan para siempre.
 - **Una historia con final**, en dos o tres horas: paga los cinco pagarés del Barón y mira qué hay detrás de la puerta.
 - Música swing original, que se acelera contigo.
+
+**Las mesas**
+
+Pon tus fichas en un número y acércate a ver caer la bola. Dobla con once y mira si el Crupier suda. O baja la palanca y
+pide sietes.
 
 **Todo el dinero es de mentira.** No hay compras, ni anuncios, ni cuentas, ni nada que ganar o perder fuera del juego. Las
 probabilidades reales de cada huevo y de cada mesa se ven en el juego.

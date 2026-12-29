@@ -70,6 +70,15 @@ class Film {
     await this.roll(900);
   }
 
+  /** Filma mientras un punto clickeable esté (o, con `exists` en false, hasta que aparezca). */
+  async rollWhile(point: string, exists = true): Promise<void> {
+    for (let i = 0; i < 300; i++) {
+      if ((await this.points()).includes(point) !== exists) return;
+      await this.roll(this.frameMs);
+    }
+    throw new Error(`El punto "${point}" no cambió`);
+  }
+
   /** Avanza sin filmar hasta que aparezca (o se vaya) un punto clickeable. */
   async until(point: string, exists = true): Promise<void> {
     for (let i = 0; i < 400; i++) {
@@ -161,6 +170,31 @@ async function toMenu(film: Film): Promise<void> {
   await film.skip(1000);
 }
 
+/**
+ * Abre una mesa con una jugada preparada. Antes juega una perdida, sin filmar: ahí salen los logros
+ * que ya le tocaban a la partida de muestra. `playing` es el punto que solo existe durante la jugada.
+ */
+async function openTable(
+  film: Film,
+  table: 'slots' | 'roulette' | 'blackjack',
+  rigged: { demo: string; lose: string; play: string; playing: string },
+): Promise<void> {
+  await film.act(rigged.demo);
+  await act(film.page, rigged.lose);
+  await film.click('lounge_door');
+  await film.until(`lounge_ui_${table}`);
+  await film.skip(300);
+  await film.click(`lounge_ui_${table}`);
+  await film.until(rigged.playing);
+  await film.until(rigged.playing, false);
+  await film.skip(600);
+  await film.click('table_ui_close');
+  await film.skip(TOAST_MS);
+  await act(film.page, rigged.play);
+  await film.click(`lounge_ui_${table}`);
+  await film.skip(400);
+}
+
 const GIFS: Record<string, (film: Film) => Promise<void>> = {
   /** La calle, y entrar al casino. */
   async menu(film) {
@@ -197,22 +231,43 @@ const GIFS: Record<string, (film: Film) => Promise<void>> = {
   },
 
   async slots(film) {
-    await film.act('slotsDemo');
-    await act(film.page, 'slotsLose');
-    await film.click('lounge_door');
-    await film.until('lounge_ui_slots');
-    await film.skip(300);
-    // Primero una que se pierde, sin filmar: ahí salen los logros que ya le tocaban a la partida de muestra.
-    await film.click('lounge_ui_slots');
-    await film.until('table_ui_machine');
-    await film.until('table_ui_machine', false);
-    await film.skip(600);
-    await film.click('table_ui_close');
-    await film.skip(TOAST_MS);
-    await act(film.page, 'slotsJackpot');
-    await film.click('lounge_ui_slots');
-    await film.skip(400);
+    await openTable(film, 'slots', {
+      demo: 'slotsDemo',
+      lose: 'slotsLose',
+      play: 'slotsJackpot',
+      playing: 'table_ui_machine',
+    });
     await film.roll(6500);
+    film.hold(900);
+  },
+
+  /** Un pleno al 17: la cámara se acerca cuando la bola va a caer. */
+  async roulette(film) {
+    await openTable(film, 'roulette', {
+      demo: 'rouletteDemo',
+      lose: 'rouletteLose',
+      play: 'rouletteNumber',
+      playing: 'table_ui_wheel',
+    });
+    await film.rollWhile('table_ui_wheel');
+    await film.roll(2200);
+    film.hold(900);
+  },
+
+  /** 11 contra un 7: doblar, y ver qué saca la casa. */
+  async blackjack(film) {
+    await openTable(film, 'blackjack', {
+      demo: 'blackjackDemo',
+      lose: 'blackjackBust',
+      play: 'blackjackDouble',
+      playing: 'table_ui_hurry',
+    });
+    await film.rollWhile('table_ui_double', false);
+    await film.roll(900);
+    await film.click('table_ui_double');
+    await film.roll(300);
+    await film.rollWhile('table_ui_hurry');
+    await film.roll(2200);
     film.hold(900);
   },
 

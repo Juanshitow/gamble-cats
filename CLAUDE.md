@@ -5,6 +5,7 @@ Documentos de referencia (léelos cuando la tarea los toque):
 - `docs/GDD.md` — diseño del juego: mecánicas, números, contenido. **Es la fuente de verdad del diseño.**
 - `docs/ARTE_Y_SONIDO.md` — dirección de arte, paleta, pipeline de sprites, sonido.
 - `docs/ROADMAP.md` — hitos en orden, con su "Definición de terminado".
+- `CHANGELOG.md` — qué cambió en cada versión, contado para jugadores: sin nombres de archivos ni palabras técnicas, y sin contar el final.
 
 ## Qué es
 Gamble Cats: juego clicker incremental 2D en pixel art, ambientado en un casino. Un solo escenario:
@@ -234,6 +235,7 @@ public/assets/generated/  # salida de `npm run art`, `npm run sfx` y `npm run mu
 - Antes de cada commit: `npm run typecheck && npm run lint && npm run test`.
 - Al cerrar un hito: abrir PR con `gh pr create` (resumen, capturas, cómo probar). **El dueño revisa y hace
   merge**; si me lo pide explícitamente, puedes hacer merge tú. Luego tag `v0.<hito>.0`.
+- Antes de cada tag, la versión tiene su parte en `CHANGELOG.md`, con la fecha.
 - Nunca commitear `node_modules/`, `dist/`, `screenshots/`, ni archivos `.env`. Nunca `git push --force` a `main`.
 - CI (`.github/workflows/ci.yml`): typecheck, lint, test, build en cada PR. Deploy a Pages al hacer merge en `main`.
 

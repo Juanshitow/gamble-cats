@@ -161,7 +161,7 @@ Pedido del dueño (2026-12-28), para apenas cerrara el Hito 9: una pantalla de i
 - [x] Carga más rápida: los sonidos van juntos y comprimidos, y el menú no los espera.
 - [x] Material de la página: portada, capturas, GIFs y descripción es/en (`docs/itch/`).
 - [ ] Página en itch.io (subida con `butler`).
-- [ ] Registro de cambios (`CHANGELOG.md`).
+- [x] Registro de cambios (`CHANGELOG.md`).
 
 ## Después de la 1.0 — Guardado en la nube  `v1.1.0`
 - [ ] Copia automática en una base de datos (Supabase). El navegador sigue siendo el guardado principal: si la nube falla, se juega igual.

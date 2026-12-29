@@ -7,9 +7,9 @@ los minijuegos… con dinero del juego, nunca dinero real.
 
 **▶ Jugar en el navegador:** https://juanshitow.github.io/gamble-cats/
 
-> Estado: **Hito 9** (historia y pulido). El juego se juega entero, en español o inglés: una intro, una deuda que
+> Estado: **Hito 10** (lanzamiento web). El juego se juega entero, en español o inglés: una intro, una deuda que
 > pagar, 30 gatos, renaceres, cinco mesas de casino, música propia y un final. La partida se guarda sola.
-> El plan completo está en [`docs/ROADMAP.md`](docs/ROADMAP.md) y el diseño en [`docs/GDD.md`](docs/GDD.md).
+> Qué cambió en cada versión: [`CHANGELOG.md`](CHANGELOG.md). El plan completo está en [`docs/ROADMAP.md`](docs/ROADMAP.md) y el diseño en [`docs/GDD.md`](docs/GDD.md).
 
 ## Cómo correrlo en tu computador
 

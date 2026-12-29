@@ -90,28 +90,28 @@ function stampSprite(c: PixelCanvas, def: SpriteDef, x: number, y: number): void
   if (shot) c.stamp(frameRows(shot), def.legend, x, y);
 }
 
-/** Quién sale en la tarjeta: `x` es el centro, `y` donde se apoya. Los de adelante van al final. */
-const GUESTS = [
-  { id: 'cat_dj_miau', x: 104, y: 288 },
-  { id: 'cat_fenix', x: 536, y: 288 },
-  { id: 'cat_crupier', x: 186, y: 292 },
-  { id: 'cat_rey_poker', x: 454, y: 292 },
-  { id: 'egg_epic', x: 238, y: 310 },
-  { id: 'egg_cosmic', x: 400, y: 312 },
-  { id: 'cat_michi_pan', x: 142, y: 328 },
-  { id: 'cat_gaticornio', x: 498, y: 328 },
-  { id: 'egg_legendary', x: 322, y: 324 },
-  { id: 'golden_chip', x: 62, y: 322 },
-  { id: 'golden_chip', x: 580, y: 322 },
-] as const;
-/** Qué pedazo del escenario entra. */
-const CROP = { x: 20, y: 20 } as const;
+interface Guest {
+  id: string;
+  /** El centro. */
+  x: number;
+  /** Donde se apoya. */
+  y: number;
+}
 
-/** 1200×630, el tamaño que piden las redes: el escenario de siempre, con Mamá y algunos de sus gatitos. */
-export function shareCard(find: (id: string) => SpriteDef): BackgroundDef {
+/** Un pedazo del escenario de siempre, con Mamá y algunos de sus gatitos. Los de adelante van al final. */
+function stageCard(
+  find: (id: string) => SpriteDef,
+  card: {
+    id: string;
+    size: [number, number];
+    crop: { x: number; y: number };
+    guests: readonly Guest[];
+  },
+): BackgroundDef {
+  const { id, size, crop, guests } = card;
   return defineBackground({
-    id: 'bg_share',
-    size: [600, 315],
+    id,
+    size,
     scale: 2,
     draw(c) {
       const stage = new PixelCanvas(SCREEN.width, SCREEN.height);
@@ -119,9 +119,10 @@ export function shareCard(find: (id: string) => SpriteDef): BackgroundDef {
       const { cushion, mom } = FRONT;
       stampSprite(stage, find('mom_cushion'), cushion.x - CUSHION_SIZE.w / 2, cushion.y);
       stampSprite(stage, find('mom'), mom.x - MOM_SIZE / 2, mom.y - MOM_SIZE);
-      for (const { id, x, y } of GUESTS) {
-        const sprite = find(id);
+      for (const guest of guests) {
+        const sprite = find(guest.id);
         const [w, h] = sprite.size;
+        const { x, y } = guest;
         // Su sombra sobre el paño.
         for (let dx = -w * 0.36; dx <= w * 0.36; dx++)
           for (let dy = -3; dy < 3; dy++)
@@ -130,7 +131,48 @@ export function shareCard(find: (id: string) => SpriteDef): BackgroundDef {
         stampSprite(stage, sprite, Math.round(x - w / 2), y - h);
       }
       for (let y = 0; y < c.height; y++)
-        for (let x = 0; x < c.width; x++) c.set(x, y, stage.get(x + CROP.x, y + CROP.y));
+        for (let x = 0; x < c.width; x++) c.set(x, y, stage.get(x + crop.x, y + crop.y));
     },
   });
 }
+
+/** 1200×630, el tamaño que piden las redes al compartir el enlace. */
+export const shareCard = (find: (id: string) => SpriteDef): BackgroundDef =>
+  stageCard(find, {
+    id: 'bg_share',
+    size: [600, 315],
+    crop: { x: 20, y: 20 },
+    guests: [
+      { id: 'cat_dj_miau', x: 104, y: 288 },
+      { id: 'cat_fenix', x: 536, y: 288 },
+      { id: 'cat_crupier', x: 186, y: 292 },
+      { id: 'cat_rey_poker', x: 454, y: 292 },
+      { id: 'egg_epic', x: 238, y: 310 },
+      { id: 'egg_cosmic', x: 400, y: 312 },
+      { id: 'cat_michi_pan', x: 142, y: 328 },
+      { id: 'cat_gaticornio', x: 498, y: 328 },
+      { id: 'egg_legendary', x: 322, y: 324 },
+      { id: 'golden_chip', x: 62, y: 322 },
+      { id: 'golden_chip', x: 580, y: 322 },
+    ],
+  });
+
+/**
+ * La portada de itch.io: 630×500. En las listas se ve a la mitad, píxel por píxel, así que entra poco y grande: el letrero,
+ * Mamá y cuatro gatitos bien distintos. No va en el juego: la escribe `npm run promo`.
+ */
+export const itchCover = (find: (id: string) => SpriteDef): BackgroundDef =>
+  stageCard(find, {
+    id: 'cover',
+    size: [315, 250],
+    crop: { x: 163, y: 24 },
+    guests: [
+      { id: 'cat_crupier', x: 193, y: 252 },
+      { id: 'cat_fenix', x: 447, y: 252 },
+      { id: 'cat_michi_pan', x: 234, y: 268 },
+      { id: 'cat_rey_poker', x: 406, y: 268 },
+      { id: 'egg_epic', x: 279, y: 271 },
+      { id: 'egg_legendary', x: 320, y: 272 },
+      { id: 'egg_cosmic', x: 361, y: 271 },
+    ],
+  });

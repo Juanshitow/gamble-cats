@@ -81,6 +81,12 @@ export const ALL_SPRITES: readonly SpriteDef[] = [
   ...BACKGROUND_SPRITES,
 ];
 
+export function findSprite(id: string): SpriteDef {
+  const sprite = ALL_SPRITES.find((s) => s.id === id);
+  if (!sprite) throw new Error(`No existe el sprite "${id}"`);
+  return sprite;
+}
+
 export const ALL_BACKGROUNDS: readonly BackgroundDef[] = [
   casinoBackground,
   casinoTopBackground,
@@ -107,11 +113,7 @@ export const ALL_BACKGROUNDS: readonly BackgroundDef[] = [
   loadingEyes,
   appIcon,
   appIconBig,
-  shareCard((id) => {
-    const sprite = ALL_SPRITES.find((s) => s.id === id);
-    if (!sprite) throw new Error(`No existe el sprite "${id}"`);
-    return sprite;
-  }),
+  shareCard(findSprite),
 ];
 
 export const ALL_FONTS: readonly FontDef[] = [gcSmall];

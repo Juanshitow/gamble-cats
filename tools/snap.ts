@@ -20,24 +20,23 @@ import { SFX_IDS } from '../art/assetKeys.ts';
 import { ACHIEVEMENTS } from '../src/data/achievements.ts';
 import { ENDING_PAGES, INTRO_PAGES } from '../src/data/story.ts';
 import { CARD_POP_MS, revealTier } from '../src/data/reveal.ts';
+import {
+  act,
+  BROWSER_ARGS,
+  clickGamePoint,
+  enterLounge,
+  GAME,
+  pagePoint,
+  waitForLounge,
+  waitForPoint,
+  waitForScene,
+  type SnapHooks,
+} from './lib/gamePage.ts';
 import { blit, createImage, cropImage } from './lib/image.ts';
 import { decodePng, encodePng } from './lib/png.ts';
 
 const OUT_DIR = 'screenshots';
-const GAME = { width: 640, height: 360 };
 const GALLERY_PART_PX = 2400;
-
-interface SnapHooks {
-  ready: boolean;
-  scene: string;
-  points: Record<string, { x: number; y: number }>;
-  actions: Record<string, () => void>;
-  audio: string[];
-  clock: () => number;
-  reveals: { count: number; card: boolean };
-  buffMs: () => number;
-  music: () => string;
-}
 
 /** Huevos de la partida de muestra (src/debug/showcase.ts) cuya secuencia se captura. */
 const SEQUENCES = [
@@ -70,38 +69,6 @@ async function hasAllSounds(page: Page, where: string): Promise<void> {
   const audio = await loaded();
   const missing = SFX_IDS.filter((id) => !audio.includes(id));
   if (missing.length > 0) errors.push(`[sonido] ${where}: no cargaron ${missing.join(', ')}`);
-}
-
-async function waitForScene(page: Page): Promise<void> {
-  await page.waitForFunction(
-    () => (window as unknown as { __gc?: SnapHooks }).__gc?.ready === true,
-    undefined,
-    { timeout: 15_000 },
-  );
-  // Deja pasar unos frames para que lo creado en create() ya esté dibujado.
-  await page.waitForTimeout(300);
-}
-
-/** Convierte coordenadas del juego (640×360) a coordenadas de la página, según el escalado. */
-async function pagePoint(page: Page, pointName: string): Promise<{ x: number; y: number }> {
-  const target = await page.evaluate((name) => {
-    const hooks = (window as unknown as { __gc?: SnapHooks }).__gc;
-    const point = hooks?.points[name];
-    const canvas = document.querySelector('canvas');
-    if (!point || !canvas) return null;
-    const rect = canvas.getBoundingClientRect();
-    return {
-      x: rect.left + (point.x * rect.width) / canvas.width,
-      y: rect.top + (point.y * rect.height) / canvas.height,
-    };
-  }, pointName);
-  if (!target) throw new Error(`No existe el punto de snap "${pointName}"`);
-  return target;
-}
-
-async function clickGamePoint(page: Page, pointName: string): Promise<void> {
-  const { x, y } = await pagePoint(page, pointName);
-  await page.mouse.click(x, y);
 }
 
 /**
@@ -168,27 +135,6 @@ async function dumpPages(browser: Browser): Promise<void> {
       console.error(`  (no se pudo mirar la página ${i + 1}: ${String(err).split('\n')[0]})`);
     }
   }
-}
-
-/** Espera a que un punto exista (terminó una transición) o a que deje de existir. */
-async function waitForPoint(page: Page, name: string, exists = true): Promise<void> {
-  await page.waitForFunction(
-    ([point, want]) =>
-      (point as string) in ((window as unknown as { __gc?: SnapHooks }).__gc?.points ?? {}) ===
-      want,
-    [name, exists],
-  );
-}
-
-/** Espera a estar adentro de la Sala VIP (con el telón ya abierto) o de vuelta en el escenario. */
-function waitForLounge(page: Page, inside = true): Promise<void> {
-  return waitForPoint(page, 'lounge_ui_back', inside);
-}
-
-async function enterLounge(page: Page): Promise<void> {
-  await clickGamePoint(page, 'lounge_door');
-  await waitForLounge(page);
-  await page.waitForTimeout(300);
 }
 
 async function leaveLounge(page: Page): Promise<void> {
@@ -305,15 +251,6 @@ async function framesAt(page: Page, t0: number, times: readonly number[]): Promi
   return frames;
 }
 
-/** Ejecuta una acción de depuración del juego (solo existen en desarrollo). */
-async function act(page: Page, name: string): Promise<void> {
-  await page.evaluate(
-    (n) =>
-      (window as unknown as { __gc: { actions: Record<string, () => void> } }).__gc.actions[n]?.(),
-    name,
-  );
-}
-
 /** Une varias capturas en una grilla (`cols` columnas) y la guarda como PNG. */
 async function saveStrip(frames: Buffer[], cols: number, name: string): Promise<void> {
   const imgs = frames.map((f) => decodePng(f));
@@ -384,11 +321,7 @@ async function main(): Promise<void> {
   /** El juego abierto directo en el casino, con la intro ya vista. */
   const gameUrl = new URL('?nointro', url).href;
 
-  // SwiftShader: WebGL por software, para que funcione sin GPU (CI, máquinas virtuales).
-  const browser = await chromium.launch({
-    // La placa simulada es para el juego; la página se compone sin ella, o se atora con las capas de la intro.
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-compositing'],
-  });
+  const browser = await chromium.launch({ args: BROWSER_ARGS });
 
   try {
     console.log(`Capturando ${url}`);

@@ -1,16 +1,19 @@
 /**
  * `npm run sfx` — genera los efectos de sonido de `tools/sfx-presets.ts` con jsfxr.
  *
- * Escribe `public/assets/generated/sfx/<id>.wav` (16 bits, mono) y `sfx/manifest.json` (para la
- * galería). La salida es **reproducible**: jsfxr usa Math.random para el ruido, así que mientras
+ * Escribe en `public/assets/generated/` tres cosas: `sfx/pack.bin` (todos juntos y comprimidos en Opus: lo que baja el
+ * juego), cada `sfx/<id>.wav` (16 bits, mono: el respaldo para el navegador que no entienda Opus) y `sfx/manifest.json`
+ * (para la galería). La salida es **reproducible**: jsfxr usa Math.random para el ruido, así que mientras
  * genera se reemplaza por un PRNG con semilla fija por sonido. Regenerar no cambia los archivos
  * (Git no ve cambios falsos) salvo que cambie una receta.
  */
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { sfxr } from 'jsfxr';
-import { SFX_IDS, SFX_MANIFEST, sfxFile } from '../art/assetKeys.ts';
+import { SFX_IDS, SFX_MANIFEST, SFX_PACK, sfxFile } from '../art/assetKeys.ts';
+import { packSounds } from '../src/audio/sfxPack.ts';
 import { createRng } from '../src/core/rng.ts';
+import { openEncoder } from './lib/opus.ts';
 import { encodeWav, finish, mixLayers, seedFromText, type RenderedLayer } from './lib/sfx.ts';
 import { BASE_PARAMS, SAMPLE_RATE, SFX_PRESETS } from './sfx-presets.ts';
 
@@ -21,6 +24,8 @@ const SFX_DIR = path.join(OUT, 'sfx');
 const FADE_SAMPLES = Math.round(SAMPLE_RATE * 0.005);
 /** Un efecto de sonido más largo que esto casi seguro es una receta mal escrita. */
 const MAX_MS = 2000;
+/** Son mono: esto equivale a 192 kbps en estéreo, para que no se note la diferencia con el original. */
+const BITRATE = 96_000;
 
 /** Ejecuta `fn` con Math.random reemplazado por un PRNG con semilla. */
 function withSeed<T>(seed: number, fn: () => T): T {
@@ -80,11 +85,21 @@ async function main(): Promise<void> {
     await writeFile(path.join(OUT, sfxFile(id as (typeof SFX_IDS)[number])), wav);
     bytes += wav.length;
   }
+  const packed = new Map<string, Uint8Array>();
+  const encoder = await openEncoder();
+  try {
+    for (const [id, wav] of rendered) packed.set(id, await encoder.encode({ wav }, BITRATE));
+  } finally {
+    await encoder.close();
+  }
+  const pack = packSounds(packed);
+  await writeFile(path.join(OUT, SFX_PACK), pack);
   await writeFile(path.join(OUT, SFX_MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
 
   for (const m of manifest) console.log(`  ✓ ${m.id.padEnd(14)} ${String(m.ms).padStart(5)} ms`);
   console.log(
-    `Listo → ${rendered.size} sonidos, ${Math.round(bytes / 1024)} KB en public/assets/generated/sfx`,
+    `Listo → ${rendered.size} sonidos en public/assets/generated/sfx: ${Math.round(pack.length / 1024)} KB juntos y ` +
+      `comprimidos, ${Math.round(bytes / 1024)} KB sueltos`,
   );
 }
 

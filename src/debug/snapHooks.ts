@@ -75,8 +75,8 @@ export function markSceneReady(sceneKey: string): void {
   h.ready = true;
 }
 
-export function reportLoadedAudio(keys: string[]): void {
-  hooks().audio = keys;
+export function reportLoadedAudio(key: string): void {
+  hooks().audio.push(key);
 }
 
 export function provideMusic(read: () => string): void {

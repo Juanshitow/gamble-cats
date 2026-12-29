@@ -61,6 +61,21 @@ describe('SfxPlayer', () => {
     expect(voices[0]?.plays[0]?.rate).toBe(1.5);
   });
 
+  it('un sonido que todavía no bajó no suena, y cuando llega sí', () => {
+    const voice = new FakeVoice();
+    let arrived = false;
+    const player = new SfxPlayer(
+      { add: () => (arrived ? voice : null) },
+      () => ({ master: 1, sfx: 1, music: 1 }),
+      createRng(1),
+      () => 0,
+    );
+    player.play('coin');
+    arrived = true;
+    player.play('coin');
+    expect(voice.plays).toHaveLength(1);
+  });
+
   it('nunca más de 4 copias del mismo sonido: la quinta reinicia la más vieja', () => {
     const { player, voices } = setup();
     for (let i = 0; i < VOICES_PER_SOUND + 1; i++) player.play('coin');

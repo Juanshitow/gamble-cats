@@ -64,8 +64,8 @@ export const BACKGROUNDS = {
 export const INTRO_FRAME_SHEET = { key: 'bg_intro_frame', image: 'bg_intro_frame.png' } as const;
 
 /**
- * Efectos de sonido que genera `npm run sfx` (tools/sfx-presets.ts): `sfx/<id>.wav`.
- * El juego carga cada uno con su id como clave. Añadir uno = añadirlo aquí y su preset.
+ * Efectos de sonido que genera `npm run sfx` (tools/sfx-presets.ts). El juego los baja todos juntos y comprimidos
+ * (`SFX_PACK`); los `sfx/<id>.wav` son el respaldo. Cada uno queda cargado con su id como clave. Añadir uno = añadirlo aquí y su preset.
  */
 export const SFX_IDS = [
   'click_pop',
@@ -142,6 +142,9 @@ export type SfxId = (typeof SFX_IDS)[number];
 
 /** Índice de los sonidos para la galería (id, descripción, duración). */
 export const SFX_MANIFEST = 'sfx/manifest.json';
+
+/** Todos los sonidos comprimidos en un solo archivo (src/audio/sfxPack.ts). */
+export const SFX_PACK = 'sfx/pack.bin';
 
 export function sfxFile(id: SfxId): string {
   return `sfx/${id}.wav`;

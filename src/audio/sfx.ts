@@ -25,7 +25,8 @@ export interface VoiceLike {
 }
 
 export interface SoundManagerLike {
-  add(key: string): VoiceLike;
+  /** `null`: ese sonido todavía no terminó de bajar. */
+  add(id: SfxId): VoiceLike | null;
 }
 
 export interface PlayOptions {
@@ -60,12 +61,13 @@ export class SfxPlayer {
     const vary = opts.vary ?? true;
     const jitter = vary ? 1 + (this.rng.next() * 2 - 1) * PITCH_VARIANCE : 1;
     const voice = this.pickVoice(id);
+    if (!voice) return;
     voice.stop();
     voice.play({ rate: (opts.pitch ?? 1) * jitter, volume });
   }
 
-  /** Una voz libre del sonido o, si las 4 están sonando, la que empezó primero. */
-  private pickVoice(id: SfxId): VoiceLike {
+  /** Una voz libre del sonido o, si las 4 están sonando, la que empezó primero. `null` si todavía no cargó. */
+  private pickVoice(id: SfxId): VoiceLike | null {
     let v = this.voices.get(id);
     if (!v) {
       v = { list: [], startedAt: [] };
@@ -73,7 +75,9 @@ export class SfxPlayer {
     }
     let index = v.list.findIndex((voice) => !voice.isPlaying);
     if (index < 0 && v.list.length < VOICES_PER_SOUND) {
-      v.list.push(this.sound.add(id));
+      const voice = this.sound.add(id);
+      if (!voice) return null;
+      v.list.push(voice);
       v.startedAt.push(0);
       index = v.list.length - 1;
     }

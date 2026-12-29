@@ -1,15 +1,6 @@
 import { Core, Loader, Scene } from 'phaser';
-import {
-  ANIMS,
-  ATLAS,
-  BACKGROUNDS,
-  FONT_SMALL,
-  GENERATED_DIR,
-  SFX_IDS,
-  sfxFile,
-} from '../../art/assetKeys';
+import { ANIMS, ATLAS, BACKGROUNDS, FONT_SMALL, GENERATED_DIR } from '../../art/assetKeys';
 import { initAudio, music } from '../audio';
-import { reportLoadedAudio } from '../debug/snapHooks';
 import { VIP_ROULETTE, VIP_SPIN_SIZE } from '../../art/backgrounds/vipLayout';
 import {
   ROULETTE_FRAMES,
@@ -26,8 +17,8 @@ import { menuPicture } from './MenuScene';
 
 /**
  * Carga todo lo que genera `npm run art`: el atlas de sprites, sus animaciones, la fuente bitmap,
- * los fondos y los efectos de sonido (`npm run sfx`). En Phaser, lo que se carga en `preload()`
- * queda en cachés globales que cualquier escena puede usar después.
+ * y los fondos. En Phaser, lo que se carga en `preload()` queda en cachés globales que cualquier escena puede usar
+ * después. Los efectos de sonido se piden recién al terminar (`initAudio`), y el menú no los espera.
  */
 export class PreloadScene extends Scene {
   constructor() {
@@ -42,7 +33,6 @@ export class PreloadScene extends Scene {
     this.load.animation(ANIMS.key, ANIMS.data);
     this.load.bitmapFont(FONT_SMALL.key, FONT_SMALL.image, FONT_SMALL.data);
     for (const bg of Object.values(BACKGROUNDS)) this.load.image(bg.key, bg.image);
-    for (const id of SFX_IDS) this.load.audio(id, sfxFile(id));
     if (!startsInCasino()) void loadLayers(menuPicture());
   }
 
@@ -65,13 +55,12 @@ export class PreloadScene extends Scene {
     for (const f of guideFrames()) guide.add(f.name, 0, f.x, f.y, GUIDE_FRAME.w, GUIDE_FRAME.h);
     const baron = this.textures.get(BACKGROUNDS.baron.key);
     for (const f of baronFrames()) baron.add(f.name, 0, f.x, f.y, BARON_FRAME.w, BARON_FRAME.h);
-    initAudio(this.sound);
+    initAudio(this.sound, this.cache.audio);
     // La música es de todo el juego, no de una escena: mira la partida en cada cuadro.
     this.game.events.on(Core.Events.STEP, () => {
       const { buffs, settings } = getSession().core.state;
       music().update(buffs, settings.volume);
     });
-    reportLoadedAudio(SFX_IDS.filter((id) => this.cache.audio.exists(id)));
     if (startsInCasino()) {
       this.scene.start('Casino');
       endLoading();

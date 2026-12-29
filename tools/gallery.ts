@@ -4,8 +4,9 @@
  * frames, siluetas, fondos y fuentes.
  * `npm run snap` la abre y la captura (espera a `window.__galleryReady`).
  */
-import { musicFile, SFX_MANIFEST } from '../art/assetKeys.ts';
+import { musicFile, SFX_MANIFEST, SFX_PACK } from '../art/assetKeys.ts';
 import { PALETTE } from '../art/palette.ts';
+import { unpackSounds } from '../src/audio/sfxPack.ts';
 import { MUSIC, MUSIC_IDS } from '../src/data/music.ts';
 
 const BASE = '/assets/generated/';
@@ -383,11 +384,13 @@ async function renderSounds(root: HTMLElement) {
   el(
     'p',
     root,
-    'Generados con npm run sfx (tools/sfx-presets.ts). Click en ▶ para escuchar. ' +
-      'En el juego cada sonido repetido varía un poco de tono.',
+    'Generados con npm run sfx (tools/sfx-presets.ts). Click en ▶ para escuchar, comprimido como en el ' +
+      'juego; «original» es sin comprimir, para comparar. En el juego cada sonido repetido varía un poco de tono.',
   ).className = 'hint';
   const cards = el('div', root);
   cards.className = 'cards';
+  const pack = await fetch(BASE + SFX_PACK, { cache: 'no-store' });
+  const packed = unpackSounds(await pack.arrayBuffer());
   for (const sfx of list) {
     const card = el('div', cards);
     card.className = 'card';
@@ -398,8 +401,14 @@ async function renderSounds(root: HTMLElement) {
     drawWave(wavSamples(await res.arrayBuffer()), card);
     const row = el('div', card);
     row.className = 'row';
-    const play = el('button', row, '▶');
-    play.addEventListener('click', () => void new Audio(file).play());
+    const inGame = new Blob([packed.get(sfx.id) ?? ''], { type: 'audio/ogg' });
+    for (const [label, src] of [
+      ['▶', URL.createObjectURL(inGame)],
+      ['original', file],
+    ] as const) {
+      const play = el('button', row, label);
+      play.addEventListener('click', () => void new Audio(src).play());
+    }
     el('span', row, sfx.description).className = 'hint';
   }
 }

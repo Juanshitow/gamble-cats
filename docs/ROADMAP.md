@@ -158,8 +158,14 @@ Pedido del dueño (2026-12-28), para apenas cerrara el Hito 9: una pantalla de i
   idioma; se entra por la puerta, y se vuelve desde Ajustes.
 
 ## Hito 10 — Lanzamiento web  `v1.0.0`
+- [x] Carga más rápida: los sonidos van juntos y comprimidos, y el menú no los espera.
 - [ ] Página en itch.io (subida con `butler`), capturas, GIFs, descripción es/en.
 - [ ] Registro de cambios (`CHANGELOG.md`).
+
+## Después de la 1.0 — Guardado en la nube  `v1.1.0`
+- [ ] Copia automática en una base de datos (Supabase). El navegador sigue siendo el guardado principal: si la nube falla, se juega igual.
+- [ ] Sin cuentas ni correos: un código de partida para seguir en otro equipo. Opcional.
+- [ ] Decidir qué partida vale si se jugó en dos equipos a la vez.
 
 ## Hito 11 — Escritorio (después)
 - [ ] Empaquetar para Windows (Electron o Tauri — evaluar y proponer), guardado en archivo local.

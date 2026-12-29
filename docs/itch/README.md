@@ -14,8 +14,8 @@ regeneran con `npm run promo`; los textos se cambian acá. Los nombres de los ca
 | Kind of project                    | HTML                                                                                                                                                        |
 | Release status                     | Released                                                                                                                                                    |
 | Pricing                            | «No payments» (gratis). Si más adelante quieres recibir donaciones, «$0 or donate»: ahí itch.io te pide un trámite de impuestos                             |
-| Uploads                            | El ZIP (parte 4 del Hito 10), con la casilla «This file will be played in the browser»                                                                      |
-| Embed options                      | Se decide probándolo (parte 4 del Hito 10)                                                                                                                  |
+| Uploads                            | El ZIP que deja `npm run itch` en `release/`, con la casilla «This file will be played in the browser»                                                      |
+| Embed options                      | «Embed in page», 1280 × 720. Marca «Fullscreen button». Deja sin marcar el inicio automático y las barras de desplazamiento                                 |
 | Mobile friendly                    | No: está hecho para jugar con mouse en una pantalla ancha                                                                                                   |
 | Details → Description              | El texto de abajo: primero en inglés, después en español                                                                                                    |
 | Genre                              | Simulation                                                                                                                                                  |
@@ -29,6 +29,26 @@ regeneran con `npm run promo`; los textos se cambian acá. Los nombres de los ca
 | Visibility & access                | **Draft** hasta terminar de probar. La fecha de publicación no se puede cambiar después                                                                     |
 
 Los GIF van dentro de la descripción, donde dice `[menu.gif]` y así: en el editor, el botón de imagen los sube.
+
+## Paso a paso
+
+1. En el proyecto, `npm run itch`. Compila el juego y deja `release/gamble-cats-1.0.0.zip`.
+2. En itch.io, crea la cuenta y ve a «Create new project». Llena los campos con la tabla de arriba y guarda como **Draft**: solo la ves tú.
+3. Abre la página y toca «Run game». Mira que se oiga, que la pantalla completa funcione y que al recargar diga Continuar.
+4. **Prueba que una actualización no borra partidas**: juega un poco, sube el mismo ZIP otra vez, borra el anterior, marca la
+   casilla del navegador en el nuevo y recarga. Tiene que seguir diciendo Continuar.
+5. Si todo está bien, cambia «Visibility & access» a **Public**. itch.io puede tardar unos días en mostrarlo en su buscador.
+
+## Qué se probó antes de subirlo
+
+El ZIP, dentro de una página de prueba con el mismo marco que usa itch.io (otro sitio, los mismos permisos), en Chromium:
+
+- **Tamaño**: a 1280 × 720 cada píxel del juego mide 2 justos y se ve nítido. El botón de pantalla completa de itch.io no tapa nada.
+- **Pantalla completa** y volver, **sonido** desde «Run game», y la rueda del mouse, que no mueve la página.
+- **Guardado**: sigue ahí aunque el juego se suba de nuevo con otra dirección. Todos los juegos web de itch.io comparten el
+  mismo espacio del navegador; si está lleno o bloqueado, el juego avisa y propone Guardar copia, que ahí también funciona.
+
+Falta probarlo en itch.io de verdad, y en Safari y Firefox.
 
 ## Descripción en inglés
 
